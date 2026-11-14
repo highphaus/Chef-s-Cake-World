@@ -44,11 +44,11 @@ export default function InteractiveCakeHero() {
   const [sparks, setSparks] = useState<Spark[]>([]);
   const [selectedWeight, setSelectedWeight] = useState<'0.5kg' | '1kg' | '2kg'>('0.5kg');
 
-  // Direct DOM refs for 120fps silky knife hover tracking with zero React re-renders
+  // Direct angle ref for knife aiming tracking with zero React re-renders
   const hoverAngleRef = useRef(-38);
-  const hoverGuideRef = useRef<SVGGElement>(null);
 
   // Mobile Carousel Touch & Gesture Navigation
+  const mobileSvgRef = useRef<SVGSVGElement>(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
   const isSwiping = useRef(false);
@@ -82,9 +82,16 @@ export default function InteractiveCakeHero() {
       }
       setCut(null);
       setSparks([]);
-    } else if (!isSwiping.current && Math.abs(diffX) < 10 && Math.abs(diffY) < 10) {
-      // Clean tap detected -> Cut slice
-      doCut(-38);
+    } else if (!isSwiping.current && Math.abs(diffX) < 15 && Math.abs(diffY) < 15) {
+      // Clean tap detected -> Cut slice at exact touch position on smaller devices
+      const touch = e.changedTouches[0];
+      if (touch && mobileSvgRef.current) {
+        const rect = mobileSvgRef.current.getBoundingClientRect();
+        const dx = touch.clientX - (rect.left + rect.width / 2);
+        const dy = touch.clientY - (rect.top + rect.height / 2);
+        const angle = Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(2));
+        doCut(angle);
+      }
     }
   };
 
@@ -106,9 +113,6 @@ export default function InteractiveCakeHero() {
 
   const updateHoverGuide = useCallback((angle: number) => {
     hoverAngleRef.current = angle;
-    if (hoverGuideRef.current) {
-      hoverGuideRef.current.setAttribute('transform', `rotate(${angle})`);
-    }
   }, []);
 
   const doCut = useCallback((angle: number) => {
@@ -145,10 +149,8 @@ export default function InteractiveCakeHero() {
       const { isOverCake, angle } = getPointerState(e);
       if (isOverCake) {
         updateHoverGuide(angle);
-        if (hoverGuideRef.current) hoverGuideRef.current.style.opacity = '1';
         e.currentTarget.style.cursor = 'pointer';
       } else {
-        if (hoverGuideRef.current) hoverGuideRef.current.style.opacity = '0';
         e.currentTarget.style.cursor = 'default';
       }
     },
@@ -156,7 +158,6 @@ export default function InteractiveCakeHero() {
   );
 
   const handlePointerLeave = useCallback((e: PointerEvent<SVGSVGElement>) => {
-    if (hoverGuideRef.current) hoverGuideRef.current.style.opacity = '0';
     e.currentTarget.style.cursor = 'default';
   }, []);
 
@@ -372,14 +373,6 @@ export default function InteractiveCakeHero() {
                       preserveAspectRatio="xMidYMid slice"
                       clipPath={`url(#${bodyClipId})`}
                     />
-                    {/* Exposed Cream/Cocoa Rim Bevel along Body & Cut Edges */}
-                    <path
-                      d={bodyPath(cut)}
-                      fill="none"
-                      stroke={cut !== null ? 'rgba(48, 22, 18, 0.35)' : 'rgba(212, 180, 106, 0.45)'}
-                      strokeWidth={cut !== null ? 3 : 2}
-                      strokeLinejoin="round"
-                    />
                   </g>
 
                   {/* Animated Cut Wedge (Real Image Pixels Counter-Rotated to Stay Perfectly Aligned) */}
@@ -401,40 +394,8 @@ export default function InteractiveCakeHero() {
                           transform={`rotate(${-cut})`}
                         />
                       </g>
-                      {/* Crisp Subtle Inner Cut Bevel Highlight */}
-                      <path
-                        d={sector(R, HALF)}
-                        fill="none"
-                        stroke="rgba(255, 248, 236, 0.85)"
-                        strokeWidth={2}
-                        strokeLinejoin="round"
-                      />
                     </g>
                   )}
-
-                  {/* Knife Aim Preview Guide (Direct DOM Transform for 120fps Smoothness) */}
-                  <g
-                    ref={hoverGuideRef}
-                    transform="rotate(-38)"
-                    pointerEvents="none"
-                    style={{ opacity: 0, transition: 'opacity 150ms ease' }}
-                  >
-                    <path
-                      d={sector(R + 4, HALF)}
-                      fill="rgba(255, 255, 255, 0.14)"
-                      stroke="#FFFFFF"
-                      strokeWidth={2}
-                      strokeDasharray="6 5"
-                    />
-                    {/* Subtle Dark Contrast Dashed Outline Underneath */}
-                    <path
-                      d={sector(R + 4, HALF)}
-                      fill="none"
-                      stroke="rgba(48, 22, 18, 0.45)"
-                      strokeWidth={1}
-                      strokeDasharray="6 5"
-                    />
-                  </g>
 
                   {/* Flying 24K Gold Leaf & Cocoa Shaving Sparks on Cut */}
                   <g pointerEvents="none">
@@ -571,9 +532,14 @@ export default function InteractiveCakeHero() {
                     >
                       {isCenter ? (
                         <svg
+                          ref={mobileSvgRef}
                           className="w-full h-full block touch-manipulation overflow-visible select-none cursor-pointer"
                           viewBox="-310 -310 620 620"
-                          onClick={() => doCut(-38)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const { isOverCake, angle } = getPointerState(e);
+                            doCut(angle);
+                          }}
                         >
                           <defs>
                             <clipPath id={`${bodyClipId}-mob`}>
@@ -601,13 +567,6 @@ export default function InteractiveCakeHero() {
                               preserveAspectRatio="xMidYMid slice"
                               clipPath={`url(#${bodyClipId}-mob)`}
                             />
-                            <path
-                              d={bodyPath(cut)}
-                              fill="none"
-                              stroke={cut !== null ? 'rgba(48, 22, 18, 0.35)' : 'rgba(212, 180, 106, 0.45)'}
-                              strokeWidth={cut !== null ? 3 : 2}
-                              strokeLinejoin="round"
-                            />
                           </g>
 
                           {/* Animated Cut Wedge */}
@@ -629,13 +588,6 @@ export default function InteractiveCakeHero() {
                                   transform={`rotate(${-cut})`}
                                 />
                               </g>
-                              <path
-                                d={sector(R, HALF)}
-                                fill="none"
-                                stroke="rgba(255, 248, 236, 0.85)"
-                                strokeWidth={2}
-                                strokeLinejoin="round"
-                              />
                             </g>
                           )}
 
@@ -667,7 +619,7 @@ export default function InteractiveCakeHero() {
                         </svg>
                       ) : (
                         <div
-                          className="w-[78%] h-[78%] rounded-full overflow-hidden border-[2.5px] border-[#E8B984] shadow-md relative bg-white cursor-pointer"
+                          className="w-[78%] h-[78%] rounded-full overflow-hidden shadow-md relative bg-white cursor-pointer"
                           onClick={() => {
                             setIdx(i);
                             setCut(null);
