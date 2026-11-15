@@ -203,13 +203,13 @@ export default function InteractiveCakeHero() {
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-start overflow-x-clip bg-white pt-12 sm:pt-14 lg:pt-12 pb-8 sm:pb-10 border-b border-brand-chocolate/10"
+      className="relative w-full flex flex-col justify-start overflow-x-clip bg-white pt-8 sm:pt-10 lg:pt-4 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
     >
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* 3-Column Photorealistic Interactive Cake Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-start">
           {/* LEFT COLUMN: Choose Flavour Card (DESKTOP ONLY) */}
-          <div className="hidden lg:block lg:col-span-3 lg:order-1 lg:self-start lg:mt-10">
+          <div className="hidden lg:block lg:col-span-3 lg:order-1 lg:self-start lg:mt-0">
             <div className="bg-white border border-brand-chocolate/12 rounded-3xl p-4 sm:p-5 shadow-[0_14px_40px_-12px_rgba(48,22,18,0.1)]">
               <div className="flex items-center justify-between mb-3.5">
                 <div>
@@ -299,7 +299,7 @@ export default function InteractiveCakeHero() {
           </div>
 
           {/* CENTER COLUMN: Photorealistic Sliceable Real Cake Stage */}
-          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center lg:-mt-6 w-full">
+          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center lg:-mt-12 w-full">
             {/* 1. DESKTOP VIEW (100% Original Slicing & Aiming Experience for Bigger Devices) */}
             <div className="hidden lg:flex flex-col items-center justify-center w-full">
               <div className="relative w-full max-w-[480px] sm:max-w-[580px] lg:max-w-[620px] aspect-square mx-auto">
@@ -665,7 +665,7 @@ export default function InteractiveCakeHero() {
           <aside
             aria-live="polite"
             aria-hidden={cut === null}
-            className={`lg:col-span-3 order-3 lg:self-start lg:mt-4 transition-all duration-500 ease-out ${
+            className={`lg:col-span-3 order-3 lg:self-start lg:mt-0 transition-all duration-500 ease-out ${
               cut !== null
                 ? 'block opacity-100 translate-x-0 pointer-events-auto'
                 : 'hidden lg:block lg:opacity-0 lg:translate-x-4 lg:pointer-events-none'
