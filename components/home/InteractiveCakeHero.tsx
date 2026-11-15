@@ -302,7 +302,7 @@ export default function InteractiveCakeHero() {
           <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center w-full">
             {/* 1. DESKTOP VIEW (100% Original Slicing & Aiming Experience for Bigger Devices) */}
             <div className="hidden lg:flex flex-col items-center justify-center w-full">
-              <div className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[460px] xl:max-w-[500px] max-h-[50vh] xl:max-h-[54vh] aspect-square mx-auto">
+              <div className="relative w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[540px] xl:max-w-[580px] 2xl:max-w-[620px] aspect-square mx-auto">
                 {/* Left Arrow Button (Vertically Centered in Middle Portion) */}
                 <button
                   type="button"
@@ -445,7 +445,7 @@ export default function InteractiveCakeHero() {
             <div className="block lg:hidden w-full relative flex flex-col items-center justify-center mb-2">
               {/* Carousel Stage with Touch Swipe & Middle Edge Arrow Buttons */}
               <div
-                className="relative w-full max-w-[310px] xs:max-w-[350px] aspect-square mx-auto overflow-visible select-none"
+                className="relative w-full max-w-[335px] xs:max-w-[375px] sm:max-w-[420px] aspect-square mx-auto overflow-visible select-none"
                 onTouchStart={handleMobileTouchStart}
                 onTouchMove={handleMobileTouchMove}
                 onTouchEnd={handleMobileTouchEnd}
