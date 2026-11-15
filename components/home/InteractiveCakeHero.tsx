@@ -95,14 +95,6 @@ export default function InteractiveCakeHero() {
     }
   };
 
-  const getMobilePos = (itemIdx: number) => {
-    const total = HERO_FLAVOURS.length;
-    let diff = (itemIdx - idx) % total;
-    if (diff < -Math.floor(total / 2)) diff += total;
-    if (diff > Math.floor(total / 2)) diff -= total;
-    return diff;
-  };
-
   const f = HERO_FLAVOURS[idx];
 
   const getPriceForWeight = (basePrice: number, weight: '0.5kg' | '1kg' | '2kg') => {
@@ -203,7 +195,7 @@ export default function InteractiveCakeHero() {
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-start overflow-x-clip bg-white pt-2 sm:pt-3 lg:pt-1 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
+      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white pt-2 sm:pt-3 lg:pt-1 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
     >
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 xl:gap-14 w-full">
@@ -350,11 +342,11 @@ export default function InteractiveCakeHero() {
               </div>
             </div>
 
-            {/* 2. MOBILE VIEW (Fluid 3D Gesture Carousel with Left & Right Middle Arrow Buttons) */}
+            {/* 2. MOBILE VIEW (Centered Interactive Cake with Left & Right Arrow Buttons & Touch Swipe) */}
             <div className="block lg:hidden w-full relative flex flex-col items-center justify-center -mt-2 mb-2">
-              {/* Carousel Stage with Touch Swipe & Middle Edge Arrow Buttons */}
+              {/* Centered Cake Stage with Touch Swipe & Middle Edge Arrow Buttons */}
               <div
-                className="relative w-full max-w-[335px] xs:max-w-[375px] sm:max-w-[420px] aspect-square mx-auto overflow-visible select-none"
+                className="relative w-full max-w-[310px] xs:max-w-[340px] sm:max-w-[380px] aspect-square mx-auto flex items-center justify-center select-none"
                 onTouchStart={handleMobileTouchStart}
                 onTouchMove={handleMobileTouchMove}
                 onTouchEnd={handleMobileTouchEnd}
@@ -368,7 +360,7 @@ export default function InteractiveCakeHero() {
                     setCut(null);
                   }}
                   aria-label="Previous cake flavour"
-                  className="absolute -left-2 xs:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -left-2.5 xs:-left-3.5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -382,174 +374,103 @@ export default function InteractiveCakeHero() {
                     setCut(null);
                   }}
                   aria-label="Next cake flavour"
-                  className="absolute -right-2 xs:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -right-2.5 xs:-right-3.5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
-                {HERO_FLAVOURS.map((item, i) => {
-                  const diff = getMobilePos(i);
-                  const isCenter = diff === 0;
-                  const isLeft = diff === -1;
-                  const isRight = diff === 1;
 
-                  let transformStyle: CSSProperties = {
-                    transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease',
-                    willChange: 'transform, opacity',
-                  };
+                {/* Symmetrical Centered Interactive SVG Cake */}
+                <div key={f.id} className="w-full h-full animate-in fade-in zoom-in-95 duration-200">
+                  <svg
+                    ref={mobileSvgRef}
+                    className="w-full h-full block touch-manipulation overflow-visible select-none cursor-pointer"
+                    viewBox="-310 -310 620 620"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const { isOverCake, angle } = getPointerState(e);
+                      doCut(angle);
+                    }}
+                  >
+                    <defs>
+                      <clipPath id={`${bodyClipId}-mob`}>
+                        <path d={bodyPath(cut)} />
+                      </clipPath>
+                      <clipPath id="cakeWedgeClip-mob">
+                        <path d={sector(R, HALF)} />
+                      </clipPath>
+                      <filter id="cakeBodyShadow-mob" x="-15%" y="-15%" width="130%" height="135%">
+                        <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#301612" floodOpacity="0.22" />
+                      </filter>
+                      <filter id="sliceWedgeShadow-mob" x="-25%" y="-25%" width="150%" height="150%">
+                        <feDropShadow dx="5" dy="12" stdDeviation="10" floodColor="#301612" floodOpacity="0.3" />
+                      </filter>
+                    </defs>
 
-                  if (isCenter) {
-                    transformStyle = {
-                      ...transformStyle,
-                      transform: 'translate3d(0, 0, 0) scale(1)',
-                      opacity: 1,
-                      zIndex: 10,
-                      pointerEvents: 'auto',
-                    };
-                  } else if (isLeft) {
-                    transformStyle = {
-                      ...transformStyle,
-                      transform: 'translate3d(-80%, 0, -25px) scale(0.64)',
-                      opacity: 0.55,
-                      zIndex: 5,
-                      pointerEvents: 'auto',
-                      filter: 'drop-shadow(0 6px 14px rgba(48,22,18,0.2)) brightness(0.9)',
-                    };
-                  } else if (isRight) {
-                    transformStyle = {
-                      ...transformStyle,
-                      transform: 'translate3d(80%, 0, -25px) scale(0.64)',
-                      opacity: 0.55,
-                      zIndex: 5,
-                      pointerEvents: 'auto',
-                      filter: 'drop-shadow(0 6px 14px rgba(48,22,18,0.2)) brightness(0.9)',
-                    };
-                  } else {
-                    transformStyle = {
-                      ...transformStyle,
-                      transform: `translate3d(${diff > 0 ? 160 : -160}%, 0, -50px) scale(0.4)`,
-                      opacity: 0,
-                      zIndex: 1,
-                      pointerEvents: 'none',
-                    };
-                  }
+                    {/* Main Cake Body */}
+                    <g filter="url(#cakeBodyShadow-mob)">
+                      <image
+                        href={f.image}
+                        x={-R}
+                        y={-R}
+                        width={2 * R}
+                        height={2 * R}
+                        preserveAspectRatio="xMidYMid slice"
+                        clipPath={`url(#${bodyClipId}-mob)`}
+                      />
+                    </g>
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="absolute inset-0 flex items-center justify-center"
-                      style={transformStyle}
-                    >
-                      {isCenter ? (
-                        <svg
-                          ref={mobileSvgRef}
-                          className="w-full h-full block touch-manipulation overflow-visible select-none cursor-pointer"
-                          viewBox="-310 -310 620 620"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const { isOverCake, angle } = getPointerState(e);
-                            doCut(angle);
-                          }}
-                        >
-                          <defs>
-                            <clipPath id={`${bodyClipId}-mob`}>
-                              <path d={bodyPath(cut)} />
-                            </clipPath>
-                            <clipPath id="cakeWedgeClip-mob">
-                              <path d={sector(R, HALF)} />
-                            </clipPath>
-                            <filter id="cakeBodyShadow-mob" x="-15%" y="-15%" width="130%" height="135%">
-                              <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#301612" floodOpacity="0.22" />
-                            </filter>
-                            <filter id="sliceWedgeShadow-mob" x="-25%" y="-25%" width="150%" height="150%">
-                              <feDropShadow dx="5" dy="12" stdDeviation="10" floodColor="#301612" floodOpacity="0.3" />
-                            </filter>
-                          </defs>
-
-                          {/* Main Cake Body */}
-                          <g filter="url(#cakeBodyShadow-mob)">
-                            <image
-                              href={item.image}
-                              x={-R}
-                              y={-R}
-                              width={2 * R}
-                              height={2 * R}
-                              preserveAspectRatio="xMidYMid slice"
-                              clipPath={`url(#${bodyClipId}-mob)`}
-                            />
-                          </g>
-
-                          {/* Animated Cut Wedge */}
-                          {cut !== null && (
-                            <g
-                              key={cutCount}
-                              className="cake-wedge"
-                              style={{ '--a': `${cut}deg` } as CSSProperties}
-                              filter="url(#sliceWedgeShadow-mob)"
-                            >
-                              <g clipPath="url(#cakeWedgeClip-mob)">
-                                <image
-                                  href={item.image}
-                                  x={-R}
-                                  y={-R}
-                                  width={2 * R}
-                                  height={2 * R}
-                                  preserveAspectRatio="xMidYMid slice"
-                                  transform={`rotate(${-cut})`}
-                                />
-                              </g>
-                            </g>
-                          )}
-
-                          {/* Flying sparks */}
-                          <g pointerEvents="none">
-                            {sparks.map((p) => (
-                              <rect
-                                key={p.id}
-                                className="cake-spark"
-                                x={-6}
-                                y={-2.5}
-                                width={12}
-                                height={5}
-                                rx={2}
-                                fill={p.fill}
-                                style={
-                                  {
-                                    '--x': `${p.x}px`,
-                                    '--y': `${p.y}px`,
-                                    '--dx': `${p.x + p.dx}px`,
-                                    '--dy': `${p.y + p.dy}px`,
-                                    '--s': `${p.spin}deg`,
-                                    animationDuration: `${p.dur}ms`,
-                                  } as CSSProperties
-                                }
-                              />
-                            ))}
-                          </g>
-                        </svg>
-                      ) : (
-                        <div
-                          className="w-[78%] h-[78%] rounded-full overflow-hidden shadow-md relative bg-white cursor-pointer"
-                          onClick={() => {
-                            setIdx(i);
-                            setCut(null);
-                            setSparks([]);
-                          }}
-                        >
-                          <img
-                            src={item.image}
-                            alt={item.shortName}
-                            className="w-full h-full object-cover rounded-full pointer-events-none"
-                            draggable={false}
+                    {/* Animated Cut Wedge */}
+                    {cut !== null && (
+                      <g
+                        key={cutCount}
+                        className="cake-wedge"
+                        style={{ '--a': `${cut}deg` } as CSSProperties}
+                        filter="url(#sliceWedgeShadow-mob)"
+                      >
+                        <g clipPath="url(#cakeWedgeClip-mob)">
+                          <image
+                            href={f.image}
+                            x={-R}
+                            y={-R}
+                            width={2 * R}
+                            height={2 * R}
+                            preserveAspectRatio="xMidYMid slice"
+                            transform={`rotate(${-cut})`}
                           />
-                          <div className="absolute inset-0 bg-black/15 rounded-full pointer-events-none" />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                        </g>
+                      </g>
+                    )}
+
+                    {/* Flying sparks */}
+                    <g pointerEvents="none">
+                      {sparks.map((p) => (
+                        <rect
+                          key={p.id}
+                          className="cake-spark"
+                          x={-6}
+                          y={-2.5}
+                          width={12}
+                          height={5}
+                          rx={2}
+                          fill={p.fill}
+                          style={
+                            {
+                              '--x': `${p.x}px`,
+                              '--y': `${p.y}px`,
+                              '--dx': `${p.x + p.dx}px`,
+                              '--dy': `${p.y + p.dy}px`,
+                              '--s': `${p.spin}deg`,
+                              animationDuration: `${p.dur}ms`,
+                            } as CSSProperties
+                          }
+                        />
+                      ))}
+                    </g>
+                  </svg>
+                </div>
               </div>
 
-              {/* Mobile Carousel Guidance (Only "Swipe to switch • Tap cake to slice") */}
+              {/* Mobile Carousel Guidance */}
               <div className="mt-2 text-center flex flex-col items-center">
                 {cut !== null ? (
                   <button
