@@ -146,7 +146,7 @@ export default function Header() {
                   setMobileMenuOpen(willOpen);
                   if (willOpen) setSearchOpen(false);
                 }}
-                className={`p-2 -ml-1 rounded-xl transition-all shrink-0 lg:hidden ${
+                className={`min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl transition-all shrink-0 lg:hidden touch-manipulation ${
                   mobileMenuOpen
                     ? 'bg-white/15 text-brand-gold'
                     : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
@@ -371,7 +371,7 @@ export default function Header() {
                     }, 100);
                   }
                 }}
-                className={`p-2 rounded-xl transition-all ${
+                className={`min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl transition-all touch-manipulation ${
                   searchOpen
                     ? 'bg-white/15 text-brand-gold'
                     : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
@@ -386,7 +386,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="relative p-2 rounded-xl transition-colors shrink-0 text-brand-cream hover:text-brand-gold hover:bg-white/10"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center relative p-2 rounded-xl transition-colors shrink-0 touch-manipulation text-brand-cream hover:text-brand-gold hover:bg-white/10"
                 aria-label={`View cart with ${itemCount} items`}
                 title="View cart"
               >

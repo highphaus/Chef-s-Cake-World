@@ -90,8 +90,8 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         {/* 3. Luxury Price & Quick Order Pill */}
         <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-1.5 pt-2 border-t border-brand-chocolate/8">
-          <div className="flex flex-col">
-            <span className="text-[9px] text-brand-chocolate/50 font-medium uppercase tracking-wider font-body">Starting at</span>
+          <div className="flex flex-col min-w-0">
+            <span className="text-[9px] text-brand-chocolate/50 font-medium uppercase tracking-wider font-body truncate">Starting at</span>
             <span className="font-heading text-xs xs:text-sm sm:text-base font-bold text-brand-chocolate leading-none">
               ₹{product.basePrice}
             </span>
@@ -99,7 +99,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           <Link
             href={`/cakes/${product.slug}`}
-            className="btn font-body font-semibold inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-brand-chocolate text-brand-gold text-[10.5px] sm:text-xs hover:bg-brand-caramel hover:text-white transition-all duration-300 shadow-2xs group/btn active:scale-95 whitespace-nowrap shrink-0"
+            className="btn font-body font-semibold inline-flex items-center justify-center gap-1.5 px-2.5 xs:px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-brand-chocolate text-brand-gold text-[10px] xs:text-[10.5px] sm:text-xs hover:bg-brand-caramel hover:text-white transition-all duration-300 shadow-2xs group/btn active:scale-95 whitespace-nowrap shrink-0 touch-manipulation min-h-[34px] sm:min-h-[38px]"
             title={`Order ${product.name}`}
           >
             <span>Order</span>

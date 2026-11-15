@@ -833,7 +833,7 @@ function CakesCatalogueContent() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 xs:gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 min-[350px]:grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 xs:gap-4 sm:gap-6">
               {filteredProducts.map((p) => (
                 <ProductCard key={p._id} product={p as any} />
               ))}

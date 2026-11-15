@@ -470,7 +470,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                       key={w}
                       type="button"
                       onClick={() => setSelectedWeight(w)}
-                      className={`p-2.5 sm:p-3 rounded-xl sm:rounded-2xl text-left transition-all border ${
+                      className={`p-2.5 sm:p-3 rounded-xl sm:rounded-2xl text-left transition-all border touch-manipulation min-h-[44px] ${
                         isSelected
                           ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-md scale-[1.02]'
                           : 'bg-white border-brand-chocolate/20 text-brand-chocolate hover:bg-brand-peach/30'
@@ -678,7 +678,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               View All
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-1 min-[350px]:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {relatedProducts.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}

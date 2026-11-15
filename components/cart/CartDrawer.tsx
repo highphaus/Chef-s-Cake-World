@@ -134,16 +134,16 @@ export default function CartDrawer() {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex sm:pl-10">
-        <div className="w-screen max-w-full sm:max-w-lg bg-white shadow-2xl flex flex-col">
+        <div className="w-screen max-w-full sm:max-w-lg bg-white shadow-2xl flex flex-col h-[100dvh] max-h-[100dvh]">
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-brand-chocolate/10 flex items-center justify-between bg-brand-cream/50">
+          <div className="p-4 sm:p-5 border-b border-brand-chocolate/10 flex items-center justify-between bg-brand-cream/50 shrink-0">
             <div className="flex items-center gap-2">
               <CakeSlice className="w-5 h-5 text-brand-caramel" />
               <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate">Your Celebration Cake Box</h2>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="p-1 rounded-full text-brand-chocolate hover:bg-brand-peach/50 transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-full text-brand-chocolate hover:bg-brand-peach/50 transition-colors touch-manipulation"
               aria-label="Close cart"
             >
               <X className="w-5 h-5" />
@@ -370,7 +370,7 @@ export default function CartDrawer() {
 
           {/* Footer & Checkout */}
           {cart.items.length > 0 && (
-            <div className="p-4 sm:p-5 border-t border-brand-chocolate/10 bg-brand-cream/30 space-y-3">
+            <div className="p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-brand-chocolate/10 bg-brand-cream/30 space-y-3 shrink-0">
               {/* Coupon Form */}
               <form onSubmit={handleApplyCoupon} className="flex gap-2">
                 <div className="relative flex-1">
@@ -385,7 +385,7 @@ export default function CartDrawer() {
                 </div>
                 <button
                   type="submit"
-                  className="btn font-body font-semibold px-4 py-1.5 rounded-xl bg-brand-caramel text-white text-xs hover:bg-brand-chocolate transition-colors"
+                  className="btn font-body font-semibold px-4 py-1.5 rounded-xl bg-brand-caramel text-white text-xs hover:bg-brand-chocolate transition-colors min-h-[38px] touch-manipulation"
                 >
                   Apply
                 </button>
@@ -423,7 +423,7 @@ export default function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={() => setIsCartOpen(false)}
-                className="btn font-body font-semibold w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-brand-chocolate text-brand-gold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md group"
+                className="btn font-body font-semibold w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-brand-chocolate text-brand-gold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md group min-h-[48px] touch-manipulation"
               >
                 <span>Proceed to Secure Checkout</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

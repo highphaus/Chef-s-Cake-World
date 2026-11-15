@@ -287,9 +287,9 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="mb-8">
-        <h1 className="font-heading text-3xl sm:text-4xl text-brand-chocolate">
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="font-heading text-2xl xs:text-3xl sm:text-4xl text-brand-chocolate">
           Complete Your Cake Order
         </h1>
         <p className="text-xs sm:text-sm text-brand-chocolate/70 mt-1">
@@ -298,17 +298,17 @@ export default function CheckoutPage() {
       </div>
 
       {errorMessage && (
-        <div className="mb-6 p-4 rounded-2xl bg-brand-peach/80 border border-brand-chocolate/20 text-brand-chocolate text-xs sm:text-sm flex items-center gap-2 font-medium">
+        <div className="mb-6 p-3.5 sm:p-4 rounded-2xl bg-brand-peach/80 border border-brand-chocolate/20 text-brand-chocolate text-xs sm:text-sm flex items-center gap-2 font-medium">
           <AlertCircle className="w-5 h-5 flex-shrink-0 text-brand-caramel" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
         {/* Left: Customer & Delivery Details (7 cols) */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-5 sm:space-y-6">
           {/* 1. Customer Contact */}
-          <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
             <h2 className="font-heading text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10 flex items-center gap-2">
               <span>1. Contact Details</span>
             </h2>
@@ -352,16 +352,16 @@ export default function CheckoutPage() {
           </div>
 
           {/* 2. Delivery vs Pickup Toggle */}
-          <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
-            <h2 className="font-heading text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10 flex items-center gap-2">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
+            <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10 flex items-center gap-2">
               <span>2. Delivery Mode</span>
             </h2>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setDeliveryType('DELIVERY')}
-                className={`p-4 rounded-2xl border-2 flex flex-col items-center gap-2 transition-all ${
+                className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 transition-all touch-manipulation min-h-[52px] ${
                   deliveryType === 'DELIVERY'
                     ? 'border-brand-chocolate bg-brand-peach/30 font-bold'
                     : 'border-brand-chocolate/15 bg-white text-brand-chocolate/70'
@@ -374,7 +374,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => setDeliveryType('PICKUP')}
-                className={`p-4 rounded-2xl border-2 flex flex-col items-center gap-2 transition-all ${
+                className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 transition-all touch-manipulation min-h-[52px] ${
                   deliveryType === 'PICKUP'
                     ? 'border-brand-chocolate bg-brand-peach/30 font-bold'
                     : 'border-brand-chocolate/15 bg-white text-brand-chocolate/70'
@@ -478,8 +478,8 @@ export default function CheckoutPage() {
           </div>
 
           {/* 3. Date & Slot Selection */}
-          <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
-            <h2 className="font-heading text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10 flex items-center gap-2">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
+            <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10 flex items-center gap-2">
               <Clock className="w-5 h-5 text-brand-caramel" />
               <span>3. Scheduled Delivery Time</span>
             </h2>
@@ -531,13 +531,13 @@ export default function CheckoutPage() {
           </div>
 
           {/* 4. Payment Options */}
-          <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
-            <h2 className="font-heading text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
+            <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10">
               4. Payment Method
             </h2>
 
             <div className="space-y-3">
-              <label className="flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate bg-brand-peach/20">
+              <label className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate bg-brand-peach/20 touch-manipulation min-h-[48px]">
                 <div className="flex items-center gap-3">
                   <input
                     type="radio"
@@ -545,13 +545,13 @@ export default function CheckoutPage() {
                     value="RAZORPAY"
                     checked={paymentMethod === 'RAZORPAY'}
                     onChange={() => setPaymentMethod('RAZORPAY')}
-                    className="accent-brand-chocolate w-4 h-4"
+                    className="accent-brand-chocolate w-4 h-4 shrink-0"
                   />
                   <div>
                     <span className="font-bold text-xs sm:text-sm text-brand-chocolate block">
                       Razorpay Secure (UPI, GPay, Credit/Debit Cards, NetBanking)
                     </span>
-                    <span className="text-[11px] text-brand-chocolate/70">
+                    <span className="text-[10px] xs:text-[11px] text-brand-chocolate/70 block">
                       Instant verification &bull; Protected by Razorpay 256-bit encryption
                     </span>
                   </div>
@@ -559,7 +559,7 @@ export default function CheckoutPage() {
                 <CreditCard className="w-5 h-5 text-brand-caramel flex-shrink-0" />
               </label>
 
-              <label className="flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate/20 hover:border-brand-chocolate">
+              <label className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate/20 hover:border-brand-chocolate touch-manipulation min-h-[48px]">
                 <div className="flex items-center gap-3">
                   <input
                     type="radio"
@@ -567,13 +567,13 @@ export default function CheckoutPage() {
                     value="COD"
                     checked={paymentMethod === 'COD'}
                     onChange={() => setPaymentMethod('COD')}
-                    className="accent-brand-chocolate w-4 h-4"
+                    className="accent-brand-chocolate w-4 h-4 shrink-0"
                   />
                   <div>
                     <span className="font-bold text-xs sm:text-sm text-brand-chocolate block">
                       Cash on Delivery (COD)
                     </span>
-                    <span className="text-[11px] text-brand-chocolate/70">
+                    <span className="text-[10px] xs:text-[11px] text-brand-chocolate/70 block">
                       Pay cash upon delivery at your doorstep
                     </span>
                   </div>
@@ -586,8 +586,8 @@ export default function CheckoutPage() {
 
         {/* Right: Order Summary Sidebar (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-5 sticky top-28">
-            <h2 className="font-heading text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4 sm:space-y-5 sticky top-28">
+            <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10">
               Order Summary ({cart.items.length} Cakes)
             </h2>
 
