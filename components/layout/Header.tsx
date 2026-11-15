@@ -10,13 +10,10 @@ import {
   Menu,
   X,
   ShieldCheck,
-  ChevronDown,
   Sparkles,
   MapPin,
-  ArrowRight,
   LogOut,
   Package,
-  CheckCircle2,
   Phone,
   Clock,
   Home,
@@ -36,8 +33,6 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [cakesDropdownOpen, setCakesDropdownOpen] = useState(false);
-  const [branchesDropdownOpen, setBranchesDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isEgglessActive, setIsEgglessActive] = useState(false);
@@ -48,8 +43,6 @@ export default function Header() {
     }
   }, [pathname]);
 
-  const cakesRef = useRef<HTMLDivElement>(null);
-  const branchesRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -65,12 +58,6 @@ export default function Header() {
   // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (cakesRef.current && !cakesRef.current.contains(e.target as Node)) {
-        setCakesDropdownOpen(false);
-      }
-      if (branchesRef.current && !branchesRef.current.contains(e.target as Node)) {
-        setBranchesDropdownOpen(false);
-      }
       if (userRef.current && !userRef.current.contains(e.target as Node)) {
         setUserDropdownOpen(false);
       }
@@ -97,8 +84,6 @@ export default function Header() {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
         setSearchOpen(false);
-        setCakesDropdownOpen(false);
-        setBranchesDropdownOpen(false);
         setUserDropdownOpen(false);
       }
     };
@@ -113,8 +98,6 @@ export default function Header() {
   useEffect(() => {
     setMobileMenuOpen(false);
     setSearchOpen(false);
-    setCakesDropdownOpen(false);
-    setBranchesDropdownOpen(false);
     setUserDropdownOpen(false);
   }, [pathname]);
 
@@ -135,104 +118,6 @@ export default function Header() {
     'Lotus Biscoff',
     'Wedding Cake',
     'Fresh Fruit'
-  ];
-
-  const cakeHighlights = [
-    {
-      title: 'Artisan Pastries',
-      href: '/cakes?category=pastries',
-      desc: 'Individual truffle, red velvet & cheesecake slices',
-      image: '/Cakes/cake.jpg'
-    },
-    {
-      title: 'Sweets & Desserts',
-      href: '/cakes?category=sweets-desserts',
-      desc: 'Gulab jamun cups, macarons & tiramisu',
-      image: '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg'
-    },
-    {
-      title: 'Birthday Cakes',
-      href: '/cakes?category=birthday-cakes',
-      desc: 'Celebration cakes with custom inscriptions',
-      image: '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg'
-    },
-    {
-      title: 'Belgian Couverture',
-      href: '/cakes?category=chocolate-cakes',
-      desc: 'Rich 70% Callebaut dark chocolate truffle',
-      image: '/Cakes/d3a5afe4913cfb730896c2b6a1cce517.jpg'
-    },
-    {
-      title: '100% Pure Eggless Cakes',
-      href: '/cakes?category=eggless-cakes',
-      desc: 'Certified vegetarian kitchen creations',
-      image: '/Cakes/da137e0e2f85163498af483676d4ccd8.jpg'
-    },
-    {
-      title: 'Grand Wedding Tiers',
-      href: '/cakes?category=wedding-cakes',
-      desc: 'Tiered floral & 24K gold masterworks',
-      image: '/Cakes/b3392f499749364b011f93c6634cf890.jpg'
-    }
-  ];
-
-  const branchLocations = [
-    {
-      name: 'Alamcode',
-      address: 'Alamcode, Attingal, Kerala 695102',
-      hours: '09:00 AM - 10:30 PM',
-      phone: '+91 98479 60677',
-      code: 'CCW-KL-01'
-    },
-    {
-      name: 'Ambalathinkara',
-      address: 'Ambalathinkara, Kazhakootam, Kerala 695582',
-      hours: '09:00 AM - 11:00 PM',
-      phone: '+91 70252 17777',
-      code: 'CCW-KL-02'
-    },
-    {
-      name: 'Kumarapuram',
-      address: 'Kumarapuram, Medical College PO, Trivandrum 695011',
-      hours: '09:00 AM - 10:30 PM',
-      phone: '+91 90722 22655',
-      code: 'CCW-KL-03'
-    },
-    {
-      name: 'Ulloor',
-      address: 'Ulloor Junction, Medical College, Trivandrum 695011',
-      hours: '09:00 AM - 10:30 PM',
-      phone: '+91 80866 66207',
-      code: 'CCW-KL-04'
-    },
-    {
-      name: 'Vattappara',
-      address: 'Main Road, Vattappara, Trivandrum 695028',
-      hours: '09:00 AM - 10:30 PM',
-      phone: '+91 97458 41777',
-      code: 'CCW-KL-05'
-    },
-    {
-      name: 'Vetturoad',
-      address: 'Vetturoad Junction, Kaniyapuram, Kazhakootam 695301',
-      hours: '09:00 AM - 11:00 PM',
-      phone: '+91 89210 29932',
-      code: 'CCW-KL-06'
-    },
-    {
-      name: 'Attingal',
-      address: 'Near KSRTC Bus Stand, Attingal 695101',
-      hours: '09:00 AM - 10:30 PM',
-      phone: '+91 98479 60677',
-      code: 'CCW-KL-07'
-    },
-    {
-      name: 'Kazhakootam',
-      address: 'Near Technopark, Kazhakootam 695582',
-      hours: '09:00 AM - 11:00 PM',
-      phone: '+91 89210 29932',
-      code: 'CCW-KL-08'
-    }
   ];
 
   const isHomePage = pathname === '/';
@@ -294,111 +179,15 @@ export default function Header() {
                 Home
               </Link>
 
-              {/* Cakes Mega-Dropdown */}
-              <div
-                ref={cakesRef}
-                className="relative"
-                onMouseEnter={() => setCakesDropdownOpen(true)}
-                onMouseLeave={() => setCakesDropdownOpen(false)}
+              {/* Cakes Link */}
+              <Link
+                href="/cakes"
+                className={`px-2.5 py-1 rounded-lg text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
+                  pathname.startsWith('/cakes') && !isEgglessActive
+                )}`}
               >
-                <Link
-                  href="/cakes"
-                  className={`px-2.5 py-1 rounded-lg text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
-                    pathname.startsWith('/cakes')
-                  )}`}
-                >
-                  <span>Cakes</span>
-                  <ChevronDown
-                    className={`w-3 h-3 transition-transform duration-200 ${
-                      cakesDropdownOpen ? 'rotate-180 text-brand-gold' : 'text-brand-cream/60'
-                    }`}
-                  />
-                </Link>
-
-                {/* Cakes Mega Menu Box */}
-                {cakesDropdownOpen && (
-                  <div className="absolute top-full left-0 w-[540px] pt-3 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="bg-white rounded-3xl p-5 border border-brand-chocolate/15 shadow-2xl space-y-4">
-                      <div className="flex items-center justify-between pb-3 border-b border-brand-chocolate/10">
-                        <div className="flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-brand-caramel" />
-                          <span className="font-heading text-base text-brand-chocolate">
-                            Explore Artisan Cakes
-                          </span>
-                        </div>
-                        <Link
-                          href="/cakes"
-                          onClick={() => setCakesDropdownOpen(false)}
-                          className="text-xs font-bold text-brand-caramel hover:underline flex items-center gap-1"
-                        >
-                          <span>Full Cake Menu</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-
-                      {/* 2x2 Grid of Highlights */}
-                      <div className="grid grid-cols-2 gap-3">
-                        {cakeHighlights.map((cake, i) => (
-                          <Link
-                            key={i}
-                            href={cake.href}
-                            onClick={() => setCakesDropdownOpen(false)}
-                            className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-brand-cream/50 transition-colors border border-transparent hover:border-brand-chocolate/10 group"
-                          >
-                            <img
-                              src={cake.image}
-                              alt={cake.title}
-                              className="w-14 h-14 rounded-xl object-cover flex-shrink-0 group-hover:scale-105 transition-transform"
-                            />
-                            <div className="min-w-0">
-                              <h4 className="font-bold text-xs text-brand-chocolate group-hover:text-brand-caramel truncate">
-                                {cake.title}
-                              </h4>
-                              <p className="text-[11px] text-brand-chocolate/60 line-clamp-1 mt-0.5">
-                                {cake.desc}
-                              </p>
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-
-                      {/* Dedicated Pure Eggless Feature Row inside Cakes */}
-                      <Link
-                        href="/cakes?category=eggless-cakes"
-                        onClick={() => setCakesDropdownOpen(false)}
-                        className="flex items-center justify-between p-2.5 rounded-2xl bg-brand-cream/80 hover:bg-brand-peach/50 border border-brand-chocolate/15 transition-all group"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block shadow-xs" />
-                          <div>
-                            <span className="text-xs font-bold text-brand-chocolate block group-hover:text-brand-caramel">
-                              Looking for 100% Pure Eggless Cakes?
-                            </span>
-                            <span className="text-[10px] text-brand-chocolate/70">
-                              Segregated vegetarian ovens across all 8 Kerala hubs
-                            </span>
-                          </div>
-                        </div>
-                        <span className="px-2.5 py-1 rounded-xl bg-brand-chocolate text-brand-gold text-[10px] font-bold group-hover:bg-brand-caramel group-hover:text-white transition-colors">
-                          View Eggless &rarr;
-                        </span>
-                      </Link>
-
-                      <div className="p-3 rounded-2xl bg-brand-peach/40 border border-brand-chocolate/10 flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-xs">
-                          <CheckCircle2 className="w-4 h-4 text-brand-caramel" />
-                          <span className="text-brand-chocolate font-semibold">
-                            Same-Day Delivery &bull; 2-Hour Express
-                          </span>
-                        </div>
-                        <span className="text-xs font-bold text-brand-caramel">
-                          100% Fresh Daily
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+                <span>Cakes</span>
+              </Link>
 
               {/* Pastries Link */}
               <Link
@@ -421,80 +210,15 @@ export default function Header() {
                 <span>Eggless Cakes</span>
               </Link>
 
-              {/* Branches Dropdown */}
-              <div
-                ref={branchesRef}
-                className="relative"
-                onMouseEnter={() => setBranchesDropdownOpen(true)}
-                onMouseLeave={() => setBranchesDropdownOpen(false)}
+              {/* Branches Link */}
+              <Link
+                href="/branches"
+                className={`px-2.5 py-1 rounded-lg text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
+                  pathname === '/branches'
+                )}`}
               >
-                <Link
-                  href="/branches"
-                  className={`px-2.5 py-1 rounded-lg text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
-                    pathname === '/branches'
-                  )}`}
-                >
-                  <span>Branches</span>
-                  <ChevronDown
-                    className={`w-3 h-3 transition-transform duration-200 ${
-                      branchesDropdownOpen ? 'rotate-180 text-brand-caramel' : ''
-                    }`}
-                  />
-                </Link>
-
-                {branchesDropdownOpen && (
-                  <div className="absolute top-full left-0 w-80 pt-3 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="bg-white rounded-3xl p-4 border border-brand-chocolate/15 shadow-2xl space-y-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-brand-chocolate/10">
-                        <span className="font-heading text-sm text-brand-chocolate">
-                          Kerala Branches
-                        </span>
-                        <Link
-                          href="/branches"
-                          onClick={() => setBranchesDropdownOpen(false)}
-                          className="text-[11px] font-bold text-brand-caramel hover:underline"
-                        >
-                          View All
-                        </Link>
-                      </div>
-
-                      <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                        {branchLocations.map((branch, i) => (
-                          <Link
-                            key={i}
-                            href="/branches"
-                            onClick={() => setBranchesDropdownOpen(false)}
-                            className="block p-2.5 rounded-xl hover:bg-brand-cream/50 transition-colors border border-brand-chocolate/5 group"
-                          >
-                            <div className="flex justify-between items-start">
-                              <h5 className="font-bold text-xs text-brand-chocolate group-hover:text-brand-caramel">
-                                {branch.name}
-                              </h5>
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-brand-peach text-brand-chocolate font-bold">
-                                {branch.code}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-brand-chocolate/60 truncate mt-0.5">
-                              {branch.address}
-                            </p>
-                            <p className="text-[10px] text-brand-caramel font-semibold mt-1">
-                              {branch.hours}
-                            </p>
-                          </Link>
-                        ))}
-                      </div>
-
-                      <Link
-                        href="/branches"
-                        onClick={() => setBranchesDropdownOpen(false)}
-                        className="w-full py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold text-center block hover:bg-brand-caramel hover:text-white transition-colors"
-                      >
-                        Check PIN Code Availability
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
+                <span>Branches</span>
+              </Link>
 
               <Link
                 href="/about"
