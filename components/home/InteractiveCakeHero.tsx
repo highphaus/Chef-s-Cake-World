@@ -299,10 +299,10 @@ export default function InteractiveCakeHero() {
           </div>
 
           {/* CENTER COLUMN: Photorealistic Sliceable Real Cake Stage */}
-          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center lg:-mt-12 w-full">
+          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center lg:-mt-4 w-full">
             {/* 1. DESKTOP VIEW (100% Original Slicing & Aiming Experience for Bigger Devices) */}
             <div className="hidden lg:flex flex-col items-center justify-center w-full">
-              <div className="relative w-full max-w-[480px] sm:max-w-[580px] lg:max-w-[620px] aspect-square mx-auto">
+              <div className="relative w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[380px] xl:max-w-[410px] aspect-square mx-auto">
                 {/* Left Arrow Button (Vertically Centered in Middle Portion) */}
                 <button
                   type="button"
@@ -671,30 +671,30 @@ export default function InteractiveCakeHero() {
                 : 'hidden lg:block lg:opacity-0 lg:translate-x-4 lg:pointer-events-none'
             }`}
           >
-            <div className="bg-white border border-brand-gold rounded-3xl p-3.5 sm:p-4 shadow-[0_14px_35px_-10px_rgba(212,180,106,0.3)] ring-1 ring-brand-gold/25">
+            <div className="bg-white border border-brand-chocolate/12 rounded-2xl p-3 sm:p-3.5 shadow-[0_12px_30px_-10px_rgba(48,22,18,0.1)]">
               {/* Status Badge & Flavour Heading */}
-              <div className="flex items-start justify-between gap-2 mb-2.5">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border mb-1 bg-emerald-50 text-emerald-800 border-emerald-200">
-                    <Sparkles className="w-3 h-3" />
-                    <span>Slice Cut &amp; Inspected</span>
+              <div className="flex items-start justify-between gap-1.5 mb-2">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border mb-1 bg-emerald-50 text-emerald-800 border-emerald-200">
+                    <Sparkles className="w-2.5 h-2.5" />
+                    <span>Slice Inspected</span>
                   </span>
-                  <h1 className="font-heading text-base sm:text-lg font-bold text-[#301612] leading-tight">
+                  <h3 className="font-heading text-sm sm:text-base font-bold text-[#301612] leading-tight truncate">
                     {f.name}
-                  </h1>
+                  </h3>
                 </div>
               </div>
 
               {/* Real Inner Slice Photograph (Shown Only When Cake Is Cut) */}
               {cut !== null && (
-                <div className="mb-2.5">
-                  <div className="relative w-full h-32 sm:h-36 rounded-2xl overflow-hidden border border-brand-chocolate/15 shadow-sm bg-brand-cream/30 animate-in fade-in zoom-in-95 duration-300">
+                <div className="mb-2">
+                  <div className="relative w-full h-22 sm:h-24 rounded-xl overflow-hidden border border-brand-chocolate/15 shadow-2xs bg-brand-cream/30 animate-in fade-in zoom-in-95 duration-300">
                     <img
                       src={f.innerImage}
                       alt={`${f.name} inner slice layers`}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs border border-brand-chocolate/10 text-[10px] font-bold text-[#301612] shadow-xs">
+                    <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-white/90 backdrop-blur-xs border border-brand-chocolate/10 text-[9px] font-bold text-[#301612] shadow-2xs">
                       Freshly Sliced &bull; Inside View
                     </div>
                   </div>
@@ -702,11 +702,11 @@ export default function InteractiveCakeHero() {
               )}
 
               {/* Layer Ingredients Legend */}
-              <ul className="space-y-1 mb-3 text-[11px] text-[#301612] font-medium">
+              <ul className="grid grid-cols-2 gap-x-2 gap-y-1 mb-2 text-[10px] text-[#301612] font-medium">
                 {f.layers.map((layer, n) => (
-                  <li key={n} className="flex items-center gap-2">
+                  <li key={n} className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className="w-3 h-3 rounded-sm border border-[#301612]/25 shrink-0"
+                      className="w-2.5 h-2.5 rounded-xs border border-[#301612]/20 shrink-0"
                       style={{ backgroundColor: toColour(layer.fill) }}
                     />
                     <span className="truncate">{layer.name}</span>
@@ -715,14 +715,14 @@ export default function InteractiveCakeHero() {
               </ul>
 
               {/* Weight & Live Pricing Selector */}
-              <div className="mb-3 pt-2.5 border-t border-brand-chocolate/10 space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#5C3D34]">Celebration Size</span>
-                  <span className="font-bold text-base text-[#301612]">
+              <div className="mb-2 pt-2 border-t border-brand-chocolate/10 space-y-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-[#5C3D34]">Size</span>
+                  <span className="font-bold text-sm text-[#301612]">
                     ₹{getPriceForWeight(f.priceNum, selectedWeight).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-3 gap-1">
                   {(['0.5kg', '1kg', '2kg'] as const).map((w) => {
                     const active = selectedWeight === w;
                     return (
@@ -730,9 +730,9 @@ export default function InteractiveCakeHero() {
                         key={w}
                         type="button"
                         onClick={() => setSelectedWeight(w)}
-                        className={`py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                        className={`py-1 rounded-lg text-[10.5px] font-bold border transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#301612] text-white border-[#301612] shadow-xs'
+                            ? 'bg-[#301612] text-white border-[#301612] shadow-2xs'
                             : 'bg-brand-cream/40 text-[#301612] border-brand-chocolate/15 hover:border-brand-chocolate/40'
                         }`}
                       >
@@ -746,13 +746,13 @@ export default function InteractiveCakeHero() {
               {/* Primary CTA Button */}
               <Link
                 href={`/cakes/${f.slug}`}
-                className="w-full py-2.5 px-4 rounded-full bg-[#301612] hover:bg-brand-caramel text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg active:scale-95 group"
+                className="w-full py-2 px-3 rounded-full bg-[#301612] hover:bg-brand-caramel text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm hover:shadow-md active:scale-95 group"
               >
                 <span>Order This Cake</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
-              <p className="text-[10px] text-[#5C3D34]/75 text-center mt-2 font-medium">
+              <p className="text-[9.5px] text-[#5C3D34]/75 text-center mt-1.5 font-medium">
                 Baked Fresh Daily &bull; 2-Hr Kerala Delivery
               </p>
             </div>
