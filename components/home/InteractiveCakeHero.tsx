@@ -203,28 +203,28 @@ export default function InteractiveCakeHero() {
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-start overflow-x-clip bg-white pt-8 sm:pt-10 lg:pt-4 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
+      className="relative w-full flex flex-col justify-center overflow-x-clip bg-white pt-6 sm:pt-8 lg:py-2 xl:py-4 pb-6 sm:pb-8 border-b border-brand-chocolate/10 lg:min-h-[calc(100vh-88px)] xl:min-h-[calc(100vh-96px)]"
     >
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* 3-Column Photorealistic Interactive Cake Stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-4 xl:gap-8 items-center w-full">
           {/* LEFT COLUMN: Choose Flavour Card (DESKTOP ONLY) */}
-          <div className="hidden lg:block lg:col-span-3 lg:order-1 lg:self-start lg:mt-0">
-            <div className="bg-white border border-brand-chocolate/12 rounded-3xl p-4 sm:p-5 shadow-[0_14px_40px_-12px_rgba(48,22,18,0.1)]">
-              <div className="flex items-center justify-between mb-3.5">
+          <div className="hidden lg:block lg:col-span-3 lg:order-1 lg:self-center">
+            <div className="bg-white border border-brand-chocolate/12 rounded-3xl p-3.5 xl:p-4 shadow-[0_14px_40px_-12px_rgba(48,22,18,0.1)]">
+              <div className="flex items-center justify-between mb-3">
                 <div>
                   <span className="text-[10px] uppercase font-bold tracking-widest text-brand-caramel block">
                     Haute Pâtisserie
                   </span>
-                  <h2 className="font-heading text-lg font-bold text-[#301612]">Select Creation</h2>
+                  <h2 className="font-heading text-base xl:text-lg font-bold text-[#301612]">Select Creation</h2>
                 </div>
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-cream text-brand-chocolate border border-brand-chocolate/10">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-cream text-brand-chocolate border border-brand-chocolate/10">
                   {HERO_FLAVOURS.length} Cakes
                 </span>
               </div>
 
               <div
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 max-h-[272px] overflow-y-auto pr-1.5 cake-list-scroll"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 max-h-[240px] xl:max-h-[268px] overflow-y-auto pr-1.5 cake-list-scroll"
                 role="group"
                 aria-label="Choose cake creation"
               >
@@ -248,8 +248,8 @@ export default function InteractiveCakeHero() {
                           : 'bg-white border-brand-chocolate/10 hover:border-brand-chocolate/35 hover:bg-brand-cream/30'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-xl overflow-hidden border border-brand-chocolate/15 shrink-0 bg-brand-cream">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-xl overflow-hidden border border-brand-chocolate/15 shrink-0 bg-brand-cream">
                           <img
                             src={item.image}
                             alt={item.shortName}
@@ -257,10 +257,10 @@ export default function InteractiveCakeHero() {
                           />
                         </div>
                         <div className="min-w-0">
-                          <span className="block text-xs sm:text-[13px] text-[#301612] truncate font-semibold">
+                          <span className="block text-xs xl:text-[13px] text-[#301612] truncate font-semibold">
                             {item.shortName}
                           </span>
-                          <span className="block text-[11px] text-[#5C3D34]/75 truncate">
+                          <span className="block text-[10.5px] text-[#5C3D34]/75 truncate">
                             From {item.price}
                           </span>
                         </div>
@@ -274,12 +274,12 @@ export default function InteractiveCakeHero() {
               </div>
 
               {/* Action Controls under Flavours */}
-              <div className="mt-4 pt-3.5 border-t border-brand-chocolate/10 flex items-center justify-between gap-2">
+              <div className="mt-3 pt-2.5 border-t border-brand-chocolate/10 flex items-center justify-between gap-2">
                 {cut !== null ? (
                   <button
                     type="button"
                     onClick={() => setCut(null)}
-                    className="w-full py-2.5 px-3 rounded-xl bg-brand-cream hover:bg-brand-peach/60 border border-brand-chocolate/20 text-xs font-bold text-[#301612] flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                    className="w-full py-2 px-3 rounded-xl bg-brand-cream hover:bg-brand-peach/60 border border-brand-chocolate/20 text-xs font-bold text-[#301612] flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Whole Cake</span>
@@ -288,7 +288,7 @@ export default function InteractiveCakeHero() {
                   <button
                     type="button"
                     onClick={() => doCut(hoverAngleRef.current)}
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#301612] hover:bg-[#46211A] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md active:scale-95"
+                    className="w-full py-2 px-3 rounded-xl bg-[#301612] hover:bg-[#46211A] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md active:scale-95"
                   >
                     <Scissors className="w-3.5 h-3.5 text-brand-gold" />
                     <span>Cut a Slice</span>
@@ -299,10 +299,10 @@ export default function InteractiveCakeHero() {
           </div>
 
           {/* CENTER COLUMN: Photorealistic Sliceable Real Cake Stage */}
-          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center lg:-mt-4 w-full">
+          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center w-full">
             {/* 1. DESKTOP VIEW (100% Original Slicing & Aiming Experience for Bigger Devices) */}
             <div className="hidden lg:flex flex-col items-center justify-center w-full">
-              <div className="relative w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[380px] xl:max-w-[410px] aspect-square mx-auto">
+              <div className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[460px] xl:max-w-[500px] max-h-[50vh] xl:max-h-[54vh] aspect-square mx-auto">
                 {/* Left Arrow Button (Vertically Centered in Middle Portion) */}
                 <button
                   type="button"
@@ -311,7 +311,7 @@ export default function InteractiveCakeHero() {
                     setCut(null);
                   }}
                   aria-label="Previous cake flavour"
-                  className="absolute -left-4 xl:-left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -left-3 xl:-left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -324,7 +324,7 @@ export default function InteractiveCakeHero() {
                     setCut(null);
                   }}
                   aria-label="Next cake flavour"
-                  className="absolute -right-4 xl:-right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -right-3 xl:-right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -665,21 +665,21 @@ export default function InteractiveCakeHero() {
           <aside
             aria-live="polite"
             aria-hidden={cut === null}
-            className={`lg:col-span-3 order-3 lg:self-start lg:mt-0 transition-all duration-500 ease-out ${
+            className={`lg:col-span-3 order-3 lg:self-center transition-all duration-500 ease-out ${
               cut !== null
                 ? 'block opacity-100 translate-x-0 pointer-events-auto'
                 : 'hidden lg:block lg:opacity-0 lg:translate-x-4 lg:pointer-events-none'
             }`}
           >
-            <div className="bg-white border border-brand-chocolate/12 rounded-2xl p-3 sm:p-3.5 shadow-[0_12px_30px_-10px_rgba(48,22,18,0.1)]">
+            <div className="bg-white border border-brand-chocolate/12 rounded-3xl p-3.5 xl:p-4 shadow-[0_12px_30px_-10px_rgba(48,22,18,0.1)]">
               {/* Status Badge & Flavour Heading */}
               <div className="flex items-start justify-between gap-1.5 mb-2">
                 <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1 text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border mb-1 bg-emerald-50 text-emerald-800 border-emerald-200">
+                  <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border mb-1 bg-emerald-50 text-emerald-800 border-emerald-200">
                     <Sparkles className="w-2.5 h-2.5" />
                     <span>Slice Inspected</span>
                   </span>
-                  <h3 className="font-heading text-sm sm:text-base font-bold text-[#301612] leading-tight truncate">
+                  <h3 className="font-heading text-base xl:text-lg font-bold text-[#301612] leading-tight truncate">
                     {f.name}
                   </h3>
                 </div>
@@ -687,14 +687,14 @@ export default function InteractiveCakeHero() {
 
               {/* Real Inner Slice Photograph (Shown Only When Cake Is Cut) */}
               {cut !== null && (
-                <div className="mb-2">
-                  <div className="relative w-full h-22 sm:h-24 rounded-xl overflow-hidden border border-brand-chocolate/15 shadow-2xs bg-brand-cream/30 animate-in fade-in zoom-in-95 duration-300">
+                <div className="mb-2.5">
+                  <div className="relative w-full h-28 xl:h-32 rounded-xl overflow-hidden border border-brand-chocolate/15 shadow-2xs bg-brand-cream/30 animate-in fade-in zoom-in-95 duration-300">
                     <img
                       src={f.innerImage}
                       alt={`${f.name} inner slice layers`}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-white/90 backdrop-blur-xs border border-brand-chocolate/10 text-[9px] font-bold text-[#301612] shadow-2xs">
+                    <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-xs border border-brand-chocolate/10 text-[9.5px] font-bold text-[#301612] shadow-2xs">
                       Freshly Sliced &bull; Inside View
                     </div>
                   </div>
@@ -702,7 +702,7 @@ export default function InteractiveCakeHero() {
               )}
 
               {/* Layer Ingredients Legend */}
-              <ul className="grid grid-cols-2 gap-x-2 gap-y-1 mb-2 text-[10px] text-[#301612] font-medium">
+              <ul className="grid grid-cols-2 gap-x-2 gap-y-1 mb-2.5 text-[10.5px] xl:text-[11px] text-[#301612] font-medium">
                 {f.layers.map((layer, n) => (
                   <li key={n} className="flex items-center gap-1.5 min-w-0">
                     <span
@@ -715,10 +715,10 @@ export default function InteractiveCakeHero() {
               </ul>
 
               {/* Weight & Live Pricing Selector */}
-              <div className="mb-2 pt-2 border-t border-brand-chocolate/10 space-y-1">
-                <div className="flex items-center justify-between text-[11px]">
+              <div className="mb-2.5 pt-2 border-t border-brand-chocolate/10 space-y-1">
+                <div className="flex items-center justify-between text-[11px] xl:text-xs">
                   <span className="font-semibold text-[#5C3D34]">Size</span>
-                  <span className="font-bold text-sm text-[#301612]">
+                  <span className="font-bold text-base xl:text-lg text-[#301612]">
                     ₹{getPriceForWeight(f.priceNum, selectedWeight).toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -730,7 +730,7 @@ export default function InteractiveCakeHero() {
                         key={w}
                         type="button"
                         onClick={() => setSelectedWeight(w)}
-                        className={`py-1 rounded-lg text-[10.5px] font-bold border transition-all cursor-pointer ${
+                        className={`py-1.5 rounded-lg text-[11px] xl:text-xs font-bold border transition-all cursor-pointer ${
                           active
                             ? 'bg-[#301612] text-white border-[#301612] shadow-2xs'
                             : 'bg-brand-cream/40 text-[#301612] border-brand-chocolate/15 hover:border-brand-chocolate/40'
@@ -746,13 +746,13 @@ export default function InteractiveCakeHero() {
               {/* Primary CTA Button */}
               <Link
                 href={`/cakes/${f.slug}`}
-                className="w-full py-2 px-3 rounded-full bg-[#301612] hover:bg-brand-caramel text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm hover:shadow-md active:scale-95 group"
+                className="w-full py-2.5 px-4 rounded-full bg-[#301612] hover:bg-brand-caramel text-white font-semibold text-xs xl:text-sm flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md active:scale-95 group"
               >
                 <span>Order This Cake</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
-              <p className="text-[9.5px] text-[#5C3D34]/75 text-center mt-1.5 font-medium">
+              <p className="text-[9.5px] xl:text-[10px] text-[#5C3D34]/75 text-center mt-2 font-medium">
                 Baked Fresh Daily &bull; 2-Hr Kerala Delivery
               </p>
             </div>
