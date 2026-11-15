@@ -203,13 +203,13 @@ export default function InteractiveCakeHero() {
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-center overflow-x-clip bg-white pt-6 sm:pt-8 lg:py-2 xl:py-4 pb-6 sm:pb-8 border-b border-brand-chocolate/10 lg:min-h-[calc(100vh-88px)] xl:min-h-[calc(100vh-96px)]"
+      className="relative w-full flex flex-col justify-start overflow-x-clip bg-white pt-2 sm:pt-3 lg:pt-1 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
     >
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* 3-Column Photorealistic Interactive Cake Stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-4 xl:gap-8 items-center w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-4 xl:gap-8 items-start w-full">
           {/* LEFT COLUMN: Choose Flavour Card (DESKTOP ONLY) */}
-          <div className="hidden lg:block lg:col-span-3 lg:order-1 lg:self-center">
+          <div className="hidden lg:block lg:col-span-3 lg:order-1 lg:self-start lg:mt-0">
             <div className="bg-white border border-brand-chocolate/12 rounded-3xl p-3.5 xl:p-4 shadow-[0_14px_40px_-12px_rgba(48,22,18,0.1)]">
               <div className="flex items-center justify-between mb-3">
                 <div>
@@ -299,7 +299,7 @@ export default function InteractiveCakeHero() {
           </div>
 
           {/* CENTER COLUMN: Photorealistic Sliceable Real Cake Stage */}
-          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-center w-full">
+          <div className="lg:col-span-6 order-1 lg:order-2 relative flex flex-col items-center justify-start lg:-mt-5 xl:-mt-7 w-full">
             {/* 1. DESKTOP VIEW (100% Original Slicing & Aiming Experience for Bigger Devices) */}
             <div className="hidden lg:flex flex-col items-center justify-center w-full">
               <div className="relative w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[540px] xl:max-w-[580px] 2xl:max-w-[620px] aspect-square mx-auto">
@@ -442,7 +442,7 @@ export default function InteractiveCakeHero() {
             </div>
 
             {/* 2. MOBILE VIEW (Fluid 3D Gesture Carousel with Left & Right Middle Arrow Buttons) */}
-            <div className="block lg:hidden w-full relative flex flex-col items-center justify-center mb-2">
+            <div className="block lg:hidden w-full relative flex flex-col items-center justify-center -mt-2 mb-2">
               {/* Carousel Stage with Touch Swipe & Middle Edge Arrow Buttons */}
               <div
                 className="relative w-full max-w-[335px] xs:max-w-[375px] sm:max-w-[420px] aspect-square mx-auto overflow-visible select-none"
@@ -665,7 +665,7 @@ export default function InteractiveCakeHero() {
           <aside
             aria-live="polite"
             aria-hidden={cut === null}
-            className={`lg:col-span-3 order-3 lg:self-center transition-all duration-500 ease-out ${
+            className={`lg:col-span-3 order-3 lg:self-start lg:mt-0 transition-all duration-500 ease-out ${
               cut !== null
                 ? 'block opacity-100 translate-x-0 pointer-events-auto'
                 : 'hidden lg:block lg:opacity-0 lg:translate-x-4 lg:pointer-events-none'
