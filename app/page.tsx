@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Sparkles,
@@ -28,10 +28,12 @@ import {
   ShoppingBag,
   Eye,
   BadgePercent,
-  ExternalLink
+  ExternalLink,
+  CakeSlice
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { OFFICIAL_BRANCHES } from '@/lib/branchesData';
+import { MASTER_PRODUCTS } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import InteractiveCakeHero from '@/components/home/InteractiveCakeHero';
@@ -231,6 +233,24 @@ export default function HomePage() {
       behavior: 'smooth',
     });
   };
+
+  // Dedicated Pastries Scroll Track
+  const pastriesScrollRef = useRef<HTMLDivElement>(null);
+  const scrollPastries = (dir: 'left' | 'right') => {
+    if (!pastriesScrollRef.current) return;
+    const clientWidth = pastriesScrollRef.current.clientWidth;
+    const scrollAmount = clientWidth < 640 ? clientWidth * 0.85 : 460;
+    pastriesScrollRef.current.scrollBy({
+      left: dir === 'left' ? -scrollAmount : scrollAmount,
+      behavior: 'smooth',
+    });
+  };
+
+  // Dedicated Pastry Items from Master Products
+  const dedicatedPastries = useMemo(() => {
+    const list = MASTER_PRODUCTS.filter((p) => p.itemType === 'pastry');
+    return list.length > 0 ? list : pastriesAndSweets;
+  }, []);
 
   // Branches Carousel Movement & Navigation
   const branchesScrollRef = useRef<HTMLDivElement>(null);
@@ -923,6 +943,346 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
+          SECTION 5: CLIENT TESTIMONIALS (Google Reviews Integration)
+          Brought immediately after the product cards
+      ────────────────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-6 sm:mb-8 pb-4 border-b border-brand-chocolate/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-brand-chocolate/12 shadow-2xs text-[10.5px] font-bold text-brand-chocolate">
+                <GoogleLogo className="w-3.5 h-3.5" />
+                <span>Verified Google Reviews</span>
+              </span>
+              <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Feed &bull; 4.8 / 5.0
+              </span>
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+              What Kerala Celebrants Say
+            </h2>
+          </div>
+
+          {/* Google Summary Badge */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white border border-brand-chocolate/12 shadow-xs">
+              <GoogleLogo className="w-5 h-5" />
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1">
+                  <span className="font-heading font-extrabold text-sm text-brand-chocolate leading-none">4.8</span>
+                  <div className="flex text-amber-500">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-500" />
+                    ))}
+                  </div>
+                </div>
+                <span className="text-[10.5px] text-brand-chocolate/70 font-semibold font-body">
+                  1,240+ Verified Reviews
+                </span>
+              </div>
+            </div>
+
+            <a
+              href="https://www.google.com/search?q=Chef's+Cake+World+Attingal+reviews"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs"
+            >
+              <span>View on Google</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+
+        {/* Scrolling Review Quotes with Left & Right Centered Buttons */}
+        <div className="relative group/rtrack">
+          {/* Left Arrow Button */}
+          <button
+            type="button"
+            onClick={() => scrollReviews('left')}
+            aria-label="Previous Review"
+            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          {/* Right Arrow Button */}
+          <button
+            type="button"
+            onClick={() => scrollReviews('right')}
+            aria-label="Next Review"
+            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+
+          <div
+            ref={reviewsScrollRef}
+            onMouseEnter={() => setIsReviewsPaused(true)}
+            onMouseLeave={() => setIsReviewsPaused(false)}
+            onTouchStart={() => setIsReviewsPaused(true)}
+            onTouchEnd={() => setIsReviewsPaused(false)}
+            className="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {customerReviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="w-[290px] xs:w-[320px] sm:w-[360px] shrink-0 snap-start p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between hover:border-brand-caramel/40 transition-colors"
+              >
+                <div className="space-y-3">
+                  {/* Google Verified Card Header */}
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-brand-chocolate/8">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm border shadow-2xs shrink-0 ${rev.color}`}
+                      >
+                        {rev.initial}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-bold text-xs sm:text-sm text-brand-chocolate block truncate">
+                          {rev.name}
+                        </span>
+                        <span className="text-[10px] text-brand-chocolate/60 flex items-center gap-1 font-semibold">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 fill-emerald-100 shrink-0" />
+                          <span>{rev.badge}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0 bg-brand-cream/60 px-2 py-1 rounded-lg border border-brand-chocolate/8">
+                      <GoogleLogo className="w-3.5 h-3.5" />
+                      <span className="text-[9.5px] font-bold text-brand-chocolate/70">Google</span>
+                    </div>
+                  </div>
+
+                  {/* Stars + Date + Cake Tag */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex text-amber-500">
+                      {[...Array(rev.rating)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                      ))}
+                    </div>
+                    <span className="text-[10px] font-medium text-brand-chocolate/50 font-body">
+                      {rev.date}
+                    </span>
+                  </div>
+
+                  {/* Cake Flavor Pill */}
+                  <div>
+                    <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-peach/40 text-brand-chocolate border border-brand-chocolate/10 font-body">
+                      {rev.cake}
+                    </span>
+                  </div>
+
+                  {/* Review Text */}
+                  <p className="text-xs sm:text-sm text-brand-chocolate/85 italic leading-relaxed font-body">
+                    &ldquo;{rev.comment}&rdquo;
+                  </p>
+                </div>
+
+                {/* Branch Location Footer */}
+                <div className="pt-3 mt-3 border-t border-brand-chocolate/8 flex items-center justify-between text-xs font-body">
+                  <span className="text-[10.5px] font-semibold text-brand-caramel flex items-center gap-1">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span>{rev.location}</span>
+                  </span>
+                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    Verified 5.0 ★
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          SECTION 6: ARTISAN PASTRIES & GOURMET SLICES
+      ────────────────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
+          <div>
+            <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block mb-1">
+              Single Slices &amp; Celebration Packs
+            </span>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+              Artisan Pastries &amp; Gourmet Slices
+            </h2>
+            <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body">
+              Individual patisserie slices crafted fresh daily from 70% Belgian chocolate, New York cream cheese, and French fruit coulis.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
+            <Link
+              href="/pastries"
+              className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-3.5 py-1.5 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-2xs"
+            >
+              <span>Explore All Pastries</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Pastries Product Track with Centered Navigation Buttons */}
+        <div className="relative group/pstrack">
+          {/* Left Arrow Button */}
+          <button
+            type="button"
+            onClick={() => scrollPastries('left')}
+            aria-label="Previous Pastries"
+            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          {/* Right Arrow Button */}
+          <button
+            type="button"
+            onClick={() => scrollPastries('right')}
+            aria-label="Next Pastries"
+            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+
+          <div
+            ref={pastriesScrollRef}
+            className="flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {dedicatedPastries.map((pastry: any) => (
+              <div
+                key={pastry._id}
+                className="w-[230px] xs:w-[250px] sm:w-[260px] md:w-[220px] lg:w-[240px] shrink-0 snap-start"
+              >
+                <ProductCard product={pastry} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          SECTION 7: BESPOKE CAKE STUDIO & CELEBRATION ATELIER ("Dream It. We Sculpt It.")
+      ────────────────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-gradient-to-br from-[#301612] via-[#240A07] to-[#1A0503] text-brand-cream border border-brand-caramel/25 p-6 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden">
+          {/* Subtle Background Glow Accent */}
+          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-brand-caramel/10 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-brand-gold/10 blur-3xl pointer-events-none" />
+
+          {/* Section Header */}
+          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between pb-6 sm:pb-8 border-b border-brand-caramel/20 gap-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-caramel/20 border border-brand-caramel/30 text-[10px] xs:text-[11px] uppercase font-bold text-brand-gold tracking-widest mb-2">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Bespoke Celebration Atelier</span>
+              </div>
+              <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-white font-extrabold tracking-tight">
+                Dream It. We Sculpt It.
+              </h2>
+              <p className="text-xs sm:text-sm text-brand-cream/80 mt-1.5 max-w-2xl font-body leading-relaxed">
+                Have a unique theme for your wedding, engagement, or child&apos;s milestone birthday? Our master pastry chefs turn Pinterest boards, moodboards, and sketches into edible sculptures.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/custom-cakes"
+                className="px-5 py-2.5 rounded-xl bg-brand-caramel text-white text-xs sm:text-sm font-bold hover:bg-brand-gold hover:text-brand-chocolate transition-all shadow-md flex items-center gap-2 group"
+              >
+                <span>Request Custom Quote</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <a
+                href="https://wa.me/919847960677?text=Hello%20Chef%27s%20Cake%20World%2C%20I%20would%20like%20to%20discuss%20a%20custom%20cake%20design."
+                target="_blank"
+                rel="noreferrer"
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-brand-caramel/30 text-brand-cream text-xs sm:text-sm font-bold transition-all flex items-center gap-2"
+              >
+                <Phone className="w-3.5 h-3.5 text-brand-gold" />
+                <span>WhatsApp Chef</span>
+              </a>
+            </div>
+          </div>
+
+          {/* 3 Step Interactive Workflow Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 mt-8 relative z-10">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white/5 border border-brand-caramel/20 backdrop-blur-xs flex flex-col justify-between space-y-4 hover:border-brand-caramel/40 transition-colors">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-heading font-extrabold text-brand-gold tracking-widest">
+                    STEP 01
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-brand-caramel/20 flex items-center justify-center text-brand-gold">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                </div>
+                <h3 className="font-heading text-lg font-bold text-white">
+                  Share Your Inspiration
+                </h3>
+                <p className="text-xs text-brand-cream/70 font-body leading-relaxed">
+                  Upload photos, color palettes, or theme references through our instant inquiry portal or send them to our WhatsApp concierge.
+                </p>
+              </div>
+              <div className="pt-3 border-t border-white/10 text-[11px] font-semibold text-brand-gold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-brand-caramel" />
+                <span>2D Fondant &amp; 3D Sculptures</span>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 rounded-2xl bg-white/5 border border-brand-caramel/20 backdrop-blur-xs flex flex-col justify-between space-y-4 hover:border-brand-caramel/40 transition-colors">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-heading font-extrabold text-brand-gold tracking-widest">
+                    STEP 02
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-brand-caramel/20 flex items-center justify-center text-brand-gold">
+                    <Cake className="w-4 h-4" />
+                  </div>
+                </div>
+                <h3 className="font-heading text-lg font-bold text-white">
+                  Curate Flavours &amp; Layers
+                </h3>
+                <p className="text-xs text-brand-cream/70 font-body leading-relaxed">
+                  Select multi-tiered flavor combinations like Belgian Truffle paired with Lotus Biscoff, or 100% certified pure eggless recipes.
+                </p>
+              </div>
+              <div className="pt-3 border-t border-white/10 text-[11px] font-semibold text-brand-gold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-brand-caramel" />
+                <span>Segregated Pure Veg Kitchen</span>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 rounded-2xl bg-white/5 border border-brand-caramel/20 backdrop-blur-xs flex flex-col justify-between space-y-4 hover:border-brand-caramel/40 transition-colors">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-heading font-extrabold text-brand-gold tracking-widest">
+                    STEP 03
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-brand-caramel/20 flex items-center justify-center text-brand-gold">
+                    <Truck className="w-4 h-4" />
+                  </div>
+                </div>
+                <h3 className="font-heading text-lg font-bold text-white">
+                  Chilled Venue Delivery
+                </h3>
+                <p className="text-xs text-brand-cream/70 font-body leading-relaxed">
+                  Dispatched in custom refrigerated vehicles with zero-tilt stabilizer boxes and on-site assembly for tiered wedding cakes.
+                </p>
+              </div>
+              <div className="pt-3 border-t border-white/10 text-[11px] font-semibold text-brand-gold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-brand-caramel" />
+                <span>Zero-Tilt Guaranteed Transit</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
           SECTION 8: THE FOUR PILLARS OF DISTINCTION (Culinary Integrity)
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1147,160 +1507,6 @@ export default function HomePage() {
 
           <div className="lg:col-span-6">
             <PincodeCheckerModal />
-          </div>
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          SECTION 8: CLIENT TESTIMONIALS (Google Reviews Integration)
-      ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 sm:mb-8 pb-4 border-b border-brand-chocolate/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-brand-chocolate/12 shadow-2xs text-[10.5px] font-bold text-brand-chocolate">
-                <GoogleLogo className="w-3.5 h-3.5" />
-                <span>Verified Google Reviews</span>
-              </span>
-              <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Feed &bull; 4.8 / 5.0
-              </span>
-            </div>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              What Kerala Celebrants Say
-            </h2>
-          </div>
-
-          {/* Google Summary Badge */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white border border-brand-chocolate/12 shadow-xs">
-              <GoogleLogo className="w-5 h-5" />
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1">
-                  <span className="font-heading font-extrabold text-sm text-brand-chocolate leading-none">4.8</span>
-                  <div className="flex text-amber-500">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-500" />
-                    ))}
-                  </div>
-                </div>
-                <span className="text-[10.5px] text-brand-chocolate/70 font-semibold font-body">
-                  1,240+ Verified Reviews
-                </span>
-              </div>
-            </div>
-
-            <a
-              href="https://www.google.com/search?q=Chef's+Cake+World+Attingal+reviews"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs"
-            >
-              <span>View on Google</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-        </div>
-
-        {/* Scrolling Review Quotes with Left & Right Centered Buttons */}
-        <div className="relative group/rtrack">
-          {/* Left Arrow Button */}
-          <button
-            type="button"
-            onClick={() => scrollReviews('left')}
-            aria-label="Previous Review"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {/* Right Arrow Button */}
-          <button
-            type="button"
-            onClick={() => scrollReviews('right')}
-            aria-label="Next Review"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-          <div
-            ref={reviewsScrollRef}
-            onMouseEnter={() => setIsReviewsPaused(true)}
-            onMouseLeave={() => setIsReviewsPaused(false)}
-            onTouchStart={() => setIsReviewsPaused(true)}
-            onTouchEnd={() => setIsReviewsPaused(false)}
-            className="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {customerReviews.map((rev) => (
-              <div
-                key={rev.id}
-                className="w-[290px] xs:w-[320px] sm:w-[360px] shrink-0 snap-start p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between hover:border-brand-caramel/40 transition-colors"
-              >
-                <div className="space-y-3">
-                  {/* Google Verified Card Header */}
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-brand-chocolate/8">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm border shadow-2xs shrink-0 ${rev.color}`}
-                      >
-                        {rev.initial}
-                      </div>
-                      <div className="min-w-0">
-                        <span className="font-bold text-xs sm:text-sm text-brand-chocolate block truncate">
-                          {rev.name}
-                        </span>
-                        <span className="text-[10px] text-brand-chocolate/60 flex items-center gap-1 font-semibold">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600 fill-emerald-100 shrink-0" />
-                          <span>{rev.badge}</span>
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0 bg-brand-cream/60 px-2 py-1 rounded-lg border border-brand-chocolate/8">
-                      <GoogleLogo className="w-3.5 h-3.5" />
-                      <span className="text-[9.5px] font-bold text-brand-chocolate/70">Google</span>
-                    </div>
-                  </div>
-
-                  {/* Stars + Date + Cake Tag */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex text-amber-500">
-                      {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                      ))}
-                    </div>
-                    <span className="text-[10px] font-medium text-brand-chocolate/50 font-body">
-                      {rev.date}
-                    </span>
-                  </div>
-
-                  {/* Cake Flavor Pill */}
-                  <div>
-                    <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-peach/40 text-brand-chocolate border border-brand-chocolate/10 font-body">
-                      {rev.cake}
-                    </span>
-                  </div>
-
-                  {/* Review Text */}
-                  <p className="text-xs sm:text-sm text-brand-chocolate/85 italic leading-relaxed font-body">
-                    &ldquo;{rev.comment}&rdquo;
-                  </p>
-                </div>
-
-                {/* Branch Location Footer */}
-                <div className="pt-3 mt-3 border-t border-brand-chocolate/8 flex items-center justify-between text-xs font-body">
-                  <span className="text-[10.5px] font-semibold text-brand-caramel flex items-center gap-1">
-                    <MapPin className="w-3 h-3 shrink-0" />
-                    <span>{rev.location}</span>
-                  </span>
-                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    Verified 5.0 ★
-                  </span>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
