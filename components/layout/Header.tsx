@@ -142,7 +142,7 @@ export default function Header() {
       <header
         className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 ${
           isHeaderActive
-            ? 'bg-brand-chocolate text-brand-cream shadow-xl border-b border-brand-caramel/25'
+            ? 'bg-brand-chocolate text-white shadow-xl border-b border-brand-caramel/30'
             : 'bg-transparent text-brand-chocolate border-transparent shadow-none'
         }`}
       >
@@ -161,7 +161,7 @@ export default function Header() {
                   className="hidden sm:flex items-center shrink-0"
                   title="Chef's Cake World"
                 >
-                  <span className="font-heading font-extrabold text-base md:text-xl tracking-tight text-brand-cream hover:text-brand-gold transition-colors">
+                  <span className="font-heading font-extrabold text-base md:text-xl tracking-tight text-white hover:text-amber-300 transition-colors">
                     Chef&apos;s Cake World
                   </span>
                 </Link>
@@ -171,18 +171,18 @@ export default function Header() {
                   onSubmit={handleSearchSubmit}
                   className="flex-1 max-w-2xl relative flex items-center mx-auto"
                 >
-                  <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-brand-cream/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     ref={searchInputRef}
                     type="text"
                     placeholder="Search celebration cakes, pastries, flavors..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 sm:pl-11 pr-20 sm:pr-24 py-2 sm:py-2.5 rounded-full border border-brand-caramel/30 text-xs sm:text-sm font-semibold text-white bg-white/10 placeholder-brand-cream/60 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+                    className="w-full pl-10 sm:pl-11 pr-20 sm:pr-24 py-2 sm:py-2.5 rounded-full border border-white/30 text-xs sm:text-sm font-bold text-white bg-white/20 placeholder-white/80 focus:bg-white/25 focus:outline-none focus:ring-2 focus:ring-amber-300"
                   />
                   <button
                     type="submit"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-brand-caramel text-brand-chocolate text-[11px] sm:text-xs font-bold hover:bg-brand-gold transition-colors cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-amber-300 text-brand-chocolate text-[11px] sm:text-xs font-black hover:bg-amber-200 transition-colors cursor-pointer shadow-xs"
                   >
                     Search
                   </button>
@@ -195,7 +195,7 @@ export default function Header() {
                     setSearchOpen(false);
                     setSearchQuery('');
                   }}
-                  className="p-2 sm:p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-brand-cream hover:text-brand-gold transition-all shrink-0 flex items-center justify-center cursor-pointer border border-brand-caramel/20"
+                  className="p-2 sm:p-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white hover:text-amber-300 transition-all shrink-0 flex items-center justify-center cursor-pointer border border-white/30 shadow-xs"
                   aria-label="Close search"
                   title="Close search"
                 >
@@ -214,9 +214,9 @@ export default function Header() {
                     title="Chef's Cake World"
                   >
                     <span
-                      className={`font-heading font-extrabold text-lg sm:text-xl md:text-2xl tracking-tight transition-colors ${
+                      className={`font-heading font-black text-lg sm:text-xl md:text-2xl tracking-tight transition-colors ${
                         isHeaderActive
-                          ? 'text-brand-cream group-hover:text-brand-gold'
+                          ? 'text-white group-hover:text-amber-300'
                           : 'text-brand-chocolate group-hover:text-brand-caramel'
                       }`}
                     >
@@ -239,13 +239,13 @@ export default function Header() {
                     }}
                     className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                       isHeaderActive
-                        ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
-                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                        ? 'text-white hover:text-amber-300 hover:bg-white/15'
+                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                     }`}
                     title="Search celebratory cakes"
                     aria-label="Search cakes"
                   >
-                    <Search className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+                    <Search className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2]" />
                   </button>
 
                   {/* Bakery Cake Box / Cart Button */}
@@ -257,17 +257,17 @@ export default function Header() {
                     }}
                     className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
                       isHeaderActive
-                        ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
-                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                        ? 'text-white hover:text-amber-300 hover:bg-white/15'
+                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                     }`}
                     aria-label={`Cake box containing ${displayItemCount} items`}
                     title="View your celebration cake box"
                   >
-                    <CakeSlice className="w-5 h-5 sm:w-5.5 sm:h-5.5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
+                    <CakeSlice className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
                     {displayItemCount > 0 && (
                       <span
-                        className={`absolute -top-0.5 -right-0.5 font-extrabold text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
-                          isHeaderActive ? 'bg-brand-gold text-brand-chocolate' : 'bg-brand-chocolate text-brand-gold'
+                        className={`absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
+                          isHeaderActive ? 'bg-amber-300 text-brand-chocolate' : 'bg-brand-chocolate text-amber-300'
                         }`}
                       >
                         {displayItemCount > 99 ? '99+' : displayItemCount}
@@ -282,15 +282,15 @@ export default function Header() {
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                       className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                         isHeaderActive
-                          ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                          ? 'text-white hover:text-amber-300 hover:bg-white/15'
                           : userDropdownOpen
-                          ? 'bg-brand-chocolate text-brand-gold shadow-sm'
-                          : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                          ? 'bg-brand-chocolate text-amber-300 shadow-sm'
+                          : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                       }`}
                       aria-label="User account"
                       title={displayUser ? displayUser.name : 'Sign In / Account'}
                     >
-                      <User className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+                      <User className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2]" />
                     </button>
 
                     {userDropdownOpen && (
@@ -384,18 +384,18 @@ export default function Header() {
                     }}
                     className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                       menuOpen
-                        ? 'bg-brand-gold text-brand-chocolate shadow-sm scale-105'
+                        ? 'bg-amber-300 text-brand-chocolate shadow-md scale-105'
                         : isHeaderActive
-                        ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
-                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                        ? 'text-white hover:text-amber-300 hover:bg-white/15'
+                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                     }`}
                     aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
                     title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
                   >
                     {menuOpen ? (
-                      <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate font-bold" />
+                      <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate stroke-[2.5]" />
                     ) : (
-                      <Menu className={`w-5 h-5 sm:w-5.5 sm:h-5.5 ${isHeaderActive ? 'text-brand-cream' : 'text-brand-chocolate'}`} />
+                      <Menu className={`w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] ${isHeaderActive ? 'text-white' : 'text-brand-chocolate'}`} />
                     )}
                   </button>
                 </div>
@@ -408,7 +408,7 @@ export default function Header() {
         {menuOpen && (
           <nav
             aria-label="Horizontal Navigation Bar"
-            className="w-full border-t border-brand-caramel/25 bg-brand-chocolate/98 text-brand-cream shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
+            className="w-full border-t border-brand-caramel/30 bg-brand-chocolate text-white shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
           >
             <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
               <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
@@ -425,16 +425,16 @@ export default function Header() {
                       key={link.label}
                       href={link.href}
                       onClick={() => setMenuOpen(false)}
-                      className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
+                      className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                         active
-                          ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                          : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
+                          ? 'bg-amber-300 text-brand-chocolate border-amber-300 font-extrabold shadow-sm'
+                          : 'bg-white/15 text-white border-white/20 hover:bg-amber-300 hover:text-brand-chocolate hover:border-amber-300'
                       }`}
                     >
                       {link.isEggless ? (
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shrink-0 ring-1 ring-white/50" />
                       ) : Icon ? (
-                        <Icon className="w-3.5 h-3.5" />
+                        <Icon className="w-3.5 h-3.5 stroke-[2.2]" />
                       ) : null}
                       <span>{link.label}</span>
                     </Link>
@@ -445,11 +445,11 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
-                  className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border border-brand-caramel/40 bg-white/15 hover:bg-brand-caramel hover:text-white text-brand-cream cursor-pointer"
+                  className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-black whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border border-white/30 bg-white/20 hover:bg-amber-300 hover:text-brand-chocolate hover:border-amber-300 text-white cursor-pointer shadow-xs"
                   title="Close Navigation Menu"
                   aria-label="Close Navigation Menu"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 stroke-[2.5]" />
                   <span>Close</span>
                 </button>
               </div>

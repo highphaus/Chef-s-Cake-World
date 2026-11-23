@@ -362,16 +362,16 @@ export default function InteractiveCakeHero() {
               </div>
 
               {/* Clean Guidance Pill Below Platter (Desktop) */}
-              <div className="-mt-4 relative z-20 inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-brand-cream/90 border border-brand-chocolate/12 shadow-xs text-xs font-medium text-[#301612]">
-                <Scissors className="w-3.5 h-3.5 text-brand-caramel shrink-0" />
+              <div className="-mt-4 relative z-20 inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 border border-brand-chocolate/20 shadow-sm text-xs font-semibold text-[#1a0805]">
+                <Scissors className="w-4 h-4 text-brand-chocolate shrink-0" />
                 {cut === null ? (
                   <span>
-                    <strong className="font-bold">Move over the cake</strong> to aim blade &bull;{' '}
-                    <strong className="font-bold">Tap anywhere</strong> to cut a slice
+                    <strong className="font-black text-[#1a0805]">Move over the cake</strong> to aim blade &bull;{' '}
+                    <strong className="font-black text-[#1a0805]">Tap anywhere</strong> to cut a slice
                   </span>
                 ) : (
                   <span>
-                    <strong className="font-bold">Slice cut cleanly!</strong> Explore layers or tap cake to slice elsewhere
+                    <strong className="font-black text-[#1a0805]">Slice cut cleanly!</strong> Explore layers or tap cake to slice elsewhere
                   </span>
                 )}
               </div>
@@ -557,14 +557,14 @@ export default function InteractiveCakeHero() {
                   <button
                     type="button"
                     onClick={() => setCut(null)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-cream hover:bg-brand-peach border border-brand-chocolate/20 text-xs font-bold text-[#301612] transition-all shadow-xs cursor-pointer active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-brand-peach border border-brand-chocolate/25 text-xs font-black text-[#1a0805] transition-all shadow-xs cursor-pointer active:scale-95"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Whole Cake</span>
                   </button>
                 ) : (
-                  <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-brand-cream/90 border border-brand-chocolate/12 shadow-2xs text-[11px] font-semibold text-[#301612]">
-                    <Scissors className="w-3.5 h-3.5 text-brand-caramel" />
+                  <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/95 border border-brand-chocolate/20 shadow-xs text-[11px] font-bold text-[#1a0805]">
+                    <Scissors className="w-3.5 h-3.5 text-brand-chocolate" />
                     <span>Swipe to switch &bull; Tap cake to slice</span>
                   </div>
                 )}
@@ -583,7 +583,7 @@ export default function InteractiveCakeHero() {
                         className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                           isActive
                             ? 'w-6 bg-brand-chocolate shadow-xs'
-                            : 'w-1.5 bg-brand-chocolate/25 hover:bg-brand-chocolate/50'
+                            : 'w-1.5 bg-brand-chocolate/35 hover:bg-brand-chocolate/70'
                         }`}
                       />
                     );
@@ -599,18 +599,18 @@ export default function InteractiveCakeHero() {
               aria-live="polite"
               className="w-full max-w-sm lg:max-w-[340px] xl:max-w-[370px] shrink-0 lg:self-start animate-in fade-in slide-in-from-right-4 duration-300"
             >
-              <div className="bg-white border border-brand-chocolate/12 rounded-3xl p-3.5 xl:p-4 shadow-[0_12px_30px_-10px_rgba(48,22,18,0.1)]">
+              <div className="bg-white border border-brand-chocolate/20 rounded-3xl p-3.5 xl:p-4 shadow-xl">
                 {/* Flavour Heading & Reset Button */}
                 <div className="flex items-center justify-between gap-1.5 mb-2">
                   <div className="min-w-0">
-                    <h3 className="font-heading text-base xl:text-lg font-bold text-[#301612] leading-tight truncate">
+                    <h3 className="font-heading text-lg xl:text-xl font-black text-[#1a0805] leading-tight truncate">
                       {f.name}
                     </h3>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCut(null)}
-                    className="p-1.5 rounded-xl hover:bg-brand-cream text-brand-chocolate/60 hover:text-brand-chocolate border border-brand-chocolate/10 transition-colors shrink-0 cursor-pointer"
+                    className="p-1.5 rounded-xl hover:bg-brand-cream text-[#1a0805] border border-brand-chocolate/15 transition-colors shrink-0 cursor-pointer"
                     title="Reset Whole Cake"
                     aria-label="Reset whole cake"
                   >
@@ -621,13 +621,13 @@ export default function InteractiveCakeHero() {
               {/* Real Inner Slice Photograph (Shown Only When Cake Is Cut) */}
               {cut !== null && (
                 <div className="mb-2.5">
-                  <div className="relative w-full h-28 xl:h-32 rounded-xl overflow-hidden border border-brand-chocolate/15 shadow-2xs bg-brand-cream/30 animate-in fade-in zoom-in-95 duration-300">
+                  <div className="relative w-full h-28 xl:h-32 rounded-xl overflow-hidden border border-brand-chocolate/20 shadow-xs bg-brand-cream/30 animate-in fade-in zoom-in-95 duration-300">
                     <img
                       src={f.innerImage}
                       alt={`${f.name} inner slice layers`}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-xs border border-brand-chocolate/10 text-[9.5px] font-bold text-[#301612] shadow-2xs">
+                    <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-xs border border-brand-chocolate/20 text-[10px] font-black text-[#1a0805] shadow-xs">
                       Freshly Sliced &bull; Inside View
                     </div>
                   </div>
@@ -635,28 +635,28 @@ export default function InteractiveCakeHero() {
               )}
 
               {/* Layer Ingredients Legend - Stacked Vertically ("down by down") */}
-              <div className="mb-2.5 bg-brand-cream/40 rounded-xl p-2.5 border border-brand-chocolate/10">
-                <span className="text-[9.5px] uppercase font-bold text-[#5C3D34] tracking-wider block mb-1.5">
+              <div className="mb-2.5 bg-brand-cream/60 rounded-xl p-2.5 border border-brand-chocolate/15">
+                <span className="text-[10px] uppercase font-black text-[#1a0805] tracking-wider block mb-1.5">
                   Artisan Layer Architecture
                 </span>
-                <ul className="flex flex-col gap-1.5 text-[11px] xl:text-[11.5px] text-[#301612] font-medium">
+                <ul className="flex flex-col gap-1.5 text-[11px] xl:text-[12px] text-[#1a0805] font-bold">
                   {f.layers.map((layer, n) => (
                     <li key={n} className="flex items-center gap-2 min-w-0">
                       <span
-                        className="w-2.5 h-2.5 rounded-xs border border-[#301612]/25 shrink-0 shadow-2xs"
+                        className="w-2.5 h-2.5 rounded-xs border border-[#1a0805]/40 shrink-0 shadow-2xs"
                         style={{ backgroundColor: toColour(layer.fill) }}
                       />
-                      <span className="font-semibold text-[#301612]">{layer.name}</span>
+                      <span className="font-bold text-[#1a0805]">{layer.name}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
               {/* Weight & Live Pricing Selector */}
-              <div className="mb-2.5 pt-2 border-t border-brand-chocolate/10 space-y-1">
-                <div className="flex items-center justify-between text-[11px] xl:text-xs">
-                  <span className="font-semibold text-[#5C3D34]">Size</span>
-                  <span className="font-bold text-base xl:text-lg text-[#301612]">
+              <div className="mb-2.5 pt-2 border-t border-brand-chocolate/15 space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-extrabold text-[#1a0805]">Portion Size</span>
+                  <span className="font-black text-lg xl:text-xl text-[#1a0805]">
                     ₹{getPriceForWeight(f.priceNum, selectedWeight).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                   </span>
                 </div>
@@ -668,10 +668,10 @@ export default function InteractiveCakeHero() {
                         key={w}
                         type="button"
                         onClick={() => setSelectedWeight(w)}
-                        className={`py-1.5 rounded-lg text-[11px] xl:text-xs font-bold border transition-all cursor-pointer ${
+                        className={`py-1.5 rounded-lg text-xs font-black border transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#301612] text-white border-[#301612] shadow-2xs'
-                            : 'bg-brand-cream/40 text-[#301612] border-brand-chocolate/15 hover:border-brand-chocolate/40'
+                            ? 'bg-[#1a0805] text-white border-[#1a0805] shadow-xs'
+                            : 'bg-white text-[#1a0805] border-brand-chocolate/20 hover:border-brand-chocolate/50'
                         }`}
                       >
                         {w.replace('kg', ' kg')}
@@ -684,13 +684,13 @@ export default function InteractiveCakeHero() {
               {/* Primary CTA Button */}
               <Link
                 href={`/cakes/${f.slug}`}
-                className="w-full py-2.5 px-4 rounded-full bg-[#301612] hover:bg-brand-caramel text-white font-semibold text-xs xl:text-sm flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md active:scale-95 group"
+                className="w-full py-2.5 px-4 rounded-full bg-[#1a0805] hover:bg-brand-caramel text-white font-bold text-xs xl:text-sm flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg active:scale-95 group"
               >
                 <span>Order This Cake</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
-              <p className="text-[9.5px] xl:text-[10px] text-[#5C3D34]/75 text-center mt-2 font-medium">
+              <p className="text-[10px] xl:text-[10.5px] text-[#1a0805] text-center mt-2 font-bold">
                 Baked Fresh Daily &bull; 2-Hr Kerala Delivery
               </p>
             </div>

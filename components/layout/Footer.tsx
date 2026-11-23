@@ -15,11 +15,11 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-brand-chocolate text-brand-cream/90 pt-10 sm:pt-14 lg:pt-16 pb-8 sm:pb-10 border-t-4 border-brand-caramel">
+    <footer className="bg-brand-chocolate text-white pt-10 sm:pt-14 lg:pt-16 pb-8 sm:pb-10 border-t-4 border-amber-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Grid: Responsive horizontal 2-column layout on mobile, 4-column on desktop */}
-        <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-5 sm:gap-x-6 gap-y-7 sm:gap-y-8 lg:gap-8 pb-8 sm:pb-12 border-b border-brand-cream/10">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-5 sm:gap-x-6 gap-y-7 sm:gap-y-8 lg:gap-8 pb-8 sm:pb-12 border-b border-white/15">
           
           {/* Col 1: Brand Info (Full width on mobile, 4 columns on desktop) */}
           <div className="col-span-2 lg:col-span-4 space-y-3 sm:space-y-4">
@@ -31,11 +31,11 @@ export default function Footer() {
                   className="w-full h-full object-contain drop-shadow-md"
                 />
               </div>
-              <span className="font-heading text-lg sm:text-2xl text-brand-cream tracking-tight whitespace-nowrap">
+              <span className="font-heading font-black text-lg sm:text-2xl text-white tracking-tight whitespace-nowrap">
                 Chef&apos;s Cake World
               </span>
             </Link>
-            <p className="text-xs sm:text-sm text-brand-cream/70 max-w-sm sm:max-w-md leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/95 max-w-sm sm:max-w-md leading-relaxed font-medium">
               Kerala&apos;s celebrated artisan patisserie and cake boutique. Handcrafted custom designer cakes,
               tiered wedding centerpieces, and 100% pure eggless confections.
             </p>
@@ -45,7 +45,7 @@ export default function Footer() {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-full bg-brand-cream/10 flex items-center justify-center text-brand-gold hover:bg-brand-caramel hover:text-white transition-colors"
+                className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-full bg-white/15 flex items-center justify-center text-amber-300 hover:bg-amber-300 hover:text-brand-chocolate transition-colors shadow-xs"
                 aria-label="Instagram"
               >
                 <Instagram className="w-4 h-4" />
@@ -54,7 +54,7 @@ export default function Footer() {
                 href="https://facebook.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-full bg-brand-cream/10 flex items-center justify-center text-brand-gold hover:bg-brand-caramel hover:text-white transition-colors"
+                className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-full bg-white/15 flex items-center justify-center text-amber-300 hover:bg-amber-300 hover:text-brand-chocolate transition-colors shadow-xs"
                 aria-label="Facebook"
               >
                 <Facebook className="w-4 h-4" />
@@ -63,7 +63,7 @@ export default function Footer() {
                 href="https://youtube.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-full bg-brand-cream/10 flex items-center justify-center text-brand-gold hover:bg-brand-caramel hover:text-white transition-colors"
+                className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-full bg-white/15 flex items-center justify-center text-amber-300 hover:bg-amber-300 hover:text-brand-chocolate transition-colors shadow-xs"
                 aria-label="YouTube"
               >
                 <Youtube className="w-4 h-4" />
@@ -73,35 +73,35 @@ export default function Footer() {
 
           {/* Col 2: Quick Links (Side-by-side with Cake Menu horizontally on mobile) */}
           <div className="col-span-1 lg:col-span-2 space-y-2 sm:space-y-3">
-            <h3 className="font-heading text-sm sm:text-base lg:text-lg text-brand-gold">Quick Links</h3>
-            <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-brand-cream/80">
+            <h3 className="font-heading font-black text-sm sm:text-base lg:text-lg text-amber-300">Quick Links</h3>
+            <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-white font-semibold">
               <li>
-                <Link href="/cakes" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/cakes" className="hover:text-amber-300 transition-colors block py-0.5">
                   Our Cake Menu
                 </Link>
               </li>
               <li>
-                <Link href="/pastries" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/pastries" className="hover:text-amber-300 transition-colors block py-0.5">
                   Artisan Pastries
                 </Link>
               </li>
               <li>
-                <Link href="/custom-cakes" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/custom-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
                   Custom Cakes
                 </Link>
               </li>
               <li>
-                <Link href="/branches" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/branches" className="hover:text-amber-300 transition-colors block py-0.5">
                   Nearest Branch
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/about" className="hover:text-amber-300 transition-colors block py-0.5">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/contact" className="hover:text-amber-300 transition-colors block py-0.5">
                   Contact Support
                 </Link>
               </li>
@@ -110,30 +110,30 @@ export default function Footer() {
 
           {/* Col 3: Popular Categories (Side-by-side with Quick Links horizontally on mobile) */}
           <div className="col-span-1 lg:col-span-2 space-y-2 sm:space-y-3">
-            <h3 className="font-heading text-sm sm:text-base lg:text-lg text-brand-gold">Cake Menu</h3>
-            <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-brand-cream/80">
+            <h3 className="font-heading font-black text-sm sm:text-base lg:text-lg text-amber-300">Cake Menu</h3>
+            <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-white font-semibold">
               <li>
-                <Link href="/cakes?category=birthday-cakes" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/cakes?category=birthday-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
                   Birthday Cakes
                 </Link>
               </li>
               <li>
-                <Link href="/cakes?category=wedding-cakes" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/cakes?category=wedding-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
                   Wedding Tiers
                 </Link>
               </li>
               <li>
-                <Link href="/cakes?category=chocolate-cakes" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/cakes?category=chocolate-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
                   Belgian Truffle
                 </Link>
               </li>
               <li>
-                <Link href="/cakes?category=photo-cakes" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/cakes?category=photo-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
                   Photo Cakes
                 </Link>
               </li>
               <li>
-                <Link href="/cakes?category=eggless-cakes" className="hover:text-brand-caramel transition-colors block py-0.5">
+                <Link href="/cakes?category=eggless-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
                   100% Eggless
                 </Link>
               </li>
@@ -143,35 +143,35 @@ export default function Footer() {
           {/* Col 4: Kerala Branches (Horizontal 2-column layout on mobile, 4-col span on desktop) */}
           <div className="col-span-2 lg:col-span-4 space-y-2.5 sm:space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading text-sm sm:text-base lg:text-lg text-brand-gold">Kerala Hubs</h3>
+              <h3 className="font-heading font-black text-sm sm:text-base lg:text-lg text-amber-300">Kerala Hubs</h3>
               <Link
                 href="/branches"
-                className="text-[11px] sm:text-xs text-brand-gold hover:text-brand-peach font-bold inline-flex items-center gap-1"
+                className="text-[11px] sm:text-xs text-amber-300 hover:text-white font-extrabold inline-flex items-center gap-1"
               >
                 <span>All Locations</span> &rarr;
               </Link>
             </div>
             
             {/* Horizontal 2-column grid for branches on mobile devices */}
-            <div className="grid grid-cols-2 gap-x-2.5 sm:gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-brand-cream/80">
+            <div className="grid grid-cols-2 gap-x-2.5 sm:gap-x-3 gap-y-1.5 text-[11px] sm:text-xs">
               {branches.map((b, idx) => (
                 <div key={idx} className="truncate">
-                  <span className="text-brand-cream font-medium">{b.name}: </span>
-                  <a href={`tel:${b.phone.replace(/\s+/g, '')}`} className="hover:text-brand-gold transition-colors">
+                  <span className="text-white font-bold">{b.name}: </span>
+                  <a href={`tel:${b.phone.replace(/\s+/g, '')}`} className="text-amber-300 font-bold hover:text-white transition-colors">
                     {b.phone}
                   </a>
                 </div>
               ))}
             </div>
 
-            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs border-t border-brand-cream/10">
+            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs border-t border-white/15 text-white font-semibold">
               <div className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span>orders@chefscakeworld.com</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-brand-gold shrink-0" />
-                <span>+91 98479 60677</span>
+                <Phone className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span className="text-amber-300 font-bold">+91 98479 60677</span>
               </div>
             </div>
           </div>
@@ -179,26 +179,26 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar: Horizontal layout across all devices */}
-        <div className="pt-5 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-[11px] sm:text-xs text-brand-cream/60 text-center sm:text-left">
+        <div className="pt-5 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-[11px] sm:text-xs text-white/90 text-center sm:text-left font-medium">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
             <span>&copy; {new Date().getFullYear()} Chef&apos;s Cake World.</span>
             <span className="hidden xs:inline">&bull;</span>
-            <span className="flex items-center gap-1 text-brand-gold font-medium">
+            <span className="flex items-center gap-1 text-amber-300 font-bold">
               <ShieldCheck className="w-3.5 h-3.5" /> FSSAI Lic. No: 11521000000123
             </span>
           </div>
 
           {/* Horizontal policies list */}
           <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1">
-            <Link href="/about" className="hover:text-brand-cream transition-colors">
+            <Link href="/about" className="hover:text-amber-300 transition-colors">
               Terms
             </Link>
-            <span className="text-brand-cream/30">&bull;</span>
-            <Link href="/about" className="hover:text-brand-cream transition-colors">
+            <span className="text-white/40">&bull;</span>
+            <Link href="/about" className="hover:text-amber-300 transition-colors">
               Privacy
             </Link>
-            <span className="text-brand-cream/30">&bull;</span>
-            <Link href="/about" className="hover:text-brand-cream transition-colors">
+            <span className="text-white/40">&bull;</span>
+            <Link href="/about" className="hover:text-amber-300 transition-colors">
               Refunds
             </Link>
           </div>
