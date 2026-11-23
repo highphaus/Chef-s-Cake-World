@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { api } from '@/lib/api';
 import { MASTER_CATEGORIES } from '@/lib/productsData';
+import FourPillars from '@/components/common/FourPillars';
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -69,6 +70,11 @@ export default function CategoriesPage() {
             </span>
           </Link>
         ))}
+      </div>
+
+      {/* The Four Pillars of Distinction */}
+      <div className="pt-8 border-t border-brand-chocolate/10">
+        <FourPillars />
       </div>
     </div>
   );
