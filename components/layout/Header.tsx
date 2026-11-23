@@ -38,7 +38,7 @@ export default function Header() {
   const displayIsAdmin = isMounted ? isAdmin : false;
   const displayItemCount = isMounted ? itemCount : 0;
 
-  const [horizontalMenuOpen, setHorizontalMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -85,7 +85,7 @@ export default function Header() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setHorizontalMenuOpen(false);
+        setMenuOpen(false);
         setSearchOpen(false);
         setUserDropdownOpen(false);
       }
@@ -96,9 +96,9 @@ export default function Header() {
     };
   }, []);
 
-  // Automatically close horizontal menu and dropdowns when route changes
+  // Automatically close menu and dropdowns when route changes
   useEffect(() => {
-    setHorizontalMenuOpen(false);
+    setMenuOpen(false);
     setSearchOpen(false);
     setUserDropdownOpen(false);
   }, [pathname]);
@@ -146,21 +146,21 @@ export default function Header() {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  setHorizontalMenuOpen((prev) => !prev);
+                  setMenuOpen((prev) => !prev);
                   setSearchOpen(false);
                 }}
                 className={`relative z-50 min-w-[42px] min-h-[42px] sm:min-w-[44px] sm:min-h-[44px] p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center touch-manipulation cursor-pointer ${
-                  horizontalMenuOpen
+                  menuOpen
                     ? 'bg-brand-gold text-brand-chocolate shadow-xs'
                     : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
                 }`}
-                aria-label={horizontalMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-                title={horizontalMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+                aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+                title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
               >
-                {horizontalMenuOpen ? (
-                  <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                {menuOpen ? (
+                  <X className="w-5 h-5 sm:w-6 sm:h-6 text-brand-chocolate" />
                 ) : (
-                  <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-brand-gold" />
                 )}
               </button>
 
@@ -175,78 +175,7 @@ export default function Header() {
               </Link>
             </div>
 
-            {/* 2. Primary Navigation Buttons directly in the Navbar (Desktop & Tablet) */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 shrink min-w-0">
-              <Link
-                href="/"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all ${getNavLinkClass(
-                  pathname === '/'
-                )}`}
-              >
-                Home
-              </Link>
-
-              {/* Cakes Link */}
-              <Link
-                href="/cakes"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
-                  pathname.startsWith('/cakes') && !isEgglessActive
-                )}`}
-              >
-                <span>Cakes</span>
-              </Link>
-
-              {/* Pastries Link */}
-              <Link
-                href="/pastries"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${getNavLinkClass(
-                  pathname === '/pastries' || pathname.startsWith('/pastries/')
-                )}`}
-              >
-                <span>Pastries</span>
-              </Link>
-
-              {/* Eggless Cakes Link */}
-              <Link
-                href="/cakes?category=eggless-cakes"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${getNavLinkClass(
-                  isEgglessActive
-                )}`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0" />
-                <span>Eggless Cakes</span>
-              </Link>
-
-              {/* Branches Link */}
-              <Link
-                href="/branches"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
-                  pathname === '/branches'
-                )}`}
-              >
-                <span>Branches</span>
-              </Link>
-
-              <Link
-                href="/about"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all ${getNavLinkClass(
-                  pathname === '/about'
-                )}`}
-              >
-                About
-              </Link>
-
-              <Link
-                href="/contact"
-                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all ${getNavLinkClass(
-                  pathname === '/contact'
-                )}`}
-              >
-                Contact
-              </Link>
-            </nav>
-
-            {/* 3. Action Controls: Search, Account, Admin, Cart */}
+            {/* 2. Action Controls: Search, Account, Admin, Cart */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Search Trigger */}
               <button
@@ -255,13 +184,13 @@ export default function Header() {
                   const willOpen = !searchOpen;
                   setSearchOpen(willOpen);
                   if (willOpen) {
-                    setHorizontalMenuOpen(false);
+                    setMenuOpen(false);
                     setTimeout(() => {
                       searchInputRef.current?.focus();
                     }, 100);
                   }
                 }}
-                className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 rounded-xl transition-all flex items-center justify-center ${
+                className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                   searchOpen ? 'bg-white/15 text-brand-gold' : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
                 }`}
                 title="Search celebratory cakes"
@@ -270,7 +199,7 @@ export default function Header() {
                 <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </button>
 
-              {/* User Account / Dropdown */}
+              {/* User / Profile Dropdown */}
               <div ref={userRef} className="relative">
                 <button
                   type="button"
@@ -396,16 +325,16 @@ export default function Header() {
         </div>
 
         {/* 3. Horizontal Navigation Buttons Bar (Opens & Closes on Menu Button Click) */}
-        {horizontalMenuOpen && (
+        {menuOpen && (
           <nav
-            aria-label="Horizontal Navigation"
-            className="w-full border-t border-brand-caramel/25 bg-brand-chocolate/98 text-brand-cream shadow-xl animate-in fade-in slide-in-from-top-2 duration-200"
+            aria-label="Horizontal Navigation Bar"
+            className="w-full border-t border-brand-caramel/25 bg-brand-chocolate/98 text-brand-cream shadow-2xl transition-all duration-300"
           >
             <div className="w-full px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
               <div className="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
                 <Link
                   href="/"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     pathname === '/'
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
@@ -418,7 +347,7 @@ export default function Header() {
 
                 <Link
                   href="/cakes"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     pathname.startsWith('/cakes') && !isEgglessActive
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
@@ -431,7 +360,7 @@ export default function Header() {
 
                 <Link
                   href="/pastries"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     pathname === '/pastries' || pathname.startsWith('/pastries/')
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
@@ -444,7 +373,7 @@ export default function Header() {
 
                 <Link
                   href="/cakes?category=eggless-cakes"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     isEgglessActive
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
@@ -457,7 +386,7 @@ export default function Header() {
 
                 <Link
                   href="/custom-cakes"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     pathname === '/custom-cakes'
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
@@ -470,7 +399,7 @@ export default function Header() {
 
                 <Link
                   href="/branches"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     pathname === '/branches'
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
@@ -483,7 +412,7 @@ export default function Header() {
 
                 <Link
                   href="/about"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     pathname === '/about'
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
@@ -495,7 +424,7 @@ export default function Header() {
 
                 <Link
                   href="/contact"
-                  onClick={() => setHorizontalMenuOpen(false)}
+                  onClick={() => setMenuOpen(false)}
                   className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                     pathname === '/contact'
                       ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
