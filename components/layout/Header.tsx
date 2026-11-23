@@ -138,18 +138,18 @@ export default function Header() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 w-full max-w-full transition-colors duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full transition-colors duration-300 ${
           menuOpen
             ? 'bg-brand-chocolate text-brand-cream shadow-xl border-b border-brand-caramel/25'
             : 'bg-transparent text-brand-chocolate border-transparent shadow-none'
         }`}
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
-          <div className="flex items-center justify-between h-16 sm:h-18 lg:h-22 xl:h-24 gap-2 sm:gap-6">
-            {/* 1. Left Section: Significantly Enlarged Brand Identity Logo */}
+          <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20 gap-2 sm:gap-6">
+            {/* 1. Left Section: Refined & Balanced Brand Identity Logo */}
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center group shrink-0" title="Chef's Cake World">
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 xl:w-36 xl:h-36 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform py-1">
+                <div className="relative w-13 h-13 sm:w-16 sm:h-16 md:w-18 md:h-18 lg:w-20 lg:h-20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform py-1">
                   <img
                     src="/logo/chefcake.png"
                     alt="Chef's Cake World Logo"
@@ -159,45 +159,8 @@ export default function Header() {
               </Link>
             </div>
 
-            {/* 2. Center Section: Navigation Buttons (Shown only when navbar is open on desktop) */}
-            {menuOpen && (
-              <nav
-                aria-label="Primary Navigation"
-                className="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink min-w-0 animate-in fade-in duration-200"
-              >
-                {navLinks.map((link) => {
-                  const active =
-                    link.href === '/'
-                      ? pathname === '/'
-                      : link.isEggless
-                      ? isEgglessActive
-                      : pathname.startsWith(link.href) && (!link.href.includes('cakes') || !isEgglessActive);
-                  const Icon = link.icon;
-                  return (
-                    <Link
-                      key={link.label}
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={`px-3 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                        active
-                          ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                          : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                      }`}
-                    >
-                      {link.isEggless ? (
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
-                      ) : Icon ? (
-                        <Icon className="w-3.5 h-3.5" />
-                      ) : null}
-                      <span>{link.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
-            )}
-
-            {/* 3. Right Section: Search, Cake/Cart, Profile/User, and Menu Toggle */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* 2. Right Section: Search, Cake/Cart, Profile/User, and Menu Toggle */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {/* Search Trigger */}
               <button
                 type="button"
@@ -210,7 +173,7 @@ export default function Header() {
                     }, 100);
                   }
                 }}
-                className={`p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
+                className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                   menuOpen
                     ? searchOpen
                       ? 'bg-white/20 text-brand-gold'
@@ -220,14 +183,14 @@ export default function Header() {
                 title="Search celebratory cakes"
                 aria-label="Search cakes"
               >
-                <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+                <Search className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
               </button>
 
               {/* Bakery Cake Box / Cart Button */}
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className={`relative p-2 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
+                className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
                   menuOpen
                     ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
                     : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
@@ -235,10 +198,10 @@ export default function Header() {
                 aria-label={`Cake box containing ${displayItemCount} items`}
                 title="View your celebration cake box"
               >
-                <CakeSlice className="w-4 h-4 sm:w-4.5 sm:h-4.5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
+                <CakeSlice className="w-5 h-5 sm:w-5.5 sm:h-5.5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
                 {displayItemCount > 0 && (
                   <span
-                    className={`absolute -top-0.5 -right-0.5 font-extrabold text-[8.5px] min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
+                    className={`absolute -top-0.5 -right-0.5 font-extrabold text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
                       menuOpen ? 'bg-brand-gold text-brand-chocolate' : 'bg-brand-chocolate text-brand-gold'
                     }`}
                   >
@@ -252,7 +215,7 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className={`p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
+                  className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                     menuOpen
                       ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
                       : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
@@ -260,7 +223,7 @@ export default function Header() {
                   aria-label="User account"
                   title={displayUser ? displayUser.name : 'Sign In / Account'}
                 >
-                  <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+                  <User className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
                 </button>
 
                 {userDropdownOpen && (
@@ -348,13 +311,11 @@ export default function Header() {
               {/* Menu / Close Toggle Button */}
               <button
                 type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
+                onClick={() => {
                   setMenuOpen((prev) => !prev);
                   if (!menuOpen) setSearchOpen(false);
                 }}
-                className={`p-2 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
+                className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                   menuOpen
                     ? 'bg-brand-gold text-brand-chocolate shadow-sm scale-105'
                     : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
@@ -363,23 +324,23 @@ export default function Header() {
                 title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
               >
                 {menuOpen ? (
-                  <X className="w-4.5 h-4.5 text-brand-chocolate font-bold" />
+                  <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate font-bold" />
                 ) : (
-                  <Menu className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-brand-chocolate" />
+                  <Menu className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate" />
                 )}
               </button>
             </div>
           </div>
         </div>
 
-        {/* 4. Mobile / Tablet Navigation Buttons Bar (Shown only when navbar is open on smaller devices) */}
+        {/* 3. Horizontal Navigation Buttons Bar (Toggled smoothly by the Menu Button for all screen sizes) */}
         {menuOpen && (
           <nav
-            aria-label="Mobile Navigation Bar"
-            className="lg:hidden w-full border-t border-brand-caramel/25 bg-brand-chocolate/98 text-brand-cream shadow-2xl transition-all duration-300"
+            aria-label="Horizontal Navigation Bar"
+            className="w-full border-t border-brand-caramel/25 bg-brand-chocolate/98 text-brand-cream shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
           >
-            <div className="w-full px-3 sm:px-6 py-2.5 sm:py-3">
-              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
+            <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+              <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
                 {navLinks.map((link) => {
                   const active =
                     link.href === '/'
@@ -393,7 +354,7 @@ export default function Header() {
                       key={link.label}
                       href={link.href}
                       onClick={() => setMenuOpen(false)}
-                      className={`px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
+                      className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                         active
                           ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
                           : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
