@@ -498,13 +498,9 @@ export default function InteractiveCakeHero() {
               className="w-full max-w-sm lg:max-w-[340px] xl:max-w-[370px] shrink-0 lg:self-start animate-in fade-in slide-in-from-right-4 duration-300"
             >
               <div className="bg-white border border-brand-chocolate/12 rounded-3xl p-3.5 xl:p-4 shadow-[0_12px_30px_-10px_rgba(48,22,18,0.1)]">
-                {/* Status Badge, Flavour Heading & Reset Button */}
-                <div className="flex items-start justify-between gap-1.5 mb-2">
+                {/* Flavour Heading & Reset Button */}
+                <div className="flex items-center justify-between gap-1.5 mb-2">
                   <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border mb-1 bg-emerald-50 text-emerald-800 border-emerald-200">
-                      <Sparkles className="w-2.5 h-2.5" />
-                      <span>Slice Inspected</span>
-                    </span>
                     <h3 className="font-heading text-base xl:text-lg font-bold text-[#301612] leading-tight truncate">
                       {f.name}
                     </h3>
