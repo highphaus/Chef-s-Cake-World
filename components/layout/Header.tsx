@@ -456,8 +456,10 @@ export default function Header() {
         )}
       </header>
 
-      {/* Spacer so content is not obscured by the fixed header */}
-      <div className="h-16 sm:h-18 lg:h-20 xl:h-[82px] w-full" aria-hidden="true" />
+      {/* Spacer so content is not obscured on inner pages */}
+      {!isHomePage && (
+        <div className="h-16 sm:h-18 lg:h-20 w-full" aria-hidden="true" />
+      )}
 
       {/* Cart Drawer */}
       <CartDrawer />

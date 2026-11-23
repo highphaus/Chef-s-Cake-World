@@ -185,7 +185,7 @@ export default function InteractiveCakeHero() {
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white pt-2 sm:pt-3 lg:pt-1 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
+      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white pt-16 sm:pt-18 lg:pt-20 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
     >
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 xl:gap-14 w-full">
