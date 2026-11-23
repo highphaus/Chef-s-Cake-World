@@ -28,16 +28,16 @@ export default function ProductCard({ product }: ProductCardProps) {
   const sizeNote = product.availableWeights?.length ? `${product.availableWeights.length} Sizes Available` : 'Fresh Daily';
 
   return (
-    <div className="group relative flex flex-col justify-between h-full bg-white rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 border border-brand-chocolate/8 hover:border-brand-caramel/40 shadow-[0_2px_16px_rgba(50,5,0,0.03)] hover:shadow-[0_16px_36px_rgba(50,5,0,0.09)] hover:-translate-y-1 transition-all duration-500 ease-out select-none">
-      {/* 1. Image Canvas with Atmospheric Badges */}
+    <div className="group relative flex flex-col justify-between h-full bg-white rounded-2xl sm:rounded-3xl border border-brand-chocolate/10 hover:border-brand-caramel/40 shadow-[0_2px_16px_rgba(50,5,0,0.04)] hover:shadow-[0_16px_36px_rgba(50,5,0,0.1)] hover:-translate-y-1 transition-all duration-500 ease-out select-none overflow-hidden">
+      {/* 1. Full-Bleed Image Canvas: Covers entire given space with zero inset border */}
       <Link
         href={`/cakes/${product.slug}`}
-        className="block relative aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden bg-brand-cream/30"
+        className="block relative aspect-square w-full overflow-hidden border-0 bg-brand-cream/10 shrink-0"
       >
         <img
           src={product.images?.[0] || '/Cakes/cake.jpg'}
           alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700 ease-out"
+          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out block"
         />
 
         {/* Subtle Gradient Shadow on Hover */}
@@ -45,7 +45,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       {/* 2. Editorial Product Information */}
-      <div className="pt-3 sm:pt-3.5 flex flex-col justify-between flex-1">
+      <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1">
         <div>
           {/* Micro Category / Flavour Note */}
           <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-brand-caramel tracking-wide uppercase font-body truncate mb-1">
