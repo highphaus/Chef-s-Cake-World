@@ -138,14 +138,14 @@ export default function Header() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 w-full max-w-full transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 w-full max-w-full transition-colors duration-300 ${
           menuOpen
             ? 'bg-brand-chocolate text-brand-cream shadow-xl border-b border-brand-caramel/25'
-            : 'bg-transparent text-white border-transparent shadow-none pointer-events-auto'
+            : 'bg-transparent text-brand-chocolate border-transparent shadow-none'
         }`}
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
-          <div className="flex items-center justify-between h-18 sm:h-20 lg:h-24 xl:h-26 gap-2 sm:gap-6">
+          <div className="flex items-center justify-between h-16 sm:h-18 lg:h-22 xl:h-24 gap-2 sm:gap-6">
             {/* 1. Left Section: Significantly Enlarged Brand Identity Logo */}
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center group shrink-0" title="Chef's Cake World">
@@ -153,7 +153,7 @@ export default function Header() {
                   <img
                     src="/logo/chefcake.png"
                     alt="Chef's Cake World Logo"
-                    className="w-full h-full object-contain drop-shadow-xl"
+                    className="w-full h-full object-contain drop-shadow-md"
                   />
                 </div>
               </Link>
@@ -197,7 +197,7 @@ export default function Header() {
             )}
 
             {/* 3. Right Section: Search, Cake/Cart, Profile/User, and Menu Toggle */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Search Trigger */}
               <button
                 type="button"
@@ -210,34 +210,38 @@ export default function Header() {
                     }, 100);
                   }
                 }}
-                className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer border shadow-sm ${
+                className={`p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                   menuOpen
                     ? searchOpen
-                      ? 'bg-white/20 text-brand-gold border-brand-caramel/40'
-                      : 'bg-white/10 text-brand-cream hover:bg-white/20 hover:text-brand-gold border-brand-caramel/20'
-                    : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30'
+                      ? 'bg-white/20 text-brand-gold'
+                      : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                    : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
                 }`}
                 title="Search celebratory cakes"
                 aria-label="Search cakes"
               >
-                <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+                <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               </button>
 
               {/* Bakery Cake Box / Cart Button */}
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className={`relative min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer border shadow-sm ${
+                className={`relative p-2 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
                   menuOpen
-                    ? 'bg-white/10 text-brand-cream hover:bg-white/20 hover:text-brand-gold border-brand-caramel/20'
-                    : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30'
+                    ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                    : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
                 }`}
                 aria-label={`Cake box containing ${displayItemCount} items`}
                 title="View your celebration cake box"
               >
-                <CakeSlice className="w-4.5 h-4.5 sm:w-5 sm:h-5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
+                <CakeSlice className="w-4 h-4 sm:w-4.5 sm:h-4.5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
                 {displayItemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-brand-gold text-brand-chocolate font-extrabold text-[9px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none">
+                  <span
+                    className={`absolute -top-0.5 -right-0.5 font-extrabold text-[8.5px] min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
+                      menuOpen ? 'bg-brand-gold text-brand-chocolate' : 'bg-brand-chocolate text-brand-gold'
+                    }`}
+                  >
                     {displayItemCount > 99 ? '99+' : displayItemCount}
                   </span>
                 )}
@@ -248,19 +252,19 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer border shadow-sm ${
+                  className={`p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                     menuOpen
-                      ? 'bg-white/10 text-brand-cream hover:bg-white/20 hover:text-brand-gold border-brand-caramel/20'
-                      : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30'
+                      ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                      : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
                   }`}
                   aria-label="User account"
                   title={displayUser ? displayUser.name : 'Sign In / Account'}
                 >
-                  <User className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+                  <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl p-3 border border-brand-chocolate/15 shadow-2xl z-50 space-y-2">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl p-3 border border-brand-chocolate/15 shadow-2xl z-50 space-y-2 text-brand-chocolate">
                     {displayUser ? (
                       <>
                         <div className="p-3 rounded-xl bg-brand-cream/40 border border-brand-chocolate/10">
@@ -350,18 +354,18 @@ export default function Header() {
                   setMenuOpen((prev) => !prev);
                   if (!menuOpen) setSearchOpen(false);
                 }}
-                className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer border shadow-sm ${
+                className={`p-2 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                   menuOpen
-                    ? 'bg-brand-gold text-brand-chocolate border-brand-gold shadow-md scale-105'
-                    : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30 hover:scale-105'
+                    ? 'bg-brand-gold text-brand-chocolate shadow-sm scale-105'
+                    : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
                 }`}
                 aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
                 title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
               >
                 {menuOpen ? (
-                  <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate font-bold" />
+                  <X className="w-4.5 h-4.5 text-brand-chocolate font-bold" />
                 ) : (
-                  <Menu className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-gold" />
+                  <Menu className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-brand-chocolate" />
                 )}
               </button>
             </div>
