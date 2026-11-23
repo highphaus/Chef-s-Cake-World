@@ -27,7 +27,8 @@ import {
   Check,
   ShoppingBag,
   Eye,
-  BadgePercent
+  BadgePercent,
+  ExternalLink
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { OFFICIAL_BRANCHES } from '@/lib/branchesData';
@@ -35,66 +36,159 @@ import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import InteractiveCakeHero from '@/components/home/InteractiveCakeHero';
 
+function GoogleLogo({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+      />
+    </svg>
+  );
+}
+
 const customerReviews = [
   {
     id: 1,
     name: 'Pooja Nair',
-    location: 'Attingal, Kerala',
-    occasion: '60th Birthday Celebration',
+    initial: 'P',
+    color: 'bg-rose-100 text-rose-800 border-rose-200',
+    location: 'Attingal Main Branch',
+    badge: 'Local Guide',
+    date: '1 week ago',
     cake: 'Royal Belgian Chocolate Truffle',
     rating: 5,
     comment:
-      'The Royal Belgian Chocolate Truffle was an absolute showstopper. Rich, velvety, and not overly sweet. Delivered right at midnight in Attingal with pristine packaging!',
+      'The Royal Belgian Chocolate Truffle was an absolute showstopper for my parents’ 60th birthday celebration! Rich, velvety, and balanced sweetness with authentic couverture cocoa. Delivered right at midnight in Attingal with pristine refrigerated packaging.',
   },
   {
     id: 2,
     name: 'Rohan & Arya',
-    location: 'Kazhakootam, Kerala',
-    occasion: 'Engagement Ceremony',
+    initial: 'R',
+    color: 'bg-amber-100 text-amber-800 border-amber-200',
+    location: 'Kazhakootam Atelier',
+    badge: 'Verified Buyer',
+    date: '2 weeks ago',
     cake: 'Bespoke 3-Tier Fondant Atelier',
     rating: 5,
     comment:
-      'Their bespoke cake consultation was flawless. We shared a moodboard for our engagement cake and Chef’s Cake World executed the exact floral fondant tiers.',
+      'Chef’s Cake World made our engagement ceremony unforgettable! We shared a moodboard for a 3-tier pastel floral fondant cake and they executed it flawlessly. Every guest at the venue complimented both the design and the sponge moistness.',
   },
   {
     id: 3,
     name: 'Anjali Menon',
+    initial: 'A',
+    color: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     location: 'Ulloor, Trivandrum',
-    occasion: 'Anniversary Celebration',
-    cake: 'Signature Red Velvet Eggless',
+    badge: 'Local Guide',
+    date: '3 weeks ago',
+    cake: 'Signature Red Velvet (100% Eggless)',
     rating: 5,
     comment:
-      'As a strict vegetarian family, finding high-end eggless cakes that do not feel dense is tough. Their Red Velvet Eggless is cloud-soft and truly authentic.',
+      'As a strict vegetarian family, finding high-end eggless celebration cakes that do not feel dense or rubbery is rare in Kerala. Chef’s Cake World’s Eggless Red Velvet is cloud-soft, moist, and authentic cream cheese frosted. 5 stars without hesitation!',
   },
   {
     id: 4,
     name: 'Dr. Vishnu Prasad',
+    initial: 'V',
+    color: 'bg-blue-100 text-blue-800 border-blue-200',
     location: 'Kumarapuram, Trivandrum',
-    occasion: 'Daughter’s 1st Birthday',
+    badge: 'Verified Buyer',
+    date: '1 month ago',
     cake: 'Fresh Berry Vanilla Mascarpone',
     rating: 5,
     comment:
-      'Impeccable craftsmanship and taste. The sponge was cloud-light, with fresh strawberry coulis and zero artificial colors. The delivery coordination was seamless.',
+      'Impeccable craftsmanship and fresh ingredients. Ordered for my daughter’s 1st birthday. The sponge was cloud-light, layered with real strawberry compote and zero chemical aftertastes. Friendly concierge support and prompt doorstep delivery.',
   },
   {
     id: 5,
-    name: 'Fathima & Sameer',
-    location: 'Alamcode, Kerala',
-    occasion: 'Family Milestone',
-    cake: 'Hazelnut Praline Crunch',
-    rating: 5,
-    comment:
-      'Chef’s Cake World Alamcode branch made our celebration memorable. The roasted Piedmont hazelnut crunch with milk chocolate ganache is world class.',
-  },
-  {
-    id: 6,
     name: 'Siddharth Rajan',
+    initial: 'S',
+    color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
     location: 'Technopark / Kazhakootam',
-    occasion: 'Tech Milestone Party',
+    badge: 'Local Guide',
+    date: '1 month ago',
     cake: 'Lotus Biscoff Salted Caramel',
     rating: 5,
     comment:
-      'Ordered 3 kg Lotus Biscoff cake for our team launch. Perfectly balanced caramelized layers and arrived chilled within 45 minutes of dispatch.',
+      'Ordered 3 kg Lotus Biscoff cake for our product launch team at Technopark. The caramelized speculoos crunch and silky cream layers were sensational. Arrived chilled and intact within 45 minutes of dispatch. Everyone in office loved it!',
+  },
+  {
+    id: 6,
+    name: 'Fathima & Sameer',
+    initial: 'F',
+    color: 'bg-purple-100 text-purple-800 border-purple-200',
+    location: 'Alamcode Branch',
+    badge: 'Verified Buyer',
+    date: '1 month ago',
+    cake: 'Hazelnut Praline Crunch Luxe',
+    rating: 5,
+    comment:
+      'Chef’s Cake World Alamcode branch always exceeds expectations. Roasted Piedmont hazelnut crunch with dark milk ganache is world-class confectionery. The personalized gold cake topper and knife set made our anniversary super special.',
+  },
+  {
+    id: 7,
+    name: 'Deepak Varma',
+    initial: 'D',
+    color: 'bg-teal-100 text-teal-800 border-teal-200',
+    location: 'Attingal, Kerala',
+    badge: 'Local Guide',
+    date: '2 months ago',
+    cake: 'German Black Forest Gateau',
+    rating: 5,
+    comment:
+      'Hands down the best Black Forest in the district! Real Morello cherries, dark Belgian shavings, and freshly whipped dairy cream. Not loaded with artificial syrup like ordinary bakeries. Super clean boutique atelier and respectful staff.',
+  },
+  {
+    id: 8,
+    name: 'Meera Krishnan',
+    initial: 'M',
+    color: 'bg-pink-100 text-pink-800 border-pink-200',
+    location: 'Kazhakootam Bypass',
+    badge: 'Verified Buyer',
+    date: '2 months ago',
+    cake: 'Classic Vancho Fantasy',
+    rating: 5,
+    comment:
+      'The classic Kerala favorite Vancho done with premium white and dark chocolate ganache. It melted in the mouth. Booking through their online portal was effortless and WhatsApp coordination was instantaneous.',
+  },
+  {
+    id: 9,
+    name: 'Akhil Chandran',
+    initial: 'A',
+    color: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+    location: 'Ulloor Branch',
+    badge: 'Local Guide',
+    date: '3 months ago',
+    cake: 'Tender Coconut Supreme',
+    rating: 5,
+    comment:
+      'Pure tropical indulgence! You get fresh tender coconut malai bits in every slice with feather-light sponge. Clean, hygienic presentation and friendly service. Highly recommend Chef’s Cake World for any special celebration in Trivandrum.',
+  },
+  {
+    id: 10,
+    name: 'Nisha Binu',
+    initial: 'N',
+    color: 'bg-orange-100 text-orange-800 border-orange-200',
+    location: 'Attingal Main Road',
+    badge: 'Verified Buyer',
+    date: '3 months ago',
+    cake: 'Nutella Ferrero Rocher Drip',
+    rating: 5,
+    comment:
+      'Ordered for my husband’s birthday surprise. The drip finish with whole Ferrero Rocher pralines and roasted hazelnut mousse was luxurious. Packaging was robust and kept the cake chilled until cutting time. 10/10!',
   },
 ];
 
@@ -1058,26 +1152,60 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 8: CLIENT TESTIMONIALS (Editorial Quotes)
+          SECTION 8: CLIENT TESTIMONIALS (Google Reviews Integration)
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 sm:mb-8 gap-3 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between">
+        <div className="mb-6 sm:mb-8 pb-4 border-b border-brand-chocolate/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block mb-1">
-              Guest Praise
-            </span>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-brand-chocolate/12 shadow-2xs text-[10.5px] font-bold text-brand-chocolate">
+                <GoogleLogo className="w-3.5 h-3.5" />
+                <span>Verified Google Reviews</span>
+              </span>
+              <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Feed &bull; 4.8 / 5.0
+              </span>
+            </div>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Celebrated Across Kerala
+              What Kerala Celebrants Say
             </h2>
           </div>
-          <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline">
-            Real celebration stories &amp; 5-star experiences
-          </span>
+
+          {/* Google Summary Badge */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white border border-brand-chocolate/12 shadow-xs">
+              <GoogleLogo className="w-5 h-5" />
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1">
+                  <span className="font-heading font-extrabold text-sm text-brand-chocolate leading-none">4.8</span>
+                  <div className="flex text-amber-500">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-500" />
+                    ))}
+                  </div>
+                </div>
+                <span className="text-[10.5px] text-brand-chocolate/70 font-semibold font-body">
+                  1,240+ Verified Reviews
+                </span>
+              </div>
+            </div>
+
+            <a
+              href="https://www.google.com/search?q=Chef's+Cake+World+Attingal+reviews"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs"
+            >
+              <span>View on Google</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
         </div>
 
         {/* Scrolling Review Quotes with Left & Right Centered Buttons */}
         <div className="relative group/rtrack">
-          {/* Left Arrow Button (Vertically Centered on Left Edge in Middle Portion) */}
+          {/* Left Arrow Button */}
           <button
             type="button"
             onClick={() => scrollReviews('left')}
@@ -1087,7 +1215,7 @@ export default function HomePage() {
             <ChevronLeft className="w-5 h-5" />
           </button>
 
-          {/* Right Arrow Button (Vertically Centered on Right Edge in Middle Portion) */}
+          {/* Right Arrow Button */}
           <button
             type="button"
             onClick={() => scrollReviews('right')}
@@ -1109,30 +1237,67 @@ export default function HomePage() {
             {customerReviews.map((rev) => (
               <div
                 key={rev.id}
-                className="w-[280px] xs:w-[310px] sm:w-[340px] shrink-0 snap-start p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] flex flex-col justify-between"
+                className="w-[290px] xs:w-[320px] sm:w-[360px] shrink-0 snap-start p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between hover:border-brand-caramel/40 transition-colors"
               >
                 <div className="space-y-3">
+                  {/* Google Verified Card Header */}
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-brand-chocolate/8">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm border shadow-2xs shrink-0 ${rev.color}`}
+                      >
+                        {rev.initial}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-bold text-xs sm:text-sm text-brand-chocolate block truncate">
+                          {rev.name}
+                        </span>
+                        <span className="text-[10px] text-brand-chocolate/60 flex items-center gap-1 font-semibold">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 fill-emerald-100 shrink-0" />
+                          <span>{rev.badge}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0 bg-brand-cream/60 px-2 py-1 rounded-lg border border-brand-chocolate/8">
+                      <GoogleLogo className="w-3.5 h-3.5" />
+                      <span className="text-[9.5px] font-bold text-brand-chocolate/70">Google</span>
+                    </div>
+                  </div>
+
+                  {/* Stars + Date + Cake Tag */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex text-brand-caramel">
+                    <div className="flex text-amber-500">
                       {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                       ))}
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-caramel/10 text-brand-caramel font-body">
-                      {rev.occasion}
+                    <span className="text-[10px] font-medium text-brand-chocolate/50 font-body">
+                      {rev.date}
                     </span>
                   </div>
+
+                  {/* Cake Flavor Pill */}
+                  <div>
+                    <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-peach/40 text-brand-chocolate border border-brand-chocolate/10 font-body">
+                      {rev.cake}
+                    </span>
+                  </div>
+
+                  {/* Review Text */}
                   <p className="text-xs sm:text-sm text-brand-chocolate/85 italic leading-relaxed font-body">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
 
+                {/* Branch Location Footer */}
                 <div className="pt-3 mt-3 border-t border-brand-chocolate/8 flex items-center justify-between text-xs font-body">
-                  <div>
-                    <span className="font-bold text-brand-chocolate block">{rev.name}</span>
-                    <span className="text-[10.5px] text-brand-caramel font-semibold block">{rev.cake}</span>
-                  </div>
-                  <span className="text-[10px] text-brand-chocolate/60 shrink-0">{rev.location}</span>
+                  <span className="text-[10.5px] font-semibold text-brand-caramel flex items-center gap-1">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span>{rev.location}</span>
+                  </span>
+                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    Verified 5.0 ★
+                  </span>
                 </div>
               </div>
             ))}

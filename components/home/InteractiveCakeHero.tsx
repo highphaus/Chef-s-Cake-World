@@ -536,18 +536,23 @@ export default function InteractiveCakeHero() {
                 </div>
               )}
 
-              {/* Layer Ingredients Legend */}
-              <ul className="grid grid-cols-2 gap-x-2 gap-y-1 mb-2.5 text-[10.5px] xl:text-[11px] text-[#301612] font-medium">
-                {f.layers.map((layer, n) => (
-                  <li key={n} className="flex items-center gap-1.5 min-w-0">
-                    <span
-                      className="w-2.5 h-2.5 rounded-xs border border-[#301612]/20 shrink-0"
-                      style={{ backgroundColor: toColour(layer.fill) }}
-                    />
-                    <span className="truncate">{layer.name}</span>
-                  </li>
-                ))}
-              </ul>
+              {/* Layer Ingredients Legend - Stacked Vertically ("down by down") */}
+              <div className="mb-2.5 bg-brand-cream/40 rounded-xl p-2.5 border border-brand-chocolate/10">
+                <span className="text-[9.5px] uppercase font-bold text-[#5C3D34] tracking-wider block mb-1.5">
+                  Artisan Layer Architecture
+                </span>
+                <ul className="flex flex-col gap-1.5 text-[11px] xl:text-[11.5px] text-[#301612] font-medium">
+                  {f.layers.map((layer, n) => (
+                    <li key={n} className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="w-2.5 h-2.5 rounded-xs border border-[#301612]/25 shrink-0 shadow-2xs"
+                        style={{ backgroundColor: toColour(layer.fill) }}
+                      />
+                      <span className="font-semibold text-[#301612]">{layer.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               {/* Weight & Live Pricing Selector */}
               <div className="mb-2.5 pt-2 border-t border-brand-chocolate/10 space-y-1">
