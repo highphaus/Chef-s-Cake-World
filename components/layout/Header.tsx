@@ -124,35 +124,80 @@ export default function Header() {
 
   const isHomePage = pathname === '/';
 
-  const getNavLinkClass = (active: boolean) => {
-    if (active) {
-      return 'text-brand-gold bg-white/10 font-bold shadow-2xs';
-    }
-    return 'text-brand-cream/85 hover:text-brand-gold hover:bg-white/5';
-  };
+  const navLinks = [
+    { label: 'Home', href: '/', icon: Home },
+    { label: 'Cakes', href: '/cakes', icon: Cake },
+    { label: 'Pastries', href: '/pastries', icon: CakeSlice },
+    { label: 'Eggless Cakes', href: '/cakes?category=eggless-cakes', isEggless: true },
+    { label: 'Customize Cake', href: '/custom-cakes', icon: Sparkles },
+    { label: 'Branches', href: '/branches', icon: MapPin },
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact', icon: Phone },
+  ];
 
   return (
     <>
       <header
-        className="fixed top-0 left-0 right-0 z-40 w-full max-w-full transition-all duration-300 bg-brand-chocolate text-brand-cream shadow-md border-b border-brand-caramel/25"
+        className={`fixed top-0 left-0 right-0 z-40 w-full max-w-full transition-all duration-300 ${
+          menuOpen
+            ? 'bg-brand-chocolate text-brand-cream shadow-xl border-b border-brand-caramel/25'
+            : 'bg-transparent text-white border-transparent shadow-none pointer-events-auto'
+        }`}
       >
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
-          <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20 xl:h-[82px] gap-2 sm:gap-6">
-            {/* 1. Left Section: Enlarged Brand Identity Logo */}
+        <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
+          <div className="flex items-center justify-between h-18 sm:h-20 lg:h-24 xl:h-26 gap-2 sm:gap-6">
+            {/* 1. Left Section: Significantly Enlarged Brand Identity Logo */}
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center group shrink-0" title="Chef's Cake World">
-                <div className="relative w-14 h-14 xs:w-16 xs:h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 lg:w-22 lg:h-22 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform py-1">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 xl:w-36 xl:h-36 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform py-1">
                   <img
                     src="/logo/chefcake.png"
                     alt="Chef's Cake World Logo"
-                    className="w-full h-full object-contain drop-shadow-md"
+                    className="w-full h-full object-contain drop-shadow-xl"
                   />
                 </div>
               </Link>
             </div>
 
-            {/* 2. Right Section: Search, Profile/Account, Cart, and StyleWithJ-style Menu/Hide Pill Button */}
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            {/* 2. Center Section: Navigation Buttons (Shown only when navbar is open on desktop) */}
+            {menuOpen && (
+              <nav
+                aria-label="Primary Navigation"
+                className="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink min-w-0 animate-in fade-in duration-200"
+              >
+                {navLinks.map((link) => {
+                  const active =
+                    link.href === '/'
+                      ? pathname === '/'
+                      : link.isEggless
+                      ? isEgglessActive
+                      : pathname.startsWith(link.href) && (!link.href.includes('cakes') || !isEgglessActive);
+                  const Icon = link.icon;
+                  return (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`px-3 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
+                        active
+                          ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
+                          : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
+                      }`}
+                    >
+                      {link.isEggless ? (
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
+                      ) : Icon ? (
+                        <Icon className="w-3.5 h-3.5" />
+                      ) : null}
+                      <span>{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
+
+            {/* 3. Right Section: Search, Cake/Cart, Profile/User, and Menu Toggle */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {/* Search Trigger */}
               <button
                 type="button"
@@ -160,14 +205,17 @@ export default function Header() {
                   const willOpen = !searchOpen;
                   setSearchOpen(willOpen);
                   if (willOpen) {
-                    setMenuOpen(false);
                     setTimeout(() => {
                       searchInputRef.current?.focus();
                     }, 100);
                   }
                 }}
-                className={`min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                  searchOpen ? 'bg-white/15 text-brand-gold' : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer border shadow-sm ${
+                  menuOpen
+                    ? searchOpen
+                      ? 'bg-white/20 text-brand-gold border-brand-caramel/40'
+                      : 'bg-white/10 text-brand-cream hover:bg-white/20 hover:text-brand-gold border-brand-caramel/20'
+                    : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30'
                 }`}
                 title="Search celebratory cakes"
                 aria-label="Search cakes"
@@ -175,12 +223,36 @@ export default function Header() {
                 <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </button>
 
+              {/* Bakery Cake Box / Cart Button */}
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(true)}
+                className={`relative min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer border shadow-sm ${
+                  menuOpen
+                    ? 'bg-white/10 text-brand-cream hover:bg-white/20 hover:text-brand-gold border-brand-caramel/20'
+                    : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30'
+                }`}
+                aria-label={`Cake box containing ${displayItemCount} items`}
+                title="View your celebration cake box"
+              >
+                <CakeSlice className="w-4.5 h-4.5 sm:w-5 sm:h-5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
+                {displayItemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-brand-gold text-brand-chocolate font-extrabold text-[9px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none">
+                    {displayItemCount > 99 ? '99+' : displayItemCount}
+                  </span>
+                )}
+              </button>
+
               {/* User / Profile Dropdown */}
               <div ref={userRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl transition-colors flex items-center justify-center text-brand-cream hover:text-brand-gold hover:bg-white/10 cursor-pointer"
+                  className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer border shadow-sm ${
+                    menuOpen
+                      ? 'bg-white/10 text-brand-cream hover:bg-white/20 hover:text-brand-gold border-brand-caramel/20'
+                      : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30'
+                  }`}
                   aria-label="User account"
                   title={displayUser ? displayUser.name : 'Sign In / Account'}
                 >
@@ -269,23 +341,7 @@ export default function Header() {
                 )}
               </div>
 
-              {/* Bakery Cake Box / Cart Button */}
-              <button
-                type="button"
-                onClick={() => setIsCartOpen(true)}
-                className="relative min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl transition-colors group focus:outline-none shrink-0 flex items-center justify-center text-brand-cream hover:text-brand-gold hover:bg-white/10 cursor-pointer"
-                aria-label={`Cake box containing ${displayItemCount} items`}
-                title="View your celebration cake box"
-              >
-                <CakeSlice className="w-5 h-5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
-                {displayItemCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 bg-brand-gold text-brand-chocolate font-extrabold text-[9.5px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none">
-                    {displayItemCount > 99 ? '99+' : displayItemCount}
-                  </span>
-                )}
-              </button>
-
-              {/* StyleWithJ Signature Menu / Hide Toggle Pill Button */}
+              {/* Menu / Close Toggle Button */}
               <button
                 type="button"
                 onClick={(e) => {
@@ -294,144 +350,60 @@ export default function Header() {
                   setMenuOpen((prev) => !prev);
                   if (!menuOpen) setSearchOpen(false);
                 }}
-                className={`group flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border transition-all duration-300 ease-out shadow-sm cursor-pointer select-none shrink-0 ${
+                className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer border shadow-sm ${
                   menuOpen
-                    ? 'bg-brand-cream border-brand-caramel/40 text-brand-chocolate shadow-md scale-102'
-                    : 'bg-white/10 hover:bg-white/15 border-brand-caramel/30 text-white hover:scale-105'
+                    ? 'bg-brand-gold text-brand-chocolate border-brand-gold shadow-md scale-105'
+                    : 'bg-brand-chocolate/75 backdrop-blur-md text-brand-gold hover:bg-brand-chocolate hover:text-white border-brand-caramel/30 hover:scale-105'
                 }`}
-                aria-label={menuOpen ? 'Hide Navigation Menu' : 'Open Navigation Menu'}
-                title={menuOpen ? 'Hide Navigation Menu' : 'Open Navigation Menu'}
+                aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+                title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
               >
                 {menuOpen ? (
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <span className="font-heading text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-bold text-brand-chocolate">Hide</span>
-                    <span className="text-xs font-bold text-brand-chocolate transition-transform duration-300 group-hover:rotate-90 inline-block leading-none">✕</span>
-                  </div>
+                  <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate font-bold" />
                 ) : (
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <div className="flex flex-col gap-[3px] w-3.5 sm:w-4">
-                      <span className="w-full h-[1.5px] bg-brand-gold transition-transform duration-300 group-hover:scale-x-75 group-hover:-translate-x-0.5 rounded-full" />
-                      <span className="w-full h-[1.5px] bg-brand-gold transition-transform duration-300 group-hover:translate-x-0.5 rounded-full" />
-                      <span className="w-full h-[1.5px] bg-brand-gold transition-transform duration-300 group-hover:scale-x-50 group-hover:-translate-x-1 rounded-full" />
-                    </div>
-                    <span className="font-heading text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-bold text-brand-cream pl-0.5">Menu</span>
-                  </div>
+                  <Menu className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-gold" />
                 )}
               </button>
             </div>
           </div>
         </div>
 
-        {/* 3. Horizontal Navigation Buttons Bar (Toggled smoothly by the Menu / Hide button) */}
+        {/* 4. Mobile / Tablet Navigation Buttons Bar (Shown only when navbar is open on smaller devices) */}
         {menuOpen && (
           <nav
-            aria-label="Horizontal Navigation Bar"
-            className="w-full border-t border-brand-caramel/25 bg-brand-chocolate/98 text-brand-cream shadow-2xl transition-all duration-300"
+            aria-label="Mobile Navigation Bar"
+            className="lg:hidden w-full border-t border-brand-caramel/25 bg-brand-chocolate/98 text-brand-cream shadow-2xl transition-all duration-300"
           >
-            <div className="w-full px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-              <div className="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
-                <Link
-                  href="/"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    pathname === '/'
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <Home className="w-3.5 h-3.5" />
-                  <span>Home</span>
-                </Link>
-
-                <Link
-                  href="/cakes"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    pathname.startsWith('/cakes') && !isEgglessActive
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <Cake className="w-3.5 h-3.5" />
-                  <span>Cakes</span>
-                </Link>
-
-                <Link
-                  href="/pastries"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    pathname === '/pastries' || pathname.startsWith('/pastries/')
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <CakeSlice className="w-3.5 h-3.5" />
-                  <span>Pastries</span>
-                </Link>
-
-                <Link
-                  href="/cakes?category=eggless-cakes"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    isEgglessActive
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
-                  <span>Eggless Cakes</span>
-                </Link>
-
-                <Link
-                  href="/custom-cakes"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    pathname === '/custom-cakes'
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
-                  <span>Customize Cake</span>
-                </Link>
-
-                <Link
-                  href="/branches"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    pathname === '/branches'
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>Branches</span>
-                </Link>
-
-                <Link
-                  href="/about"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    pathname === '/about'
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <span>About</span>
-                </Link>
-
-                <Link
-                  href="/contact"
-                  onClick={() => setMenuOpen(false)}
-                  className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
-                    pathname === '/contact'
-                      ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
-                      : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
-                  }`}
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Contact</span>
-                </Link>
+            <div className="w-full px-3 sm:px-6 py-2.5 sm:py-3">
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
+                {navLinks.map((link) => {
+                  const active =
+                    link.href === '/'
+                      ? pathname === '/'
+                      : link.isEggless
+                      ? isEgglessActive
+                      : pathname.startsWith(link.href) && (!link.href.includes('cakes') || !isEgglessActive);
+                  const Icon = link.icon;
+                  return (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
+                        active
+                          ? 'bg-brand-gold text-brand-chocolate border-brand-gold font-bold shadow-xs'
+                          : 'bg-white/10 text-brand-cream border-brand-caramel/25 hover:bg-brand-caramel hover:text-white'
+                      }`}
+                    >
+                      {link.isEggless ? (
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
+                      ) : Icon ? (
+                        <Icon className="w-3.5 h-3.5" />
+                      ) : null}
+                      <span>{link.label}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </nav>
