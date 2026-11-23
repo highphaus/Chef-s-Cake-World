@@ -92,15 +92,6 @@ export default function LoginPage() {
     <div className="min-h-[80vh] flex flex-col justify-center max-w-md mx-auto px-4 py-12 sm:py-16">
       {/* Brand Header */}
       <div className="text-center space-y-2 mb-6">
-        <Link href="/" className="inline-block group">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center mx-auto group-hover:scale-105 transition-transform">
-            <img
-              src="/logo/chefcake.png"
-              alt="Chef's Cake World Logo"
-              className="w-full h-full object-contain drop-shadow-md"
-            />
-          </div>
-        </Link>
         <span className="text-[10px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
           Artisan Atelier Access
         </span>

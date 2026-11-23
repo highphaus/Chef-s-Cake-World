@@ -143,7 +143,7 @@ export default function Header() {
         className="fixed top-0 left-0 right-0 z-40 w-full max-w-full transition-all duration-300 bg-brand-chocolate text-brand-cream shadow-md border-b border-brand-caramel/25"
       >
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
-          <div className="flex items-center justify-between h-16 sm:h-20 lg:h-[88px] xl:h-24 gap-2 xl:gap-6">
+          <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[68px] xl:h-[72px] gap-2 xl:gap-6">
             {/* 1. Left Section: Mobile Menu Toggle (lg:hidden) + Brand Identity Logo & Name */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {/* Mobile Hamburger Menu Toggle (On the Left Side of Top Navbar) */}
@@ -166,7 +166,7 @@ export default function Header() {
               </button>
 
               <Link href="/" className="flex items-center group shrink-0" title="Chef's Cake World">
-                <div className="relative w-10 h-10 xs:w-11 xs:h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 xl:w-20 xl:h-20 2xl:w-24 2xl:h-24 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="relative w-9 h-9 xs:w-10 xs:h-10 sm:w-12 sm:h-12 md:w-12 md:h-12 lg:w-13 lg:h-13 xl:w-14 xl:h-14 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <img
                     src="/logo/chefcake.png"
                     alt="Chef's Cake World Logo"
@@ -473,7 +473,7 @@ export default function Header() {
       </header>
 
       {/* Spacer so content is not obscured by the fixed header */}
-      <div className="h-16 sm:h-20 lg:h-[88px] xl:h-24 w-full" aria-hidden="true" />
+      <div className="h-14 sm:h-16 lg:h-[68px] xl:h-[72px] w-full" aria-hidden="true" />
 
       {/* 6. Mobile Side Drawer Navigation */}
       {mobileMenuOpen && (
