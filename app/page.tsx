@@ -38,6 +38,7 @@ import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import InteractiveCakeHero from '@/components/home/InteractiveCakeHero';
 import FourPillars from '@/components/common/FourPillars';
+import DirectCakeCustomizer from '@/components/home/DirectCakeCustomizer';
 
 function GoogleLogo({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -1160,122 +1161,9 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 7: BESPOKE CAKE STUDIO & CELEBRATION ATELIER ("Dream It. We Sculpt It.")
+          SECTION 7: DIRECT CUSTOM CAKE CONFIGURATOR STUDIO ("Dream It. We Sculpt It.")
       ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-br from-[#301612] via-[#240A07] to-[#1A0503] text-brand-cream border border-brand-caramel/25 p-6 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden">
-          {/* Subtle Background Glow Accent */}
-          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-brand-caramel/10 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-brand-gold/10 blur-3xl pointer-events-none" />
-
-          {/* Section Header */}
-          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between pb-6 sm:pb-8 border-b border-brand-caramel/20 gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-caramel/20 border border-brand-caramel/30 text-[10px] xs:text-[11px] uppercase font-bold text-brand-gold tracking-widest mb-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Bespoke Celebration Atelier</span>
-              </div>
-              <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-white font-extrabold tracking-tight">
-                Dream It. We Sculpt It.
-              </h2>
-              <p className="text-xs sm:text-sm text-brand-cream/80 mt-1.5 max-w-2xl font-body leading-relaxed">
-                Have a unique theme for your wedding, engagement, or child&apos;s milestone birthday? Our master pastry chefs turn Pinterest boards, moodboards, and sketches into edible sculptures.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                href="/custom-cakes"
-                className="px-5 py-2.5 rounded-xl bg-brand-caramel text-white text-xs sm:text-sm font-bold hover:bg-brand-gold hover:text-brand-chocolate transition-all shadow-md flex items-center gap-2 group"
-              >
-                <span>Request Custom Quote</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <a
-                href="https://wa.me/919847960677?text=Hello%20Chef%27s%20Cake%20World%2C%20I%20would%20like%20to%20discuss%20a%20custom%20cake%20design."
-                target="_blank"
-                rel="noreferrer"
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-brand-caramel/30 text-brand-cream text-xs sm:text-sm font-bold transition-all flex items-center gap-2"
-              >
-                <Phone className="w-3.5 h-3.5 text-brand-gold" />
-                <span>WhatsApp Chef</span>
-              </a>
-            </div>
-          </div>
-
-          {/* 3 Step Interactive Workflow Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 mt-8 relative z-10">
-            <div className="p-5 sm:p-6 rounded-2xl bg-white/5 border border-brand-caramel/20 backdrop-blur-xs flex flex-col justify-between space-y-4 hover:border-brand-caramel/40 transition-colors">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-heading font-extrabold text-brand-gold tracking-widest">
-                    STEP 01
-                  </span>
-                  <div className="w-8 h-8 rounded-lg bg-brand-caramel/20 flex items-center justify-center text-brand-gold">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                </div>
-                <h3 className="font-heading text-lg font-bold text-white">
-                  Share Your Inspiration
-                </h3>
-                <p className="text-xs text-brand-cream/70 font-body leading-relaxed">
-                  Upload photos, color palettes, or theme references through our instant inquiry portal or send them to our WhatsApp concierge.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 text-[11px] font-semibold text-brand-gold flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-caramel" />
-                <span>2D Fondant &amp; 3D Sculptures</span>
-              </div>
-            </div>
-
-            <div className="p-5 sm:p-6 rounded-2xl bg-white/5 border border-brand-caramel/20 backdrop-blur-xs flex flex-col justify-between space-y-4 hover:border-brand-caramel/40 transition-colors">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-heading font-extrabold text-brand-gold tracking-widest">
-                    STEP 02
-                  </span>
-                  <div className="w-8 h-8 rounded-lg bg-brand-caramel/20 flex items-center justify-center text-brand-gold">
-                    <Cake className="w-4 h-4" />
-                  </div>
-                </div>
-                <h3 className="font-heading text-lg font-bold text-white">
-                  Curate Flavours &amp; Layers
-                </h3>
-                <p className="text-xs text-brand-cream/70 font-body leading-relaxed">
-                  Select multi-tiered flavor combinations like Belgian Truffle paired with Lotus Biscoff, or 100% certified pure eggless recipes.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 text-[11px] font-semibold text-brand-gold flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-caramel" />
-                <span>Segregated Pure Veg Kitchen</span>
-              </div>
-            </div>
-
-            <div className="p-5 sm:p-6 rounded-2xl bg-white/5 border border-brand-caramel/20 backdrop-blur-xs flex flex-col justify-between space-y-4 hover:border-brand-caramel/40 transition-colors">
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-heading font-extrabold text-brand-gold tracking-widest">
-                    STEP 03
-                  </span>
-                  <div className="w-8 h-8 rounded-lg bg-brand-caramel/20 flex items-center justify-center text-brand-gold">
-                    <Truck className="w-4 h-4" />
-                  </div>
-                </div>
-                <h3 className="font-heading text-lg font-bold text-white">
-                  Chilled Venue Delivery
-                </h3>
-                <p className="text-xs text-brand-cream/70 font-body leading-relaxed">
-                  Dispatched in custom refrigerated vehicles with zero-tilt stabilizer boxes and on-site assembly for tiered wedding cakes.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 text-[11px] font-semibold text-brand-gold flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-brand-caramel" />
-                <span>Zero-Tilt Guaranteed Transit</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DirectCakeCustomizer />
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 9: OUR 8 KERALA PATISSERIES (Boutique Network)
