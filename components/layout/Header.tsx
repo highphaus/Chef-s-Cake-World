@@ -148,202 +148,257 @@ export default function Header() {
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20 gap-2 sm:gap-6">
-            {/* 1. Left Section: Elegant Typography Brand Name (Chef's Cake World) */}
-            <div className="flex items-center shrink-0">
-              <Link
-                href="/"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center group shrink-0"
-                title="Chef's Cake World"
-              >
-                <span
-                  className={`font-heading font-extrabold text-lg sm:text-xl md:text-2xl tracking-tight transition-colors ${
-                    isHeaderActive
-                      ? 'text-brand-cream group-hover:text-brand-gold'
-                      : 'text-brand-chocolate group-hover:text-brand-caramel'
-                  }`}
+            {searchOpen ? (
+              /* Inline Search Bar shown in the exact same navbar space */
+              <div className="w-full flex items-center justify-between gap-2 sm:gap-4 animate-in fade-in duration-200">
+                {/* Brand Title (Visible on sm screens and up) */}
+                <Link
+                  href="/"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setMenuOpen(false);
+                  }}
+                  className="hidden sm:flex items-center shrink-0"
+                  title="Chef's Cake World"
                 >
-                  Chef&apos;s Cake World
-                </span>
-              </Link>
-            </div>
-
-            {/* 2. Right Section: Search, Cake/Cart, Profile/User, and Menu Toggle */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-              {/* Search Trigger */}
-              <button
-                type="button"
-                onClick={() => {
-                  const willOpen = !searchOpen;
-                  setSearchOpen(willOpen);
-                  if (willOpen) {
-                    setTimeout(() => {
-                      searchInputRef.current?.focus();
-                    }, 100);
-                  }
-                }}
-                className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                  isHeaderActive
-                    ? searchOpen
-                      ? 'bg-white/20 text-brand-gold'
-                      : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
-                    : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
-                }`}
-                title="Search celebratory cakes"
-                aria-label="Search cakes"
-              >
-                <Search className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
-              </button>
-
-              {/* Bakery Cake Box / Cart Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCartOpen(true);
-                  setMenuOpen(false);
-                }}
-                className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
-                  isHeaderActive
-                    ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
-                    : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
-                }`}
-                aria-label={`Cake box containing ${displayItemCount} items`}
-                title="View your celebration cake box"
-              >
-                <CakeSlice className="w-5 h-5 sm:w-5.5 sm:h-5.5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
-                {displayItemCount > 0 && (
-                  <span
-                    className={`absolute -top-0.5 -right-0.5 font-extrabold text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
-                      isHeaderActive ? 'bg-brand-gold text-brand-chocolate' : 'bg-brand-chocolate text-brand-gold'
-                    }`}
-                  >
-                    {displayItemCount > 99 ? '99+' : displayItemCount}
+                  <span className="font-heading font-extrabold text-base md:text-xl tracking-tight text-brand-cream hover:text-brand-gold transition-colors">
+                    Chef&apos;s Cake World
                   </span>
-                )}
-              </button>
+                </Link>
 
-              {/* User / Profile Dropdown */}
-              <div ref={userRef} className="relative">
+                {/* Search Input Form in the same navbar space */}
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="flex-1 max-w-2xl relative flex items-center mx-auto"
+                >
+                  <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-brand-cream/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search celebration cakes, pastries, flavors..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 sm:pl-11 pr-20 sm:pr-24 py-2 sm:py-2.5 rounded-full border border-brand-caramel/30 text-xs sm:text-sm font-semibold text-white bg-white/10 placeholder-brand-cream/60 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+                  />
+                  <button
+                    type="submit"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-brand-caramel text-brand-chocolate text-[11px] sm:text-xs font-bold hover:bg-brand-gold transition-colors cursor-pointer"
+                  >
+                    Search
+                  </button>
+                </form>
+
+                {/* Close Button for Search */}
                 <button
                   type="button"
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                    isHeaderActive
-                      ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
-                      : userDropdownOpen
-                      ? 'bg-brand-chocolate text-brand-gold shadow-sm'
-                      : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
-                  }`}
-                  aria-label="User account"
-                  title={displayUser ? displayUser.name : 'Sign In / Account'}
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setSearchQuery('');
+                  }}
+                  className="p-2 sm:p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-brand-cream hover:text-brand-gold transition-all shrink-0 flex items-center justify-center cursor-pointer border border-brand-caramel/20"
+                  aria-label="Close search"
+                  title="Close search"
                 >
-                  <User className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+                  <X className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
                 </button>
+              </div>
+            ) : (
+              /* Default Navbar Space: Brand Title on left, Action Icons on right */
+              <>
+                {/* 1. Left Section: Elegant Typography Brand Name (Chef's Cake World) */}
+                <div className="flex items-center shrink-0">
+                  <Link
+                    href="/"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center group shrink-0"
+                    title="Chef's Cake World"
+                  >
+                    <span
+                      className={`font-heading font-extrabold text-lg sm:text-xl md:text-2xl tracking-tight transition-colors ${
+                        isHeaderActive
+                          ? 'text-brand-cream group-hover:text-brand-gold'
+                          : 'text-brand-chocolate group-hover:text-brand-caramel'
+                      }`}
+                    >
+                      Chef&apos;s Cake World
+                    </span>
+                  </Link>
+                </div>
 
-                {userDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl p-3 border border-brand-chocolate/15 shadow-2xl z-50 space-y-2 text-brand-chocolate">
-                    {displayUser ? (
-                      <>
-                        <div className="p-3 rounded-xl bg-brand-cream/40 border border-brand-chocolate/10">
-                          <p className="font-bold text-xs text-brand-chocolate truncate">
-                            {displayUser.name}
-                          </p>
-                          <p className="text-[11px] text-brand-chocolate/60 truncate">
-                            {displayUser.email}
-                          </p>
-                          {displayIsAdmin && (
-                            <span className="inline-block mt-1 text-[9px] px-2 py-0.5 rounded bg-brand-chocolate text-brand-gold font-bold uppercase">
-                              {displayUser.role}
-                            </span>
-                          )}
-                        </div>
+                {/* 2. Right Section: Search, Cake/Cart, Profile/User, and Menu Toggle */}
+                <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                  {/* Search Trigger */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchOpen(true);
+                      setMenuOpen(false);
+                      setTimeout(() => {
+                        searchInputRef.current?.focus();
+                      }, 100);
+                    }}
+                    className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
+                      isHeaderActive
+                        ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                    }`}
+                    title="Search celebratory cakes"
+                    aria-label="Search cakes"
+                  >
+                    <Search className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+                  </button>
 
-                        <div className="space-y-1 text-xs">
-                          <Link
-                            href="/account"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className="flex items-center gap-2 px-3 py-2 rounded-lg text-brand-chocolate hover:bg-brand-peach/40 font-semibold"
-                          >
-                            <Package className="w-4 h-4 text-brand-caramel" />
-                            <span>My Orders &amp; Timeline</span>
-                          </Link>
+                  {/* Bakery Cake Box / Cart Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCartOpen(true);
+                      setMenuOpen(false);
+                    }}
+                    className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
+                      isHeaderActive
+                        ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                    }`}
+                    aria-label={`Cake box containing ${displayItemCount} items`}
+                    title="View your celebration cake box"
+                  >
+                    <CakeSlice className="w-5 h-5 sm:w-5.5 sm:h-5.5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
+                    {displayItemCount > 0 && (
+                      <span
+                        className={`absolute -top-0.5 -right-0.5 font-extrabold text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
+                          isHeaderActive ? 'bg-brand-gold text-brand-chocolate' : 'bg-brand-chocolate text-brand-gold'
+                        }`}
+                      >
+                        {displayItemCount > 99 ? '99+' : displayItemCount}
+                      </span>
+                    )}
+                  </button>
 
-                          {displayIsAdmin && (
-                            <Link
-                              href="/admin"
-                              onClick={() => setUserDropdownOpen(false)}
-                              className="flex items-center gap-2 px-3 py-2 rounded-lg text-brand-chocolate hover:bg-brand-peach/40 font-semibold"
-                            >
-                              <ShieldCheck className="w-4 h-4 text-brand-caramel" />
-                              <span>Admin Operations</span>
-                            </Link>
-                          )}
+                  {/* User / Profile Dropdown */}
+                  <div ref={userRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                      className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
+                        isHeaderActive
+                          ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                          : userDropdownOpen
+                          ? 'bg-brand-chocolate text-brand-gold shadow-sm'
+                          : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                      }`}
+                      aria-label="User account"
+                      title={displayUser ? displayUser.name : 'Sign In / Account'}
+                    >
+                      <User className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+                    </button>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUserDropdownOpen(false);
-                              logout();
-                            }}
-                            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-brand-chocolate hover:bg-brand-peach/40 font-semibold text-left cursor-pointer"
-                          >
-                            <LogOut className="w-4 h-4 text-brand-caramel" />
-                            <span>Sign Out</span>
-                          </button>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="p-3 text-center space-y-3">
-                        <div className="space-y-1">
-                          <h4 className="font-heading text-base text-brand-chocolate">Welcome!</h4>
-                          <p className="text-xs text-brand-chocolate/70">
-                            Sign in to track orders, save favorites, and enjoy express checkout.
-                          </p>
-                        </div>
-                        <div className="flex flex-col gap-2 pt-1">
-                          <Link
-                            href="/login"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className="w-full py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs text-center"
-                          >
-                            Sign In
-                          </Link>
-                          <Link
-                            href="/signup"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className="w-full py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-brand-chocolate text-xs font-bold hover:bg-brand-peach/40 transition-all text-center"
-                          >
-                            Create Account
-                          </Link>
-                        </div>
+                    {userDropdownOpen && (
+                      <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl p-3 border border-brand-chocolate/15 shadow-2xl z-50 space-y-2 text-brand-chocolate">
+                        {displayUser ? (
+                          <>
+                            <div className="p-3 rounded-xl bg-brand-cream/40 border border-brand-chocolate/10">
+                              <p className="font-bold text-xs text-brand-chocolate truncate">
+                                {displayUser.name}
+                              </p>
+                              <p className="text-[11px] text-brand-chocolate/60 truncate">
+                                {displayUser.email}
+                              </p>
+                              {displayIsAdmin && (
+                                <span className="inline-block mt-1 text-[9px] px-2 py-0.5 rounded bg-brand-chocolate text-brand-gold font-bold uppercase">
+                                  {displayUser.role}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="space-y-1 text-xs">
+                              <Link
+                                href="/account"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className="flex items-center gap-2 px-3 py-2 rounded-lg text-brand-chocolate hover:bg-brand-peach/40 font-semibold"
+                              >
+                                <Package className="w-4 h-4 text-brand-caramel" />
+                                <span>My Orders &amp; Timeline</span>
+                              </Link>
+
+                              {displayIsAdmin && (
+                                <Link
+                                  href="/admin"
+                                  onClick={() => setUserDropdownOpen(false)}
+                                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-brand-chocolate hover:bg-brand-peach/40 font-semibold"
+                                >
+                                  <ShieldCheck className="w-4 h-4 text-brand-caramel" />
+                                  <span>Admin Operations</span>
+                                </Link>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setUserDropdownOpen(false);
+                                  logout();
+                                }}
+                                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-brand-chocolate hover:bg-brand-peach/40 font-semibold text-left cursor-pointer"
+                              >
+                                <LogOut className="w-4 h-4 text-brand-caramel" />
+                                <span>Sign Out</span>
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="p-3 text-center space-y-3">
+                            <div className="space-y-1">
+                              <h4 className="font-heading text-base text-brand-chocolate">Welcome!</h4>
+                              <p className="text-xs text-brand-chocolate/70">
+                                Sign in to track orders, save favorites, and enjoy express checkout.
+                              </p>
+                            </div>
+                            <div className="flex flex-col gap-2 pt-1">
+                              <Link
+                                href="/login"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className="w-full py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs text-center"
+                              >
+                                Sign In
+                              </Link>
+                              <Link
+                                href="/signup"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className="w-full py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-brand-chocolate text-xs font-bold hover:bg-brand-peach/40 transition-all text-center"
+                              >
+                                Create Account
+                              </Link>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
-              </div>
 
-              {/* Menu / Close Toggle Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen((prev) => !prev);
-                  if (!menuOpen) setSearchOpen(false);
-                }}
-                className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
-                  menuOpen
-                    ? 'bg-brand-gold text-brand-chocolate shadow-sm scale-105'
-                    : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
-                }`}
-                aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-                title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-              >
-                {menuOpen ? (
-                  <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate font-bold" />
-                ) : (
-                  <Menu className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate" />
-                )}
-              </button>
-            </div>
+                  {/* Menu / Close Toggle Button with distinct Close state */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen((prev) => !prev);
+                      setSearchOpen(false);
+                    }}
+                    className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
+                      menuOpen
+                        ? 'bg-brand-gold text-brand-chocolate shadow-sm scale-105'
+                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
+                    }`}
+                    aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+                    title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+                  >
+                    {menuOpen ? (
+                      <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate font-bold" />
+                    ) : (
+                      <Menu className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate" />
+                    )}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -383,52 +438,21 @@ export default function Header() {
                     </Link>
                   );
                 })}
+
+                {/* Explicit Close Button inside Navigation Bar */}
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border border-brand-caramel/40 bg-white/15 hover:bg-brand-caramel hover:text-white text-brand-cream cursor-pointer"
+                  title="Close Navigation Menu"
+                  aria-label="Close Navigation Menu"
+                >
+                  <X className="w-4 h-4" />
+                  <span>Close</span>
+                </button>
               </div>
             </div>
           </nav>
-        )}
-
-        {/* 5. Expanding Luxury Search Drawer */}
-        {searchOpen && (
-          <div className="border-t border-brand-caramel/25 bg-brand-chocolate text-brand-cream px-4 py-4 animate-in fade-in slide-in-from-top-1 duration-200">
-            <div className="max-w-4xl mx-auto space-y-3">
-              <form onSubmit={handleSearchSubmit} className="relative">
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder="Search celebratory cakes by flavor, occasion, weight..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-11 pr-24 py-3 rounded-2xl border border-brand-caramel/30 text-sm font-semibold text-white bg-white/10 placeholder-brand-cream/60 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-brand-gold"
-                />
-                <Search className="w-5 h-5 text-brand-cream/60 absolute left-4 top-1/2 -translate-y-1/2" />
-                <button
-                  type="submit"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-xl bg-brand-caramel text-white text-xs font-bold hover:bg-brand-gold hover:text-brand-chocolate transition-colors"
-                >
-                  Search
-                </button>
-              </form>
-
-              {/* Quick Tags */}
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                <span className="text-brand-cream/70 font-semibold">Popular Searches:</span>
-                {quickSearchTags.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery(tag);
-                      window.location.href = `/cakes?search=${encodeURIComponent(tag)}`;
-                    }}
-                    className="px-2.5 py-1 rounded-lg bg-white/10 text-brand-cream hover:bg-brand-caramel hover:text-white font-medium transition-colors text-[11px]"
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
         )}
       </header>
 
