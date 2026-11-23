@@ -572,7 +572,7 @@ export default function InteractiveCakeHero() {
                 <div className="flex items-center justify-between text-[11px] xl:text-xs">
                   <span className="font-semibold text-[#5C3D34]">Size</span>
                   <span className="font-bold text-base xl:text-lg text-[#301612]">
-                    ₹{getPriceForWeight(f.priceNum, selectedWeight).toLocaleString('en-IN')}
+                    ₹{getPriceForWeight(f.priceNum, selectedWeight).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-1">

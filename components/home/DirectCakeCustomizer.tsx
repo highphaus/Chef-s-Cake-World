@@ -80,7 +80,16 @@ const SHAPES = [
   { id: 'Novelty 3D Sculpted', label: 'Sculpted 3D Fondant' }
 ];
 
+function formatPrice(num: number): string {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
 export default function DirectCakeCustomizer() {
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const [occasion, setOccasion] = useState(OCCASIONS[0]);
   const [selectedFlavour, setSelectedFlavour] = useState(FLAVOURS[0]);
   const [selectedWeight, setSelectedWeight] = useState(WEIGHTS[0]);
@@ -428,7 +437,7 @@ Please confirm availability and finalize my order!`;
                     Estimated Base Price
                   </span>
                   <div className="font-heading text-xl sm:text-2xl font-bold text-brand-gold">
-                    ₹{estimatedPrice.toLocaleString()}
+                    ₹{formatPrice(estimatedPrice)}
                   </div>
                 </div>
                 <span className="text-[10px] text-brand-cream/60 text-right max-w-[140px] leading-tight">

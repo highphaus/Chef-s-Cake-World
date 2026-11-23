@@ -29,6 +29,15 @@ export default function Header() {
   const { cart, itemCount, setIsCartOpen } = useCart();
   const { user, isAdmin, logout } = useAuth();
 
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  const displayUser = isMounted ? user : null;
+  const displayIsAdmin = isMounted ? isAdmin : false;
+  const displayItemCount = isMounted ? itemCount : 0;
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -258,25 +267,25 @@ export default function Header() {
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="p-1.5 sm:p-2 rounded-lg transition-colors flex items-center justify-center text-brand-cream hover:text-brand-gold hover:bg-white/10"
                   aria-label="User account"
-                  title={user ? user.name : 'Sign In / Account'}
+                  title={displayUser ? displayUser.name : 'Sign In / Account'}
                 >
                   <User className="w-4.5 h-4.5" />
                 </button>
 
                 {userDropdownOpen && (
                   <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl p-3 border border-brand-chocolate/15 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-2">
-                    {user ? (
+                    {displayUser ? (
                       <>
                         <div className="p-3 rounded-xl bg-brand-cream/40 border border-brand-chocolate/10">
                           <p className="font-bold text-xs text-brand-chocolate truncate">
-                            {user.name}
+                            {displayUser.name}
                           </p>
                           <p className="text-[11px] text-brand-chocolate/60 truncate">
-                            {user.email}
+                            {displayUser.email}
                           </p>
-                          {isAdmin && (
+                          {displayIsAdmin && (
                             <span className="inline-block mt-1 text-[9px] px-2 py-0.5 rounded bg-brand-chocolate text-brand-gold font-bold uppercase">
-                              {user.role}
+                              {displayUser.role}
                             </span>
                           )}
                         </div>
@@ -291,7 +300,7 @@ export default function Header() {
                             <span>My Orders &amp; Timeline</span>
                           </Link>
 
-                          {isAdmin && (
+                          {displayIsAdmin && (
                             <Link
                               href="/admin"
                               onClick={() => setUserDropdownOpen(false)}
@@ -346,7 +355,7 @@ export default function Header() {
               </div>
 
               {/* Admin Quick Portal Pill on Desktop */}
-              {isAdmin && (
+              {displayIsAdmin && (
                 <Link
                   href="/admin"
                   className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-caramel/90 text-white text-xs font-bold hover:bg-brand-caramel shadow-xs"
@@ -362,13 +371,13 @@ export default function Header() {
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 className="relative p-1.5 sm:p-2 rounded-lg transition-colors group focus:outline-none shrink-0 text-brand-cream hover:text-brand-gold hover:bg-white/10"
-                aria-label={`Cake box containing ${itemCount} items`}
+                aria-label={`Cake box containing ${displayItemCount} items`}
                 title="View your celebration cake box"
               >
                 <CakeSlice className="w-4.5 h-4.5 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
-                {itemCount > 0 && (
+                {displayItemCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 bg-brand-gold text-brand-chocolate font-extrabold text-[9px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow-xs">
-                    {itemCount}
+                    {displayItemCount}
                   </span>
                 )}
               </button>
@@ -405,13 +414,13 @@ export default function Header() {
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center relative p-2 rounded-xl transition-colors shrink-0 touch-manipulation text-brand-cream hover:text-brand-gold hover:bg-white/10"
-                aria-label={`View cart with ${itemCount} items`}
+                aria-label={`View cart with ${displayItemCount} items`}
                 title="View cart"
               >
                 <ShoppingBag className="w-5 h-5" />
-                {itemCount > 0 && (
+                {displayItemCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 bg-brand-gold text-brand-chocolate font-extrabold text-[9.5px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none">
-                    {itemCount > 99 ? '99+' : itemCount}
+                    {displayItemCount > 99 ? '99+' : displayItemCount}
                   </span>
                 )}
               </button>
@@ -600,11 +609,11 @@ export default function Header() {
 
               {/* Mobile Account Section */}
               <div className="pt-4 border-t border-brand-chocolate/10 space-y-3">
-                {user ? (
+                {displayUser ? (
                   <div className="space-y-2">
                     <div className="p-3 rounded-2xl bg-white border border-brand-chocolate/10 text-xs">
-                      <p className="font-bold text-brand-chocolate">{user.name}</p>
-                      <p className="text-[11px] text-brand-chocolate/60">{user.email}</p>
+                      <p className="font-bold text-brand-chocolate">{displayUser.name}</p>
+                      <p className="text-[11px] text-brand-chocolate/60">{displayUser.email}</p>
                     </div>
 
                     <Link
@@ -615,7 +624,7 @@ export default function Header() {
                       My Orders &amp; Timeline
                     </Link>
 
-                    {isAdmin && (
+                    {displayIsAdmin && (
                       <Link
                         href="/admin"
                         onClick={() => setMobileMenuOpen(false)}
