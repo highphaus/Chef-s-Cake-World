@@ -31,10 +31,10 @@ const getPointerState = (e: PointerEvent<SVGSVGElement> | MouseEvent<SVGSVGEleme
   const rect = e.currentTarget.getBoundingClientRect();
   const dx = e.clientX - (rect.left + rect.width / 2);
   const dy = e.clientY - (rect.top + rect.height / 2);
-  const scale = 620 / rect.width;
+  const scale = 620 / (rect.width || 620);
   const svgDist = Math.hypot(dx, dy) * scale;
   const angle = Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(2));
-  return { isOverCake: svgDist <= R, angle };
+  return { isOverCake: svgDist <= 300, angle };
 };
 
 export default function InteractiveCakeHero() {
@@ -71,7 +71,7 @@ export default function InteractiveCakeHero() {
     const diffX = e.changedTouches[0].clientX - touchStartX.current;
     const diffY = e.changedTouches[0].clientY - touchStartY.current;
 
-    // Horizontal swipe detected
+    // Horizontal swipe detected -> switch cake
     if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY)) {
       if (diffX < 0) {
         // Swipe left -> Next cake
@@ -82,16 +82,6 @@ export default function InteractiveCakeHero() {
       }
       setCut(null);
       setSparks([]);
-    } else if (!isSwiping.current && Math.abs(diffX) < 15 && Math.abs(diffY) < 15) {
-      // Clean tap detected -> Cut slice at exact touch position on smaller devices
-      const touch = e.changedTouches[0];
-      if (touch && mobileSvgRef.current) {
-        const rect = mobileSvgRef.current.getBoundingClientRect();
-        const dx = touch.clientX - (rect.left + rect.width / 2);
-        const dy = touch.clientY - (rect.top + rect.height / 2);
-        const angle = Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(2));
-        doCut(angle);
-      }
     }
   };
 
@@ -155,8 +145,8 @@ export default function InteractiveCakeHero() {
 
   const handleSvgClick = useCallback(
     (e: MouseEvent<SVGSVGElement>) => {
-      const { isOverCake, angle } = getPointerState(e);
-      if (!isOverCake) return;
+      e.stopPropagation();
+      const { angle } = getPointerState(e);
       updateHoverGuide(angle);
       doCut(angle);
     },
@@ -207,12 +197,14 @@ export default function InteractiveCakeHero() {
                 {/* Left Arrow Button (Vertically Centered in Middle Portion) */}
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     setIdx((prev) => (prev - 1 + HERO_FLAVOURS.length) % HERO_FLAVOURS.length);
                     setCut(null);
                   }}
                   aria-label="Previous cake flavour"
-                  className="absolute -left-3 xl:-left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -left-3.5 xl:-left-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -220,12 +212,14 @@ export default function InteractiveCakeHero() {
                 {/* Right Arrow Button (Vertically Centered in Middle Portion) */}
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     setIdx((prev) => (prev + 1) % HERO_FLAVOURS.length);
                     setCut(null);
                   }}
                   aria-label="Next cake flavour"
-                  className="absolute -right-3 xl:-right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -right-3.5 xl:-right-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -355,12 +349,20 @@ export default function InteractiveCakeHero() {
                 <button
                   type="button"
                   onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIdx((prev) => (prev - 1 + HERO_FLAVOURS.length) % HERO_FLAVOURS.length);
+                    setCut(null);
+                  }}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     setIdx((prev) => (prev - 1 + HERO_FLAVOURS.length) % HERO_FLAVOURS.length);
                     setCut(null);
                   }}
                   aria-label="Previous cake flavour"
-                  className="absolute -left-2.5 xs:-left-3.5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -left-2 xs:-left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 xs:w-11 xs:h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -369,12 +371,20 @@ export default function InteractiveCakeHero() {
                 <button
                   type="button"
                   onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIdx((prev) => (prev + 1) % HERO_FLAVOURS.length);
+                    setCut(null);
+                  }}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     setIdx((prev) => (prev + 1) % HERO_FLAVOURS.length);
                     setCut(null);
                   }}
                   aria-label="Next cake flavour"
-                  className="absolute -right-2.5 xs:-right-3.5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                  className="absolute -right-2 xs:-right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 xs:w-11 xs:h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -385,10 +395,17 @@ export default function InteractiveCakeHero() {
                     ref={mobileSvgRef}
                     className="w-full h-full block touch-manipulation overflow-visible select-none cursor-pointer"
                     viewBox="-310 -310 620 620"
-                    onClick={(e) => {
+                    onClick={handleSvgClick}
+                    onTouchEnd={(e) => {
                       e.stopPropagation();
-                      const { isOverCake, angle } = getPointerState(e);
-                      doCut(angle);
+                      const touch = e.changedTouches[0];
+                      if (touch && mobileSvgRef.current) {
+                        const rect = mobileSvgRef.current.getBoundingClientRect();
+                        const dx = touch.clientX - (rect.left + rect.width / 2);
+                        const dy = touch.clientY - (rect.top + rect.height / 2);
+                        const angle = Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(2));
+                        doCut(angle);
+                      }
                     }}
                   >
                     <defs>
