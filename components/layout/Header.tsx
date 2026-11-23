@@ -140,15 +140,16 @@ export default function Header() {
           <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20 xl:h-[82px] gap-2 sm:gap-6">
             {/* 1. Left Section: Menu Toggle Icon Button + Enlarged Brand Identity Logo */}
             <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-              {/* Menu Toggle Icon Button (Clean, Luxury, No text) */}
+              {/* Menu Toggle Icon Button */}
               <button
                 type="button"
-                onClick={() => {
-                  const willOpen = !horizontalMenuOpen;
-                  setHorizontalMenuOpen(willOpen);
-                  if (willOpen) setSearchOpen(false);
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setHorizontalMenuOpen((prev) => !prev);
+                  setSearchOpen(false);
                 }}
-                className={`min-w-[42px] min-h-[42px] sm:min-w-[44px] sm:min-h-[44px] p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center touch-manipulation cursor-pointer ${
+                className={`relative z-50 min-w-[42px] min-h-[42px] sm:min-w-[44px] sm:min-h-[44px] p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center touch-manipulation cursor-pointer ${
                   horizontalMenuOpen
                     ? 'bg-brand-gold text-brand-chocolate shadow-xs'
                     : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
@@ -174,7 +175,78 @@ export default function Header() {
               </Link>
             </div>
 
-            {/* 2. Action Controls: Search, Account, Admin, Cart */}
+            {/* 2. Primary Navigation Buttons directly in the Navbar (Desktop & Tablet) */}
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 shrink min-w-0">
+              <Link
+                href="/"
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all ${getNavLinkClass(
+                  pathname === '/'
+                )}`}
+              >
+                Home
+              </Link>
+
+              {/* Cakes Link */}
+              <Link
+                href="/cakes"
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
+                  pathname.startsWith('/cakes') && !isEgglessActive
+                )}`}
+              >
+                <span>Cakes</span>
+              </Link>
+
+              {/* Pastries Link */}
+              <Link
+                href="/pastries"
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${getNavLinkClass(
+                  pathname === '/pastries' || pathname.startsWith('/pastries/')
+                )}`}
+              >
+                <span>Pastries</span>
+              </Link>
+
+              {/* Eggless Cakes Link */}
+              <Link
+                href="/cakes?category=eggless-cakes"
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${getNavLinkClass(
+                  isEgglessActive
+                )}`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0" />
+                <span>Eggless Cakes</span>
+              </Link>
+
+              {/* Branches Link */}
+              <Link
+                href="/branches"
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${getNavLinkClass(
+                  pathname === '/branches'
+                )}`}
+              >
+                <span>Branches</span>
+              </Link>
+
+              <Link
+                href="/about"
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all ${getNavLinkClass(
+                  pathname === '/about'
+                )}`}
+              >
+                About
+              </Link>
+
+              <Link
+                href="/contact"
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-all ${getNavLinkClass(
+                  pathname === '/contact'
+                )}`}
+              >
+                Contact
+              </Link>
+            </nav>
+
+            {/* 3. Action Controls: Search, Account, Admin, Cart */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Search Trigger */}
               <button
