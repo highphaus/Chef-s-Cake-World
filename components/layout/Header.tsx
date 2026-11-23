@@ -135,7 +135,7 @@ export default function Header() {
     { label: 'Contact', href: '/contact', icon: Phone },
   ];
 
-  const isHeaderActive = menuOpen || searchOpen;
+  const isHeaderActive = menuOpen || searchOpen || isScrolled;
 
   return (
     <>
@@ -385,6 +385,8 @@ export default function Header() {
                     className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                       menuOpen
                         ? 'bg-brand-gold text-brand-chocolate shadow-sm scale-105'
+                        : isHeaderActive
+                        ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
                         : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
                     }`}
                     aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
@@ -393,7 +395,7 @@ export default function Header() {
                     {menuOpen ? (
                       <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate font-bold" />
                     ) : (
-                      <Menu className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate" />
+                      <Menu className={`w-5 h-5 sm:w-5.5 sm:h-5.5 ${isHeaderActive ? 'text-brand-cream' : 'text-brand-chocolate'}`} />
                     )}
                   </button>
                 </div>
