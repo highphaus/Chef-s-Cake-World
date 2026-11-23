@@ -329,7 +329,14 @@ export default function Header() {
                             onClick={() => setUserDropdownOpen(false)}
                             className="w-full py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs"
                           >
-                            Sign In / Register
+                            Sign In
+                          </Link>
+                          <Link
+                            href="/signup"
+                            onClick={() => setUserDropdownOpen(false)}
+                            className="w-full py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-brand-chocolate text-xs font-bold hover:bg-brand-peach/40 transition-all"
+                          >
+                            Create Account
                           </Link>
                         </div>
                       </div>
@@ -337,6 +344,18 @@ export default function Header() {
                   </div>
                 )}
               </div>
+
+              {/* Admin Quick Portal Pill on Desktop */}
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-caramel/90 text-white text-xs font-bold hover:bg-brand-caramel shadow-xs"
+                  title="Admin Operations Control"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
+                  <span>Admin</span>
+                </Link>
+              )}
 
               {/* Bakery Cake Box / Cart Button */}
               <button
@@ -618,13 +637,22 @@ export default function Header() {
                     </button>
                   </div>
                 ) : (
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full py-3 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold text-center block shadow-sm hover:bg-brand-caramel hover:text-white"
-                  >
-                    Sign In / Register
-                  </Link>
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full py-2.5 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold text-center block shadow-xs hover:bg-brand-caramel hover:text-white"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full py-2.5 rounded-xl bg-white border border-brand-chocolate/20 text-brand-chocolate text-xs font-bold text-center block hover:bg-brand-peach/40"
+                    >
+                      Create Account (Sign Up)
+                    </Link>
+                  </div>
                 )}
               </div>
 
