@@ -185,12 +185,12 @@ export default function InteractiveCakeHero() {
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white pt-16 sm:pt-18 lg:pt-20 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
+      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white pt-8 sm:pt-10 lg:pt-12 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
     >
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 xl:gap-14 w-full">
           {/* CENTER STAGE: Photorealistic Sliceable Real Cake Stage */}
-          <div className="relative flex flex-col items-center justify-start w-full max-w-[480px] sm:max-w-[540px] lg:max-w-[580px] xl:max-w-[620px] shrink-0 lg:-mt-3 xl:-mt-5">
+          <div className="relative flex flex-col items-center justify-start w-full max-w-[480px] sm:max-w-[540px] lg:max-w-[580px] xl:max-w-[620px] shrink-0 -mt-2 sm:-mt-4 lg:-mt-10 xl:-mt-12">
             {/* 1. DESKTOP VIEW (100% Original Slicing & Aiming Experience for Bigger Devices) */}
             <div className="hidden lg:flex flex-col items-center justify-center w-full">
               <div className="relative w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[540px] xl:max-w-[580px] 2xl:max-w-[620px] aspect-square mx-auto">
@@ -337,7 +337,7 @@ export default function InteractiveCakeHero() {
             </div>
 
             {/* 2. MOBILE VIEW (Centered Interactive Cake with Left & Right Arrow Buttons & Touch Swipe) */}
-            <div className="block lg:hidden w-full relative flex flex-col items-center justify-center -mt-2 mb-2">
+            <div className="block lg:hidden w-full relative flex flex-col items-center justify-center -mt-6 sm:-mt-8 mb-2">
               {/* Centered Cake Stage with Touch Swipe & Middle Edge Arrow Buttons */}
               <div
                 className="relative w-full max-w-[310px] xs:max-w-[340px] sm:max-w-[380px] aspect-square mx-auto flex items-center justify-center select-none"
