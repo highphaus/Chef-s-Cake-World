@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { WishlistProvider } from '@/context/WishlistContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 
@@ -57,9 +58,11 @@ export default function RootLayout({
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-brand-cream text-brand-chocolate antialiased selection:bg-brand-caramel selection:text-white overflow-x-clip max-w-full relative">
         <AuthProvider>
           <CartProvider>
-            <Header />
-            <main className="flex-grow overflow-x-clip max-w-full">{children}</main>
-            <Footer />
+            <WishlistProvider>
+              <Header />
+              <main className="flex-grow overflow-x-clip max-w-full">{children}</main>
+              <Footer />
+            </WishlistProvider>
           </CartProvider>
         </AuthProvider>
       </body>

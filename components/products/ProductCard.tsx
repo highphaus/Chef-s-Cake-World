@@ -1,8 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, ArrowUpRight, Star } from 'lucide-react';
+import { ShoppingBag, Star, Heart, Check } from 'lucide-react';
+import { useWishlist } from '@/context/WishlistContext';
+import { useCart } from '@/context/CartContext';
 
 interface ProductCardProps {
   product: {
@@ -23,26 +25,80 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
+  const [isAdding, setIsAdding] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const isWished = isInWishlist(product._id);
   const rating = product.averageRating || 4.9;
   const flavourNote = product.availableFlavours?.[0] || (product.egglessAvailable ? '100% Pure Eggless' : 'Artisan Couverture');
   const sizeNote = product.availableWeights?.length ? `${product.availableWeights.length} Sizes Available` : 'Fresh Daily';
 
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isAdding) return;
+
+    try {
+      setIsAdding(true);
+      await addToCart({
+        productId: product._id,
+        productName: product.name,
+        productImage: product.images?.[0] || '/Cakes/cake.jpg',
+        productSlug: product.slug,
+        selectedWeight: product.availableWeights?.[0] || '1 kg',
+        selectedFlavour: product.availableFlavours?.[0] || 'Classic',
+        isEggless: Boolean(product.egglessAvailable),
+        unitPrice: product.basePrice,
+        quantity: 1,
+      });
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 2000);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
   return (
     <div className="group relative flex flex-col justify-between h-full bg-white rounded-2xl sm:rounded-3xl border border-brand-chocolate/10 hover:border-brand-caramel/40 shadow-[0_2px_16px_rgba(50,5,0,0.04)] hover:shadow-[0_16px_36px_rgba(50,5,0,0.1)] hover:-translate-y-1 transition-all duration-500 ease-out select-none overflow-hidden">
       {/* 1. Full-Bleed Image Canvas: Covers entire given space with zero inset border */}
-      <Link
-        href={`/cakes/${product.slug}`}
-        className="block relative aspect-square w-full overflow-hidden border-0 bg-brand-cream/10 shrink-0"
-      >
-        <img
-          src={product.images?.[0] || '/Cakes/cake.jpg'}
-          alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out block"
-        />
+      <div className="relative aspect-square w-full overflow-hidden border-0 bg-brand-cream/10 shrink-0">
+        <Link
+          href={`/cakes/${product.slug}`}
+          className="block w-full h-full"
+        >
+          <img
+            src={product.images?.[0] || '/Cakes/cake.jpg'}
+            alt={product.name}
+            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out block"
+          />
 
-        {/* Subtle Gradient Shadow on Hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-      </Link>
+          {/* Subtle Gradient Shadow on Hover */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+        </Link>
+
+        {/* Wishlist Button: Floating on top-right of image */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleWishlist(product);
+          }}
+          aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+          title={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
+          className={`absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 shadow-md backdrop-blur-md cursor-pointer active:scale-90 ${
+            isWished
+              ? 'bg-rose-600 text-white hover:bg-rose-700 scale-105'
+              : 'bg-white/85 text-brand-chocolate/75 hover:bg-white hover:text-rose-600 hover:scale-110'
+          }`}
+        >
+          <Heart className={`w-4 h-4 transition-transform duration-200 ${isWished ? 'fill-white stroke-white scale-110' : 'stroke-[2.2]'}`} />
+        </button>
+      </div>
 
       {/* 2. Editorial Product Information */}
       <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1">
@@ -88,7 +144,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
         </div>
 
-        {/* 3. Luxury Price & Quick Order Pill */}
+        {/* 3. Luxury Price & Add to Cart Action */}
         <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-1.5 pt-2 border-t border-brand-chocolate/8">
           <div className="flex flex-col min-w-0">
             <span className="text-[9px] text-brand-chocolate/50 font-medium uppercase tracking-wider font-body truncate">Starting at</span>
@@ -97,14 +153,30 @@ export default function ProductCard({ product }: ProductCardProps) {
             </span>
           </div>
 
-          <Link
-            href={`/cakes/${product.slug}`}
-            className="btn font-body font-semibold inline-flex items-center justify-center gap-1.5 px-2.5 xs:px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-brand-chocolate text-brand-gold text-[10px] xs:text-[10.5px] sm:text-xs hover:bg-brand-caramel hover:text-white transition-all duration-300 shadow-2xs group/btn active:scale-95 whitespace-nowrap shrink-0 touch-manipulation min-h-[34px] sm:min-h-[38px]"
-            title={`Order ${product.name}`}
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={isAdding}
+            className={`btn font-body font-bold inline-flex items-center justify-center gap-1.5 px-3 xs:px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] xs:text-[11px] sm:text-xs transition-all duration-300 shadow-2xs group/btn active:scale-95 whitespace-nowrap shrink-0 touch-manipulation min-h-[34px] sm:min-h-[38px] cursor-pointer ${
+              justAdded
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white'
+            }`}
+            title={`Add ${product.name} to Cart`}
+            aria-label={`Add ${product.name} to Cart`}
           >
-            <span>Order</span>
-            <ArrowUpRight className="w-3 h-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-          </Link>
+            {justAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Added!</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0 group-hover/btn:scale-110 transition-transform" />
+                <span>{isAdding ? 'Adding...' : 'Add to Cart'}</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>

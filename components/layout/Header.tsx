@@ -18,16 +18,19 @@ import {
   Clock,
   Home,
   ShoppingBag,
-  Cake
+  Cake,
+  Heart
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useWishlist } from '@/context/WishlistContext';
 import CartDrawer from '@/components/cart/CartDrawer';
 
 export default function Header() {
   const pathname = usePathname();
   const { cart, itemCount, setIsCartOpen } = useCart();
   const { user, isAdmin, logout } = useAuth();
+  const { wishlistCount } = useWishlist();
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
@@ -37,6 +40,7 @@ export default function Header() {
   const displayUser = isMounted ? user : null;
   const displayIsAdmin = isMounted ? isAdmin : false;
   const displayItemCount = isMounted ? itemCount : 0;
+  const displayWishlistCount = isMounted ? wishlistCount : 0;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -129,6 +133,7 @@ export default function Header() {
     { label: 'Cakes', href: '/cakes', icon: Cake },
     { label: 'Pastries', href: '/pastries', icon: CakeSlice },
     { label: 'Eggless Cakes', href: '/cakes?category=eggless-cakes', isEggless: true },
+    { label: 'Wishlist', href: '/wishlist', icon: Heart },
     { label: 'Customize Cake', href: '/custom-cakes', icon: Sparkles },
     { label: 'Branches', href: '/branches', icon: MapPin },
     { label: 'About', href: '/about' },
@@ -247,6 +252,26 @@ export default function Header() {
                   >
                     <Search className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2]" />
                   </button>
+
+                  {/* Wishlist Trigger */}
+                  <Link
+                    href="/wishlist"
+                    onClick={() => setMenuOpen(false)}
+                    className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
+                      isHeaderActive
+                        ? 'text-white hover:text-amber-300 hover:bg-white/15'
+                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
+                    }`}
+                    aria-label={`Wishlist containing ${displayWishlistCount} items`}
+                    title="View your saved favourite cakes"
+                  >
+                    <Heart className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] group-hover:scale-110 transition-all duration-200" />
+                    {displayWishlistCount > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none bg-rose-600 text-white">
+                        {displayWishlistCount > 99 ? '99+' : displayWishlistCount}
+                      </span>
+                    )}
+                  </Link>
 
                   {/* Bakery Cake Box / Cart Button */}
                   <button
