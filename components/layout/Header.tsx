@@ -135,27 +135,36 @@ export default function Header() {
     { label: 'Contact', href: '/contact', icon: Phone },
   ];
 
+  const isHeaderActive = menuOpen || searchOpen;
+
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full transition-colors duration-300 ${
-          menuOpen
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 ${
+          isHeaderActive
             ? 'bg-brand-chocolate text-brand-cream shadow-xl border-b border-brand-caramel/25'
             : 'bg-transparent text-brand-chocolate border-transparent shadow-none'
         }`}
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20 gap-2 sm:gap-6">
-            {/* 1. Left Section: Refined & Balanced Brand Identity Logo */}
+            {/* 1. Left Section: Elegant Typography Brand Name (Chef's Cake World) */}
             <div className="flex items-center shrink-0">
-              <Link href="/" className="flex items-center group shrink-0" title="Chef's Cake World">
-                <div className="relative w-13 h-13 sm:w-16 sm:h-16 md:w-18 md:h-18 lg:w-20 lg:h-20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform py-1">
-                  <img
-                    src="/logo/chefcake.png"
-                    alt="Chef's Cake World Logo"
-                    className="w-full h-full object-contain drop-shadow-md"
-                  />
-                </div>
+              <Link
+                href="/"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center group shrink-0"
+                title="Chef's Cake World"
+              >
+                <span
+                  className={`font-heading font-extrabold text-lg sm:text-xl md:text-2xl tracking-tight transition-colors ${
+                    isHeaderActive
+                      ? 'text-brand-cream group-hover:text-brand-gold'
+                      : 'text-brand-chocolate group-hover:text-brand-caramel'
+                  }`}
+                >
+                  Chef&apos;s Cake World
+                </span>
               </Link>
             </div>
 
@@ -174,7 +183,7 @@ export default function Header() {
                   }
                 }}
                 className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                  menuOpen
+                  isHeaderActive
                     ? searchOpen
                       ? 'bg-white/20 text-brand-gold'
                       : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
@@ -189,9 +198,12 @@ export default function Header() {
               {/* Bakery Cake Box / Cart Button */}
               <button
                 type="button"
-                onClick={() => setIsCartOpen(true)}
+                onClick={() => {
+                  setIsCartOpen(true);
+                  setMenuOpen(false);
+                }}
                 className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
-                  menuOpen
+                  isHeaderActive
                     ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
                     : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
                 }`}
@@ -202,7 +214,7 @@ export default function Header() {
                 {displayItemCount > 0 && (
                   <span
                     className={`absolute -top-0.5 -right-0.5 font-extrabold text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
-                      menuOpen ? 'bg-brand-gold text-brand-chocolate' : 'bg-brand-chocolate text-brand-gold'
+                      isHeaderActive ? 'bg-brand-gold text-brand-chocolate' : 'bg-brand-chocolate text-brand-gold'
                     }`}
                   >
                     {displayItemCount > 99 ? '99+' : displayItemCount}
@@ -216,8 +228,10 @@ export default function Header() {
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                    menuOpen
+                    isHeaderActive
                       ? 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
+                      : userDropdownOpen
+                      ? 'bg-brand-chocolate text-brand-gold shadow-sm'
                       : 'bg-transparent text-brand-chocolate hover:text-brand-caramel'
                   }`}
                   aria-label="User account"
