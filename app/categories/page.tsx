@@ -34,7 +34,7 @@ export default function CategoriesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-xs uppercase font-bold text-brand-caramel tracking-widest block">
+        <span className="text-xs uppercase font-extrabold text-[#853205] tracking-widest block">
           Patisserie Repertoire
         </span>
         <h1 className="hero-title font-heading text-brand-chocolate">

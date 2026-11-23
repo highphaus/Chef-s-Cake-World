@@ -48,10 +48,10 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1">
         <div>
           {/* Micro Category / Flavour Note */}
-          <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-brand-caramel tracking-wide uppercase font-body truncate mb-1">
+          <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-[#853205] tracking-wide uppercase font-body truncate mb-1">
             <span>{flavourNote}</span>
             <span className="text-brand-chocolate/30">&bull;</span>
-            <span className="text-brand-chocolate/55 font-normal lowercase">{sizeNote}</span>
+            <span className="text-brand-chocolate/75 font-semibold lowercase">{sizeNote}</span>
           </div>
 
           {/* Product Title with Veg Representation Dot & Rating */}

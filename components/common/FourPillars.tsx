@@ -47,7 +47,7 @@ export default function FourPillars() {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
         <div>
-          <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block mb-1">
+          <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
             Uncompromised Standards
           </span>
           <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
@@ -55,7 +55,7 @@ export default function FourPillars() {
           </h2>
         </div>
 
-        <span className="hidden lg:inline text-xs text-brand-chocolate/65 font-body">
+        <span className="hidden lg:inline text-xs text-brand-chocolate/75 font-semibold font-body">
           Audited Culinary Integrity &bull; Since 2012
         </span>
       </div>
@@ -67,7 +67,7 @@ export default function FourPillars() {
           type="button"
           onClick={() => scrollPillars('left')}
           aria-label="Previous Pillar"
-          className="flex lg:hidden absolute left-0 xs:left-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          className="flex lg:hidden absolute left-0 xs:left-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-amber-300 shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
@@ -77,7 +77,7 @@ export default function FourPillars() {
           type="button"
           onClick={() => scrollPillars('right')}
           aria-label="Next Pillar"
-          className="flex lg:hidden absolute right-0 xs:right-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          className="flex lg:hidden absolute right-0 xs:right-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-amber-300 shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
@@ -90,21 +90,22 @@ export default function FourPillars() {
           {pillars.map((pillar) => (
             <div
               key={pillar.num}
-              className="w-[260px] xs:w-[280px] sm:w-[320px] lg:w-auto shrink-0 lg:shrink snap-start p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-all flex flex-col justify-between"
+              className="w-[260px] xs:w-[280px] sm:w-[320px] lg:w-auto shrink-0 lg:shrink snap-start p-6 rounded-2xl bg-white border border-brand-chocolate/12 shadow-[0_2px_12px_rgba(42,6,0,0.04)] hover:shadow-md transition-all flex flex-col justify-between"
             >
               <div className="space-y-3">
-                <span className="text-xs font-heading font-bold text-brand-gold tracking-widest block">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-brand-chocolate text-amber-300 font-heading font-black text-xs tracking-widest shadow-xs">
                   PILLAR {pillar.num}
                 </span>
-                <h3 className="font-heading text-lg font-bold text-brand-chocolate">
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-brand-chocolate leading-snug">
                   {pillar.title}
                 </h3>
-                <p className="text-xs text-brand-chocolate/75 font-body leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-brand-chocolate/85 font-medium font-body leading-relaxed">
                   {pillar.desc}
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-brand-chocolate/8 text-[11px] font-semibold text-brand-caramel font-body">
-                {pillar.highlight}
+              <div className="pt-4 mt-4 border-t border-brand-chocolate/10 text-xs font-bold text-[#853205] font-body flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#853205] inline-block shrink-0" />
+                <span>{pillar.highlight}</span>
               </div>
             </div>
           ))}
