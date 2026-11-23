@@ -63,27 +63,28 @@ Please confirm availability and share design options!`;
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-brand-chocolate/10 shadow-sm text-brand-chocolate">
+      {/* Minimal and simple card styled with the rich footer chocolate palette */}
+      <div className="bg-brand-chocolate text-brand-cream rounded-3xl p-6 sm:p-8 lg:p-10 border border-brand-caramel/30 shadow-xl relative overflow-hidden">
         {/* Simple Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-brand-chocolate/10 gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-brand-caramel/20 gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-peach text-brand-chocolate text-[11px] font-bold uppercase tracking-wider mb-2 border border-brand-chocolate/10">
-              <Sparkles className="w-3.5 h-3.5 text-brand-caramel" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-caramel/20 text-brand-gold text-[11px] font-bold uppercase tracking-wider mb-2 border border-brand-caramel/30">
+              <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
               <span>Bespoke Atelier</span>
             </div>
-            <h2 className="font-heading text-2xl sm:text-3xl text-brand-chocolate font-bold">
+            <h2 className="font-heading text-2xl sm:text-3xl text-white font-bold">
               Customize Your Cake
             </h2>
-            <p className="text-xs sm:text-sm text-brand-chocolate/70 mt-1 max-w-xl">
+            <p className="text-xs sm:text-sm text-brand-cream/70 mt-1 max-w-xl">
               Choose your favorite flavor, portion, and message for an immediate estimate and quick WhatsApp order.
             </p>
           </div>
 
           <Link
             href="/custom-cakes"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-chocolate hover:text-brand-caramel transition-colors shrink-0 py-1.5 px-3 rounded-full border border-brand-chocolate/15 hover:border-brand-caramel bg-brand-cream/50"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-gold hover:text-white transition-colors shrink-0 py-1.5 px-3.5 rounded-full border border-brand-caramel/30 hover:border-brand-gold bg-white/10 hover:bg-white/15"
           >
-            <Upload className="w-3.5 h-3.5 text-brand-caramel" />
+            <Upload className="w-3.5 h-3.5 text-brand-gold" />
             <span>Upload Photo Moodboard</span>
             <ArrowRight className="w-3 h-3 ml-0.5" />
           </Link>
@@ -93,7 +94,7 @@ Please confirm availability and share design options!`;
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-6">
           {/* 1. Occasion */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-brand-chocolate/80 uppercase tracking-wider block">
+            <label className="text-xs font-bold text-brand-gold uppercase tracking-wider block">
               Occasion
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -104,8 +105,8 @@ Please confirm availability and share design options!`;
                   onClick={() => setOccasion(occ)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     occasion === occ
-                      ? 'bg-brand-chocolate text-brand-gold shadow-xs font-bold'
-                      : 'bg-brand-cream/60 hover:bg-brand-peach/60 text-brand-chocolate/80 border border-brand-chocolate/10'
+                      ? 'bg-brand-caramel text-brand-chocolate shadow-xs font-bold'
+                      : 'bg-white/10 hover:bg-white/15 text-brand-cream/80 border border-white/10'
                   }`}
                 >
                   {occ}
@@ -116,7 +117,7 @@ Please confirm availability and share design options!`;
 
           {/* 2. Flavour */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-brand-chocolate/80 uppercase tracking-wider block">
+            <label className="text-xs font-bold text-brand-gold uppercase tracking-wider block">
               Gourmet Flavour
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -125,14 +126,14 @@ Please confirm availability and share design options!`;
                   key={f.id}
                   type="button"
                   onClick={() => setSelectedFlavour(f)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                     selectedFlavour.id === f.id
-                      ? 'bg-brand-chocolate text-brand-gold shadow-xs font-bold'
-                      : 'bg-brand-cream/60 hover:bg-brand-peach/60 text-brand-chocolate/80 border border-brand-chocolate/10'
+                      ? 'bg-brand-caramel text-brand-chocolate shadow-xs font-bold'
+                      : 'bg-white/10 hover:bg-white/15 text-brand-cream/80 border border-white/10'
                   }`}
                 >
                   <span>{f.name}</span>
-                  {selectedFlavour.id === f.id && <Check className="w-3 h-3 text-brand-gold" />}
+                  {selectedFlavour.id === f.id && <Check className="w-3 h-3 text-brand-chocolate font-bold" />}
                 </button>
               ))}
             </div>
@@ -140,7 +141,7 @@ Please confirm availability and share design options!`;
 
           {/* 3. Weight & Dietary */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-brand-chocolate/80 uppercase tracking-wider block">
+            <label className="text-xs font-bold text-brand-gold uppercase tracking-wider block">
               Weight &amp; Portion
             </label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -151,8 +152,8 @@ Please confirm availability and share design options!`;
                   onClick={() => setSelectedWeight(w)}
                   className={`p-2 rounded-xl text-center text-xs font-semibold transition-all cursor-pointer ${
                     selectedWeight.weight === w.weight
-                      ? 'bg-brand-chocolate text-brand-gold shadow-xs font-bold'
-                      : 'bg-brand-cream/60 hover:bg-brand-peach/60 text-brand-chocolate/80 border border-brand-chocolate/10'
+                      ? 'bg-brand-caramel text-brand-chocolate shadow-xs font-bold'
+                      : 'bg-white/10 hover:bg-white/15 text-brand-cream/80 border border-white/10'
                   }`}
                 >
                   <span className="block font-bold">{w.weight}</span>
@@ -167,22 +168,22 @@ Please confirm availability and share design options!`;
               onClick={() => setIsEggless(!isEggless)}
               className={`w-full mt-2 p-2 rounded-xl text-xs font-bold border flex items-center justify-between transition-colors cursor-pointer ${
                 isEggless
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                  : 'bg-brand-cream/60 border-brand-chocolate/15 text-brand-chocolate'
+                  ? 'bg-emerald-950/70 border-emerald-500/60 text-emerald-300'
+                  : 'bg-white/10 border-white/15 text-brand-cream'
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <span className={`w-2 h-2 rounded-full ${isEggless ? 'bg-emerald-500' : 'bg-brand-caramel'}`} />
+                <span className={`w-2 h-2 rounded-full ${isEggless ? 'bg-emerald-400' : 'bg-brand-caramel'}`} />
                 <span>{isEggless ? '100% Pure Eggless' : 'Contains Egg'}</span>
               </span>
-              <span className="text-[10px] text-brand-chocolate/50 underline font-normal">Change</span>
+              <span className="text-[10px] text-brand-gold underline font-normal">Change</span>
             </button>
           </div>
 
           {/* 4. Inscription & Actions */}
           <div className="space-y-3 flex flex-col justify-between">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-brand-chocolate/80 uppercase tracking-wider block">
+              <label className="text-xs font-bold text-brand-gold uppercase tracking-wider block">
                 Message on Cake
               </label>
               <input
@@ -191,15 +192,15 @@ Please confirm availability and share design options!`;
                 maxLength={40}
                 onChange={(e) => setCakeMessage(e.target.value)}
                 placeholder="e.g. Happy Birthday Rahul!"
-                className="w-full px-3 py-2 rounded-xl bg-brand-cream/40 border border-brand-chocolate/15 text-xs text-brand-chocolate placeholder-brand-chocolate/40 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
+                className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder-brand-cream/40 focus:bg-white/15 focus:outline-none focus:ring-1 focus:ring-brand-gold"
               />
             </div>
 
             {/* Price & Action */}
-            <div className="p-3.5 rounded-2xl bg-brand-cream/70 border border-brand-chocolate/10 space-y-2.5">
+            <div className="p-3.5 rounded-2xl bg-white/10 border border-brand-caramel/30 space-y-2.5">
               <div className="flex items-baseline justify-between">
-                <span className="text-[11px] font-semibold text-brand-chocolate/70">Estimated Price:</span>
-                <span className="font-heading text-xl font-extrabold text-brand-chocolate">
+                <span className="text-[11px] font-semibold text-brand-cream/70">Estimated Price:</span>
+                <span className="font-heading text-xl font-extrabold text-brand-gold">
                   ₹{formatPrice(estimatedPrice)}
                 </span>
               </div>
