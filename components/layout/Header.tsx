@@ -138,32 +138,8 @@ export default function Header() {
       >
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20 xl:h-[82px] gap-2 sm:gap-6">
-            {/* 1. Left Section: Menu Toggle Icon Button + Enlarged Brand Identity Logo */}
-            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-              {/* Menu Toggle Icon Button */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setMenuOpen((prev) => !prev);
-                  setSearchOpen(false);
-                }}
-                className={`relative z-50 min-w-[42px] min-h-[42px] sm:min-w-[44px] sm:min-h-[44px] p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center touch-manipulation cursor-pointer ${
-                  menuOpen
-                    ? 'bg-brand-gold text-brand-chocolate shadow-xs'
-                    : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
-                }`}
-                aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-                title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-              >
-                {menuOpen ? (
-                  <X className="w-5 h-5 sm:w-6 sm:h-6 text-brand-chocolate" />
-                ) : (
-                  <Menu className="w-5 h-5 sm:w-6 sm:h-6 text-brand-gold" />
-                )}
-              </button>
-
+            {/* 1. Left Section: Enlarged Brand Identity Logo */}
+            <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center group shrink-0" title="Chef's Cake World">
                 <div className="relative w-14 h-14 xs:w-16 xs:h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 lg:w-22 lg:h-22 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform py-1">
                   <img
@@ -175,8 +151,8 @@ export default function Header() {
               </Link>
             </div>
 
-            {/* 2. Action Controls: Search, Account, Admin, Cart */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* 2. Right Section: Search, Profile/Account, Cart, and StyleWithJ-style Menu/Hide Pill Button */}
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               {/* Search Trigger */}
               <button
                 type="button"
@@ -190,7 +166,7 @@ export default function Header() {
                     }, 100);
                   }
                 }}
-                className={`min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
+                className={`min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                   searchOpen ? 'bg-white/15 text-brand-gold' : 'text-brand-cream hover:text-brand-gold hover:bg-white/10'
                 }`}
                 title="Search celebratory cakes"
@@ -204,7 +180,7 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 rounded-xl transition-colors flex items-center justify-center text-brand-cream hover:text-brand-gold hover:bg-white/10 cursor-pointer"
+                  className="min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl transition-colors flex items-center justify-center text-brand-cream hover:text-brand-gold hover:bg-white/10 cursor-pointer"
                   aria-label="User account"
                   title={displayUser ? displayUser.name : 'Sign In / Account'}
                 >
@@ -212,7 +188,7 @@ export default function Header() {
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl p-3 border border-brand-chocolate/15 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-2">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl p-3 border border-brand-chocolate/15 shadow-2xl z-50 space-y-2">
                     {displayUser ? (
                       <>
                         <div className="p-3 rounded-xl bg-brand-cream/40 border border-brand-chocolate/10">
@@ -293,23 +269,11 @@ export default function Header() {
                 )}
               </div>
 
-              {/* Admin Quick Portal Pill */}
-              {displayIsAdmin && (
-                <Link
-                  href="/admin"
-                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-brand-caramel/90 text-white text-xs font-bold hover:bg-brand-caramel shadow-xs"
-                  title="Admin Operations Control"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
-                  <span>Admin</span>
-                </Link>
-              )}
-
               {/* Bakery Cake Box / Cart Button */}
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="relative min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] p-2 rounded-xl transition-colors group focus:outline-none shrink-0 flex items-center justify-center text-brand-cream hover:text-brand-gold hover:bg-white/10 cursor-pointer"
+                className="relative min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl transition-colors group focus:outline-none shrink-0 flex items-center justify-center text-brand-cream hover:text-brand-gold hover:bg-white/10 cursor-pointer"
                 aria-label={`Cake box containing ${displayItemCount} items`}
                 title="View your celebration cake box"
               >
@@ -320,11 +284,45 @@ export default function Header() {
                   </span>
                 )}
               </button>
+
+              {/* StyleWithJ Signature Menu / Hide Toggle Pill Button */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setMenuOpen((prev) => !prev);
+                  if (!menuOpen) setSearchOpen(false);
+                }}
+                className={`group flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border transition-all duration-300 ease-out shadow-sm cursor-pointer select-none shrink-0 ${
+                  menuOpen
+                    ? 'bg-brand-cream border-brand-caramel/40 text-brand-chocolate shadow-md scale-102'
+                    : 'bg-white/10 hover:bg-white/15 border-brand-caramel/30 text-white hover:scale-105'
+                }`}
+                aria-label={menuOpen ? 'Hide Navigation Menu' : 'Open Navigation Menu'}
+                title={menuOpen ? 'Hide Navigation Menu' : 'Open Navigation Menu'}
+              >
+                {menuOpen ? (
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <span className="font-heading text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-bold text-brand-chocolate">Hide</span>
+                    <span className="text-xs font-bold text-brand-chocolate transition-transform duration-300 group-hover:rotate-90 inline-block leading-none">✕</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <div className="flex flex-col gap-[3px] w-3.5 sm:w-4">
+                      <span className="w-full h-[1.5px] bg-brand-gold transition-transform duration-300 group-hover:scale-x-75 group-hover:-translate-x-0.5 rounded-full" />
+                      <span className="w-full h-[1.5px] bg-brand-gold transition-transform duration-300 group-hover:translate-x-0.5 rounded-full" />
+                      <span className="w-full h-[1.5px] bg-brand-gold transition-transform duration-300 group-hover:scale-x-50 group-hover:-translate-x-1 rounded-full" />
+                    </div>
+                    <span className="font-heading text-[10px] sm:text-[11px] tracking-[0.22em] uppercase font-bold text-brand-cream pl-0.5">Menu</span>
+                  </div>
+                )}
+              </button>
             </div>
           </div>
         </div>
 
-        {/* 3. Horizontal Navigation Buttons Bar (Opens & Closes on Menu Button Click) */}
+        {/* 3. Horizontal Navigation Buttons Bar (Toggled smoothly by the Menu / Hide button) */}
         {menuOpen && (
           <nav
             aria-label="Horizontal Navigation Bar"
