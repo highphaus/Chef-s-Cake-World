@@ -141,6 +141,7 @@ export default function Header() {
   ];
 
   const isHeaderActive = menuOpen || searchOpen || isScrolled;
+  const isDarkNav = isHeaderActive || isHomePage;
 
   return (
     <>
@@ -148,6 +149,8 @@ export default function Header() {
         className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 ${
           isHeaderActive
             ? 'bg-brand-chocolate text-white shadow-xl border-b border-brand-caramel/30'
+            : isHomePage
+            ? 'bg-transparent text-white border-transparent shadow-none'
             : 'bg-transparent text-brand-chocolate border-transparent shadow-none'
         }`}
       >
@@ -220,7 +223,7 @@ export default function Header() {
                   >
                     <span
                       className={`font-heading font-black text-lg sm:text-xl md:text-2xl tracking-tight transition-colors ${
-                        isHeaderActive
+                        isDarkNav
                           ? 'text-white group-hover:text-amber-300'
                           : 'text-brand-chocolate group-hover:text-brand-caramel'
                       }`}
@@ -243,7 +246,7 @@ export default function Header() {
                       }, 100);
                     }}
                     className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                      isHeaderActive
+                      isDarkNav
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
                         : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                     }`}
@@ -258,7 +261,7 @@ export default function Header() {
                     href="/wishlist"
                     onClick={() => setMenuOpen(false)}
                     className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
-                      isHeaderActive
+                      isDarkNav
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
                         : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                     }`}
@@ -281,7 +284,7 @@ export default function Header() {
                       setMenuOpen(false);
                     }}
                     className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
-                      isHeaderActive
+                      isDarkNav
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
                         : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                     }`}
@@ -292,7 +295,7 @@ export default function Header() {
                     {displayItemCount > 0 && (
                       <span
                         className={`absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
-                          isHeaderActive ? 'bg-amber-300 text-brand-chocolate' : 'bg-brand-chocolate text-amber-300'
+                          isDarkNav ? 'bg-amber-300 text-brand-chocolate' : 'bg-brand-chocolate text-amber-300'
                         }`}
                       >
                         {displayItemCount > 99 ? '99+' : displayItemCount}
@@ -306,7 +309,7 @@ export default function Header() {
                       type="button"
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                       className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                        isHeaderActive
+                        isDarkNav
                           ? 'text-white hover:text-amber-300 hover:bg-white/15'
                           : userDropdownOpen
                           ? 'bg-brand-chocolate text-amber-300 shadow-sm'
@@ -410,7 +413,7 @@ export default function Header() {
                     className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                       menuOpen
                         ? 'bg-amber-300 text-brand-chocolate shadow-md scale-105'
-                        : isHeaderActive
+                        : isDarkNav
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
                         : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
                     }`}
@@ -420,7 +423,7 @@ export default function Header() {
                     {menuOpen ? (
                       <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate stroke-[2.5]" />
                     ) : (
-                      <Menu className={`w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] ${isHeaderActive ? 'text-white' : 'text-brand-chocolate'}`} />
+                      <Menu className={`w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] ${isDarkNav ? 'text-white' : 'text-brand-chocolate'}`} />
                     )}
                   </button>
                 </div>

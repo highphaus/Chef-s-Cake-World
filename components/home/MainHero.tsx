@@ -5,181 +5,276 @@ import Link from 'next/link';
 import {
   Sparkles,
   ArrowRight,
-  ShieldCheck,
-  Clock,
-  Heart,
-  Star,
-  Cake,
   MessageCircle,
   Truck,
   CheckCircle2,
-  Award
+  Award,
+  Star
 } from 'lucide-react';
+
+const col1Images = [
+  '/hero%20section/c3704644895e682030e64e6b28158764.jpg',
+  '/story/ccstory23.jpg',
+  '/hero%20section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+  '/hero%20section/389b2411a02123d77893478f9f904dee.jpg',
+  '/hero%20section/c3704644895e682030e64e6b28158764.jpg',
+  '/story/ccstory23.jpg',
+  '/hero%20section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+  '/hero%20section/389b2411a02123d77893478f9f904dee.jpg',
+];
+
+const col2Images = [
+  '/hero%20section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+  '/hero%20section/389b2411a02123d77893478f9f904dee.jpg',
+  '/story/ccstory23.jpg',
+  '/hero%20section/c3704644895e682030e64e6b28158764.jpg',
+  '/hero%20section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+  '/hero%20section/389b2411a02123d77893478f9f904dee.jpg',
+  '/story/ccstory23.jpg',
+  '/hero%20section/c3704644895e682030e64e6b28158764.jpg',
+];
+
+const col3Images = [
+  '/hero%20section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+  '/hero%20section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+  '/hero%20section/c3704644895e682030e64e6b28158764.jpg',
+  '/story/ccstory23.jpg',
+  '/hero%20section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+  '/hero%20section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+  '/hero%20section/c3704644895e682030e64e6b28158764.jpg',
+  '/story/ccstory23.jpg',
+];
+
+const col4Images = [
+  '/story/ccstory23.jpg',
+  '/hero%20section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+  '/hero%20section/389b2411a02123d77893478f9f904dee.jpg',
+  '/hero%20section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+  '/story/ccstory23.jpg',
+  '/hero%20section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+  '/hero%20section/389b2411a02123d77893478f9f904dee.jpg',
+  '/hero%20section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+];
 
 export default function MainHero() {
   const whatsappUrl = `https://wa.me/919847960677?text=${encodeURIComponent(
-    "Hello Chef's Cake World, I would like to inquire about ordering a celebration cake!"
+    "Hello Chef's Cake World, I would like to order a celebration cake!"
   )}`;
 
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-b from-brand-cream/80 via-white to-brand-cream/50 pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-16 lg:pb-20 border-b border-brand-chocolate/10">
-      {/* Decorative ambient background blur spots */}
-      <div className="absolute top-10 left-1/4 w-96 h-96 bg-brand-caramel/15 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-20 right-10 w-80 h-80 bg-brand-peach/30 rounded-full blur-3xl pointer-events-none -z-10" />
+    <section className="hero-wall-container" aria-label="Chef's Cake World cake gallery">
+      <style>{`
+        .hero-wall-container {
+          position: relative;
+          height: 100vh;
+          min-height: 600px;
+          overflow: hidden;
+          background: radial-gradient(ellipse at 50% 50%, #6b1a0c, #1a0502 75%);
+          isolation: isolate;
+        }
+        .hero-wall {
+          position: absolute;
+          inset: -6% -4%;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: clamp(10px, 1.4vw, 22px);
+          transform: rotate(-6deg) scale(1.08);
+          pointer-events: none;
+        }
+        .hero-col {
+          display: flex;
+          flex-direction: column;
+          gap: clamp(10px, 1.4vw, 22px);
+          animation: hero-col-up 60s linear infinite;
+          will-change: transform;
+        }
+        .hero-col:nth-child(even) {
+          animation-name: hero-col-down;
+          animation-duration: 70s;
+        }
+        .hero-col:nth-child(3) {
+          animation-duration: 52s;
+        }
+        .hero-col img {
+          width: 100%;
+          aspect-ratio: 3/4;
+          object-fit: cover;
+          border-radius: 18px;
+          background: linear-gradient(135deg, #7a2412, #3a0e07);
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+        .hero-col img:nth-child(3n+2) {
+          aspect-ratio: 1/1;
+        }
+        .hero-col img:nth-child(3n) {
+          aspect-ratio: 4/5;
+        }
+        .hero-vignette {
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          pointer-events: none;
+          background: radial-gradient(ellipse at 50% 50%, rgba(26, 5, 2, 0.45) 30%, rgba(26, 5, 2, 0.88) 100%),
+                      linear-gradient(180deg, rgba(26, 5, 2, 0.8) 0%, transparent 25%, transparent 65%, rgba(26, 5, 2, 0.95) 100%);
+        }
+        .hero-warm {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          background: linear-gradient(135deg, rgba(217, 173, 91, 0.15), rgba(66, 6, 0, 0.35));
+          mix-blend-mode: soft-light;
+          pointer-events: none;
+        }
+        .hero-cue {
+          position: absolute;
+          left: 50%;
+          bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+          z-index: 20;
+          transform: translateX(-50%);
+          animation: hero-cue-bob 2.4s ease-in-out infinite;
+        }
+        @keyframes hero-col-up {
+          to { transform: translateY(-50%); }
+        }
+        @keyframes hero-col-down {
+          from { transform: translateY(-50%); }
+          to { transform: none; }
+        }
+        @keyframes hero-cue-bob {
+          50% { transform: translate(-50%, 8px); }
+        }
+        @media (max-width: 768px) {
+          .hero-wall {
+            grid-template-columns: repeat(2, 1fr);
+            transform: rotate(-4deg) scale(1.1);
+          }
+          .hero-col:nth-child(n+3) {
+            display: none;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-col, .hero-cue {
+            animation: none !important;
+          }
+        }
+      `}</style>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          
-          {/* LEFT COLUMN: Editorial Narrative, Value Proposition & Actions (7 Columns) */}
-          <div className="lg:col-span-7 space-y-6 sm:space-y-7">
-            {/* Hallmark Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-chocolate/8 border border-brand-chocolate/15 text-[#853205] text-[11px] sm:text-xs font-black uppercase tracking-widest shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#853205]" />
-              <span>Kerala&apos;s Couture Cake Atelier &bull; Est. 2012</span>
-            </div>
-
-            {/* Main Headline */}
-            <div className="space-y-3">
-              <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-black text-brand-chocolate tracking-tight leading-[1.08]">
-                Handcrafted Luxury Cakes for Life&apos;s Greatest Moments.
-              </h1>
-              <p className="text-base sm:text-lg text-brand-chocolate/85 font-medium max-w-xl leading-relaxed">
-                Baked fresh with 100% pure Belgian Callebaut couverture cocoa, Madagascar vanilla, and dedicated segregated vegetarian lines. Delivered across Kerala with refrigerated midnight precision.
-              </p>
-            </div>
-
-            {/* Primary Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
-              <Link
-                href="/cakes"
-                className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-brand-chocolate text-brand-gold text-xs sm:text-sm font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-md hover:shadow-lg active:scale-95 group cursor-pointer"
-              >
-                <span>Explore Cake Menu</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-
-              <Link
-                href="/custom-cakes"
-                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white text-brand-chocolate text-xs sm:text-sm font-bold border border-brand-chocolate/20 hover:border-brand-caramel hover:bg-brand-peach/20 transition-all shadow-xs active:scale-95 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-[#853205]" />
-                <span>Bespoke Atelier</span>
-              </Link>
-
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-full bg-[#25D366]/15 hover:bg-[#25D366] text-emerald-900 hover:text-white border border-[#25D366]/30 text-xs sm:text-sm font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
-                title="Direct WhatsApp Order"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-700 hover:text-white fill-current" />
-                <span>WhatsApp Order</span>
-              </a>
-            </div>
-
-            {/* Trust Highlights Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-4 sm:pt-6 border-t border-brand-chocolate/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-600/20 flex items-center justify-center text-[#853205] shrink-0">
-                  <Award className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="block text-xs font-black text-brand-chocolate leading-none">100% Callebaut</span>
-                  <span className="text-[10.5px] text-brand-chocolate/70 font-medium">Belgian Cocoa</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-600/20 flex items-center justify-center text-emerald-800 shrink-0">
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="block text-xs font-black text-brand-chocolate leading-none">Pure Eggless</span>
-                  <span className="text-[10.5px] text-brand-chocolate/70 font-medium">Segregated Line</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-600/20 flex items-center justify-center text-[#853205] shrink-0">
-                  <Truck className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="block text-xs font-black text-brand-chocolate leading-none">Midnight Dispatch</span>
-                  <span className="text-[10.5px] text-brand-chocolate/70 font-medium">Chilled Transit</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-600/20 flex items-center justify-center text-[#853205] shrink-0">
-                  <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-                </div>
-                <div>
-                  <span className="block text-xs font-black text-brand-chocolate leading-none">4.8★ Verified</span>
-                  <span className="text-[10.5px] text-brand-chocolate/70 font-medium">1,240+ Reviews</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT COLUMN: Luxury Photographic Showcase Card (5 Columns) */}
-          <div className="lg:col-span-5 relative flex items-center justify-center">
-            {/* Background Halo */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-brand-caramel/20 to-brand-peach/40 rounded-3xl filter blur-xl transform rotate-2 scale-95" />
-
-            {/* Main Luxury Cake Presentation Card */}
-            <div className="relative z-10 w-full max-w-[440px] sm:max-w-[480px] bg-white rounded-3xl p-3 sm:p-4 border border-brand-chocolate/12 shadow-2xl overflow-hidden group">
-              <div className="relative aspect-[4/4] rounded-2xl overflow-hidden bg-brand-cream/30">
-                <img
-                  src="/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg"
-                  alt="Chef's Cake World Signature Belgian Truffle Celebration Cake"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-
-                {/* Floating Top Badge: Signature Flavor */}
-                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-brand-chocolate/10 shadow-md flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="text-xs font-black text-brand-chocolate">Fresh Daily Bakes</span>
-                </div>
-
-                {/* Floating Top Right: Rating */}
-                <div className="absolute top-3 right-3 bg-brand-chocolate/90 text-brand-gold backdrop-blur-md px-2.5 py-1 rounded-xl border border-brand-caramel/30 shadow-md flex items-center gap-1 text-xs font-bold">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <span>4.9 / 5.0</span>
-                </div>
-
-                {/* Floating Bottom Card: Featured Creation Info */}
-                <div className="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 border border-brand-chocolate/10 shadow-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] font-extrabold uppercase text-[#853205] tracking-wider block">
-                        Signature Masterpiece
-                      </span>
-                      <h3 className="font-heading font-black text-sm sm:text-base text-brand-chocolate">
-                        Belgian Truffle &bull; 70% Couverture
-                      </h3>
-                      <p className="text-[11px] text-brand-chocolate/75 font-medium mt-0.5">
-                        Double-layered ganache with crisp hazelnut praline
-                      </p>
-                    </div>
-
-                    <Link
-                      href="/cakes"
-                      className="shrink-0 p-2.5 rounded-xl bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white transition-colors shadow-xs"
-                      title="View cake details"
-                    >
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
+      {/* 1. Animated Parallax Tilted Gallery Wall */}
+      <div className="hero-wall" aria-hidden="true">
+        <div className="hero-col">
+          {col1Images.map((src, i) => (
+            <img key={`c1-${i}`} src={src} alt="Artisan Cake Creation" loading={i < 3 ? 'eager' : 'lazy'} />
+          ))}
+        </div>
+        <div className="hero-col">
+          {col2Images.map((src, i) => (
+            <img key={`c2-${i}`} src={src} alt="Celebration Cake Design" loading={i < 3 ? 'eager' : 'lazy'} />
+          ))}
+        </div>
+        <div className="hero-col">
+          {col3Images.map((src, i) => (
+            <img key={`c3-${i}`} src={src} alt="Bespoke Cake Masterpiece" loading={i < 3 ? 'eager' : 'lazy'} />
+          ))}
+        </div>
+        <div className="hero-col">
+          {col4Images.map((src, i) => (
+            <img key={`c4-${i}`} src={src} alt="Gourmet Wedding Tier" loading={i < 3 ? 'eager' : 'lazy'} />
+          ))}
         </div>
       </div>
+
+      {/* 2. Atmospheric Lighting and Vignette */}
+      <div className="hero-warm" aria-hidden="true" />
+      <div className="hero-vignette" aria-hidden="true" />
+
+      {/* 3. Hero Editorial Content (Centered Luxury Typography & Actions) */}
+      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 pt-20 pb-16 max-w-5xl mx-auto select-none">
+        {/* Hallmark Badge */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-amber-300 text-xs sm:text-sm font-black uppercase tracking-widest shadow-2xl mb-4 sm:mb-6 animate-in fade-in duration-700">
+          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <span>Chef&apos;s Cake World &bull; Kerala&apos;s Couture Atelier</span>
+        </div>
+
+        {/* Main Headline */}
+        <h1 className="font-heading text-4xl xs:text-5xl sm:text-6xl md:text-7xl font-black text-white tracking-tight leading-[1.08] drop-shadow-2xl max-w-4xl mb-4 sm:mb-5">
+          Handcrafted Celebration Cakes for Life&apos;s Greatest Moments
+        </h1>
+
+        {/* Subtitle */}
+        <p className="text-sm sm:text-base md:text-lg text-white/95 font-medium max-w-2xl leading-relaxed drop-shadow-md mb-8 sm:mb-10">
+          Pure Callebaut Belgian chocolate, tiered wedding centerpieces, and 100% pure eggless creations baked fresh daily across 8 Kerala boutiques and delivered with midnight chilled precision.
+        </p>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10">
+          <Link
+            href="/cakes"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate text-xs sm:text-sm font-black transition-all shadow-xl hover:shadow-2xl active:scale-95 group cursor-pointer"
+          >
+            <span>Explore Cake Menu</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform stroke-[2.5]" />
+          </Link>
+
+          <Link
+            href="/custom-cakes"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white backdrop-blur-md text-xs sm:text-sm font-bold border border-white/30 transition-all shadow-lg active:scale-95 cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>Bespoke Atelier</span>
+          </Link>
+
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold transition-all shadow-lg active:scale-95 cursor-pointer"
+          >
+            <MessageCircle className="w-4 h-4 fill-white text-[#25D366]" />
+            <span>WhatsApp Order</span>
+          </a>
+        </div>
+
+        {/* Trust Badges Strip */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-white/95 text-xs sm:text-sm font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 shadow-xs">
+            <Award className="w-3.5 h-3.5 text-amber-300" />
+            <span>100% Belgian Couverture</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 shadow-xs">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Segregated Eggless Line</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 shadow-xs">
+            <Truck className="w-3.5 h-3.5 text-amber-300" />
+            <span>Midnight &bull; 2-Hr Delivery</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 shadow-xs">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <span>4.8★ (1,240+ Reviews)</span>
+          </span>
+        </div>
+      </div>
+
+      {/* 4. Bobbing Scroll Down Cue Arrow */}
+      <a
+        href="#curated-categories"
+        aria-label="Scroll to cake gallery"
+        className="hero-cue cursor-pointer text-[#d9ad5b] hover:text-white transition-colors"
+      >
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </a>
     </section>
   );
 }
