@@ -36,6 +36,7 @@ import { OFFICIAL_BRANCHES } from '@/lib/branchesData';
 import { MASTER_PRODUCTS } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
+import MainHero from '@/components/home/MainHero';
 import InteractiveCakeHero from '@/components/home/InteractiveCakeHero';
 import FourPillars from '@/components/common/FourPillars';
 import DirectCakeCustomizer from '@/components/home/DirectCakeCustomizer';
@@ -705,9 +706,9 @@ export default function HomePage() {
   return (
     <div className="space-y-16 sm:space-y-24 lg:space-y-28 pb-20 max-w-full bg-brand-cream text-brand-chocolate selection:bg-brand-caramel selection:text-white">
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 1: THE INTERACTIVE CAKE HERO ("Cut the first slice")
+          SECTION 1: THE ELEGANT EDITORIAL BRAND HERO
       ────────────────────────────────────────────────────────────── */}
-      <InteractiveCakeHero />
+      <MainHero />
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 2: CURATED COLLECTIONS (EDITORIAL GALLERY PLATES)
@@ -939,7 +940,13 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 5: CLIENT TESTIMONIALS (Google Reviews Integration)
+          SECTION 5: INTERACTIVE CAKE ATELIER ("Cut the first slice")
+          Interactive tasting experience between product card sections
+      ────────────────────────────────────────────────────────────── */}
+      <InteractiveCakeHero />
+
+      {/* ─────────────────────────────────────────────────────────────
+          SECTION 6: CLIENT TESTIMONIALS (Google Reviews Integration)
           Brought immediately after the product cards
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

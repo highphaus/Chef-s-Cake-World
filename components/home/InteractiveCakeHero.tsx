@@ -216,9 +216,29 @@ export default function InteractiveCakeHero() {
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white pt-8 sm:pt-10 lg:pt-12 pb-6 sm:pb-8 border-b border-brand-chocolate/10"
+      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white/70 py-10 sm:py-14 lg:py-16 border-y border-brand-chocolate/10"
     >
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+        {/* Section Header */}
+        <div className="w-full max-w-7xl mx-auto mb-6 sm:mb-10 pb-3 border-b border-brand-chocolate/10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
+              Interactive Flavour Atelier
+            </span>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+              Slice, Explore &amp; Taste The Difference
+            </h2>
+            <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body max-w-2xl">
+              Aim your blade over any artisan cake, tap to cut a slice, and inspect the freshly crafted inner layers, fillings, and real-time pricing.
+            </p>
+          </div>
+
+          <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-chocolate/8 border border-brand-chocolate/15 text-brand-chocolate text-xs font-bold shadow-2xs shrink-0">
+            <Sparkles className="w-3.5 h-3.5 text-[#853205]" />
+            <span>Interactive 360&deg; Slicing Experience</span>
+          </div>
+        </div>
+
         <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 xl:gap-14 w-full">
           {/* CENTER STAGE: Photorealistic Sliceable Real Cake Stage */}
           <div className="relative flex flex-col items-center justify-start w-full max-w-[480px] sm:max-w-[540px] lg:max-w-[580px] xl:max-w-[620px] shrink-0 -mt-2 sm:-mt-4 lg:-mt-10 xl:-mt-12">
