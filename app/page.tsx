@@ -36,8 +36,7 @@ import { OFFICIAL_BRANCHES } from '@/lib/branchesData';
 import { MASTER_PRODUCTS } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
-import MainHero from '@/components/home/MainHero';
-import CoutureHeroSection from '@/components/home/CoutureHeroSection';
+import HeroImageCarousel from '@/components/home/HeroImageCarousel';
 import InteractiveCakeHero from '@/components/home/InteractiveCakeHero';
 import FourPillars from '@/components/common/FourPillars';
 import DirectCakeCustomizer from '@/components/home/DirectCakeCustomizer';
@@ -707,14 +706,9 @@ export default function HomePage() {
   return (
     <div className="space-y-16 sm:space-y-24 lg:space-y-28 pb-20 max-w-full bg-brand-cream text-brand-chocolate selection:bg-brand-caramel selection:text-white">
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 1: THE ELEGANT EDITORIAL BRAND HERO
+          SECTION 1: HERO IMAGE CAROUSEL
       ────────────────────────────────────────────────────────────── */}
-      <MainHero />
-
-      {/* ─────────────────────────────────────────────────────────────
-          SECTION 1.5: THE COUTURE ATELIER CREATIVE SHOWCASE HERO
-      ────────────────────────────────────────────────────────────── */}
-      <CoutureHeroSection />
+      <HeroImageCarousel />
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 2: CURATED COLLECTIONS (EDITORIAL GALLERY PLATES)
