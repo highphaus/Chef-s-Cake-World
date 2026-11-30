@@ -7,6 +7,8 @@ import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 interface Slide {
   id: number;
   title: string;
+  tagline: string;
+  description: string;
   image: string;
   link: string;
 }
@@ -15,30 +17,40 @@ const slides: Slide[] = [
   {
     id: 1,
     title: 'Customized Cakes',
+    tagline: 'Bespoke Celebration Atelier',
+    description: 'Artisanal hand-crafted centerpieces sculpted to your exact vision and milestone moments.',
     image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
     link: '/custom-cakes',
   },
   {
     id: 2,
     title: 'Birthday Cakes',
+    tagline: 'Signature Belgian Truffles',
+    description: 'Decadent 70% Callebaut dark ganache, moist cocoa sponge, and fresh whipped berry creams.',
     image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
     link: '/cakes?category=birthday-cakes',
   },
   {
     id: 3,
     title: 'Wedding Cakes',
+    tagline: 'Grand Nuptial Masterpieces',
+    description: 'Architectural multi-tiered luxury tiers adorned with edible 24K gold foil and delicate sugar blooms.',
     image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
     link: '/cakes?category=wedding-cakes',
   },
   {
     id: 4,
     title: 'Anniversary Cakes',
+    tagline: 'Romantic Heritage Creations',
+    description: 'Velvety textures, European mascarpone, and fresh fruit ambrosia honoring lasting love.',
     image: '/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
     link: '/cakes?category=anniversary-cakes',
   },
   {
     id: 5,
     title: 'Chocolate Cakes',
+    tagline: 'Pure Belgian Couverture',
+    description: 'Pure Callebaut chocolate mousse, crunchy hazelnut praline, and silky dark ganache drips.',
     image: '/hero-cakes/black-forest.jpg',
     link: '/cakes?category=chocolate-cakes',
   },
@@ -117,28 +129,38 @@ export default function HeroImageCarousel() {
               loading={idx === 0 ? 'eager' : 'lazy'}
             />
 
-            {/* Crisp Crystal-Clear Photo (Cloudy Fog & Heavy Gradient Overlays Completely Removed) */}
-            <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+            {/* Gentle Left-Side Scrim for Crisp Text Legibility (Right Side Cake Stays 100% Clear & Crisp) */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/30 to-transparent pointer-events-none" />
           </div>
         );
       })}
 
-      {/* 2. Main Content Stage (Centered Full-Screen Hero with Small Refined Writings) */}
-      <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center pb-14 sm:pb-16 lg:pb-0">
-        <div className="max-w-2xl space-y-3 sm:space-y-4 animate-in fade-in duration-500">
-          {/* Small Refined Category Title */}
-          <h1 className="font-heading text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white tracking-widest leading-snug drop-shadow-md uppercase">
+      {/* 2. Main Content Stage (Anchored on the Left Side with Refined Editorial Hierarchy) */}
+      <div className="relative z-20 h-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 flex flex-col justify-center items-start">
+        <div className="max-w-xl text-left space-y-3.5 sm:space-y-4 animate-in fade-in duration-500">
+          {/* Refined Tagline Pill */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] xs:text-[11px] uppercase tracking-[0.25em] font-black text-amber-300 shadow-xs">
+            <span>{activeSlide.tagline}</span>
+          </div>
+
+          {/* Category Title */}
+          <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.1] uppercase drop-shadow-lg">
             {activeSlide.title}
           </h1>
 
-          {/* Compact Action Button */}
-          <div className="pt-1 sm:pt-2">
+          {/* Curated Description */}
+          <p className="text-xs sm:text-sm text-white/90 leading-relaxed font-normal max-w-md drop-shadow">
+            {activeSlide.description}
+          </p>
+
+          {/* Elevated Action Button */}
+          <div className="pt-2 sm:pt-3">
             <Link
               href={activeSlide.link}
-              className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate text-[11px] sm:text-xs font-bold transition-all shadow-lg hover:shadow-amber-400/20 active:scale-95 cursor-pointer uppercase tracking-wider"
+              className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate text-xs sm:text-sm font-black transition-all shadow-xl hover:shadow-amber-400/30 active:scale-95 cursor-pointer uppercase tracking-wider group"
             >
               <span>Explore Collection</span>
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
+              <ArrowRight className="w-4 h-4 stroke-[2.5] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         </div>

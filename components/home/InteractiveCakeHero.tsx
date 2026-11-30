@@ -78,7 +78,7 @@ export default function InteractiveCakeHero() {
 
   // Perform the slice
   const doCut = useCallback((angle: number = 35) => {
-    const safeAngle = Number.isFinite(angle) ? angle : 35;
+    const safeAngle = Number.isFinite(angle) ? Math.round(angle) : 35;
     setCut(safeAngle);
     setCutCount((n) => n + 1);
 
@@ -123,16 +123,24 @@ export default function InteractiveCakeHero() {
     setHoverAngle(null);
   };
 
-  // Handle direct click on the cake SVG
+  // Direct click on the cake SVG: if whole -> cuts slice; if cut -> resets to whole
   const handleCakeClick = (e: MouseEvent<SVGSVGElement>) => {
     e.stopPropagation();
+    if (cut !== null) {
+      setCut(null);
+      return;
+    }
     const angle = getAngleFromEvent(e.clientX, e.clientY);
     doCut(angle);
   };
 
-  // Handle touch on mobile
+  // Direct touch on mobile
   const handleCakeTouchEnd = (e: TouchEvent<SVGSVGElement>) => {
     e.stopPropagation();
+    if (cut !== null) {
+      setCut(null);
+      return;
+    }
     if (!e.changedTouches || e.changedTouches.length === 0) {
       doCut(35);
       return;
@@ -153,8 +161,8 @@ export default function InteractiveCakeHero() {
     '--plate': '#FFFFFF',
   } as CSSProperties;
 
-  const currentCutAngle = cut !== null ? cut : 35;
-  const aimAngle = hoverAngle !== null ? hoverAngle : currentCutAngle;
+  // Unique clipPath ID per cut action forces Chrome/Safari/Edge to invalidate SVG mask cache immediately
+  const bodyClipId = `cakeBodyClip-${cutCount}`;
 
   return (
     <section
@@ -177,7 +185,7 @@ export default function InteractiveCakeHero() {
           </div>
         </div>
 
-        {/* Unified Interactive Stage (Cake on Left/Center, Atelier Info on Right) */}
+        {/* Unified Interactive Stage (Cake Platter on Left/Center, Atelier Info on Right) */}
         <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 xl:gap-16 w-full max-w-5xl mx-auto">
           {/* 1. Cake Platter Stage */}
           <div
@@ -234,12 +242,12 @@ export default function InteractiveCakeHero() {
                   onMouseLeave={handleMouseLeave}
                 >
                   <defs>
-                    {/* Dynamic Clip Path for Main Cake Body */}
-                    <clipPath id="mainCakeBodyClip">
+                    {/* Unique Clip Path per cut state so Chromium never reuses cached mask */}
+                    <clipPath id={bodyClipId}>
                       <path d={bodyPath(cut)} />
                     </clipPath>
 
-                    {/* Fixed Clip Path for Wedge Slice */}
+                    {/* Fixed Clip Path for 34-degree Wedge Slice */}
                     <clipPath id="wedgeSliceClip">
                       <path d={sector(R, HALF)} />
                     </clipPath>
@@ -255,7 +263,7 @@ export default function InteractiveCakeHero() {
                   <circle cx="0" cy="0" r={R + 7} fill="none" stroke="#E8B984" strokeWidth="1" strokeDasharray="3 4" opacity="0.6" />
 
                   {/* Main Cake Body */}
-                  <g clipPath="url(#mainCakeBodyClip)">
+                  <g clipPath={`url(#${bodyClipId})`}>
                     <image
                       href={f.image}
                       x={-R}
@@ -266,15 +274,23 @@ export default function InteractiveCakeHero() {
                     />
                   </g>
 
-                  {/* Separated Animated Slice Wedge */}
+                  {/* Exposed Bevel Highlight along Cut Edges */}
+                  {cut !== null && (
+                    <path
+                      d={bodyPath(cut)}
+                      fill="none"
+                      stroke="rgba(48, 22, 18, 0.35)"
+                      strokeWidth={2.5}
+                      strokeLinejoin="round"
+                    />
+                  )}
+
+                  {/* Separated Animated Slice Wedge (Uses CSS Keyframes from globals.css) */}
                   {cut !== null && (
                     <g
                       key={cutCount}
-                      style={{
-                        transform: `rotate(${cut}deg) translate(80px, 0px)`,
-                        transformOrigin: '0px 0px',
-                        transition: 'transform 0.6s cubic-bezier(0.2, 1.1, 0.3, 1)',
-                      }}
+                      className="cake-wedge"
+                      style={{ '--a': `${cut}deg` } as CSSProperties}
                       filter="url(#cakeDropShadow)"
                     >
                       <g clipPath="url(#wedgeSliceClip)">
@@ -285,35 +301,40 @@ export default function InteractiveCakeHero() {
                           width={2 * R}
                           height={2 * R}
                           preserveAspectRatio="xMidYMid slice"
-                          style={{
-                            transform: `rotate(${-cut}deg)`,
-                            transformOrigin: '0px 0px',
-                          }}
+                          transform={`rotate(${-cut})`}
                         />
                       </g>
+                      <path
+                        d={sector(R, HALF)}
+                        fill="none"
+                        stroke="rgba(255, 248, 236, 0.85)"
+                        strokeWidth={2}
+                        strokeLinejoin="round"
+                      />
                     </g>
                   )}
 
                   {/* Live Aiming Knife Blade Guide (Shown on hover when whole) */}
                   {cut === null && hoverAngle !== null && (
-                    <g
-                      style={{
-                        transform: `rotate(${aimAngle}deg)`,
-                        transformOrigin: '0px 0px',
-                      }}
-                      pointerEvents="none"
-                    >
+                    <g transform={`rotate(${hoverAngle})`} pointerEvents="none">
+                      <path
+                        d={sector(R + 6, HALF)}
+                        fill="rgba(255, 255, 255, 0.18)"
+                        stroke="#F59E0B"
+                        strokeWidth={2}
+                        strokeDasharray="6 4"
+                      />
                       <line
                         x1="0"
                         y1="0"
-                        x2={R + 25}
+                        x2={R + 15}
                         y2="0"
                         stroke="#F59E0B"
-                        strokeWidth="2.5"
-                        strokeDasharray="5 4"
+                        strokeWidth={2.5}
+                        strokeDasharray="4 3"
                       />
                       <polygon
-                        points={`${R + 25},-5 ${R + 36},0 ${R + 25},5`}
+                        points={`${R + 15},-5 ${R + 26},0 ${R + 15},5`}
                         fill="#F59E0B"
                       />
                     </g>
