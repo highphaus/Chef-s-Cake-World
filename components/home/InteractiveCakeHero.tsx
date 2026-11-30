@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, RotateCcw, Sparkles, Scissors, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, RotateCcw, Scissors, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   HERO_FLAVOURS,
   R,
@@ -220,22 +220,14 @@ export default function InteractiveCakeHero() {
     >
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
-        <div className="w-full max-w-7xl mx-auto mb-6 sm:mb-10 pb-3 border-b border-brand-chocolate/10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="w-full max-w-7xl mx-auto mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-center justify-between">
           <div>
-            <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Interactive Flavour Atelier
-            </span>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Slice, Explore &amp; Taste The Difference
+            <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl text-brand-chocolate font-bold tracking-tight">
+              Slice &amp; Explore
             </h2>
-            <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body max-w-2xl">
-              Aim your blade over any artisan cake, tap to cut a slice, and inspect the freshly crafted inner layers, fillings, and real-time pricing.
+            <p className="text-xs text-[#573E36] mt-0.5 font-normal">
+              Click or tap any cake to cut a slice and inspect its fresh layers.
             </p>
-          </div>
-
-          <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-chocolate/8 border border-brand-chocolate/15 text-brand-chocolate text-xs font-bold shadow-2xs shrink-0">
-            <Sparkles className="w-3.5 h-3.5 text-[#853205]" />
-            <span>Interactive 360&deg; Slicing Experience</span>
           </div>
         </div>
 

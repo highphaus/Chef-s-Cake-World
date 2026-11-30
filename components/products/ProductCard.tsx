@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Star, Heart, Check, Sparkles } from 'lucide-react';
+import { ShoppingBag, Heart, Check } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
 
@@ -31,7 +31,6 @@ export default function ProductCard({ product }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
 
   const isWished = isInWishlist(product._id);
-  const rating = product.averageRating || 4.9;
   const flavourNote = product.availableFlavours?.[0] || 'Artisan Couverture';
   const defaultWeight = product.availableWeights?.[0] || '0.5 kg';
 
@@ -63,10 +62,9 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="group relative flex flex-col justify-between h-full bg-white rounded-2xl sm:rounded-3xl border border-amber-900/10 shadow-[0_4px_18px_rgba(50,10,0,0.06)] hover:shadow-[0_20px_40px_rgba(50,10,0,0.14)] hover:-translate-y-1.5 transition-all duration-500 ease-out select-none overflow-hidden">
-      
-      {/* 1. Cake Image: High-Fashion Editorial Lookbook Portrait (Aspect 3/4) */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#FAF6F0] shrink-0">
+    <div className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1">
+      {/* 1. Cake Image: Clean Editorial Lookbook Portrait (Aspect 3/4) */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#FAF6F0] shrink-0">
         <Link
           href={`/cakes/${product.slug}`}
           className="block w-full h-full"
@@ -75,122 +73,91 @@ export default function ProductCard({ product }: ProductCardProps) {
           <img
             src={product.images?.[0] || '/Cakes/cake.jpg'}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700 ease-out block"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
             loading="lazy"
           />
         </Link>
 
-        {/* Floating Top Left: Authentic Green Veg / Eggless Emblem or Bestseller */}
-        <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 pointer-events-none">
-          {product.egglessAvailable ? (
+        {/* Floating Top Left: Authentic Green Veg / Eggless Emblem if applicable */}
+        {product.egglessAvailable && (
+          <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
             <div
-              className="w-5.5 h-5.5 rounded-md bg-white/95 backdrop-blur-md border border-emerald-600 flex items-center justify-center shadow-xs"
+              className="w-5 h-5 rounded-md bg-white/95 backdrop-blur-xs border border-emerald-600 flex items-center justify-center shadow-xs"
               title="100% Pure Vegetarian / Eggless"
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-            </div>
-          ) : null}
-
-          {product.isBestSeller && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 font-black text-[10px] uppercase tracking-wider shadow-xs">
-              <Sparkles className="w-2.5 h-2.5 text-amber-950 fill-amber-950" />
-              <span>Bestseller</span>
-            </span>
-          )}
-        </div>
-
-        {/* Floating Top Right: Wishlist Heart */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleWishlist(product);
-          }}
-          aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-          title={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
-          className={`absolute top-3 right-3 z-20 w-8.5 h-8.5 rounded-full flex items-center justify-center transition-all duration-200 shadow-md backdrop-blur-md cursor-pointer active:scale-90 ${
-            isWished
-              ? 'bg-rose-600 text-white shadow-rose-200 scale-105'
-              : 'bg-white/90 text-stone-700 hover:bg-white hover:text-rose-600 hover:scale-105'
-          }`}
-        >
-          <Heart className={`w-4 h-4 ${isWished ? 'fill-white stroke-white' : 'stroke-[2.2]'}`} />
-        </button>
-      </div>
-
-      {/* 2. High-Fashion Editorial Typography & Details */}
-      <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 gap-3.5">
-        <div className="space-y-1.5">
-          
-          {/* Flavour Note & Rating */}
-          <div className="flex items-center justify-between gap-1.5 text-xs font-bold text-amber-800">
-            <span className="truncate uppercase tracking-[0.18em] font-body text-[10.5px] text-amber-700 font-black">
-              {flavourNote}
-            </span>
-            <div className="flex items-center gap-1 text-amber-900 shrink-0">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-              <span className="font-black text-xs">{rating.toFixed(1)}</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-600" />
             </div>
           </div>
+        )}
+      </div>
 
-          {/* Cake Title in Bold, High-Fashion Typography */}
-          <Link
-            href={`/cakes/${product.slug}`}
-            className="block group/title"
+      {/* 2. Editorial Details Under Image (No Box Container) */}
+      <div className="pt-2.5 sm:pt-3 flex flex-col gap-1 sm:gap-1.5">
+        {/* Title */}
+        <Link
+          href={`/cakes/${product.slug}`}
+          className="block group/title"
+        >
+          <h3
+            className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover/title:text-amber-800 transition-colors line-clamp-1 leading-snug tracking-tight uppercase"
+            title={product.name}
           >
-            <h3
-              className="font-heading font-black text-base sm:text-lg text-[#260A05] group-hover/title:text-amber-700 transition-colors line-clamp-1 leading-snug tracking-tight uppercase"
-              title={product.name}
-            >
-              {product.name}
-            </h3>
-          </Link>
+            {product.name}
+          </h3>
+        </Link>
 
-          {/* Portion specification */}
-          <p className="text-xs text-[#61453D] font-medium">
-            Standard: <span className="font-bold text-[#260A05]">{defaultWeight}</span>
-          </p>
-        </div>
-
-        {/* 3. Price & Clean Bakery Action Button */}
-        <div className="pt-3 border-t border-amber-900/10 flex items-center justify-between gap-2">
-          
+        {/* Price, Wishlist Icon & Add to Cart Icon */}
+        <div className="flex items-center justify-between pt-0.5">
           {/* Price */}
-          <div className="flex items-baseline gap-0.5 min-w-0">
-            <span className="text-sm font-black text-amber-700 font-heading">₹</span>
-            <span className="font-heading text-lg sm:text-xl font-black text-[#260A05] leading-none">
+          <div className="flex items-baseline gap-0.5">
+            <span className="text-xs sm:text-sm font-black text-amber-800 font-heading">₹</span>
+            <span className="font-heading text-base sm:text-lg font-black text-[#260A05] leading-none">
               {product.basePrice}
             </span>
           </div>
 
-          {/* Action Button */}
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={isAdding}
-            className={`font-body font-black inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full text-xs transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
-              justAdded
-                ? 'bg-emerald-600 text-white shadow-emerald-200'
-                : 'bg-[#260A05] hover:bg-black text-amber-300 hover:text-white'
-            }`}
-            title={`Add ${product.name} to Cart`}
-            aria-label={`Add ${product.name} to Cart`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="w-4 h-4 stroke-[3]" />
-                <span>Added</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
-                <span>{isAdding ? 'Adding...' : 'Add to Cart'}</span>
-              </>
-            )}
-          </button>
-        </div>
+          {/* Action Icons: Wishlist & Add to Cart (Only Icons) */}
+          <div className="flex items-center gap-1.5">
+            {/* Wishlist Icon */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleWishlist(product);
+              }}
+              aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+              title={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
+              className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 ${
+                isWished
+                  ? 'bg-rose-50 text-rose-600'
+                  : 'text-[#260A05]/70 hover:text-rose-600 hover:bg-neutral-100'
+              }`}
+            >
+              <Heart className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${isWished ? 'fill-rose-600 stroke-rose-600' : 'stroke-[2]'}`} />
+            </button>
 
+            {/* Add to Cart Icon */}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isAdding}
+              aria-label={`Add ${product.name} to Cart`}
+              title={justAdded ? 'Added to Cart' : `Add ${product.name} to Cart`}
+              className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 ${
+                justAdded
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'bg-[#260A05] hover:bg-black text-amber-300 hover:text-white shadow-xs'
+              }`}
+            >
+              {justAdded ? (
+                <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.8]" />
+              ) : (
+                <ShoppingBag className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
+              )}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
