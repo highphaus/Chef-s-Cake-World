@@ -37,6 +37,7 @@ import { MASTER_PRODUCTS } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import MainHero from '@/components/home/MainHero';
+import CoutureHeroSection from '@/components/home/CoutureHeroSection';
 import InteractiveCakeHero from '@/components/home/InteractiveCakeHero';
 import FourPillars from '@/components/common/FourPillars';
 import DirectCakeCustomizer from '@/components/home/DirectCakeCustomizer';
@@ -709,6 +710,11 @@ export default function HomePage() {
           SECTION 1: THE ELEGANT EDITORIAL BRAND HERO
       ────────────────────────────────────────────────────────────── */}
       <MainHero />
+
+      {/* ─────────────────────────────────────────────────────────────
+          SECTION 1.5: THE COUTURE ATELIER CREATIVE SHOWCASE HERO
+      ────────────────────────────────────────────────────────────── */}
+      <CoutureHeroSection />
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 2: CURATED COLLECTIONS (EDITORIAL GALLERY PLATES)

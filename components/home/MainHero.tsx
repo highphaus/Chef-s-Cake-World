@@ -175,8 +175,8 @@ export default function MainHero() {
 
       {/* 3. Bobbing Scroll Down Cue Arrow */}
       <a
-        href="#curated-categories"
-        aria-label="Scroll to cake gallery"
+        href="#couture-atelier"
+        aria-label="Scroll to Couture Atelier"
         className="hero-cue cursor-pointer text-[#d9ad5b] hover:text-white transition-colors"
       >
         <svg
