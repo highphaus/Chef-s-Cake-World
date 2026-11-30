@@ -166,11 +166,14 @@ export default function Header() {
                     setSearchOpen(false);
                     setMenuOpen(false);
                   }}
-                  className="hidden sm:flex items-center shrink-0"
+                  className="hidden sm:flex items-baseline gap-1.5 shrink-0 group"
                   title="Chef's Cake World"
                 >
-                  <span className="font-heading font-extrabold text-base md:text-xl tracking-tight text-white hover:text-amber-300 transition-colors">
-                    Chef&apos;s Cake World
+                  <span className="font-brand-script text-2xl md:text-[1.75rem] text-amber-300 group-hover:text-white transition-colors leading-none font-normal select-none">
+                    Chef&apos;s
+                  </span>
+                  <span className="font-brand-condensed font-black text-xs md:text-sm tracking-[0.18em] uppercase text-white group-hover:text-amber-300 transition-colors leading-none select-none">
+                    CAKE WORLD
                   </span>
                 </Link>
 
@@ -218,17 +221,26 @@ export default function Header() {
                   <Link
                     href="/"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center group shrink-0"
+                    className="flex items-baseline gap-1.5 sm:gap-2 group shrink-0"
                     title="Chef's Cake World"
                   >
                     <span
-                      className={`font-heading font-black text-lg sm:text-xl md:text-2xl tracking-tight transition-colors ${
+                      className={`font-brand-script text-2.5xl sm:text-3xl md:text-[2.1rem] leading-none transition-colors font-normal select-none ${
+                        isDarkNav
+                          ? 'text-amber-300 group-hover:text-white'
+                          : 'text-[#853205] group-hover:text-brand-caramel'
+                      }`}
+                    >
+                      Chef&apos;s
+                    </span>
+                    <span
+                      className={`font-brand-condensed text-xs sm:text-sm md:text-base font-black tracking-[0.18em] sm:tracking-[0.2em] uppercase leading-none transition-colors select-none ${
                         isDarkNav
                           ? 'text-white group-hover:text-amber-300'
                           : 'text-brand-chocolate group-hover:text-brand-caramel'
                       }`}
                     >
-                      Chef&apos;s Cake World
+                      CAKE WORLD
                     </span>
                   </Link>
                 </div>

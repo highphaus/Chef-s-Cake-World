@@ -31,9 +31,14 @@ export default function Footer() {
                   className="w-full h-full object-contain drop-shadow-md"
                 />
               </div>
-              <span className="font-heading font-black text-lg sm:text-2xl text-white tracking-tight whitespace-nowrap">
-                Chef&apos;s Cake World
-              </span>
+              <div className="flex items-baseline gap-1.5 sm:gap-2">
+                <span className="font-brand-script text-2xl sm:text-3xl text-amber-300 font-normal leading-none select-none">
+                  Chef&apos;s
+                </span>
+                <span className="font-brand-condensed font-black text-sm sm:text-base tracking-[0.18em] uppercase text-white leading-none select-none">
+                  CAKE WORLD
+                </span>
+              </div>
             </Link>
             <p className="text-xs sm:text-sm text-white/95 max-w-sm sm:max-w-md leading-relaxed font-medium">
               Kerala&apos;s celebrated artisan patisserie and cake boutique. Handcrafted custom designer cakes,

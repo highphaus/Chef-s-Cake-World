@@ -1,6 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bebas+Neue&family=Great+Vibes&family=Oswald:wght@600;700;800;900&family=Playball&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.font-brand-script {
+  font-family: 'Great Vibes', 'Alex Brush', 'Playball', 'Brush Script MT', 'Dancing Script', cursive;
+  font-style: normal;
+}
+
+.font-brand-condensed {
+  font-family: 'Oswald', 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif-condensed, sans-serif;
+  letter-spacing: 0.18em;
+}
 
 :root {
   /* Brand Palette */
