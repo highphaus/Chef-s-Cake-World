@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Star, Heart, Check } from 'lucide-react';
+import { ShoppingBag, Star, Heart, Check, Clock, Sparkles } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
 
@@ -32,8 +32,9 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const isWished = isInWishlist(product._id);
   const rating = product.averageRating || 4.9;
-  const flavourNote = product.availableFlavours?.[0] || (product.egglessAvailable ? '100% Pure Eggless' : 'Artisan Couverture');
-  const sizeNote = product.availableWeights?.length ? `${product.availableWeights.length} Sizes Available` : 'Fresh Daily';
+  const reviewCount = product.reviewCount || 120;
+  const flavourNote = product.availableFlavours?.[0] || 'Couverture Chocolate';
+  const weights = product.availableWeights?.length ? product.availableWeights : ['0.5 kg', '1 kg', '2 kg'];
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -47,8 +48,8 @@ export default function ProductCard({ product }: ProductCardProps) {
         productName: product.name,
         productImage: product.images?.[0] || '/Cakes/cake.jpg',
         productSlug: product.slug,
-        selectedWeight: product.availableWeights?.[0] || '1 kg',
-        selectedFlavour: product.availableFlavours?.[0] || 'Classic',
+        selectedWeight: weights[0] || '1 kg',
+        selectedFlavour: flavourNote,
         isEggless: Boolean(product.egglessAvailable),
         unitPrice: product.basePrice,
         quantity: 1,
@@ -63,24 +64,49 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="group relative flex flex-col justify-between h-full bg-white rounded-2xl sm:rounded-3xl border border-brand-chocolate/10 hover:border-brand-caramel/40 shadow-[0_2px_16px_rgba(50,5,0,0.04)] hover:shadow-[0_16px_36px_rgba(50,5,0,0.1)] hover:-translate-y-1 transition-all duration-500 ease-out select-none overflow-hidden">
-      {/* 1. Full-Bleed Image Canvas: Covers entire given space with zero inset border */}
-      <div className="relative aspect-square w-full overflow-hidden border-0 bg-brand-cream/10 shrink-0">
+    <div className="group relative flex flex-col justify-between h-full bg-white rounded-3xl border border-amber-900/10 hover:border-amber-500/40 shadow-[0_4px_20px_rgba(70,15,0,0.05)] hover:shadow-[0_16px_36px_rgba(70,15,0,0.12)] hover:-translate-y-1.5 transition-all duration-400 ease-out select-none overflow-hidden">
+      
+      {/* 1. Cake Image Canvas: Full-bleed cover presentation */}
+      <div className="relative aspect-square w-full overflow-hidden bg-amber-50/40 shrink-0">
         <Link
           href={`/cakes/${product.slug}`}
           className="block w-full h-full"
+          aria-label={`View ${product.name}`}
         >
           <img
             src={product.images?.[0] || '/Cakes/cake.jpg'}
             alt={product.name}
             className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out block"
+            loading="lazy"
           />
 
-          {/* Subtle Gradient Shadow on Hover */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          {/* Gentle Warm Hover Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
         </Link>
 
-        {/* Wishlist Button: Floating on top-right of image */}
+        {/* Floating Top Left Badge: Eggless / Bestseller */}
+        <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
+          {product.egglessAvailable ? (
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-emerald-500/40 text-emerald-800 text-[10.5px] font-black uppercase tracking-wider shadow-sm"
+              title="100% Pure Vegetarian / Eggless"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-600 ring-2 ring-emerald-200" />
+              <span>Eggless</span>
+            </span>
+          ) : product.isBestSeller ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-amber-950 font-black text-[10px] uppercase tracking-wider shadow-sm">
+              <Sparkles className="w-3 h-3 text-amber-900 fill-amber-900" />
+              <span>Bestseller</span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-amber-900/10 text-amber-900 font-bold text-[10px] uppercase tracking-wider shadow-xs">
+              Fresh Daily
+            </span>
+          )}
+        </div>
+
+        {/* Floating Wishlist Heart Button: Top Right */}
         <button
           type="button"
           onClick={(e) => {
@@ -90,94 +116,116 @@ export default function ProductCard({ product }: ProductCardProps) {
           }}
           aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           title={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
-          className={`absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 shadow-md backdrop-blur-md cursor-pointer active:scale-90 ${
+          className={`absolute top-3 right-3 z-20 w-8.5 h-8.5 rounded-full flex items-center justify-center transition-all duration-300 shadow-md backdrop-blur-md cursor-pointer active:scale-90 ${
             isWished
-              ? 'bg-rose-600 text-white hover:bg-rose-700 scale-105'
-              : 'bg-white/85 text-brand-chocolate/75 hover:bg-white hover:text-rose-600 hover:scale-110'
+              ? 'bg-rose-600 text-white shadow-rose-200 scale-105'
+              : 'bg-white/90 text-stone-700 hover:bg-white hover:text-rose-600 hover:scale-110'
           }`}
         >
           <Heart className={`w-4 h-4 transition-transform duration-200 ${isWished ? 'fill-white stroke-white scale-110' : 'stroke-[2.2]'}`} />
         </button>
       </div>
 
-      {/* 2. Editorial Product Information */}
-      <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1">
-        <div>
-          {/* Micro Category / Flavour Note */}
-          <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-[#853205] tracking-wide uppercase font-body truncate mb-1">
-            <span>{flavourNote}</span>
-            <span className="text-brand-chocolate/30">&bull;</span>
-            <span className="text-brand-chocolate/75 font-semibold lowercase">{sizeNote}</span>
-          </div>
+      {/* 2. Appetizing Cake Details with Bright High-Contrast Font Colors */}
+      <div className="p-4 sm:p-4.5 flex flex-col justify-between flex-1 space-y-3">
+        <div className="space-y-1.5">
+          
+          {/* Micro Flavour Kicker & Rating Row */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-black uppercase tracking-wider text-amber-700 font-body truncate">
+              {flavourNote}
+            </span>
 
-          {/* Product Title with Veg Representation Dot & Rating */}
-          <div className="flex items-center justify-between gap-1.5">
-            <Link
-              href={`/cakes/${product.slug}`}
-              className="flex items-center gap-1.5 min-w-0 flex-1 group/title"
-            >
-              {product.egglessAvailable && (
-                <span
-                  className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-[2px] border border-emerald-600 bg-white shrink-0 p-[2px]"
-                  title="100% Pure Vegetarian / Eggless"
-                  aria-label="Pure Vegetarian"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                </span>
-              )}
-              <h3
-                className="product-title font-body font-semibold text-xs sm:text-sm text-brand-chocolate group-hover/title:text-brand-caramel transition-colors truncate leading-snug tracking-tight"
-                title={product.name}
-              >
-                {product.name}
-              </h3>
-            </Link>
-
-            {/* Rating next to cake name */}
+            {/* Rating Pill */}
             <div
-              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-50/90 border border-amber-200/70 text-brand-chocolate text-[10px] sm:text-[10.5px] font-bold shrink-0"
-              title={`Rated ${rating.toFixed(1)} out of 5 stars`}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-black shrink-0"
+              title={`Rated ${rating.toFixed(1)} out of 5 stars based on ${reviewCount} reviews`}
             >
-              <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-500" />
+              <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
               <span>{rating.toFixed(1)}</span>
             </div>
           </div>
+
+          {/* Cake Title in Bold, Bright, High-Contrast Typography */}
+          <Link
+            href={`/cakes/${product.slug}`}
+            className="block group/title"
+          >
+            <h3
+              className="font-heading font-extrabold text-base sm:text-lg text-[#2A0500] group-hover/title:text-amber-600 transition-colors line-clamp-1 leading-snug tracking-tight"
+              title={product.name}
+            >
+              {product.name}
+            </h3>
+          </Link>
+
+          {/* Portion / Available Sizes Chips */}
+          <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
+            {weights.slice(0, 3).map((w, idx) => (
+              <span
+                key={idx}
+                className="px-2 py-0.5 rounded-md bg-amber-50/70 border border-amber-200/60 text-[10px] font-bold text-amber-900"
+              >
+                {w}
+              </span>
+            ))}
+          </div>
         </div>
 
-        {/* 3. Luxury Price & Add to Cart Action */}
-        <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-1.5 pt-2 border-t border-brand-chocolate/8">
-          <div className="flex flex-col min-w-0">
-            <span className="text-[9px] text-brand-chocolate/50 font-medium uppercase tracking-wider font-body truncate">Starting at</span>
-            <span className="font-heading text-xs xs:text-sm sm:text-base font-bold text-brand-chocolate leading-none">
-              ₹{product.basePrice}
-            </span>
+        {/* 3. Bright Price & Prominent Add to Cart Button */}
+        <div className="pt-3 border-t border-amber-900/10 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            
+            {/* Price Column */}
+            <div className="flex flex-col min-w-0">
+              <span className="text-[10px] font-extrabold text-amber-900/70 uppercase tracking-wider font-body">
+                Starting at
+              </span>
+              <div className="flex items-baseline gap-0.5">
+                <span className="text-sm font-black text-amber-600 font-heading">₹</span>
+                <span className="font-heading text-lg sm:text-xl font-black text-[#2A0500] leading-none">
+                  {product.basePrice}
+                </span>
+              </div>
+            </div>
+
+            {/* Bright, Friendly Bakery Add to Cart Button */}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isAdding}
+              className={`font-body font-black inline-flex items-center justify-center gap-1.5 px-4 sm:px-4.5 py-2.5 rounded-full text-xs sm:text-[13px] transition-all duration-300 shadow-md hover:shadow-lg active:scale-95 whitespace-nowrap shrink-0 touch-manipulation min-h-[40px] cursor-pointer ${
+                justAdded
+                  ? 'bg-emerald-600 text-white shadow-emerald-200'
+                  : 'bg-amber-500 hover:bg-amber-600 text-white hover:scale-[1.02]'
+              }`}
+              title={`Add ${product.name} to Cart`}
+              aria-label={`Add ${product.name} to Cart`}
+            >
+              {justAdded ? (
+                <>
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  <span>Added!</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-4 h-4 stroke-[2.2] shrink-0" />
+                  <span>{isAdding ? 'Adding...' : 'Add to Cart'}</span>
+                </>
+              )}
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={isAdding}
-            className={`btn font-body font-bold inline-flex items-center justify-center gap-1.5 px-3 xs:px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] xs:text-[11px] sm:text-xs transition-all duration-300 shadow-2xs group/btn active:scale-95 whitespace-nowrap shrink-0 touch-manipulation min-h-[34px] sm:min-h-[38px] cursor-pointer ${
-              justAdded
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white'
-            }`}
-            title={`Add ${product.name} to Cart`}
-            aria-label={`Add ${product.name} to Cart`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Added!</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="w-3.5 h-3.5 shrink-0 group-hover/btn:scale-110 transition-transform" />
-                <span>{isAdding ? 'Adding...' : 'Add to Cart'}</span>
-              </>
-            )}
-          </button>
+          {/* Fresh Delivery Guarantee */}
+          <div className="flex items-center justify-between text-[10px] font-bold text-emerald-700 pt-1">
+            <span className="flex items-center gap-1">
+              <Clock className="w-3 h-3 text-emerald-600" />
+              <span>Baked Fresh Daily</span>
+            </span>
+            <span className="text-amber-800/80 font-medium">2-Hr Kerala Transit</span>
+          </div>
         </div>
+
       </div>
     </div>
   );

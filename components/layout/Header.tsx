@@ -141,7 +141,7 @@ export default function Header() {
   ];
 
   const isHeaderActive = menuOpen || searchOpen || isScrolled;
-  const isDarkNav = isHeaderActive || isHomePage;
+  const isDarkNav = isHeaderActive;
 
   return (
     <>
@@ -149,8 +149,6 @@ export default function Header() {
         className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 ${
           isHeaderActive
             ? 'bg-brand-chocolate text-white shadow-xl border-b border-brand-caramel/30'
-            : isHomePage
-            ? 'bg-transparent text-white border-transparent shadow-none'
             : 'bg-transparent text-brand-chocolate border-transparent shadow-none'
         }`}
       >

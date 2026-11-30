@@ -55,7 +55,7 @@ export default function MainHero() {
           height: 100vh;
           min-height: 560px;
           overflow: hidden;
-          background: radial-gradient(ellipse at 50% 50%, #6b1a0c, #1a0502 75%);
+          background: radial-gradient(ellipse at 50% 50%, #FAF5ED, #EFE2D2 75%);
           isolation: isolate;
         }
         .hero-wall {
@@ -86,8 +86,8 @@ export default function MainHero() {
           aspect-ratio: 3/4;
           object-fit: cover;
           border-radius: 18px;
-          background: linear-gradient(135deg, #7a2412, #3a0e07);
-          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+          background: linear-gradient(135deg, #FAF4EB, #EADBC8);
+          box-shadow: 0 16px 36px rgba(100, 30, 10, 0.12);
         }
         .hero-col img:nth-child(3n+2) {
           aspect-ratio: 1/1;
@@ -100,15 +100,15 @@ export default function MainHero() {
           inset: 0;
           z-index: 2;
           pointer-events: none;
-          background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(26, 5, 2, 0.78) 100%),
-                      linear-gradient(180deg, rgba(26, 5, 2, 0.65) 0%, transparent 22%, transparent 70%, rgba(26, 5, 2, 0.85) 100%);
+          background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(239, 226, 210, 0.75) 100%),
+                      linear-gradient(180deg, rgba(253, 248, 240, 0.7) 0%, transparent 22%, transparent 70%, rgba(239, 226, 210, 0.85) 100%);
         }
         .hero-warm {
           position: absolute;
           inset: 0;
           z-index: 1;
-          background: linear-gradient(135deg, rgba(217, 173, 91, 0.12), rgba(66, 6, 0, 0.28));
-          mix-blend-mode: soft-light;
+          background: linear-gradient(135deg, rgba(217, 173, 91, 0.12), rgba(245, 230, 210, 0.3));
+          mix-blend-mode: multiply;
           pointer-events: none;
         }
         .hero-cue {
@@ -177,7 +177,7 @@ export default function MainHero() {
       <a
         href="#couture-atelier"
         aria-label="Scroll to Couture Atelier"
-        className="hero-cue cursor-pointer text-[#d9ad5b] hover:text-white transition-colors"
+        className="hero-cue cursor-pointer text-amber-600 hover:text-amber-800 transition-colors"
       >
         <svg
           width="28"
