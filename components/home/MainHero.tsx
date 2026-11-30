@@ -95,22 +95,6 @@ export default function MainHero() {
         .hero-col img:nth-child(3n) {
           aspect-ratio: 4/5;
         }
-        .hero-vignette {
-          position: absolute;
-          inset: 0;
-          z-index: 2;
-          pointer-events: none;
-          background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(239, 226, 210, 0.75) 100%),
-                      linear-gradient(180deg, rgba(253, 248, 240, 0.7) 0%, transparent 22%, transparent 70%, rgba(239, 226, 210, 0.85) 100%);
-        }
-        .hero-warm {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background: linear-gradient(135deg, rgba(217, 173, 91, 0.12), rgba(245, 230, 210, 0.3));
-          mix-blend-mode: multiply;
-          pointer-events: none;
-        }
         .hero-cue {
           position: absolute;
           left: 50%;
@@ -169,11 +153,7 @@ export default function MainHero() {
         </div>
       </div>
 
-      {/* 2. Atmospheric Lighting and Vignette */}
-      <div className="hero-warm" aria-hidden="true" />
-      <div className="hero-vignette" aria-hidden="true" />
-
-      {/* 3. Bobbing Scroll Down Cue Arrow */}
+      {/* 2. Bobbing Scroll Down Cue Arrow */}
       <a
         href="#couture-atelier"
         aria-label="Scroll to Couture Atelier"

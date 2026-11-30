@@ -115,10 +115,6 @@ export default function CoutureHeroSection() {
       className="relative w-full overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EE] to-[#FFFDF9] text-[#2A0500] py-14 sm:py-18 lg:py-24 border-b border-amber-900/10"
       aria-label="Chef's Cake World Signature Cake Showcase Hero"
     >
-      {/* Light Warm Atmospheric Lighting Accents */}
-      <div className="absolute top-1/4 left-10 w-96 h-96 bg-gradient-to-br from-amber-400/15 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-10 right-10 w-[450px] h-[450px] bg-gradient-to-tl from-amber-300/15 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           
@@ -240,9 +236,6 @@ export default function CoutureHeroSection() {
 
           {/* RIGHT COLUMN: The Grand Cake Stage in Bright Warm Lighting (5 Columns) */}
           <div className="lg:col-span-5 relative flex items-center justify-center">
-            {/* Ambient Background Aura */}
-            <div className="absolute w-[360px] sm:w-[440px] h-[360px] sm:h-[440px] bg-gradient-to-tr from-amber-300/30 via-orange-200/40 to-transparent rounded-full blur-3xl pointer-events-none" />
-
             {/* Main Stage Card on Warm Crisp Surface */}
             <div className="relative w-full max-w-[440px] aspect-[4/5] rounded-[32px] overflow-hidden border-2 border-amber-300/60 shadow-2xl bg-white">
               {/* Active Cake Photograph with Silky Fade-In / Fade-Out */}

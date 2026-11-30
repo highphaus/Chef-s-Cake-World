@@ -24,13 +24,11 @@ export default function Footer() {
           {/* Col 1: Brand Info (Full width on mobile, 4 columns on desktop) */}
           <div className="col-span-2 lg:col-span-4 space-y-3 sm:space-y-4">
             <Link href="/" className="inline-flex items-center group transition-transform active:scale-95" title="Chef's Cake World">
-              <div className="relative h-10 sm:h-12 w-auto flex items-center overflow-hidden rounded-xl shadow-lg border border-amber-400/40 group-hover:border-amber-400 transition-all bg-black">
-                <img
-                  src="/logo/brand-banner.webp"
-                  alt="Chef's CAKE WORLD"
-                  className="h-full w-auto object-contain block select-none"
-                />
-              </div>
+              <img
+                src="/logo/chefs-cake-world-white.png"
+                alt="Chef's CAKE WORLD"
+                className="h-9 sm:h-11 w-auto object-contain block select-none drop-shadow-xs"
+              />
             </Link>
             <p className="text-xs sm:text-sm text-white/95 max-w-sm sm:max-w-md leading-relaxed font-medium">
               Kerala&apos;s celebrated artisan patisserie and cake boutique. Handcrafted custom designer cakes,

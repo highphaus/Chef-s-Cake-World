@@ -164,17 +164,15 @@ export default function Header() {
                     setSearchOpen(false);
                     setMenuOpen(false);
                   }}
-                  className="hidden sm:flex items-center shrink-0 group transition-transform active:scale-95"
+                  className="hidden sm:flex items-center shrink-0 group transition-transform active:scale-95 py-1"
                   title="Chef's Cake World"
                   aria-label="Chef's Cake World"
                 >
-                  <div className="relative h-7 sm:h-8 w-auto flex items-center overflow-hidden rounded-lg shadow-sm border border-amber-400/30 group-hover:border-amber-400 transition-all bg-black">
-                    <img
-                      src="/logo/brand-banner.webp"
-                      alt="Chef's CAKE WORLD"
-                      className="h-full w-auto object-contain block select-none"
-                    />
-                  </div>
+                  <img
+                    src="/logo/chefs-cake-world-white.png"
+                    alt="Chef's CAKE WORLD"
+                    className="h-7 sm:h-8 w-auto object-contain block select-none drop-shadow-xs"
+                  />
                 </Link>
 
                 {/* Search Input Form in the same navbar space */}
@@ -216,22 +214,20 @@ export default function Header() {
             ) : (
               /* Default Navbar Space: Brand Title on left, Action Icons on right */
               <>
-                {/* 1. Left Section: Official Signage Brand Logo (Chef's CAKE WORLD) */}
+                {/* 1. Left Section: Official Transparent PNG Logo (Chef's CAKE WORLD) */}
                 <div className="flex items-center shrink-0">
                   <Link
                     href="/"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center group shrink-0 transition-all duration-300 hover:scale-[1.02] active:scale-95"
+                    className="flex items-center group shrink-0 transition-transform hover:scale-[1.02] active:scale-95 py-1"
                     title="Chef's Cake World"
                     aria-label="Chef's Cake World"
                   >
-                    <div className="relative h-8 sm:h-9 md:h-10 w-auto flex items-center overflow-hidden rounded-xl shadow-md border border-amber-400/40 group-hover:border-amber-400 transition-all bg-black">
-                      <img
-                        src="/logo/brand-banner.webp"
-                        alt="Chef's CAKE WORLD"
-                        className="h-full w-auto object-contain block select-none"
-                      />
-                    </div>
+                    <img
+                      src={isHeaderActive ? "/logo/chefs-cake-world-white.png" : "/logo/chefs-cake-world-dark.png"}
+                      alt="Chef's CAKE WORLD"
+                      className="h-8 sm:h-9 md:h-10 w-auto object-contain block select-none drop-shadow-xs"
+                    />
                   </Link>
                 </div>
 
