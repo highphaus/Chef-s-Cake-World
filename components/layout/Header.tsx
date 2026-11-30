@@ -171,7 +171,7 @@ export default function Header() {
                   <img
                     src="/logo/chefs-cake-world-white.png"
                     alt="Chef's CAKE WORLD"
-                    className="h-7 sm:h-8 w-auto object-contain block select-none drop-shadow-xs"
+                    className="h-6 sm:h-7 w-auto object-contain block select-none drop-shadow-xs"
                   />
                 </Link>
 
@@ -226,7 +226,7 @@ export default function Header() {
                     <img
                       src={isHeaderActive ? "/logo/chefs-cake-world-white.png" : "/logo/chefs-cake-world-dark.png"}
                       alt="Chef's CAKE WORLD"
-                      className="h-7 xs:h-8 sm:h-9 md:h-10 max-w-[190px] xs:max-w-[240px] sm:max-w-none w-auto object-contain block select-none drop-shadow-xs"
+                      className="h-[22px] xs:h-[24px] sm:h-[28px] md:h-[32px] max-w-[145px] xs:max-w-[170px] sm:max-w-[200px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
                     />
                   </Link>
                 </div>
