@@ -161,7 +161,7 @@ export default function AccountPage() {
                 </div>
 
                 <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0">
-                  <span className="font-heading text-lg text-brand-caramel">
+                  <span className="font-heading text-lg font-bold text-brand-chocolate">
                     ₹{ord.totalAmount}
                   </span>
                   <Link

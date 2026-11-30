@@ -640,7 +640,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between text-base font-bold text-brand-chocolate pt-3 border-t border-brand-chocolate/10">
                 <span>Total Payable</span>
-                <span className="font-heading text-2xl text-brand-caramel">₹{finalTotal}</span>
+                <span className="font-heading text-2xl font-extrabold text-brand-chocolate">₹{finalTotal}</span>
               </div>
             </div>
 

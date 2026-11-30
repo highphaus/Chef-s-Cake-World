@@ -408,8 +408,9 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
             {/* Price display / Amount */}
             <div className="mt-4 flex items-baseline gap-3">
-              <span className="font-heading text-3xl font-bold text-brand-caramel">
-                ₹{unitPrice}
+              <span className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-chocolate tracking-tight">
+                <span className="text-2xl sm:text-3xl font-black text-amber-900 mr-0.5">₹</span>
+                {unitPrice}
               </span>
               <span className="text-xs text-brand-chocolate/60 font-body">
                 (Inclusive of 5% bakery GST &bull; Excludes delivery)
@@ -478,7 +479,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs sm:text-sm">{w}</span>
-                        <span className={`text-[11px] font-bold ${isSelected ? 'text-brand-gold' : 'text-brand-caramel'}`}>
+                        <span className={`text-[11px] font-bold ${isSelected ? 'text-brand-gold' : 'text-brand-chocolate'}`}>
                           ₹{price}
                         </span>
                       </div>

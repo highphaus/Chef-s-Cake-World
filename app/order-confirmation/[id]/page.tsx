@@ -197,7 +197,7 @@ export default function OrderConfirmationPage() {
             </div>
             <div className="flex justify-between text-sm font-bold text-brand-chocolate pt-2 border-t border-brand-chocolate/10">
               <span>Total Paid / Payable:</span>
-              <span className="font-heading text-lg text-brand-caramel">₹{order.totalAmount}</span>
+              <span className="font-heading text-lg font-extrabold text-brand-chocolate">₹{order.totalAmount}</span>
             </div>
           </div>
         </div>

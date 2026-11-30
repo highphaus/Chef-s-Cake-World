@@ -349,7 +349,7 @@ export default function CartDrawer() {
                           <p className="text-[10.5px] font-semibold text-brand-chocolate leading-tight line-clamp-2">
                             {addon.name}
                           </p>
-                          <p className="text-xs font-bold text-brand-caramel">₹{addon.price}</p>
+                          <p className="text-xs font-bold text-brand-chocolate">₹{addon.price}</p>
                         </div>
                         <button
                           type="button"
@@ -415,7 +415,7 @@ export default function CartDrawer() {
                 </div>
                 <div className="flex justify-between text-base font-bold text-brand-chocolate pt-1.5 border-t border-brand-chocolate/10 font-heading">
                   <span>Estimated Total</span>
-                  <span className="text-brand-caramel">₹{cart.totalAmount}</span>
+                  <span className="text-brand-chocolate font-extrabold text-lg">₹{cart.totalAmount}</span>
                 </div>
               </div>
 

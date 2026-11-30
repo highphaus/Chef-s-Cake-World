@@ -266,7 +266,7 @@ export default function AdminDashboardPage() {
               <div key={idx} className="p-4 rounded-2xl bg-brand-cream/30 border border-brand-chocolate/10 space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-bold text-sm text-brand-chocolate">{bp.name}</span>
-                  <span className="font-heading text-base text-brand-caramel">
+                  <span className="font-heading text-base font-bold text-brand-chocolate">
                     ₹{bp.revenue.toLocaleString()}
                   </span>
                 </div>
