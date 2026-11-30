@@ -37,7 +37,6 @@ import { MASTER_PRODUCTS } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import HeroImageCarousel from '@/components/home/HeroImageCarousel';
-import InteractiveCakeHero from '@/components/home/InteractiveCakeHero';
 import FourPillars from '@/components/common/FourPillars';
 import DirectCakeCustomizer from '@/components/home/DirectCakeCustomizer';
 
@@ -870,11 +869,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          SECTION 5: INTERACTIVE CAKE ATELIER ("Cut the first slice")
-          Interactive tasting experience between product card sections
-      ────────────────────────────────────────────────────────────── */}
-      <InteractiveCakeHero />
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 6: CLIENT TESTIMONIALS (Google Reviews Integration)
