@@ -78,9 +78,6 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700 ease-out block"
             loading="lazy"
           />
-
-          {/* Gentle Editorial Vignette Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
         </Link>
 
         {/* Floating Top Left: Authentic Green Veg / Eggless Emblem or Bestseller */}

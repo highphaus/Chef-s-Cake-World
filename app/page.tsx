@@ -745,41 +745,35 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* Fashion Editorial Category Track: Aspect 3/4 Portrait Cards (NO Circles!) */}
-        <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
+        {/* Fashion Editorial Category Track: Aspect 3/4 Portrait Cards (Writings Strictly Under Picture) */}
+        <div className="flex gap-4 sm:gap-6 lg:gap-7 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
           {displayCategories.map((cat: any) => (
             <Link
               key={cat.slug}
               href={`/cakes?category=${cat.slug}`}
-              className="group flex flex-col shrink-0 w-[150px] xs:w-[170px] sm:w-auto transition-transform duration-500 hover:-translate-y-1.5"
+              className="group flex flex-col shrink-0 w-[150px] xs:w-[170px] sm:w-auto transition-transform duration-500 hover:-translate-y-1.5 select-none"
             >
-              {/* Tall Fashion Editorial Lookbook Frame (Aspect 3/4, matching Product Cards) */}
+              {/* Pure, Clean Cake Photography Frame (Aspect 3/4 - NO overlays, NO text inside image) */}
               <div className="relative aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-xl transition-all duration-500 border border-amber-900/10">
                 <img
                   src={cat.image}
                   alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                  className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700 ease-out block"
                   loading="lazy"
                 />
-                
-                {/* Subtle Editorial Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-60 group-hover:opacity-85 transition-opacity duration-300" />
-                
-                {/* Floating Bottom Label inside Image */}
-                <div className="absolute bottom-3 left-3 right-3 text-white">
-                  <span className="text-[9.5px] uppercase tracking-[0.2em] font-black text-amber-300 block mb-0.5">
-                    Atelier
-                  </span>
-                  <h3 className="font-heading font-black text-xs sm:text-sm uppercase tracking-wider line-clamp-1 leading-snug drop-shadow-md">
-                    {cat.name}
-                  </h3>
-                </div>
               </div>
 
-              {/* Minimalist Subtext Below */}
-              <div className="mt-2 text-center sm:text-left">
-                <span className="text-[11px] text-amber-800/80 font-bold uppercase tracking-wider block">
-                  Discover →
+              {/* All Writings Strictly Under the Picture (Fashion Designer Aesthetic) */}
+              <div className="pt-3 space-y-1 text-center sm:text-left">
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-700 block">
+                  Atelier
+                </span>
+                <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-amber-700 transition-colors uppercase tracking-tight line-clamp-1 leading-snug">
+                  {cat.name}
+                </h3>
+                <span className="text-xs text-amber-800/80 font-bold group-hover:text-amber-900 flex items-center justify-center sm:justify-start gap-1 transition-colors">
+                  <span>Explore</span>
+                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
             </Link>
