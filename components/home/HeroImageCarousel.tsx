@@ -117,29 +117,28 @@ export default function HeroImageCarousel() {
               loading={idx === 0 ? 'eager' : 'lazy'}
             />
 
-            {/* Gradient Overlays for High Legibility & Warm Atmospheric Glow */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/40 lg:to-transparent" />
-            <div className="absolute inset-0 bg-radial-at-c from-transparent via-transparent to-black/50 pointer-events-none" />
+            {/* Crisp Crystal-Clear Photo (Cloudy Fog & Heavy Gradient Overlays Completely Removed) */}
+            <div className="absolute inset-0 bg-black/10 pointer-events-none" />
           </div>
         );
       })}
 
-      {/* 2. Main Content Stage (Centered Full-Screen Hero - Category Title & Action Button Only) */}
+      {/* 2. Main Content Stage (Centered Full-Screen Hero with Small Refined Writings) */}
       <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center pb-14 sm:pb-16 lg:pb-0">
-        <div className="max-w-3xl space-y-4 sm:space-y-6 animate-in fade-in duration-500">
-          {/* Majestic Category Title Only */}
-          <h1 className="font-heading text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white tracking-tight leading-[1.05] drop-shadow-2xl uppercase">
+        <div className="max-w-2xl space-y-3 sm:space-y-4 animate-in fade-in duration-500">
+          {/* Small Refined Category Title */}
+          <h1 className="font-heading text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white tracking-widest leading-snug drop-shadow-md uppercase">
             {activeSlide.title}
           </h1>
 
-          {/* Action Button */}
-          <div className="pt-2 sm:pt-4">
+          {/* Compact Action Button */}
+          <div className="pt-1 sm:pt-2">
             <Link
               href={activeSlide.link}
-              className="inline-flex items-center gap-3 px-7 sm:px-9 py-3.5 sm:py-4 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate text-xs sm:text-sm font-black transition-all shadow-2xl hover:shadow-amber-400/30 active:scale-95 cursor-pointer uppercase tracking-wider"
+              className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate text-[11px] sm:text-xs font-bold transition-all shadow-lg hover:shadow-amber-400/20 active:scale-95 cursor-pointer uppercase tracking-wider"
             >
               <span>Explore Collection</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
             </Link>
           </div>
         </div>
@@ -186,8 +185,7 @@ export default function HeroImageCarousel() {
         })}
       </div>
 
-      {/* 5. Bottom Edge Ambient Transition Glow */}
-      <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-[#FAF6F0] z-20 pointer-events-none" />
+
     </section>
   );
 }

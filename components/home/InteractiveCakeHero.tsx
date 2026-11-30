@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect, type CSSProperties, type MouseEvent, type TouchEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, RotateCcw, Scissors, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, RotateCcw, Scissors, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import {
   HERO_FLAVOURS,
   R,
@@ -35,6 +35,8 @@ export default function InteractiveCakeHero() {
   const [selectedWeight, setSelectedWeight] = useState<'0.5kg' | '1kg' | '2kg'>('0.5kg');
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [hoverAngle, setHoverAngle] = useState<number | null>(null);
+
   const svgRef = useRef<SVGSVGElement>(null);
   const isAnimatingRef = useRef(false);
 
@@ -55,7 +57,7 @@ export default function InteractiveCakeHero() {
     }, 280);
   }, []);
 
-  // Auto-switch only when cake is whole (uncut) and user is not interacting
+  // Auto-switch only when whole and not hovered
   useEffect(() => {
     if (isHovered || cut !== null) return;
 
@@ -80,13 +82,9 @@ export default function InteractiveCakeHero() {
     setCut(safeAngle);
     setCutCount((n) => n + 1);
 
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
-    const batch: Spark[] = Array.from({ length: 20 }, (_, i) => {
+    const batch: Spark[] = Array.from({ length: 22 }, (_, i) => {
       const [x, y] = pt(R * 0.72, safeAngle + (Math.random() - 0.5) * 28);
-      const [dx, dy] = pt(100 + Math.random() * 150, safeAngle + (Math.random() - 0.5) * 130);
+      const [dx, dy] = pt(100 + Math.random() * 140, safeAngle + (Math.random() - 0.5) * 120);
       return {
         id: ++sparkId,
         x,
@@ -105,36 +103,42 @@ export default function InteractiveCakeHero() {
     }, 1200);
   }, []);
 
-  // Handle direct click on the cake SVG
-  const handleCakeClick = (e: MouseEvent<SVGSVGElement>) => {
-    e.stopPropagation();
-    if (!svgRef.current) {
-      doCut(35);
-      return;
-    }
+  // Calculate pointer angle relative to cake center
+  const getAngleFromEvent = (clientX: number, clientY: number): number => {
+    if (!svgRef.current) return 35;
     const rect = svgRef.current.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    const angle = Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1));
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    return Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1));
+  };
+
+  const handleMouseMove = (e: MouseEvent<SVGSVGElement>) => {
+    const angle = getAngleFromEvent(e.clientX, e.clientY);
+    setHoverAngle(angle);
+  };
+
+  const handleMouseLeave = () => {
+    setHoverAngle(null);
+  };
+
+  // Handle direct click on the cake SVG
+  const handleCakeClick = (e: MouseEvent<SVGSVGElement>) => {
+    e.stopPropagation();
+    const angle = getAngleFromEvent(e.clientX, e.clientY);
     doCut(angle);
   };
 
-  // Handle touch end on mobile
+  // Handle touch on mobile
   const handleCakeTouchEnd = (e: TouchEvent<SVGSVGElement>) => {
     e.stopPropagation();
-    if (!svgRef.current || !e.changedTouches || e.changedTouches.length === 0) {
+    if (!e.changedTouches || e.changedTouches.length === 0) {
       doCut(35);
       return;
     }
     const touch = e.changedTouches[0];
-    const rect = svgRef.current.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = touch.clientX - cx;
-    const dy = touch.clientY - cy;
-    const angle = Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1));
+    const angle = getAngleFromEvent(touch.clientX, touch.clientY);
     doCut(angle);
   };
 
@@ -149,35 +153,39 @@ export default function InteractiveCakeHero() {
     '--plate': '#FFFFFF',
   } as CSSProperties;
 
-  const bodyClipId = `cakeBodyClip-${cutCount}`;
+  const currentCutAngle = cut !== null ? cut : 35;
+  const aimAngle = hoverAngle !== null ? hoverAngle : currentCutAngle;
 
   return (
     <section
       style={themeVars}
-      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-white/70 py-8 sm:py-12 lg:py-14 border-y border-brand-chocolate/10"
+      className="relative w-full flex flex-col justify-start overflow-x-hidden bg-[#FAF6F0] py-8 sm:py-12 lg:py-14 border-y border-brand-chocolate/10"
     >
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="w-full max-w-7xl mx-auto mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-center justify-between">
+        <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-center justify-between">
           <div>
-            <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl text-brand-chocolate font-bold tracking-tight">
-              Slice &amp; Explore
+            <span className="text-[10px] xs:text-[11px] uppercase font-black text-[#853205] tracking-[0.2em] block mb-1">
+              Interactive Cake Studio
+            </span>
+            <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl text-brand-chocolate font-black tracking-tight">
+              Slice, Taste &amp; Explore
             </h2>
-            <p className="text-xs text-[#573E36] mt-0.5 font-normal">
-              Click or tap any cake to cut a slice and inspect its fresh layers.
+            <p className="text-xs text-[#573E36] mt-0.5 font-medium">
+              Click or tap any cake to cut a slice and inspect its fresh layers, fillings, and real-time pricing.
             </p>
           </div>
         </div>
 
-        {/* Unified Interactive Stage */}
-        <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 xl:gap-12 w-full max-w-6xl mx-auto">
-          {/* Cake Stage (Single Responsive SVG for All Viewports) */}
+        {/* Unified Interactive Stage (Cake on Left/Center, Atelier Info on Right) */}
+        <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 xl:gap-16 w-full max-w-5xl mx-auto">
+          {/* 1. Cake Platter Stage */}
           <div
-            className="relative flex flex-col items-center justify-center w-full max-w-[360px] xs:max-w-[400px] sm:max-w-[460px] md:max-w-[500px] shrink-0"
+            className="relative flex flex-col items-center justify-center w-full max-w-[340px] xs:max-w-[380px] sm:max-w-[420px] md:max-w-[460px] shrink-0"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
           >
-            {/* Aspect Square Frame */}
+            {/* Square Frame with Symmetrical Navigation Arrows */}
             <div className="relative w-full aspect-square mx-auto flex items-center justify-center select-none">
               {/* Previous Cake Button */}
               <button
@@ -188,9 +196,9 @@ export default function InteractiveCakeHero() {
                   changeCake((prev) => (prev - 1 + HERO_FLAVOURS.length) % HERO_FLAVOURS.length);
                 }}
                 aria-label="Previous cake flavour"
-                className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-white shadow-lg border border-brand-chocolate/15 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
+                className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-white shadow-lg border border-brand-chocolate/15 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
               </button>
 
               {/* Next Cake Button */}
@@ -202,9 +210,9 @@ export default function InteractiveCakeHero() {
                   changeCake((prev) => (prev + 1) % HERO_FLAVOURS.length);
                 }}
                 aria-label="Next cake flavour"
-                className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-white shadow-lg border border-brand-chocolate/15 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
+                className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-white shadow-lg border border-brand-chocolate/15 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs select-none pointer-events-auto"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-5 h-5 stroke-[2.5]" />
               </button>
 
               {/* Responsive SVG Stage */}
@@ -216,37 +224,38 @@ export default function InteractiveCakeHero() {
                 <svg
                   ref={svgRef}
                   className="w-full h-full block touch-manipulation overflow-visible select-none cursor-pointer focus:outline-none"
-                  viewBox="-310 -310 620 620"
+                  viewBox="-300 -300 600 600"
                   role="button"
                   tabIndex={0}
                   aria-label="Interactive Cake. Click or tap to cut a slice."
                   onClick={handleCakeClick}
                   onTouchEnd={handleCakeTouchEnd}
+                  onMouseMove={handleMouseMove}
+                  onMouseLeave={handleMouseLeave}
                 >
                   <defs>
                     {/* Dynamic Clip Path for Main Cake Body */}
-                    <clipPath id={bodyClipId}>
+                    <clipPath id="mainCakeBodyClip">
                       <path d={bodyPath(cut)} />
                     </clipPath>
 
                     {/* Fixed Clip Path for Wedge Slice */}
-                    <clipPath id="cakeWedgeClipUnified">
+                    <clipPath id="wedgeSliceClip">
                       <path d={sector(R, HALF)} />
                     </clipPath>
 
                     {/* Elevation Shadow */}
-                    <filter id="cakeBodyShadowUnified" x="-15%" y="-15%" width="130%" height="135%">
-                      <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#301612" floodOpacity="0.22" />
-                    </filter>
-
-                    {/* Slice Shadow */}
-                    <filter id="sliceWedgeShadowUnified" x="-25%" y="-25%" width="150%" height="150%">
-                      <feDropShadow dx="5" dy="12" stdDeviation="10" floodColor="#301612" floodOpacity="0.3" />
+                    <filter id="cakeDropShadow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feDropShadow dx="0" dy="12" stdDeviation="14" floodColor="#301612" floodOpacity="0.25" />
                     </filter>
                   </defs>
 
+                  {/* Outer Luxury Cake Platter Ring */}
+                  <circle cx="0" cy="0" r={R + 14} fill="#FFFFFF" stroke="#E8B984" strokeWidth="2.5" opacity="0.9" filter="url(#cakeDropShadow)" />
+                  <circle cx="0" cy="0" r={R + 7} fill="none" stroke="#E8B984" strokeWidth="1" strokeDasharray="3 4" opacity="0.6" />
+
                   {/* Main Cake Body */}
-                  <g filter="url(#cakeBodyShadowUnified)">
+                  <g clipPath="url(#mainCakeBodyClip)">
                     <image
                       href={f.image}
                       x={-R}
@@ -254,21 +263,21 @@ export default function InteractiveCakeHero() {
                       width={2 * R}
                       height={2 * R}
                       preserveAspectRatio="xMidYMid slice"
-                      clipPath={`url(#${bodyClipId})`}
                     />
                   </g>
 
-                  {/* Separated Slice Wedge */}
+                  {/* Separated Animated Slice Wedge */}
                   {cut !== null && (
                     <g
                       key={cutCount}
-                      filter="url(#sliceWedgeShadowUnified)"
-                      transform={`rotate(${cut}) translate(70, 0)`}
                       style={{
-                        transition: 'transform 0.5s cubic-bezier(0.2, 1.1, 0.3, 1)',
+                        transform: `rotate(${cut}deg) translate(80px, 0px)`,
+                        transformOrigin: '0px 0px',
+                        transition: 'transform 0.6s cubic-bezier(0.2, 1.1, 0.3, 1)',
                       }}
+                      filter="url(#cakeDropShadow)"
                     >
-                      <g clipPath="url(#cakeWedgeClipUnified)">
+                      <g clipPath="url(#wedgeSliceClip)">
                         <image
                           href={f.image}
                           x={-R}
@@ -276,22 +285,50 @@ export default function InteractiveCakeHero() {
                           width={2 * R}
                           height={2 * R}
                           preserveAspectRatio="xMidYMid slice"
-                          transform={`rotate(${-cut})`}
+                          style={{
+                            transform: `rotate(${-cut}deg)`,
+                            transformOrigin: '0px 0px',
+                          }}
                         />
                       </g>
                     </g>
                   )}
 
-                  {/* Flying Sparks on Slicing */}
+                  {/* Live Aiming Knife Blade Guide (Shown on hover when whole) */}
+                  {cut === null && hoverAngle !== null && (
+                    <g
+                      style={{
+                        transform: `rotate(${aimAngle}deg)`,
+                        transformOrigin: '0px 0px',
+                      }}
+                      pointerEvents="none"
+                    >
+                      <line
+                        x1="0"
+                        y1="0"
+                        x2={R + 25}
+                        y2="0"
+                        stroke="#F59E0B"
+                        strokeWidth="2.5"
+                        strokeDasharray="5 4"
+                      />
+                      <polygon
+                        points={`${R + 25},-5 ${R + 36},0 ${R + 25},5`}
+                        fill="#F59E0B"
+                      />
+                    </g>
+                  )}
+
+                  {/* Sparks on Slicing */}
                   <g pointerEvents="none">
                     {sparks.map((p) => (
                       <rect
                         key={p.id}
                         className="cake-spark"
-                        x={-6}
-                        y={-2.5}
-                        width={12}
-                        height={5}
+                        x={-5}
+                        y={-2}
+                        width={10}
+                        height={4}
                         rx={2}
                         fill={p.fill}
                         style={
@@ -311,24 +348,24 @@ export default function InteractiveCakeHero() {
               </div>
             </div>
 
-            {/* Interactive Action Controls Below Cake */}
-            <div className="mt-3 flex flex-col items-center gap-2">
+            {/* Quick Slicing Controls & Flavour Navigation */}
+            <div className="mt-4 flex flex-col items-center gap-2.5">
               {cut !== null ? (
                 <button
                   type="button"
                   onClick={() => setCut(null)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-brand-peach border border-brand-chocolate/20 text-xs font-black text-[#1a0805] transition-all shadow-sm cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-amber-50 border border-brand-chocolate/20 text-xs font-black text-[#1a0805] transition-all shadow-sm cursor-pointer active:scale-95"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-4 h-4" />
                   <span>Reset Whole Cake</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => doCut(35)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1a0805] hover:bg-black text-amber-300 hover:text-white text-xs font-black transition-all shadow-md cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1a0805] hover:bg-black text-amber-300 hover:text-white text-xs font-black transition-all shadow-md cursor-pointer active:scale-95"
                 >
-                  <Scissors className="w-3.5 h-3.5" />
+                  <Scissors className="w-4 h-4" />
                   <span>Tap Cake or Click to Cut Slice</span>
                 </button>
               )}
@@ -356,20 +393,26 @@ export default function InteractiveCakeHero() {
             </div>
           </div>
 
-          {/* Sliced Cake Details Card (Displayed when cake is sliced) */}
-          {cut !== null && (
-            <aside
-              aria-live="polite"
-              className="w-full max-w-sm lg:max-w-[340px] xl:max-w-[360px] shrink-0 animate-in fade-in slide-in-from-right-4 duration-300"
-            >
-              <div className="bg-white border border-brand-chocolate/15 rounded-3xl p-4 shadow-xl">
-                {/* Flavour Heading & Reset Button */}
-                <div className="flex items-center justify-between gap-1.5 mb-2.5">
-                  <div className="min-w-0">
-                    <h3 className="font-heading text-lg font-black text-[#1a0805] leading-tight truncate">
-                      {f.name}
-                    </h3>
-                  </div>
+          {/* 2. Interactive Cake Atelier Details Card (Always Visible, Responsive) */}
+          <aside
+            aria-live="polite"
+            className="w-full max-w-sm lg:max-w-[340px] xl:max-w-[360px] shrink-0"
+          >
+            <div className="bg-white border border-brand-chocolate/15 rounded-3xl p-5 shadow-xl">
+              {/* Header: Flavour Title & Tag */}
+              <div className="flex items-start justify-between gap-2 mb-3 pb-2.5 border-b border-brand-chocolate/10">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block">
+                    {f.shortName}
+                  </span>
+                  <h3 className="font-heading text-lg font-black text-[#1a0805] leading-tight truncate">
+                    {f.name}
+                  </h3>
+                  <p className="text-[11px] text-[#573E36] line-clamp-1 mt-0.5">
+                    {f.tag}
+                  </p>
+                </div>
+                {cut !== null && (
                   <button
                     type="button"
                     onClick={() => setCut(null)}
@@ -379,84 +422,96 @@ export default function InteractiveCakeHero() {
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
-                </div>
+                )}
+              </div>
 
-                {/* Real Inner Slice Photograph */}
-                <div className="mb-3">
-                  <div className="relative w-full h-28 xl:h-32 rounded-xl overflow-hidden border border-brand-chocolate/15 shadow-xs bg-brand-cream/30">
-                    <img
-                      src={f.innerImage}
-                      alt={`${f.name} inner slice layers`}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-xs border border-brand-chocolate/20 text-[10px] font-black text-[#1a0805] shadow-xs">
-                      Freshly Sliced &bull; Inside View
-                    </div>
+              {/* Real Photographic Cross-Section View */}
+              <div className="mb-3.5">
+                <div className="relative w-full h-32 rounded-xl overflow-hidden border border-brand-chocolate/15 shadow-xs bg-[#FAF6F0]">
+                  <img
+                    src={f.innerImage}
+                    alt={`${f.name} inner slice layers`}
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                  <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-md bg-white/95 backdrop-blur-xs border border-brand-chocolate/20 text-[10px] font-black text-[#1a0805] shadow-xs flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-amber-600" />
+                    <span>{cut !== null ? 'Freshly Sliced • Inside View' : 'Inside Cross-Section'}</span>
                   </div>
                 </div>
+              </div>
 
-                {/* Layer Ingredients Legend */}
-                <div className="mb-3 bg-brand-cream/60 rounded-xl p-2.5 border border-brand-chocolate/10">
-                  <span className="text-[10px] uppercase font-black text-[#1a0805] tracking-wider block mb-1.5">
-                    Fresh Layer Architecture
+              {/* Layer Ingredients Architecture */}
+              <div className="mb-3.5 bg-[#FAF6F0] rounded-xl p-3 border border-brand-chocolate/10">
+                <span className="text-[10px] uppercase font-black text-[#1a0805] tracking-wider block mb-2">
+                  Layer Ingredients Architecture
+                </span>
+                <ul className="flex flex-col gap-1.5 text-[11px] text-[#1a0805] font-bold">
+                  {f.layers.map((layer, n) => (
+                    <li key={n} className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="w-2.5 h-2.5 rounded-xs border border-[#1a0805]/40 shrink-0 shadow-2xs"
+                        style={{ backgroundColor: toColour(layer.fill) }}
+                      />
+                      <span className="font-bold text-[#1a0805] truncate">{layer.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Portion Size & Live Real-Time Pricing */}
+              <div className="mb-4 pt-2.5 border-t border-brand-chocolate/10 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-extrabold text-[#1a0805]">Portion Size</span>
+                  <span className="font-black text-xl text-brand-chocolate">
+                    ₹{getPriceForWeight(f.priceNum, selectedWeight).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                   </span>
-                  <ul className="flex flex-col gap-1.5 text-[11px] text-[#1a0805] font-bold">
-                    {f.layers.map((layer, n) => (
-                      <li key={n} className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-2.5 h-2.5 rounded-xs border border-[#1a0805]/40 shrink-0 shadow-2xs"
-                          style={{ backgroundColor: toColour(layer.fill) }}
-                        />
-                        <span className="font-bold text-[#1a0805] truncate">{layer.name}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-
-                {/* Weight & Live Pricing Selector */}
-                <div className="mb-3 pt-2 border-t border-brand-chocolate/10 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-extrabold text-[#1a0805]">Portion Size</span>
-                    <span className="font-black text-lg text-[#1a0805]">
-                      ₹{getPriceForWeight(f.priceNum, selectedWeight).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-1">
-                    {(['0.5kg', '1kg', '2kg'] as const).map((w) => {
-                      const active = selectedWeight === w;
-                      return (
-                        <button
-                          key={w}
-                          type="button"
-                          onClick={() => setSelectedWeight(w)}
-                          className={`py-1.5 rounded-lg text-xs font-black border transition-all cursor-pointer ${
-                            active
-                              ? 'bg-[#1a0805] text-white border-[#1a0805] shadow-xs'
-                              : 'bg-white text-[#1a0805] border-brand-chocolate/20 hover:border-brand-chocolate/50'
-                          }`}
-                        >
-                          {w.replace('kg', ' kg')}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['0.5kg', '1kg', '2kg'] as const).map((w) => {
+                    const active = selectedWeight === w;
+                    return (
+                      <button
+                        key={w}
+                        type="button"
+                        onClick={() => setSelectedWeight(w)}
+                        className={`py-1.5 rounded-lg text-xs font-black border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1a0805] text-white border-[#1a0805] shadow-xs'
+                            : 'bg-white text-[#1a0805] border-brand-chocolate/20 hover:border-brand-chocolate/50'
+                        }`}
+                      >
+                        {w.replace('kg', ' kg')}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                {/* Primary CTA Button */}
+              {/* Call-To-Action Button */}
+              {cut !== null ? (
                 <Link
                   href={`/cakes/${f.slug}`}
-                  className="w-full py-2.5 px-4 rounded-full bg-[#1a0805] hover:bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 group"
+                  className="w-full py-3 px-4 rounded-full bg-[#1a0805] hover:bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 group"
                 >
                   <span>Order This Cake</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => doCut(35)}
+                  className="w-full py-3 px-4 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate font-black text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer uppercase tracking-wider"
+                >
+                  <Scissors className="w-3.5 h-3.5" />
+                  <span>Cut A Slice Now</span>
+                </button>
+              )}
 
-                <p className="text-[10px] text-[#1a0805]/70 text-center mt-2 font-medium">
-                  Baked Fresh Daily &bull; 2-Hr Kerala Delivery
-                </p>
-              </div>
-            </aside>
-          )}
+              <p className="text-[10px] text-[#1a0805]/70 text-center mt-2.5 font-medium">
+                Baked Fresh Daily &bull; 2-Hr Kerala Delivery
+              </p>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

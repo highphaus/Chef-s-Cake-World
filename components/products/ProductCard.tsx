@@ -113,8 +113,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       }}
       className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
     >
-      {/* 1. Cake Image: Clean Editorial Lookbook Portrait (Aspect 3/4) */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#FAF6F0] shrink-0">
+      {/* 1. Cake Image: Clean Square Format (Aspect Square) */}
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#FAF6F0] shrink-0">
         <Link
           href={productHref}
           onClick={(e) => {
