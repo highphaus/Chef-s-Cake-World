@@ -332,31 +332,43 @@ export default function HomePage() {
   }, [isReviewsPaused]);
 
   // Master Categories
-  // Master Categories: Exactly 1 row of 4 premier collections
+  // Master Categories: Premier Collections (CakeWorld & The Muffin House Style)
   const DEFAULT_CATEGORIES = [
     {
-      name: 'Birthday Favorites',
+      name: 'Celebration Cakes',
       slug: 'birthday-cakes',
       image: '/Cakes/d3a5afe4913cfb730896c2b6a1cce517.jpg',
-      blurb: 'Artisanal birthday & celebration cakes baked fresh daily.',
+      blurb: 'Artisanal birthday & milestone celebration cakes.',
     },
     {
       name: 'Belgian Couverture',
       slug: 'chocolate-cakes',
-      image: '/Cakes/cake.jpg',
-      blurb: 'Single-origin 70% Callebaut dark ganache creations.',
+      image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
+      blurb: 'Pure 70% Callebaut dark ganache creations.',
+    },
+    {
+      name: '100% Pure Eggless',
+      slug: 'eggless-cakes',
+      image: '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
+      blurb: 'Certified pure vegetarian bakery confections.',
+    },
+    {
+      name: 'Designer Wedding',
+      slug: 'custom-cakes',
+      image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+      blurb: 'Architectural tiered luxury centerpieces.',
     },
     {
       name: 'Artisan Pastries',
       slug: 'pastries',
       image: '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
-      blurb: 'French wild blueberry cheesecake, truffles & slices.',
+      blurb: 'Cheesecakes, truffles & gourmet slices.',
     },
     {
-      name: 'Pure Eggless',
-      slug: 'eggless-cakes',
-      image: '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
-      blurb: 'Certified pure vegetarian oven with cloud-soft moisture.',
+      name: 'Fresh Fruit Velvets',
+      slug: 'fresh-fruit-cakes',
+      image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
+      blurb: 'Fresh berry coulis & Italian mascarpone.',
     },
   ];
 
@@ -367,7 +379,7 @@ export default function HomePage() {
         image: cat.image || DEFAULT_CATEGORIES[idx % DEFAULT_CATEGORIES.length].image,
         blurb: cat.blurb || DEFAULT_CATEGORIES[idx % DEFAULT_CATEGORIES.length].blurb,
       }))
-    : DEFAULT_CATEGORIES).slice(0, 4);
+    : DEFAULT_CATEGORIES).slice(0, 6);
 
   // Master Curated Product Lists
   const displayBestSellers = bestSellers.length > 0 ? bestSellers : [
@@ -711,140 +723,53 @@ export default function HomePage() {
       <HeroImageCarousel />
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 2: CURATED COLLECTIONS (EDITORIAL GALLERY PLATES)
+          SECTION 2: SHOP BY CATEGORY (CakeWorld & The Muffin House Style)
       ────────────────────────────────────────────────────────────── */}
       <section id="curated-categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Curated Ateliers
+              Bakery Collections
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Explore By Category
+              Shop By Category
             </h2>
-            <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body">
-              Handcrafted artisanal cakes & gourmet patisserie baked fresh daily for your celebration
-            </p>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
-            <Link
-              href="/categories"
-              className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-3.5 py-1.5 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-2xs"
-            >
-              <span>View All Categories</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
+          <Link
+            href="/categories"
+            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto"
+          >
+            <span>View All Categories</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+          </Link>
         </div>
 
-        {/* Mobile Horizontal Carousel Container with Left & Right Centered Buttons */}
-        <div className="relative md:hidden">
-          {/* Left Arrow Button (Centered on Left Edge in Middle Portion) */}
-          <button
-            type="button"
-            onClick={() => scrollCategory('left')}
-            aria-label="Previous category"
-            className="absolute left-0 xs:left-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {/* Right Arrow Button (Centered on Right Edge in Middle Portion) */}
-          <button
-            type="button"
-            onClick={() => scrollCategory('right')}
-            aria-label="Next category"
-            className="absolute right-0 xs:right-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-          <div
-            ref={categoryScrollRef}
-            className="flex flex-nowrap gap-3.5 overflow-x-auto scroll-smooth pb-3 px-1 -mx-1 snap-x snap-mandatory scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]"
-          >
-          {displayCategories.map((cat: any) => (
-            <Link
-              key={`mobile-${cat.slug}`}
-              href={`/cakes?category=${cat.slug}`}
-              className="group flex flex-col w-[235px] xs:w-[255px] shrink-0 snap-start bg-white rounded-2xl border border-brand-chocolate/10 shadow-xs hover:shadow-md transition-all duration-300 overflow-hidden active:scale-[0.99]"
-            >
-              {/* Image Container */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-chocolate/5">
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-              </div>
-
-              {/* Body Content & Explore CTA */}
-              <div className="p-3.5 flex flex-col justify-between flex-1 gap-2 bg-white">
-                <div>
-                  <h3 className="font-heading font-extrabold text-sm text-brand-chocolate group-hover:text-brand-caramel transition-colors line-clamp-1">
-                    {cat.name}
-                  </h3>
-                  {cat.blurb && (
-                    <p className="text-[11px] text-[#573E36] line-clamp-2 mt-1 leading-snug font-body">
-                      {cat.blurb}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-2 border-t border-brand-chocolate/8 flex items-center justify-end mt-auto">
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-[#301612] text-[#E8B984] group-hover:bg-brand-caramel group-hover:text-[#301612] transition-all shadow-xs">
-                    Explore
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-        {/* Curated Category Grid: 4 columns on desktop (Hidden on mobile) */}
-        <div className="hidden md:grid md:grid-cols-4 gap-5 lg:gap-6">
+        {/* Circular Category Strip: Scrollable on mobile, 6-col Grid on desktop */}
+        <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scrollbar-none pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
           {displayCategories.map((cat: any) => (
             <Link
               key={cat.slug}
               href={`/cakes?category=${cat.slug}`}
-              className="group flex flex-col bg-white rounded-2xl sm:rounded-3xl border border-brand-chocolate/10 hover:border-brand-caramel/60 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+              className="group flex flex-col items-center text-center shrink-0 w-[105px] xs:w-[120px] sm:w-auto transition-transform duration-300 hover:-translate-y-1"
             >
-              {/* Image Container */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-chocolate/5">
+              {/* Circular Cake Preview Avatar with Golden Ring */}
+              <div className="relative w-20 h-20 xs:w-24 xs:h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-white border-2 border-amber-300/60 group-hover:border-amber-500 shadow-md group-hover:shadow-lg transition-all duration-300 overflow-hidden">
                 <img
                   src={cat.image}
                   alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                  className="w-full h-full rounded-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
               </div>
 
-              {/* Body Content & Explore CTA */}
-              <div className="p-3 sm:p-4 flex flex-col justify-between flex-1 gap-2 bg-white">
-                <div>
-                  <h3 className="font-heading font-extrabold text-xs sm:text-base text-brand-chocolate group-hover:text-brand-caramel transition-colors line-clamp-1">
-                    {cat.name}
-                  </h3>
-                  {cat.blurb && (
-                    <p className="text-[11px] sm:text-xs text-[#573E36] line-clamp-1 sm:line-clamp-2 mt-1 leading-snug font-body">
-                      {cat.blurb}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-2 border-t border-brand-chocolate/8 flex items-center justify-end mt-auto">
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-[#301612] text-[#E8B984] group-hover:bg-brand-caramel group-hover:text-[#301612] transition-all shadow-xs">
-                    Explore
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </div>
+              {/* Category Title */}
+              <h3 className="font-heading font-extrabold text-xs sm:text-sm text-[#260A05] group-hover:text-amber-700 transition-colors mt-2.5 line-clamp-1 leading-snug">
+                {cat.name}
+              </h3>
+              <span className="text-[10px] text-amber-800/70 font-semibold hidden sm:block">
+                View Collection
+              </span>
             </Link>
           ))}
         </div>
