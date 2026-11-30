@@ -164,15 +164,17 @@ export default function Header() {
                     setSearchOpen(false);
                     setMenuOpen(false);
                   }}
-                  className="hidden sm:flex items-baseline gap-1.5 shrink-0 group"
+                  className="hidden sm:flex items-center shrink-0 group transition-transform active:scale-95"
                   title="Chef's Cake World"
+                  aria-label="Chef's Cake World"
                 >
-                  <span className="font-brand-script text-2xl md:text-[1.75rem] text-amber-300 group-hover:text-white transition-colors leading-none font-normal select-none">
-                    Chef&apos;s
-                  </span>
-                  <span className="font-brand-condensed font-black text-xs md:text-sm tracking-[0.18em] uppercase text-white group-hover:text-amber-300 transition-colors leading-none select-none">
-                    CAKE WORLD
-                  </span>
+                  <div className="relative h-7 sm:h-8 w-auto flex items-center overflow-hidden rounded-lg shadow-sm border border-amber-400/30 group-hover:border-amber-400 transition-all bg-black">
+                    <img
+                      src="/logo/brand-banner.webp"
+                      alt="Chef's CAKE WORLD"
+                      className="h-full w-auto object-contain block select-none"
+                    />
+                  </div>
                 </Link>
 
                 {/* Search Input Form in the same navbar space */}
@@ -214,32 +216,22 @@ export default function Header() {
             ) : (
               /* Default Navbar Space: Brand Title on left, Action Icons on right */
               <>
-                {/* 1. Left Section: Elegant Typography Brand Name (Chef's Cake World) */}
+                {/* 1. Left Section: Official Signage Brand Logo (Chef's CAKE WORLD) */}
                 <div className="flex items-center shrink-0">
                   <Link
                     href="/"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-baseline gap-1.5 sm:gap-2 group shrink-0"
+                    className="flex items-center group shrink-0 transition-all duration-300 hover:scale-[1.02] active:scale-95"
                     title="Chef's Cake World"
+                    aria-label="Chef's Cake World"
                   >
-                    <span
-                      className={`font-brand-script text-2.5xl sm:text-3xl md:text-[2.1rem] leading-none transition-colors font-normal select-none ${
-                        isDarkNav
-                          ? 'text-amber-300 group-hover:text-white'
-                          : 'text-[#853205] group-hover:text-brand-caramel'
-                      }`}
-                    >
-                      Chef&apos;s
-                    </span>
-                    <span
-                      className={`font-brand-condensed text-xs sm:text-sm md:text-base font-black tracking-[0.18em] sm:tracking-[0.2em] uppercase leading-none transition-colors select-none ${
-                        isDarkNav
-                          ? 'text-white group-hover:text-amber-300'
-                          : 'text-brand-chocolate group-hover:text-brand-caramel'
-                      }`}
-                    >
-                      CAKE WORLD
-                    </span>
+                    <div className="relative h-8 sm:h-9 md:h-10 w-auto flex items-center overflow-hidden rounded-xl shadow-md border border-amber-400/40 group-hover:border-amber-400 transition-all bg-black">
+                      <img
+                        src="/logo/brand-banner.webp"
+                        alt="Chef's CAKE WORLD"
+                        className="h-full w-auto object-contain block select-none"
+                      />
+                    </div>
                   </Link>
                 </div>
 

@@ -23,21 +23,13 @@ export default function Footer() {
           
           {/* Col 1: Brand Info (Full width on mobile, 4 columns on desktop) */}
           <div className="col-span-2 lg:col-span-4 space-y-3 sm:space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2.5 sm:gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shrink-0">
+            <Link href="/" className="inline-flex items-center group transition-transform active:scale-95" title="Chef's Cake World">
+              <div className="relative h-10 sm:h-12 w-auto flex items-center overflow-hidden rounded-xl shadow-lg border border-amber-400/40 group-hover:border-amber-400 transition-all bg-black">
                 <img
-                  src="/logo/chefcake.png"
-                  alt="Chef's Cake World Logo"
-                  className="w-full h-full object-contain drop-shadow-md"
+                  src="/logo/brand-banner.webp"
+                  alt="Chef's CAKE WORLD"
+                  className="h-full w-auto object-contain block select-none"
                 />
-              </div>
-              <div className="flex items-baseline gap-1.5 sm:gap-2">
-                <span className="font-brand-script text-2xl sm:text-3xl text-amber-300 font-normal leading-none select-none">
-                  Chef&apos;s
-                </span>
-                <span className="font-brand-condensed font-black text-sm sm:text-base tracking-[0.18em] uppercase text-white leading-none select-none">
-                  CAKE WORLD
-                </span>
               </div>
             </Link>
             <p className="text-xs sm:text-sm text-white/95 max-w-sm sm:max-w-md leading-relaxed font-medium">
