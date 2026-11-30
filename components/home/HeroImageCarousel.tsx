@@ -84,18 +84,22 @@ export default function HeroImageCarousel() {
     return () => clearInterval(timer);
   }, [current]);
 
-  // Touch swipe support for mobile/tablet gestures
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartXRef.current = e.touches[0].clientX;
+  // Unified pointer swipe support for both desktop mouse drag and mobile touch gestures
+  const handlePointerDown = (e: React.PointerEvent) => {
+    touchStartXRef.current = e.clientX;
+    touchEndXRef.current = null;
   };
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndXRef.current = e.touches[0].clientX;
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (touchStartXRef.current !== null) {
+      touchEndXRef.current = e.clientX;
+    }
   };
-  const handleTouchEnd = () => {
-    if (!touchStartXRef.current || !touchEndXRef.current) return;
-    const diff = touchStartXRef.current - touchEndXRef.current;
-    if (diff > 50) nextSlide();
-    else if (diff < -50) prevSlide();
+  const handlePointerUp = () => {
+    if (touchStartXRef.current !== null && touchEndXRef.current !== null) {
+      const diff = touchStartXRef.current - touchEndXRef.current;
+      if (diff > 45) nextSlide();
+      else if (diff < -45) prevSlide();
+    }
     touchStartXRef.current = null;
     touchEndXRef.current = null;
   };
@@ -104,11 +108,12 @@ export default function HeroImageCarousel() {
 
   return (
     <section
-      className="relative w-full h-screen h-[100dvh] min-h-[580px] overflow-hidden bg-[#1A0502] text-white select-none"
+      className="relative w-full h-screen h-[100dvh] min-h-[580px] overflow-hidden bg-[#1A0502] text-white select-none cursor-grab active:cursor-grabbing"
       aria-label="Chef's Cake World Hero Carousel"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
     >
       {/* 1. Full-Screen Background Images with Cross-Fade & Ambient Motion */}
       {slides.map((s, idx) => {

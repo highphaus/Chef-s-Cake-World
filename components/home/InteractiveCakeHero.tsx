@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useCallback, useEffect, type CSSProperties, type MouseEvent, type TouchEvent } from 'react';
+import React, { useState, useRef, useCallback, useEffect, type CSSProperties, type PointerEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, RotateCcw, Scissors, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import {
@@ -114,39 +114,23 @@ export default function InteractiveCakeHero() {
     return Number(((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1));
   };
 
-  const handleMouseMove = (e: MouseEvent<SVGSVGElement>) => {
+  // Unified Pointer handlers for Desktop Mouse, Mobile Touch, and Tablets
+  const handlePointerMove = (e: PointerEvent<SVGSVGElement>) => {
     const angle = getAngleFromEvent(e.clientX, e.clientY);
     setHoverAngle(angle);
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerLeave = () => {
     setHoverAngle(null);
   };
 
-  // Direct click on the cake SVG: if whole -> cuts slice; if cut -> resets to whole
-  const handleCakeClick = (e: MouseEvent<SVGSVGElement>) => {
+  const handlePointerUp = (e: PointerEvent<SVGSVGElement>) => {
     e.stopPropagation();
     if (cut !== null) {
       setCut(null);
       return;
     }
     const angle = getAngleFromEvent(e.clientX, e.clientY);
-    doCut(angle);
-  };
-
-  // Direct touch on mobile
-  const handleCakeTouchEnd = (e: TouchEvent<SVGSVGElement>) => {
-    e.stopPropagation();
-    if (cut !== null) {
-      setCut(null);
-      return;
-    }
-    if (!e.changedTouches || e.changedTouches.length === 0) {
-      doCut(35);
-      return;
-    }
-    const touch = e.changedTouches[0];
-    const angle = getAngleFromEvent(touch.clientX, touch.clientY);
     doCut(angle);
   };
 
@@ -223,7 +207,7 @@ export default function InteractiveCakeHero() {
                 <ChevronRight className="w-5 h-5 stroke-[2.5]" />
               </button>
 
-              {/* Responsive SVG Stage */}
+              {/* Responsive SVG Stage with Unified PointerEvents */}
               <div
                 className={`w-full h-full transition-all duration-300 ease-in-out ${
                   isTransitioning ? 'opacity-0 scale-95 blur-xs' : 'opacity-100 scale-100 blur-none'
@@ -231,15 +215,14 @@ export default function InteractiveCakeHero() {
               >
                 <svg
                   ref={svgRef}
-                  className="w-full h-full block touch-manipulation overflow-visible select-none cursor-pointer focus:outline-none"
+                  className="w-full h-full block touch-none overflow-visible select-none cursor-pointer focus:outline-none"
                   viewBox="-300 -300 600 600"
                   role="button"
                   tabIndex={0}
                   aria-label="Interactive Cake. Click or tap to cut a slice."
-                  onClick={handleCakeClick}
-                  onTouchEnd={handleCakeTouchEnd}
-                  onMouseMove={handleMouseMove}
-                  onMouseLeave={handleMouseLeave}
+                  onPointerMove={handlePointerMove}
+                  onPointerLeave={handlePointerLeave}
+                  onPointerUp={handlePointerUp}
                 >
                   <defs>
                     {/* Unique Clip Path per cut state so Chromium never reuses cached mask */}
@@ -285,12 +268,11 @@ export default function InteractiveCakeHero() {
                     />
                   )}
 
-                  {/* Separated Animated Slice Wedge (Uses CSS Keyframes from globals.css) */}
+                  {/* Separated Slice Wedge: uses native SVG transform for 100% reliable cross-browser positioning */}
                   {cut !== null && (
                     <g
                       key={cutCount}
-                      className="cake-wedge"
-                      style={{ '--a': `${cut}deg` } as CSSProperties}
+                      transform={`rotate(${cut}) translate(85, 0)`}
                       filter="url(#cakeDropShadow)"
                     >
                       <g clipPath="url(#wedgeSliceClip)">
@@ -314,12 +296,12 @@ export default function InteractiveCakeHero() {
                     </g>
                   )}
 
-                  {/* Live Aiming Knife Blade Guide (Shown on hover when whole) */}
+                  {/* Live Aiming Knife Blade Guide (Follows pointer in 360 degrees when whole) */}
                   {cut === null && hoverAngle !== null && (
                     <g transform={`rotate(${hoverAngle})`} pointerEvents="none">
                       <path
                         d={sector(R + 6, HALF)}
-                        fill="rgba(255, 255, 255, 0.18)"
+                        fill="rgba(255, 255, 255, 0.22)"
                         stroke="#F59E0B"
                         strokeWidth={2}
                         strokeDasharray="6 4"
@@ -327,14 +309,14 @@ export default function InteractiveCakeHero() {
                       <line
                         x1="0"
                         y1="0"
-                        x2={R + 15}
+                        x2={R + 18}
                         y2="0"
                         stroke="#F59E0B"
                         strokeWidth={2.5}
                         strokeDasharray="4 3"
                       />
                       <polygon
-                        points={`${R + 15},-5 ${R + 26},0 ${R + 15},5`}
+                        points={`${R + 18},-5 ${R + 30},0 ${R + 18},5`}
                         fill="#F59E0B"
                       />
                     </g>
