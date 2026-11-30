@@ -723,53 +723,65 @@ export default function HomePage() {
       <HeroImageCarousel />
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 2: SHOP BY CATEGORY (CakeWorld & The Muffin House Style)
+          SECTION 2: COUTURE ATELIERS / SHOP BY CATEGORY (Fashion Designer Lookbook)
       ────────────────────────────────────────────────────────────── */}
       <section id="curated-categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
           <div>
-            <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Bakery Collections
+            <span className="text-[10px] xs:text-[11px] uppercase font-black text-[#853205] tracking-[0.25em] block mb-1">
+              Couture Collections
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Shop By Category
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-black uppercase tracking-tight">
+              Explore The Ateliers
             </h2>
           </div>
 
           <Link
             href="/categories"
-            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto"
+            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto uppercase tracking-wider"
           >
-            <span>View All Categories</span>
+            <span>View All Collections</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
-        {/* Circular Category Strip: Scrollable on mobile, 6-col Grid on desktop */}
-        <div className="flex gap-5 sm:gap-7 lg:gap-8 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
+        {/* Fashion Editorial Category Track: Aspect 3/4 Portrait Cards (NO Circles!) */}
+        <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
           {displayCategories.map((cat: any) => (
             <Link
               key={cat.slug}
               href={`/cakes?category=${cat.slug}`}
-              className="group flex flex-col items-center text-center shrink-0 w-[135px] xs:w-[155px] sm:w-auto transition-transform duration-300 hover:-translate-y-1.5"
+              className="group flex flex-col shrink-0 w-[150px] xs:w-[170px] sm:w-auto transition-transform duration-500 hover:-translate-y-1.5"
             >
-              {/* Circular Cake Preview Avatar with Golden Ring - Significantly Increased Size */}
-              <div className="relative w-28 h-28 xs:w-32 xs:h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 lg:w-44 lg:h-44 rounded-full p-1.5 bg-white border-2 border-amber-300/70 group-hover:border-amber-500 shadow-lg group-hover:shadow-2xl transition-all duration-300 overflow-hidden ring-4 ring-amber-100/50">
+              {/* Tall Fashion Editorial Lookbook Frame (Aspect 3/4, matching Product Cards) */}
+              <div className="relative aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-xl transition-all duration-500 border border-amber-900/10">
                 <img
                   src={cat.image}
                   alt={cat.name}
-                  className="w-full h-full rounded-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                  className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                   loading="lazy"
                 />
+                
+                {/* Subtle Editorial Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-60 group-hover:opacity-85 transition-opacity duration-300" />
+                
+                {/* Floating Bottom Label inside Image */}
+                <div className="absolute bottom-3 left-3 right-3 text-white">
+                  <span className="text-[9.5px] uppercase tracking-[0.2em] font-black text-amber-300 block mb-0.5">
+                    Atelier
+                  </span>
+                  <h3 className="font-heading font-black text-xs sm:text-sm uppercase tracking-wider line-clamp-1 leading-snug drop-shadow-md">
+                    {cat.name}
+                  </h3>
+                </div>
               </div>
 
-              {/* Category Title */}
-              <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#260A05] group-hover:text-amber-700 transition-colors mt-3 line-clamp-1 leading-snug">
-                {cat.name}
-              </h3>
-              <span className="text-[11px] text-amber-800/80 font-bold hidden sm:block mt-0.5">
-                View Collection
-              </span>
+              {/* Minimalist Subtext Below */}
+              <div className="mt-2 text-center sm:text-left">
+                <span className="text-[11px] text-amber-800/80 font-bold uppercase tracking-wider block">
+                  Discover →
+                </span>
+              </div>
             </Link>
           ))}
         </div>
