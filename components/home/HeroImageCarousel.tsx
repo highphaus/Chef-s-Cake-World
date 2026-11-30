@@ -26,10 +26,10 @@ const slides: Slide[] = [
   },
   {
     id: 2,
-    tag: 'Haute Bridal Couture',
+    tag: 'Grand Celebration',
     title: 'Grand Tiered Wedding Pavilion',
-    highlight: 'Architectural sugar sculpting, handcrafted sugar petals & bespoke celebration tiers',
-    price: 'Bespoke Consultation',
+    highlight: 'Handcrafted sugar sculpting, delicate florals & multi-tier celebration designs',
+    price: 'Custom Design Available',
     image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
     link: '/custom-cakes',
   },

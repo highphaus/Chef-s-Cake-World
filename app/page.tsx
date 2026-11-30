@@ -723,29 +723,29 @@ export default function HomePage() {
       <HeroImageCarousel />
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 2: COUTURE ATELIERS / SHOP BY CATEGORY (Fashion Designer Lookbook)
+          SECTION 2: BROWSE BY CATEGORY (Editorial Bakery Lookbook)
       ────────────────────────────────────────────────────────────── */}
       <section id="curated-categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
           <div>
-            <span className="text-[10px] xs:text-[11px] uppercase font-black text-[#853205] tracking-[0.25em] block mb-1">
-              Couture Collections
+            <span className="text-[10px] xs:text-[11px] uppercase font-black text-[#853205] tracking-[0.2em] block mb-1">
+              Bakery Collections
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-black uppercase tracking-tight">
-              Explore The Ateliers
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-black tracking-tight">
+              Explore By Category
             </h2>
           </div>
 
           <Link
             href="/categories"
-            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto uppercase tracking-wider"
+            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto"
           >
-            <span>View All Collections</span>
+            <span>View All Categories</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
-        {/* Fashion Editorial Category Track: Aspect 3/4 Portrait Cards (Writings Strictly Under Picture) */}
+        {/* Editorial Category Track: Aspect 3/4 Portrait Cards (Writings Strictly Under Picture) */}
         <div className="flex gap-4 sm:gap-6 lg:gap-7 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
           {displayCategories.map((cat: any) => (
             <Link
@@ -763,16 +763,16 @@ export default function HomePage() {
                 />
               </div>
 
-              {/* All Writings Strictly Under the Picture (Fashion Designer Aesthetic) */}
+              {/* All Writings Strictly Under the Picture */}
               <div className="pt-3 space-y-1 text-center sm:text-left">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-700 block">
-                  Atelier
+                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-700 block">
+                  Handcrafted
                 </span>
-                <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-amber-700 transition-colors uppercase tracking-tight line-clamp-1 leading-snug">
+                <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-amber-700 transition-colors line-clamp-1 leading-snug">
                   {cat.name}
                 </h3>
                 <span className="text-xs text-amber-800/80 font-bold group-hover:text-amber-900 flex items-center justify-center sm:justify-start gap-1 transition-colors">
-                  <span>Explore</span>
+                  <span>Explore Cakes</span>
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>

@@ -149,11 +149,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Portion specification */}
           <p className="text-xs text-[#61453D] font-medium">
-            Atelier Size: <span className="font-bold text-[#260A05]">{defaultWeight}</span>
+            Standard: <span className="font-bold text-[#260A05]">{defaultWeight}</span>
           </p>
         </div>
 
-        {/* 3. Price & High-Fashion Add to Bag Button */}
+        {/* 3. Price & Clean Bakery Action Button */}
         <div className="pt-3 border-t border-amber-900/10 flex items-center justify-between gap-2">
           
           {/* Price */}
@@ -164,12 +164,12 @@ export default function ProductCard({ product }: ProductCardProps) {
             </span>
           </div>
 
-          {/* Couture Action Button */}
+          {/* Action Button */}
           <button
             type="button"
             onClick={handleAddToCart}
             disabled={isAdding}
-            className={`font-body font-black inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full text-xs transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 whitespace-nowrap shrink-0 cursor-pointer uppercase tracking-wider ${
+            className={`font-body font-black inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full text-xs transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
               justAdded
                 ? 'bg-emerald-600 text-white shadow-emerald-200'
                 : 'bg-[#260A05] hover:bg-black text-amber-300 hover:text-white'
@@ -185,7 +185,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             ) : (
               <>
                 <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
-                <span>{isAdding ? 'Adding...' : 'Add to Bag'}</span>
+                <span>{isAdding ? 'Adding...' : 'Add to Cart'}</span>
               </>
             )}
           </button>
