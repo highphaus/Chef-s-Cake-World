@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ShoppingBag, Heart, Check } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
@@ -10,11 +11,11 @@ interface ProductCardProps {
   product: {
     _id: string;
     name: string;
-    slug: string;
-    description: string;
+    slug?: string;
+    description?: string;
     basePrice: number;
-    images: string[];
-    availableWeights: string[];
+    images?: string[];
+    availableWeights?: string[];
     availableFlavours?: string[];
     averageRating?: number;
     reviewCount?: number;
@@ -25,6 +26,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const router = useRouter();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const [isAdding, setIsAdding] = useState(false);
@@ -33,6 +35,42 @@ export default function ProductCard({ product }: ProductCardProps) {
   const isWished = isInWishlist(product._id);
   const flavourNote = product.availableFlavours?.[0] || 'Artisan Couverture';
   const defaultWeight = product.availableWeights?.[0] || '0.5 kg';
+
+  // Resilient slug resolution: use slug, or slugified name, or _id as fallback
+  const productSlug =
+    product.slug ||
+    (product.name
+      ? product.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+      : '') ||
+    product._id;
+  const productHref = productSlug ? `/cakes/${encodeURIComponent(productSlug)}` : '/cakes';
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    // If the click happened on or inside an interactive action button (Wishlist or Cart), do not navigate
+    if ((e.target as HTMLElement).closest('button')) {
+      return;
+    }
+    router.push(productHref);
+  };
+
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist({
+      _id: product._id,
+      name: product.name,
+      slug: productSlug,
+      basePrice: product.basePrice,
+      images: product.images && product.images.length > 0 ? product.images : ['/Cakes/cake.jpg'],
+      description: product.description,
+      availableWeights: product.availableWeights,
+      availableFlavours: product.availableFlavours,
+      egglessAvailable: product.egglessAvailable,
+    });
+  };
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -45,7 +83,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         productId: product._id,
         productName: product.name,
         productImage: product.images?.[0] || '/Cakes/cake.jpg',
-        productSlug: product.slug,
+        productSlug: productSlug,
         selectedWeight: defaultWeight,
         selectedFlavour: flavourNote,
         isEggless: Boolean(product.egglessAvailable),
@@ -62,11 +100,27 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1">
+    <div
+      onClick={handleCardClick}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if ((e.target as HTMLElement).closest('button')) return;
+          e.preventDefault();
+          router.push(productHref);
+        }
+      }}
+      className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
+    >
       {/* 1. Cake Image: Clean Editorial Lookbook Portrait (Aspect 3/4) */}
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#FAF6F0] shrink-0">
         <Link
-          href={`/cakes/${product.slug}`}
+          href={productHref}
+          onClick={(e) => {
+            // Stop propagation so card click doesn't double-trigger
+            e.stopPropagation();
+          }}
           className="block w-full h-full"
           aria-label={`View ${product.name}`}
         >
@@ -92,10 +146,13 @@ export default function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* 2. Editorial Details Under Image (No Box Container) */}
-      <div className="pt-2.5 sm:pt-3 flex flex-col gap-1 sm:gap-1.5">
+      <div className="pt-2.5 sm:pt-3 flex flex-col gap-1 sm:gap-1.5 flex-1">
         {/* Title */}
         <Link
-          href={`/cakes/${product.slug}`}
+          href={productHref}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
           className="block group/title"
         >
           <h3
@@ -107,7 +164,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         {/* Price, Wishlist Icon & Add to Cart Icon */}
-        <div className="flex items-center justify-between pt-0.5">
+        <div className="flex items-center justify-between pt-0.5 mt-auto">
           {/* Price */}
           <div className="flex items-baseline gap-0.5">
             <span className="text-xs sm:text-sm font-black text-amber-800 font-heading">₹</span>
@@ -117,15 +174,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {/* Action Icons: Wishlist & Add to Cart (Only Icons) */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
             {/* Wishlist Icon */}
             <button
               type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleWishlist(product);
-              }}
+              onClick={handleToggleWishlist}
               aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
               title={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
               className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 ${
