@@ -746,15 +746,15 @@ export default function HomePage() {
         </div>
 
         {/* Circular Category Strip: Scrollable on mobile, 6-col Grid on desktop */}
-        <div className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scrollbar-none pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
+        <div className="flex gap-5 sm:gap-7 lg:gap-8 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
           {displayCategories.map((cat: any) => (
             <Link
               key={cat.slug}
               href={`/cakes?category=${cat.slug}`}
-              className="group flex flex-col items-center text-center shrink-0 w-[105px] xs:w-[120px] sm:w-auto transition-transform duration-300 hover:-translate-y-1"
+              className="group flex flex-col items-center text-center shrink-0 w-[135px] xs:w-[155px] sm:w-auto transition-transform duration-300 hover:-translate-y-1.5"
             >
-              {/* Circular Cake Preview Avatar with Golden Ring */}
-              <div className="relative w-20 h-20 xs:w-24 xs:h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-white border-2 border-amber-300/60 group-hover:border-amber-500 shadow-md group-hover:shadow-lg transition-all duration-300 overflow-hidden">
+              {/* Circular Cake Preview Avatar with Golden Ring - Significantly Increased Size */}
+              <div className="relative w-28 h-28 xs:w-32 xs:h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 lg:w-44 lg:h-44 rounded-full p-1.5 bg-white border-2 border-amber-300/70 group-hover:border-amber-500 shadow-lg group-hover:shadow-2xl transition-all duration-300 overflow-hidden ring-4 ring-amber-100/50">
                 <img
                   src={cat.image}
                   alt={cat.name}
@@ -764,10 +764,10 @@ export default function HomePage() {
               </div>
 
               {/* Category Title */}
-              <h3 className="font-heading font-extrabold text-xs sm:text-sm text-[#260A05] group-hover:text-amber-700 transition-colors mt-2.5 line-clamp-1 leading-snug">
+              <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#260A05] group-hover:text-amber-700 transition-colors mt-3 line-clamp-1 leading-snug">
                 {cat.name}
               </h3>
-              <span className="text-[10px] text-amber-800/70 font-semibold hidden sm:block">
+              <span className="text-[11px] text-amber-800/80 font-bold hidden sm:block mt-0.5">
                 View Collection
               </span>
             </Link>
@@ -855,7 +855,7 @@ export default function HomePage() {
             {activeProducts.map((product: any) => (
               <div
                 key={product._id}
-                className="w-[230px] xs:w-[250px] sm:w-[260px] md:w-[220px] lg:w-[240px] shrink-0 snap-start"
+                className="w-[270px] xs:w-[290px] sm:w-[320px] md:w-[300px] lg:w-[320px] xl:w-[340px] shrink-0 snap-start"
               >
                 <ProductCard product={product} />
               </div>
@@ -1083,7 +1083,7 @@ export default function HomePage() {
             {dedicatedPastries.map((pastry: any) => (
               <div
                 key={pastry._id}
-                className="w-[230px] xs:w-[250px] sm:w-[260px] md:w-[220px] lg:w-[240px] shrink-0 snap-start"
+                className="w-[270px] xs:w-[290px] sm:w-[320px] md:w-[300px] lg:w-[320px] xl:w-[340px] shrink-0 snap-start"
               >
                 <ProductCard product={pastry} />
               </div>
