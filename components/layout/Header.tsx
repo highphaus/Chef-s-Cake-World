@@ -58,14 +58,22 @@ export default function Header() {
   const userRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Scroll detection for sticky elevated shadow
+  // Scroll detection: inside hero section on homepage navbar is transparent with white icons,
+  // once scrolled past the full-screen hero section, navbar transitions to footer color (bg-brand-chocolate)
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 15);
+      const heroThreshold = typeof window !== 'undefined' ? (window.innerHeight - 80) : 200;
+      const threshold = pathname === '/' ? heroThreshold : 20;
+      setIsScrolled(window.scrollY > threshold);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [pathname]);
 
   // Close dropdowns when clicking outside
   useEffect(() => {

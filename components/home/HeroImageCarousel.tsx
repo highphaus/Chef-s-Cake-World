@@ -46,11 +46,10 @@ const slides: Slide[] = [
 
 export default function HeroImageCarousel() {
   const [current, setCurrent] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const touchEndXRef = useRef<number | null>(null);
 
-  const SLIDE_DURATION = 4500; // 4.5 seconds auto-scroll per slide
+  const SLIDE_DURATION = 4000; // Continuous 4-second auto-scroll interval
 
   const nextSlide = useCallback(() => {
     setCurrent((prev) => (prev + 1) % slides.length);
@@ -64,18 +63,16 @@ export default function HeroImageCarousel() {
     setCurrent(index);
   };
 
-  // Auto-scroll loop
+  // Continuous auto-scrolling: advances every 4 seconds, restarts cleanly on interaction
   useEffect(() => {
-    if (isPaused) return;
-
     const timer = setInterval(() => {
-      nextSlide();
+      setCurrent((prev) => (prev + 1) % slides.length);
     }, SLIDE_DURATION);
 
     return () => clearInterval(timer);
-  }, [isPaused, nextSlide]);
+  }, [current]);
 
-  // Touch swipe support
+  // Touch swipe support for mobile/tablet gestures
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0].clientX;
   };
@@ -95,15 +92,13 @@ export default function HeroImageCarousel() {
 
   return (
     <section
-      className="relative w-full h-[80vh] min-h-[520px] max-h-[780px] overflow-hidden bg-[#1A0502] text-white select-none"
+      className="relative w-full h-screen h-[100dvh] min-h-[580px] overflow-hidden bg-[#1A0502] text-white select-none"
       aria-label="Chef's Cake World Hero Carousel"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* 1. Full-Bleed Background Images with Smooth Cross-Fade */}
+      {/* 1. Full-Screen Background Images with Cross-Fade & Ambient Motion */}
       {slides.map((s, idx) => {
         const isActive = idx === current;
         return (
@@ -129,22 +124,22 @@ export default function HeroImageCarousel() {
         );
       })}
 
-      {/* 2. Main Content Stage (Strictly Category Title & Action Button - All other writings removed) */}
-      <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-16 sm:pb-20 lg:justify-center lg:pb-0">
-        <div className="max-w-2xl space-y-4 sm:space-y-5 animate-in fade-in duration-400">
+      {/* 2. Main Content Stage (Centered Full-Screen Hero - Category Title & Action Button Only) */}
+      <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-center pb-14 sm:pb-16 lg:pb-0">
+        <div className="max-w-3xl space-y-4 sm:space-y-6 animate-in fade-in duration-500">
           {/* Majestic Category Title Only */}
-          <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.05] drop-shadow-2xl uppercase">
+          <h1 className="font-heading text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white tracking-tight leading-[1.05] drop-shadow-2xl uppercase">
             {activeSlide.title}
           </h1>
 
           {/* Action Button */}
-          <div className="pt-2">
+          <div className="pt-2 sm:pt-4">
             <Link
               href={activeSlide.link}
-              className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate text-xs sm:text-sm font-black transition-all shadow-xl hover:shadow-amber-400/20 active:scale-95 cursor-pointer uppercase tracking-wider"
+              className="inline-flex items-center gap-3 px-7 sm:px-9 py-3.5 sm:py-4 rounded-full bg-amber-400 hover:bg-amber-300 text-brand-chocolate text-xs sm:text-sm font-black transition-all shadow-2xl hover:shadow-amber-400/30 active:scale-95 cursor-pointer uppercase tracking-wider"
             >
               <span>Explore Collection</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
             </Link>
           </div>
         </div>
@@ -169,8 +164,8 @@ export default function HeroImageCarousel() {
         <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
       </button>
 
-      {/* 4. Minimal Centered Indicator Dots (Small thumbnails completely removed as requested) */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
+      {/* 4. Minimal Centered Indicator Dots */}
+      <div className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-4 py-2 rounded-full bg-black/50 backdrop-blur-md border border-white/20">
         {slides.map((_, idx) => {
           const isActive = idx === current;
           return (
@@ -179,11 +174,11 @@ export default function HeroImageCarousel() {
               type="button"
               onClick={() => goToSlide(idx)}
               aria-label={`Slide ${idx + 1}`}
-              className="p-1 cursor-pointer"
+              className="p-1 cursor-pointer transition-transform active:scale-90"
             >
               <div
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  isActive ? 'w-6 bg-amber-400 shadow-xs' : 'w-1.5 bg-white/40 hover:bg-white/70'
+                className={`h-2 rounded-full transition-all duration-500 ${
+                  isActive ? 'w-8 bg-amber-400 shadow-sm' : 'w-2 bg-white/40 hover:bg-white/80'
                 }`}
               />
             </button>
@@ -191,8 +186,8 @@ export default function HeroImageCarousel() {
         })}
       </div>
 
-      {/* 5. Bottom Edge Ambient Glow for Smooth Seamless Page Transition */}
-      <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-b from-transparent to-[#FAF6F0] z-20 pointer-events-none" />
+      {/* 5. Bottom Edge Ambient Transition Glow */}
+      <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-[#FAF6F0] z-20 pointer-events-none" />
     </section>
   );
 }
