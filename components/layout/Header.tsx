@@ -140,16 +140,16 @@ export default function Header() {
     { label: 'Contact', href: '/contact', icon: Phone },
   ];
 
-  const isHeaderActive = menuOpen || searchOpen || isScrolled;
-  const isDarkNav = isHeaderActive;
+  const isHeroSection = pathname === '/' && !isScrolled && !menuOpen && !searchOpen;
+  const isDarkNav = isHeroSection;
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 ${
-          isHeaderActive
-            ? 'bg-brand-chocolate text-white shadow-xl border-b border-brand-caramel/30'
-            : 'bg-transparent text-brand-chocolate border-transparent shadow-none'
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-all duration-300 ${
+          isHeroSection
+            ? 'bg-gradient-to-b from-black/60 via-black/20 to-transparent border-transparent shadow-none'
+            : 'bg-white/95 backdrop-blur-md text-[#7A0C00] shadow-md border-b border-[#7A0C00]/15'
         }`}
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
@@ -224,7 +224,7 @@ export default function Header() {
                     aria-label="Chef's Cake World"
                   >
                     <img
-                      src={isHeaderActive ? "/logo/chefs-cake-world-white.png" : "/logo/chefs-cake-world-dark.png"}
+                      src={isHeroSection ? "/logo/chefs-cake-world-white.png" : "/logo/chefs-cake-world-dark.png"}
                       alt="Chef's CAKE WORLD"
                       className="h-[22px] xs:h-[24px] sm:h-[28px] md:h-[32px] max-w-[145px] xs:max-w-[170px] sm:max-w-[200px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
                     />
@@ -244,9 +244,9 @@ export default function Header() {
                       }, 100);
                     }}
                     className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                      isDarkNav
+                      isHeroSection
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
-                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
+                        : 'text-[#7A0C00] hover:text-[#500800] hover:bg-red-50/80'
                     }`}
                     title="Search celebratory cakes"
                     aria-label="Search cakes"
@@ -259,9 +259,9 @@ export default function Header() {
                     href="/wishlist"
                     onClick={() => setMenuOpen(false)}
                     className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
-                      isDarkNav
+                      isHeroSection
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
-                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
+                        : 'text-[#7A0C00] hover:text-[#500800] hover:bg-red-50/80'
                     }`}
                     aria-label={`Wishlist containing ${displayWishlistCount} items`}
                     title="View your saved favourite cakes"
@@ -282,9 +282,9 @@ export default function Header() {
                       setMenuOpen(false);
                     }}
                     className={`relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer ${
-                      isDarkNav
+                      isHeroSection
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
-                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
+                        : 'text-[#7A0C00] hover:text-[#500800] hover:bg-red-50/80'
                     }`}
                     aria-label={`Cake box containing ${displayItemCount} items`}
                     title="View your celebration cake box"
@@ -293,7 +293,7 @@ export default function Header() {
                     {displayItemCount > 0 && (
                       <span
                         className={`absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none ${
-                          isDarkNav ? 'bg-amber-300 text-brand-chocolate' : 'bg-brand-chocolate text-amber-300'
+                          isHeroSection ? 'bg-amber-300 text-brand-chocolate' : 'bg-[#7A0C00] text-white'
                         }`}
                       >
                         {displayItemCount > 99 ? '99+' : displayItemCount}
@@ -307,11 +307,11 @@ export default function Header() {
                       type="button"
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                       className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-                        isDarkNav
+                        isHeroSection
                           ? 'text-white hover:text-amber-300 hover:bg-white/15'
                           : userDropdownOpen
-                          ? 'bg-brand-chocolate text-amber-300 shadow-sm'
-                          : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
+                          ? 'bg-[#7A0C00] text-white shadow-sm'
+                          : 'text-[#7A0C00] hover:text-[#500800] hover:bg-red-50/80'
                       }`}
                       aria-label="User account"
                       title={displayUser ? displayUser.name : 'Sign In / Account'}
@@ -410,18 +410,18 @@ export default function Header() {
                     }}
                     className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                       menuOpen
-                        ? 'bg-amber-300 text-brand-chocolate shadow-md scale-105'
-                        : isDarkNav
+                        ? 'bg-[#7A0C00] text-white shadow-md scale-105'
+                        : isHeroSection
                         ? 'text-white hover:text-amber-300 hover:bg-white/15'
-                        : 'bg-transparent text-brand-chocolate hover:text-brand-caramel hover:bg-brand-chocolate/5'
+                        : 'text-[#7A0C00] hover:text-[#500800] hover:bg-red-50/80'
                     }`}
                     aria-label={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
                     title={menuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
                   >
                     {menuOpen ? (
-                      <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-brand-chocolate stroke-[2.5]" />
+                      <X className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white stroke-[2.5]" />
                     ) : (
-                      <Menu className={`w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] ${isDarkNav ? 'text-white' : 'text-brand-chocolate'}`} />
+                      <Menu className={`w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] ${isHeroSection ? 'text-white' : 'text-[#7A0C00]'}`} />
                     )}
                   </button>
                 </div>

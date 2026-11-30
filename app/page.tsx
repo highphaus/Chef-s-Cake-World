@@ -861,7 +861,7 @@ export default function HomePage() {
             {activeProducts.map((product: any) => (
               <div
                 key={product._id}
-                className="w-[270px] xs:w-[290px] sm:w-[320px] md:w-[300px] lg:w-[320px] xl:w-[340px] shrink-0 snap-start"
+                className="w-[190px] xs:w-[210px] sm:w-[230px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
               >
                 <ProductCard product={product} />
               </div>
@@ -1089,7 +1089,7 @@ export default function HomePage() {
             {dedicatedPastries.map((pastry: any) => (
               <div
                 key={pastry._id}
-                className="w-[270px] xs:w-[290px] sm:w-[320px] md:w-[300px] lg:w-[320px] xl:w-[340px] shrink-0 snap-start"
+                className="w-[190px] xs:w-[210px] sm:w-[230px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
               >
                 <ProductCard product={pastry} />
               </div>
