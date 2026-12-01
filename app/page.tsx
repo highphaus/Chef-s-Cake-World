@@ -32,10 +32,12 @@ import {
   CakeSlice
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { OFFICIAL_BRANCHES } from '@/lib/branchesData';
+import { OFFICIAL_BRANCHES, isProductAvailableAtBranch } from '@/lib/branchesData';
 import { MASTER_PRODUCTS } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
+import ActiveBranchBar from '@/components/common/ActiveBranchBar';
+import { useBranch } from '@/context/BranchContext';
 import HeroImageCarousel from '@/components/home/HeroImageCarousel';
 import FourPillars from '@/components/common/FourPillars';
 
@@ -196,6 +198,7 @@ const customerReviews = [
 ];
 
 export default function HomePage() {
+  const { selectedBranch, branchOnlyMode } = useBranch();
   const [categories, setCategories] = useState<any[]>([]);
   const [bestSellers, setBestSellers] = useState<any[]>([]);
   const [activeCategoryTab, setActiveCategoryTab] = useState<'all' | 'fresh-cream' | 'fruit' | 'cheesecake' | 'premium'>('all');
@@ -247,11 +250,15 @@ export default function HomePage() {
     });
   };
 
-  // Dedicated Pastry Items from Master Products
+  // Dedicated Pastry Items from Master Products (scoped to nearest branch if active)
   const dedicatedPastries = useMemo(() => {
-    const list = MASTER_PRODUCTS.filter((p) => p.itemType === 'pastry');
-    return list.length > 0 ? list : pastriesAndSweets;
-  }, []);
+    const base = MASTER_PRODUCTS.filter((p) => p.itemType === 'pastry');
+    const source = base.length > 0 ? base : pastriesAndSweets;
+    if (branchOnlyMode && selectedBranch) {
+      return source.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
+    }
+    return source;
+  }, [branchOnlyMode, selectedBranch]);
 
   // Branches Carousel Movement & Navigation
   const branchesScrollRef = useRef<HTMLDivElement>(null);
@@ -743,7 +750,20 @@ export default function HomePage() {
     }
   };
 
-  const activeProducts = getTabProducts();
+  const rawActiveProducts = getTabProducts();
+  const activeProducts = useMemo(() => {
+    if (branchOnlyMode && selectedBranch) {
+      return rawActiveProducts.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
+    }
+    return rawActiveProducts;
+  }, [rawActiveProducts, branchOnlyMode, selectedBranch]);
+
+  const visibleBranches = useMemo(() => {
+    if (branchOnlyMode && selectedBranch) {
+      return OFFICIAL_BRANCHES.filter((b) => b.branchCode === selectedBranch.branchCode);
+    }
+    return OFFICIAL_BRANCHES;
+  }, [branchOnlyMode, selectedBranch]);
 
   return (
     <div className="space-y-16 sm:space-y-24 lg:space-y-28 pb-20 max-w-full bg-brand-cream text-brand-chocolate selection:bg-brand-caramel selection:text-white">
@@ -751,6 +771,12 @@ export default function HomePage() {
           SECTION 1: HERO IMAGE CAROUSEL
       ────────────────────────────────────────────────────────────── */}
       <HeroImageCarousel />
+
+      {selectedBranch && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mb-6 sm:-mb-12">
+          <ActiveBranchBar />
+        </div>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 2: BROWSE BY CATEGORY (Editorial Bakery Lookbook)
@@ -1130,38 +1156,46 @@ export default function HomePage() {
         <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Our Shops
+              {branchOnlyMode && selectedBranch ? 'Your Nearest Shop' : 'Our Shops'}
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Visit Our {OFFICIAL_BRANCHES.length} Kerala Cake Shops
+              {branchOnlyMode && selectedBranch
+                ? selectedBranch.name
+                : `Visit Our ${OFFICIAL_BRANCHES.length} Kerala Cake Shops`}
             </h2>
           </div>
           <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline">
-            Same-day pickup &amp; delivery across {OFFICIAL_BRANCHES.length} locations
+            {branchOnlyMode && selectedBranch
+              ? 'Same-day pickup & express delivery from your selected shop'
+              : `Same-day pickup & delivery across ${OFFICIAL_BRANCHES.length} locations`}
           </span>
         </div>
 
         {/* Horizontal Scrolling Track of Boutiques with Left & Right Centered Buttons */}
         <div className="relative group/btrack">
           {/* Left Arrow Button (Vertically Centered on Left Edge in Middle Portion) */}
-          <button
-            type="button"
-            onClick={() => scrollBranches('left')}
-            aria-label="Previous Boutique"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+          {visibleBranches.length > 1 && (
+            <button
+              type="button"
+              onClick={() => scrollBranches('left')}
+              aria-label="Previous Boutique"
+              className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
 
           {/* Right Arrow Button (Vertically Centered on Right Edge in Middle Portion) */}
-          <button
-            type="button"
-            onClick={() => scrollBranches('right')}
-            aria-label="Next Boutique"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          {visibleBranches.length > 1 && (
+            <button
+              type="button"
+              onClick={() => scrollBranches('right')}
+              aria-label="Next Boutique"
+              className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          )}
 
           <div
             ref={branchesScrollRef}
@@ -1172,7 +1206,7 @@ export default function HomePage() {
             className="flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {OFFICIAL_BRANCHES.map((b) => (
+            {visibleBranches.map((b) => (
               <div
                 key={b.branchCode}
                 className="w-[270px] xs:w-[290px] sm:w-[310px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"

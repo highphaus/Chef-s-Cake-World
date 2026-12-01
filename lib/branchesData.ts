@@ -261,3 +261,48 @@ export function findNearestBranchByPincode(rawPin: string): NearestBranchResult 
   };
 }
 
+// Core signature items always freshly stocked at every branch so every category stays well covered
+const UNIVERSAL_CORE_SLUGS = new Set([
+  'belgian-chocolate-truffle-cake',
+  'signature-belgian-chocolate-truffle-pastry',
+  'red-velvet-cream-cheese-pastry',
+  'german-black-forest-gateau-pastry',
+  'blueberry-baked-cheesecake',
+  'fresh-mango-berry-fruit-cake',
+  'white-forest-fresh-cream-cake',
+  'belgian-hazelnut-premium-cake',
+  'pure-vegetarian-dutch-truffle-gateau',
+]);
+
+// Regional branch exclusions so each local kitchen reflects its own curated stock
+const BRANCH_UNAVAILABLE_SLUGS: Record<string, string[]> = {
+  'CCW-KL-01': ['contemporary-semi-naked-berry-banquet-tier', 'custom-edible-memories-photo-cake', 'toasted-coconut-cocoa-pastry', 'motichoor-ladoo-rabdi-mousse-parfait'],
+  'CCW-KL-02': ['regal-pearl-white-truffle-anniversary-tier', 'saffron-rasmalai-tres-leches-dessert', 'white-chocolate-marble-pastry'],
+  'CCW-KL-03': ['magical-unicorn-rainbow-kids-fantasy-cake', 'pistachio-chocolate-truffle-pastry', 'golden-butterscotch-caramel-crunch'],
+  'CCW-KL-04': ['dark-callebaut-ganache-mirror-cake', 'caramel-almond-crunch-pastry', 'royal-gulab-jamun-fusion-dessert-cup'],
+  'CCW-KL-05': ['ferrero-rocher-hazelnut-praline-luxe', 'contemporary-semi-naked-berry-banquet-tier', 'rainbow-layered-cream-pastry', 'lotus-biscoff-cream-cheesecake'],
+  'CCW-KL-06': ['decadent-dark-truffle-roasted-hazelnut', 'white-forest-cherry-pastry', 'eggless-pistachio-kulfi-saffron-bliss'],
+  'CCW-KL-07': ['toasted-coconut-cocoa-pastry', 'triple-chocolate-mousse-drip-cake'],
+  'CCW-KL-08': ['german-black-forest-gateau-pastry', 'motichoor-ladoo-rabdi-mousse-parfait'],
+  'CCW-KL-09': ['regal-pearl-white-truffle-anniversary-tier', 'lotus-biscoff-cream-cheesecake', 'pistachio-chocolate-truffle-pastry', 'custom-edible-memories-photo-cake'],
+};
+
+/** Checks whether a cake or pastry is stocked at the given branch. */
+export function isProductAvailableAtBranch(
+  product: { slug?: string; _id?: string; availableBranches?: string[] },
+  branchCode?: string | null
+): boolean {
+  if (!branchCode) return true;
+  if (Array.isArray(product.availableBranches) && product.availableBranches.length > 0) {
+    return product.availableBranches.includes(branchCode);
+  }
+  const slug = product.slug || '';
+  if (slug && UNIVERSAL_CORE_SLUGS.has(slug)) return true;
+
+  const excluded = BRANCH_UNAVAILABLE_SLUGS[branchCode];
+  if (excluded && slug && excluded.includes(slug)) {
+    return false;
+  }
+  return true;
+}
+

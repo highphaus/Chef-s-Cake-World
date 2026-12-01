@@ -4,8 +4,10 @@ import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { WishlistProvider } from '@/context/WishlistContext';
+import { BranchProvider } from '@/context/BranchContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import WelcomePincodePopup from '@/components/common/WelcomePincodePopup';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -59,9 +61,12 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <Header />
-              <main className="flex-grow overflow-x-clip max-w-full">{children}</main>
-              <Footer />
+              <BranchProvider>
+                <Header />
+                <main className="flex-grow overflow-x-clip max-w-full">{children}</main>
+                <Footer />
+                <WelcomePincodePopup />
+              </BranchProvider>
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

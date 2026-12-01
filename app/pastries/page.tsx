@@ -20,11 +20,15 @@ import {
   CakeSlice
 } from 'lucide-react';
 import { MASTER_PRODUCTS, ProductItem } from '@/lib/productsData';
+import { isProductAvailableAtBranch } from '@/lib/branchesData';
+import { useBranch } from '@/context/BranchContext';
+import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import ProductCard from '@/components/products/ProductCard';
 
 function PastriesCatalogueContent() {
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get('search') || '';
+  const { selectedBranch, branchOnlyMode } = useBranch();
 
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedTag, setSelectedTag] = useState<string>('all');
@@ -41,6 +45,10 @@ function PastriesCatalogueContent() {
   // Filter & sort logic
   const filteredProducts = useMemo(() => {
     let prods = [...pastryProducts];
+
+    if (branchOnlyMode && selectedBranch) {
+      prods = prods.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
+    }
 
     // Search query filter
     if (searchQuery.trim()) {
@@ -105,7 +113,7 @@ function PastriesCatalogueContent() {
     }
 
     return prods;
-  }, [pastryProducts, searchQuery, selectedTag, egglessOnly, sortOption]);
+  }, [pastryProducts, branchOnlyMode, selectedBranch, searchQuery, selectedTag, egglessOnly, sortOption]);
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -286,6 +294,8 @@ function PastriesCatalogueContent() {
           3. PASTRY PRODUCTS CATALOGUE GRID
       ────────────────────────────────────────────────────────────── */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <ActiveBranchBar className="mb-6" />
+
         {/* Result Counter & Active Filter Pills */}
         <div className="flex items-center justify-between pb-4 mb-6 border-b border-brand-chocolate/10 text-xs text-brand-chocolate/70">
           <span>

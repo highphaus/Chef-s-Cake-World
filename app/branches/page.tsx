@@ -1,12 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MapPin, Phone, Mail, Clock, CheckCircle2, Navigation, Sparkles, Store } from 'lucide-react';
 import { OFFICIAL_BRANCHES, BranchItem } from '@/lib/branchesData';
+import { useBranch } from '@/context/BranchContext';
+import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 
 export default function BranchesPage() {
+  const { selectedBranch, branchOnlyMode } = useBranch();
   const [highlightedCode, setHighlightedCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedBranch) {
+      setHighlightedCode(selectedBranch.branchCode);
+    }
+  }, [selectedBranch]);
+
+  const displayedBranches =
+    branchOnlyMode && selectedBranch
+      ? OFFICIAL_BRANCHES.filter((b) => b.branchCode === selectedBranch.branchCode)
+      : OFFICIAL_BRANCHES;
 
   const handleBranchFound = (branchCode: string) => {
     setHighlightedCode(branchCode);
@@ -42,10 +56,14 @@ export default function BranchesPage() {
 
       {/* Branches Grid */}
       <div className="space-y-6">
+        <ActiveBranchBar />
+
         <div className="flex items-center justify-between border-b border-brand-chocolate/10 pb-4">
           <div>
             <h2 className="font-heading text-2xl text-brand-chocolate">
-              All Kerala Cake Shops ({OFFICIAL_BRANCHES.length})
+              {branchOnlyMode && selectedBranch
+                ? `Your Nearest Shop: ${selectedBranch.shortName}`
+                : `All Kerala Cake Shops (${OFFICIAL_BRANCHES.length})`}
             </h2>
             <p className="text-xs sm:text-sm text-brand-chocolate/70 mt-0.5">
               Tap any phone number to call your local shop directly.
@@ -54,7 +72,7 @@ export default function BranchesPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {OFFICIAL_BRANCHES.map((branch: BranchItem) => {
+          {displayedBranches.map((branch: BranchItem) => {
             const isHighlighted = highlightedCode === branch.branchCode;
 
             return (

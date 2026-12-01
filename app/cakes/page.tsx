@@ -19,11 +19,15 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import ProductCard from '@/components/products/ProductCard';
+import ActiveBranchBar from '@/components/common/ActiveBranchBar';
+import { useBranch } from '@/context/BranchContext';
+import { isProductAvailableAtBranch } from '@/lib/branchesData';
 import { MASTER_PRODUCTS, MASTER_CATEGORIES, ProductItem, CategoryItem } from '@/lib/productsData';
 
 function CakesCatalogueContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { selectedBranch, branchOnlyMode } = useBranch();
 
   const initialCategory = searchParams.get('category') || '';
   const initialSearch = searchParams.get('search') || '';
@@ -161,6 +165,11 @@ function CakesCatalogueContent() {
   const filteredProducts = useMemo(() => {
     let result = [...allProducts];
 
+    // 0. Nearest branch stock filter (when user enabled branch-only browsing)
+    if (branchOnlyMode && selectedBranch) {
+      result = result.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
+    }
+
     // 1. Item Type filter
     if (itemType !== 'all') {
       result = result.filter((p) => {
@@ -232,7 +241,7 @@ function CakesCatalogueContent() {
     });
 
     return result;
-  }, [allProducts, itemType, selectedCategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
+  }, [allProducts, branchOnlyMode, selectedBranch, itemType, selectedCategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
 
   // Active filters count (for badge and drawer header)
   const activeFiltersCount = useMemo(() => {
@@ -539,6 +548,8 @@ function CakesCatalogueContent() {
           From 70% Callebaut Belgian chocolate truffle cakes to melt-in-mouth individual pastry slices and traditional Indian fusion sweets.
         </p>
       </div>
+
+      <ActiveBranchBar className="mb-6" />
 
       {/* Top Search & Filter Control Bar */}
       <div className="bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-cake-soft mb-6 sm:mb-8 space-y-3">

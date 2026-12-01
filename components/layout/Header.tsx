@@ -24,6 +24,7 @@ import {
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useBranch } from '@/context/BranchContext';
 import CartDrawer from '@/components/cart/CartDrawer';
 
 export default function Header() {
@@ -31,6 +32,7 @@ export default function Header() {
   const { cart, itemCount, setIsCartOpen } = useCart();
   const { user, isAdmin, logout } = useAuth();
   const { wishlistCount } = useWishlist();
+  const { selectedBranch, branchOnlyMode, openPopup } = useBranch();
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
@@ -336,8 +338,30 @@ export default function Header() {
                   })}
                 </nav>
 
-                {/* 3. Right Section: Search, Wishlist, Cart, Account, and Mobile Menu Toggle */}
+                {/* 3. Right Section: PIN Location, Search, Wishlist, Cart, Account, and Mobile Menu Toggle */}
                 <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+                  {/* PIN / Nearest Branch Trigger */}
+                  <button
+                    type="button"
+                    onClick={openPopup}
+                    className="relative p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
+                    title={
+                      isMounted && selectedBranch
+                        ? `${selectedBranch.shortName}${branchOnlyMode ? ' (Branch Only)' : ''} — Change PIN`
+                        : 'Set Delivery PIN Code'
+                    }
+                    aria-label="Set delivery PIN code"
+                  >
+                    <MapPin className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2]" />
+                    {isMounted && selectedBranch && (
+                      <span
+                        className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-1 ring-white/70 ${
+                          branchOnlyMode ? 'bg-amber-300' : 'bg-emerald-400'
+                        }`}
+                      />
+                    )}
+                  </button>
+
                   {/* Search Trigger */}
                   <button
                     type="button"

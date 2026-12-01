@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useBranch } from '@/context/BranchContext';
 import { api } from '@/lib/api';
 
 declare global {
@@ -30,6 +31,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { cart, refreshCart, deliveryDate: contextDeliveryDate, deliverySlot: contextDeliverySlot } = useCart();
   const { user } = useAuth();
+  const { pincode: savedPincode, selectedBranch: contextBranch, branchResult } = useBranch();
 
   const [customerDetails, setCustomerDetails] = useState({
     name: user?.name || '',
@@ -133,12 +135,35 @@ export default function CheckoutPage() {
     }
   }, [address.pincode, deliveryType]);
 
+  useEffect(() => {
+    if (savedPincode && !address.pincode) {
+      setAddress((prev) => ({
+        ...prev,
+        pincode: savedPincode,
+        city: contextBranch?.city || prev.city,
+      }));
+    }
+  }, [savedPincode, contextBranch, address.pincode]);
+
+  useEffect(() => {
+    if (contextBranch && branches.length > 0 && !selectedBranchId) {
+      const matched = branches.find(
+        (b) =>
+          b.branchCode === contextBranch.branchCode ||
+          b.name?.toLowerCase().includes(contextBranch.shortName.toLowerCase())
+      );
+      if (matched?._id) {
+        setSelectedBranchId(matched._id);
+      }
+    }
+  }, [contextBranch, branches, selectedBranchId]);
+
   const deliveryFee =
     deliveryType === 'PICKUP'
       ? 0
       : pincodeResolution?.isServiceable
       ? pincodeResolution.deliveryFee
-      : 49;
+      : branchResult?.deliveryFee ?? 49;
 
   const finalTotal = Math.max(0, cart.subtotal - cart.discount + deliveryFee + cart.tax);
 
