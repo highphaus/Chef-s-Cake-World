@@ -38,7 +38,6 @@ import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import HeroImageCarousel from '@/components/home/HeroImageCarousel';
 import FourPillars from '@/components/common/FourPillars';
-import DirectCakeCustomizer from '@/components/home/DirectCakeCustomizer';
 
 function GoogleLogo({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -1123,11 +1122,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          SECTION 7: DIRECT CUSTOM CAKE CONFIGURATOR STUDIO ("Dream It. We Sculpt It.")
-      ────────────────────────────────────────────────────────────── */}
-      <DirectCakeCustomizer />
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 9: OUR KERALA PATISSERIES (Boutique Network)
