@@ -184,11 +184,15 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     setIsAdding(true);
     await addToCart({
       productId: product._id,
+      productName: product.name,
+      productImage: selectedImage || product.images?.[0] || '/Cakes/cake.jpg',
+      productSlug: product.slug || cleanSlug,
       selectedWeight,
       selectedFlavour,
       isEggless,
       customMessage: customMessage.trim(),
       candlesCount,
+      unitPrice: calculateCurrentPrice(),
       quantity,
     });
     setIsAdding(false);

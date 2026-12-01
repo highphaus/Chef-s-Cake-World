@@ -45,18 +45,69 @@ interface CartContextType {
   refreshCart: () => Promise<void>;
 }
 
+const LOCAL_CART_KEY = 'ccw_local_cart';
+
+const COUPON_RULES: Record<string, { type: 'percent' | 'flat'; value: number; minSubtotal: number; label: string }> = {
+  WELCOME10: { type: 'percent', value: 10, minSubtotal: 0, label: '10% welcome discount applied!' },
+  CHEF15: { type: 'percent', value: 15, minSubtotal: 500, label: '15% festive discount applied!' },
+  CAKE15: { type: 'percent', value: 15, minSubtotal: 500, label: '15% cake discount applied!' },
+  SWEET100: { type: 'flat', value: 100, minSubtotal: 500, label: 'Rs. 100 discount applied!' },
+};
+
+const calculateCouponDiscount = (subtotal: number, couponCode?: string, fallbackDiscount = 0): number => {
+  if (!couponCode) return Math.min(subtotal, fallbackDiscount);
+  const rule = COUPON_RULES[couponCode.toUpperCase()];
+  if (!rule) return Math.min(subtotal, fallbackDiscount);
+  if (subtotal < rule.minSubtotal) return 0;
+  const raw = rule.type === 'percent' ? Math.round((subtotal * rule.value) / 100) : rule.value;
+  return Math.min(subtotal, raw);
+};
+
+const buildCartState = (items: CartItem[], couponCode?: string, fallbackDiscount = 0) => {
+  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const tax = Math.round(subtotal * 0.05);
+  const deliveryFee = 0;
+  const discount = calculateCouponDiscount(subtotal, couponCode, fallbackDiscount);
+  const totalAmount = Math.max(0, subtotal - discount + deliveryFee + tax);
+  return {
+    items,
+    subtotal,
+    discount,
+    deliveryFee,
+    tax,
+    couponCode,
+    totalAmount,
+  };
+};
+
+const readLocalCart = () => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(LOCAL_CART_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.items)) {
+      return buildCartState(parsed.items, parsed.couponCode, parsed.discount || 0);
+    }
+  } catch {
+    // Ignore corrupted storage
+  }
+  return null;
+};
+
+const saveLocalCart = (nextCart: CartContextType['cart']) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(nextCart));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
+
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<{
-    items: CartItem[];
-    subtotal: number;
-    discount: number;
-    deliveryFee: number;
-    tax: number;
-    couponCode?: string;
-    totalAmount: number;
-  }>({
+  const [cart, setCart] = useState<CartContextType['cart']>({
     items: [],
     subtotal: 0,
     discount: 0,
@@ -93,15 +144,27 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const applyCartState = (nextCart: CartContextType['cart']) => {
+    setCart(nextCart);
+    saveLocalCart(nextCart);
+  };
+
   const refreshCart = async () => {
+    const cached = readLocalCart();
+    if (cached) {
+      setCart(cached);
+    }
     try {
       setLoading(true);
       const res = await api.getCart();
       if (res.success && res.cart) {
-        setCart(res.cart);
+        const hasRemoteItems = Array.isArray(res.cart.items) && res.cart.items.length > 0;
+        if (hasRemoteItems) {
+          applyCartState(res.cart);
+        }
       }
-    } catch (err) {
-      // In offline/initial phase, fallback to empty or local cart
+    } catch {
+      // Keep local cart when backend is unavailable
     } finally {
       setLoading(false);
     }
@@ -111,54 +174,161 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshCart();
   }, []);
 
+  const addItemLocally = (itemData: any) => {
+    const unitPrice = Number(itemData.unitPrice) || 0;
+    const quantity = Math.max(1, Number(itemData.quantity) || 1);
+    const selectedWeight = itemData.selectedWeight || '0.5 kg';
+    const selectedFlavour = itemData.selectedFlavour || 'Signature';
+    const isEggless = itemData.isEggless !== undefined ? Boolean(itemData.isEggless) : true;
+    const customMessage = (itemData.customMessage || '').trim();
+
+    setCart((prev) => {
+      const existingIdx = prev.items.findIndex(
+        (item) =>
+          item.productId === itemData.productId &&
+          item.selectedWeight === selectedWeight &&
+          item.selectedFlavour === selectedFlavour &&
+          item.isEggless === isEggless &&
+          (item.customMessage || '') === customMessage
+      );
+
+      let nextItems: CartItem[];
+      if (existingIdx > -1) {
+        nextItems = prev.items.map((item, idx) => {
+          if (idx !== existingIdx) return item;
+          const nextQty = item.quantity + quantity;
+          return {
+            ...item,
+            quantity: nextQty,
+            totalPrice: item.unitPrice * nextQty,
+          };
+        });
+      } else {
+        const newItem: CartItem = {
+          _id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          productId: String(itemData.productId),
+          productName: itemData.productName || 'Fresh Celebration Cake',
+          productImage: itemData.productImage || '/Cakes/cake.jpg',
+          productSlug: itemData.productSlug || 'custom-cake',
+          selectedWeight,
+          selectedFlavour,
+          isEggless,
+          customMessage,
+          candlesCount: itemData.candlesCount || 0,
+          accessories: itemData.accessories || [],
+          unitPrice,
+          quantity,
+          totalPrice: unitPrice * quantity,
+        };
+        nextItems = [...prev.items, newItem];
+      }
+
+      const nextCart = buildCartState(nextItems, prev.couponCode, prev.discount);
+      saveLocalCart(nextCart);
+      return nextCart;
+    });
+    setIsCartOpen(true);
+  };
+
   const addToCart = async (itemData: any) => {
     try {
       setLoading(true);
-      const res = await api.addToCart(itemData);
-      if (res.success && res.cart) {
-        setCart(res.cart);
-        setIsCartOpen(true);
+      const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
+      if (!hasLocalOnlyItems) {
+        const res = await api.addToCart(itemData);
+        if (res.success && res.cart) {
+          applyCartState(res.cart);
+          setIsCartOpen(true);
+          return;
+        }
       }
-    } catch (err: any) {
-      alert(err.message || 'Failed to add cake to cart.');
+      addItemLocally(itemData);
+    } catch {
+      // Fallback seamlessly to local browser cart so users can always add items
+      addItemLocally(itemData);
     } finally {
       setLoading(false);
     }
   };
 
+  const updateQuantityLocally = (itemId: string, qty: number) => {
+    setCart((prev) => {
+      const nextItems =
+        qty <= 0
+          ? prev.items.filter((item) => item._id !== itemId)
+          : prev.items.map((item) =>
+              item._id === itemId
+                ? { ...item, quantity: qty, totalPrice: item.unitPrice * qty }
+                : item
+            );
+      const nextCart = buildCartState(nextItems, prev.couponCode, prev.discount);
+      saveLocalCart(nextCart);
+      return nextCart;
+    });
+  };
+
   const updateQuantity = async (itemId: string, qty: number) => {
+    if (!itemId) return;
+    if (itemId.startsWith('local_')) {
+      updateQuantityLocally(itemId, qty);
+      return;
+    }
     try {
       const res = await api.updateCartItem(itemId, qty);
       if (res.success && res.cart) {
-        setCart(res.cart);
+        applyCartState(res.cart);
+        return;
       }
-    } catch (err: any) {
-      console.error(err);
+      updateQuantityLocally(itemId, qty);
+    } catch {
+      updateQuantityLocally(itemId, qty);
     }
   };
 
   const removeItem = async (itemId: string) => {
+    if (!itemId) return;
+    if (itemId.startsWith('local_')) {
+      updateQuantityLocally(itemId, 0);
+      return;
+    }
     try {
       const res = await api.removeCartItem(itemId);
       if (res.success && res.cart) {
-        setCart(res.cart);
+        applyCartState(res.cart);
+        return;
       }
-    } catch (err: any) {
-      console.error(err);
+      updateQuantityLocally(itemId, 0);
+    } catch {
+      updateQuantityLocally(itemId, 0);
     }
   };
 
   const applyCoupon = async (code: string) => {
-    try {
-      const res = await api.applyCoupon(code);
-      if (res.success && res.cart) {
-        setCart(res.cart);
-        return { success: true, message: res.message };
+    const cleanCode = code.trim().toUpperCase();
+    const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
+
+    if (!hasLocalOnlyItems) {
+      try {
+        const res = await api.applyCoupon(cleanCode);
+        if (res.success && res.cart) {
+          applyCartState(res.cart);
+          return { success: true, message: res.message };
+        }
+      } catch {
+        // Fall through to local coupon validation when backend is unreachable
       }
-      return { success: false, message: 'Invalid coupon' };
-    } catch (err: any) {
-      return { success: false, message: err.message || 'Could not apply coupon' };
     }
+
+    const rule = COUPON_RULES[cleanCode];
+    if (!rule) {
+      return { success: false, message: 'Invalid coupon code. Try WELCOME10 or CHEF15.' };
+    }
+    if (cart.subtotal < rule.minSubtotal) {
+      return { success: false, message: `Minimum order of Rs. ${rule.minSubtotal} needed for ${cleanCode}.` };
+    }
+    const nextCart = buildCartState(cart.items, cleanCode);
+    applyCartState(nextCart);
+    return { success: true, message: rule.label };
   };
 
   const itemCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
