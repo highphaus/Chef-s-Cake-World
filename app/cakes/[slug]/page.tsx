@@ -18,8 +18,7 @@ import {
   Minus,
   Info,
   Eye,
-  Layers,
-  Users
+  Layers
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
@@ -62,33 +61,9 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const [customMessage, setCustomMessage] = useState('');
   const [showPlaquePreview, setShowPlaquePreview] = useState(true);
   const [showAnatomy, setShowAnatomy] = useState(false);
-  const [guestCount, setGuestCount] = useState<number>(8);
   const [candlesCount, setCandlesCount] = useState(1);
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
-
-  // Dynamic guest slider synchronizer
-  const handleGuestCountChange = (val: number) => {
-    setGuestCount(val);
-    if (!product?.availableWeights || product.availableWeights.length <= 1) return;
-
-    if (val <= 6) {
-      if (product.availableWeights.includes('0.5 kg')) setSelectedWeight('0.5 kg');
-    } else if (val <= 12) {
-      if (product.availableWeights.includes('1 kg')) setSelectedWeight('1 kg');
-    } else if (val <= 18) {
-      if (product.availableWeights.includes('1.5 kg')) setSelectedWeight('1.5 kg');
-      else if (product.availableWeights.includes('2 kg')) setSelectedWeight('2 kg');
-    } else if (val <= 26) {
-      if (product.availableWeights.includes('2 kg')) setSelectedWeight('2 kg');
-    } else if (val <= 36) {
-      if (product.availableWeights.includes('3 kg')) setSelectedWeight('3 kg');
-      else if (product.availableWeights.includes('2 kg')) setSelectedWeight('2 kg');
-    } else {
-      if (product.availableWeights.includes('4 kg')) setSelectedWeight('4 kg');
-      else if (product.availableWeights.includes('3 kg')) setSelectedWeight('3 kg');
-    }
-  };
 
   // Delivery Availability State
   const [pincode, setPincode] = useState('');
@@ -432,35 +407,6 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   {getServingForWeight(selectedWeight)}
                 </span>
               </div>
-
-              {/* Feature: Interactive Guest Serving Advisor Slider */}
-              {product.availableWeights && product.availableWeights.length > 1 && (
-                <div className="mb-3 p-3 rounded-2xl bg-brand-cream/40 border border-brand-chocolate/10 space-y-1.5 font-body">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-brand-chocolate flex items-center gap-1.5 text-[11px]">
-                      <Users className="w-3.5 h-3.5 text-brand-caramel" />
-                      <span>Guest Count Sizing Advisor:</span>
-                    </span>
-                    <span className="font-bold text-brand-caramel text-xs">
-                      {guestCount} Guests (~{Math.round(guestCount * 1.1)} Slices)
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={4}
-                    max={40}
-                    step={2}
-                    value={guestCount}
-                    onChange={(e) => handleGuestCountChange(Number(e.target.value))}
-                    className="w-full accent-brand-caramel cursor-pointer h-1.5 bg-brand-chocolate/15 rounded-lg"
-                  />
-                  <div className="flex justify-between text-[9.5px] text-brand-chocolate/60">
-                    <span>Intimate (4 Guests)</span>
-                    <span className="text-brand-chocolate font-semibold">Recommended: {selectedWeight}</span>
-                    <span>Grand Party (40 Guests)</span>
-                  </div>
-                </div>
-              )}
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
                 {product.availableWeights?.map((w: string) => {
