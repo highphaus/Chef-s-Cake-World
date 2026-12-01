@@ -70,7 +70,7 @@ export default function ContactPage() {
                 <p className="font-semibold text-brand-caramel text-sm">
                   <a href="tel:9847960677" className="hover:underline">+91 98479 60677</a> / <a href="tel:8921029932" className="hover:underline">+91 89210 29932</a>
                 </p>
-                <span className="text-[11px] text-brand-chocolate/60">Available 9:00 AM - 11:00 PM Daily across Kerala</span>
+                <span className="text-[11px] text-brand-chocolate/60">Available 9:00 AM to 11:00 PM Daily across Kerala</span>
               </div>
             </div>
 
@@ -87,8 +87,8 @@ export default function ContactPage() {
               <Clock className="w-5 h-5 text-brand-caramel shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-brand-chocolate block">Operational Hours:</span>
-                <p className="font-medium text-brand-chocolate">Monday - Sunday &bull; 09:00 AM - 11:30 PM</p>
-                <span className="text-[11px] text-brand-chocolate/60">Includes 2-Hour Express &amp; Midnight Delivery (11PM - 12AM)</span>
+                <p className="font-medium text-brand-chocolate">Monday to Sunday &bull; 09:00 AM to 11:30 PM</p>
+                <span className="text-[11px] text-brand-chocolate/60">Includes 2-Hour Express &amp; Midnight Delivery (11 PM to 12 AM)</span>
               </div>
             </div>
 

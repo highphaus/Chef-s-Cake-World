@@ -1173,7 +1173,7 @@ export default function HomePage() {
             Our Promise
           </span>
           <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate leading-snug">
-            &ldquo;Special occasions deserve freshly baked cakes — never stored in a freezer for days.&rdquo;
+            &ldquo;Special occasions deserve freshly baked cakes, never stored in a freezer for days.&rdquo;
           </h2>
           <p className="text-xs sm:text-sm text-brand-chocolate/75 leading-relaxed font-body pt-1">
             At Chef&apos;s Cake World, we combine proven baking craft with Kerala&apos;s warm celebrations.

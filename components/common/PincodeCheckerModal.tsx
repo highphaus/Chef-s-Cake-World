@@ -41,10 +41,9 @@ export default function PincodeCheckerModal({ onBranchFound, className = '' }: P
 
   return (
     <div className={`bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-8 border border-brand-chocolate/10 shadow-lg ${className}`}>
-      <div className="flex items-center gap-2 text-brand-chocolate mb-2">
-        <MapPin className="w-5 h-5 text-brand-caramel shrink-0 animate-bounce" />
-        <h3 className="font-heading text-lg xs:text-xl sm:text-2xl leading-snug">Find Nearest Shop by PIN Code</h3>
-      </div>
+      <h3 className="font-heading text-lg xs:text-xl sm:text-2xl leading-snug text-brand-chocolate mb-2">
+        Find Nearest Shop by PIN Code
+      </h3>
       <p className="text-xs sm:text-sm text-brand-chocolate/70 mb-5">
         Enter your 6-digit delivery PIN code to discover your nearest Chef&apos;s Cake World kitchen, phone number, and direct delivery time.
       </p>
@@ -65,9 +64,8 @@ export default function PincodeCheckerModal({ onBranchFound, className = '' }: P
         </div>
         <button
           type="submit"
-          className="px-6 py-3 min-h-[44px] rounded-2xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2 shrink-0"
+          className="px-6 py-3 min-h-[44px] rounded-2xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center shrink-0"
         >
-          <Store className="w-4 h-4" />
           <span>Locate Nearest Shop</span>
         </button>
       </form>

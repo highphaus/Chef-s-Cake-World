@@ -20,7 +20,7 @@ export interface BranchItem {
 export const OFFICIAL_BRANCHES: BranchItem[] = [
   {
     branchCode: 'CCW-KL-01',
-    name: "Chef's Cake World - Alamcode",
+    name: "Chef's Cake World, Alamcode",
     shortName: 'Alamcode',
     address: 'Near Alamcode Junction, Attingal, Thiruvananthapuram, Kerala 695102',
     phone: '+91 98479 60677',
@@ -36,7 +36,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
   },
   {
     branchCode: 'CCW-KL-02',
-    name: "Chef's Cake World - Ambalathinkara",
+    name: "Chef's Cake World, Ambalathinkara",
     shortName: 'Ambalathinkara',
     address: 'Ambalathinkara, Kazhakootam, Thiruvananthapuram, Kerala 695582',
     phone: '+91 70252 17777',
@@ -52,7 +52,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
   },
   {
     branchCode: 'CCW-KL-03',
-    name: "Chef's Cake World - Kumarapuram",
+    name: "Chef's Cake World, Kumarapuram",
     shortName: 'Kumarapuram',
     address: 'Kumarapuram, Medical College PO, Thiruvananthapuram, Kerala 695011',
     phone: '+91 90722 22655',
@@ -63,12 +63,12 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     city: 'Trivandrum City',
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Kumarapuram Thiruvananthapuram",
-    landmark: 'Near Medical College - Kumarapuram Road',
+    landmark: 'Near Medical College, Kumarapuram Road',
     image: '/Branches/Kumarapuram.jpg'
   },
   {
     branchCode: 'CCW-KL-04',
-    name: "Chef's Cake World - Ulloor",
+    name: "Chef's Cake World, Ulloor",
     shortName: 'Ulloor',
     address: 'Ulloor Junction, Medical College Road, Thiruvananthapuram, Kerala 695011',
     phone: '+91 80866 66207',
@@ -84,7 +84,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
   },
   {
     branchCode: 'CCW-KL-05',
-    name: "Chef's Cake World - Vattappara",
+    name: "Chef's Cake World, Vattappara",
     shortName: 'Vattappara',
     address: 'Main Road, Vattappara, Thiruvananthapuram, Kerala 695028',
     phone: '+91 97458 41777',
@@ -100,7 +100,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
   },
   {
     branchCode: 'CCW-KL-06',
-    name: "Chef's Cake World - Vetturoad",
+    name: "Chef's Cake World, Vetturoad",
     shortName: 'Vetturoad',
     address: 'Vetturoad Junction, Kaniyapuram, Kazhakootam, Thiruvananthapuram, Kerala 695301',
     phone: '+91 89210 29932',
@@ -118,7 +118,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
   },
   {
     branchCode: 'CCW-KL-07',
-    name: "Chef's Cake World - Attingal",
+    name: "Chef's Cake World, Attingal",
     shortName: 'Attingal',
     address: 'Near KSRTC Bus Stand, Main Road, Attingal, Kerala 695101',
     phone: '+91 98479 60677',
@@ -134,7 +134,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
   },
   {
     branchCode: 'CCW-KL-08',
-    name: "Chef's Cake World - Kazhakootam",
+    name: "Chef's Cake World, Kazhakootam",
     shortName: 'Kazhakootam',
     address: 'Near Technopark Campus, Kazhakootam, Thiruvananthapuram, Kerala 695582',
     phone: '+91 89210 29932',
@@ -150,7 +150,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
   },
   {
     branchCode: 'CCW-KL-09',
-    name: "Chef's Cake World - Keezhthonnakkal",
+    name: "Chef's Cake World, Keezhthonnakkal",
     shortName: 'Keezhthonnakkal',
     address: 'Keezhthonnakkal Junction, NH66, Mangalapuram, Thiruvananthapuram, Kerala 695317',
     phone: '+91 89210 29932',

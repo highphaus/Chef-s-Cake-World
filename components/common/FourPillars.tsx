@@ -32,7 +32,7 @@ export default function FourPillars() {
     {
       num: '03',
       title: 'On-Time Cold Delivery',
-      desc: 'Delivered in cooled vehicles — including midnight delivery — so your cake arrives fresh and neat.',
+      desc: 'Delivered in cooled vehicles, including midnight delivery, so your cake arrives fresh and neat.',
       highlight: 'Safe Cold Delivery',
     },
     {

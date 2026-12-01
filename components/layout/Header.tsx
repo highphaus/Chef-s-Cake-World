@@ -368,7 +368,7 @@ export default function Header() {
                     className="hidden lg:flex relative p-2.5 rounded-xl transition-all items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
                     title={
                       isMounted && selectedBranch
-                        ? `${selectedBranch.shortName}${branchOnlyMode ? ' (Branch Only)' : ''} — Change PIN`
+                        ? `${selectedBranch.shortName}${branchOnlyMode ? ' (Branch Only)' : ''} (Change PIN)`
                         : 'Set Delivery PIN Code'
                     }
                     aria-label="Set delivery PIN code"
