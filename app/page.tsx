@@ -201,7 +201,6 @@ export default function HomePage() {
   const { selectedBranch, branchOnlyMode } = useBranch();
   const [categories, setCategories] = useState<any[]>([]);
   const [bestSellers, setBestSellers] = useState<any[]>([]);
-  const [activeCategoryTab, setActiveCategoryTab] = useState<'all' | 'fresh-cream' | 'fruit' | 'cheesecake' | 'premium'>('all');
 
 
 
@@ -682,81 +681,12 @@ export default function HomePage() {
     }
   ];
 
-  const freshCreamCakes = useMemo(
-    () =>
-      MASTER_PRODUCTS.filter(
-        (p) =>
-          p.itemType === 'cake' &&
-          (p.category?.slug === 'fresh-cream-cakes' ||
-            p.category?.slug === 'birthday-cakes' ||
-            p.name.toLowerCase().includes('cream') ||
-            p.name.toLowerCase().includes('black forest') ||
-            p.name.toLowerCase().includes('white forest'))
-      ),
-    []
-  );
-
-  const fruitCakesList = useMemo(
-    () =>
-      MASTER_PRODUCTS.filter(
-        (p) =>
-          p.category?.slug === 'fruit-cakes' ||
-          p.name.toLowerCase().includes('fruit') ||
-          p.name.toLowerCase().includes('mango') ||
-          p.name.toLowerCase().includes('berry')
-      ),
-    []
-  );
-
-  const cheeseCakesList = useMemo(
-    () =>
-      MASTER_PRODUCTS.filter(
-        (p) =>
-          p.category?.slug === 'cheesecakes' ||
-          p.name.toLowerCase().includes('cheesecake') ||
-          p.name.toLowerCase().includes('cream cheese') ||
-          p.name.toLowerCase().includes('biscoff')
-      ),
-    []
-  );
-
-  const premiumCakesList = useMemo(
-    () =>
-      MASTER_PRODUCTS.filter(
-        (p) =>
-          p.itemType === 'cake' &&
-          (p.category?.slug === 'premium-cakes' ||
-            p.category?.slug === 'chocolate-cakes' ||
-            p.category?.slug === 'wedding-cakes' ||
-            p.basePrice >= 799)
-      ),
-    []
-  );
-
-  // Dynamic filter products by active tab
-  const getTabProducts = () => {
-    switch (activeCategoryTab) {
-      case 'fresh-cream':
-        return freshCreamCakes.length > 0 ? freshCreamCakes : displayBestSellers;
-      case 'fruit':
-        return fruitCakesList.length > 0 ? fruitCakesList : displayBestSellers;
-      case 'cheesecake':
-        return cheeseCakesList.length > 0 ? cheeseCakesList : displayBestSellers;
-      case 'premium':
-        return premiumCakesList.length > 0 ? premiumCakesList : displayBestSellers;
-      case 'all':
-      default:
-        return displayBestSellers;
-    }
-  };
-
-  const rawActiveProducts = getTabProducts();
   const activeProducts = useMemo(() => {
     if (branchOnlyMode && selectedBranch) {
-      return rawActiveProducts.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
+      return displayBestSellers.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
     }
-    return rawActiveProducts;
-  }, [rawActiveProducts, branchOnlyMode, selectedBranch]);
+    return displayBestSellers;
+  }, [displayBestSellers, branchOnlyMode, selectedBranch]);
 
   const visibleBranches = useMemo(() => {
     if (branchOnlyMode && selectedBranch) {
@@ -849,42 +779,13 @@ export default function HomePage() {
           Replaces 6 repetitive carousels with an interactive luxury switcher
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-5 sm:mb-8 gap-3 sm:gap-4 pb-3 border-b border-brand-chocolate/10">
-          <div>
-            <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Most Ordered
-            </span>
-            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
-              Customer Favorites
-            </h2>
-          </div>
-
-          {/* Interactive Category Filter Tabs (Clean Simple Pill Switcher) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5">
-            {[
-              { id: 'all', label: 'All Cakes' },
-              { id: 'fresh-cream', label: 'Fresh Cream Cake' },
-              { id: 'fruit', label: 'Fruit Cake' },
-              { id: 'cheesecake', label: 'CheeseCake' },
-              { id: 'premium', label: 'Premium Cake' },
-            ].map((tab) => {
-              const isSelected = activeCategoryTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveCategoryTab(tab.id as any)}
-                  className={`btn font-body font-semibold px-3.5 sm:px-4 py-1.5 min-h-[36px] rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
-                    isSelected
-                      ? 'bg-brand-chocolate text-brand-gold shadow-xs'
-                      : 'bg-white hover:bg-brand-peach/40 text-brand-chocolate/75 border border-brand-chocolate/10'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="mb-5 sm:mb-8 pb-3 border-b border-brand-chocolate/10">
+          <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
+            Most Ordered
+          </span>
+          <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
+            Customer Favorites
+          </h2>
         </div>
 
         {/* Product Carousel Track: Horizontal mobile cards + tablet/desktop square grid track */}
@@ -928,17 +829,7 @@ export default function HomePage() {
         {/* Centered Explore More Cakes Button */}
         <div className="mt-7 sm:mt-8 flex justify-center">
           <Link
-            href={
-              activeCategoryTab === 'fresh-cream'
-                ? '/cakes?category=fresh-cream-cakes'
-                : activeCategoryTab === 'fruit'
-                ? '/cakes?category=fruit-cakes'
-                : activeCategoryTab === 'cheesecake'
-                ? '/cakes?category=cheesecakes'
-                : activeCategoryTab === 'premium'
-                ? '/cakes?category=premium-cakes'
-                : '/cakes'
-            }
+            href="/cakes"
             className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md group"
           >
             <span>Explore More</span>
@@ -1107,28 +998,16 @@ export default function HomePage() {
           SECTION 6: ARTISAN PASTRIES & GOURMET SLICES
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
-          <div>
-            <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Single Slices &amp; Celebration Packs
-            </span>
-            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
-              Fresh Pastries &amp; Cake Slices
-            </h2>
-            <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body">
-              Freshly made single pastry slices prepared daily with rich chocolate, cream cheese, and fresh fruit.
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
-            <Link
-              href="/pastries"
-              className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-3.5 py-2 min-h-[40px] rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-2xs"
-            >
-              <span>View All Pastries</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
+        <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10">
+          <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
+            Single Slices &amp; Celebration Packs
+          </span>
+          <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
+            Fresh Pastries &amp; Cake Slices
+          </h2>
+          <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body">
+            Freshly made single pastry slices prepared daily with rich chocolate, cream cheese, and fresh fruit.
+          </p>
         </div>
 
         {/* Pastries Product Track */}
