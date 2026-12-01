@@ -538,14 +538,14 @@ export default function Header() {
           </div>
         </div>
 
-        {/* 4. Mobile Navigation Menu (Includes nav links, Wishlist, PIN, and Account controls) */}
+        {/* 4. Mobile Navigation Menu (Clean light white vertical list dropdown) */}
         {menuOpen && (
           <nav
             aria-label="Mobile Navigation Bar"
-            className="lg:hidden w-full border-t border-brand-gold/25 bg-brand-chocolate text-white shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
+            className="lg:hidden w-full border-t border-brand-chocolate/10 bg-white/95 backdrop-blur-md text-brand-chocolate shadow-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto transition-all duration-300 animate-in fade-in slide-in-from-top-1"
           >
-            <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-3.5 space-y-3">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-2">
+              <div className="flex flex-col divide-y divide-brand-chocolate/10">
                 {navLinks.map((link) => {
                   const active = isNavLinkActive(link);
                   const Icon = link.icon;
@@ -557,32 +557,36 @@ export default function Header() {
                         setMenuOpen(false);
                         setIsEgglessActive(Boolean(link.isEggless));
                       }}
-                      className={`px-3 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-[13px] font-bold transition-all flex items-center gap-2 border ${
+                      className={`py-3 px-2 min-h-[44px] text-sm font-semibold transition-colors flex items-center gap-3 ${
                         active
-                          ? 'bg-amber-300 text-brand-chocolate border-amber-300 font-extrabold shadow-sm'
-                          : 'bg-white/10 text-white border-white/15 hover:bg-amber-300 hover:text-brand-chocolate hover:border-amber-300'
+                          ? 'text-brand-caramel font-bold'
+                          : 'text-brand-chocolate hover:text-brand-caramel'
                       }`}
                     >
                       {link.isEggless ? (
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shrink-0 ring-1 ring-white/50" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0" />
                       ) : Icon ? (
-                        <Icon className="w-4 h-4 stroke-[2.2] shrink-0" />
+                        <Icon className={`w-4 h-4 stroke-[2] shrink-0 ${active ? 'text-brand-caramel' : 'text-brand-chocolate/70'}`} />
                       ) : null}
-                      <span className="truncate">{link.label}</span>
+                      <span>{link.label}</span>
                     </Link>
                   );
                 })}
-              </div>
 
-              {/* Wishlist, Delivery PIN & Account Shortcuts for Smaller Screens */}
-              <div className="pt-2 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <Link
                   href="/wishlist"
                   onClick={() => setMenuOpen(false)}
-                  className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white flex items-center justify-center gap-2"
+                  className="py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center justify-between"
                 >
-                  <Heart className="w-4 h-4 text-rose-400 shrink-0" />
-                  <span>Wishlist{displayWishlistCount > 0 ? ` (${displayWishlistCount})` : ''}</span>
+                  <span className="flex items-center gap-3">
+                    <Heart className="w-4 h-4 text-rose-500 stroke-[2] shrink-0" />
+                    <span>Wishlist</span>
+                  </span>
+                  {displayWishlistCount > 0 && (
+                    <span className="text-xs font-bold text-rose-600">
+                      {displayWishlistCount}
+                    </span>
+                  )}
                 </Link>
 
                 <button
@@ -591,12 +595,17 @@ export default function Header() {
                     setMenuOpen(false);
                     openPopup();
                   }}
-                  className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center justify-between text-left cursor-pointer"
                 >
-                  <MapPin className="w-4 h-4 shrink-0" />
-                  <span className="truncate">
-                    {isMounted && selectedBranch ? selectedBranch.shortName : 'Set PIN'}
+                  <span className="flex items-center gap-3">
+                    <MapPin className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
+                    <span>
+                      {isMounted && selectedBranch
+                        ? `Nearest Shop: ${selectedBranch.shortName}`
+                        : 'Set Delivery PIN Code'}
+                    </span>
                   </span>
+                  <span className="text-xs font-bold text-brand-caramel">Change</span>
                 </button>
 
                 {displayUser ? (
@@ -604,9 +613,9 @@ export default function Header() {
                     <Link
                       href="/account"
                       onClick={() => setMenuOpen(false)}
-                      className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white flex items-center justify-center gap-1.5"
+                      className="py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center gap-3"
                     >
-                      <Package className="w-4 h-4 text-amber-300 shrink-0" />
+                      <Package className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
                       <span>My Orders</span>
                     </Link>
                     <button
@@ -615,9 +624,9 @@ export default function Header() {
                         setMenuOpen(false);
                         logout();
                       }}
-                      className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center gap-3 text-left cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-amber-300 shrink-0" />
+                      <LogOut className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
                       <span>Sign Out</span>
                     </button>
                   </>
@@ -626,16 +635,18 @@ export default function Header() {
                     <Link
                       href="/login"
                       onClick={() => setMenuOpen(false)}
-                      className="px-3 py-2.5 min-h-[44px] rounded-xl bg-amber-300 text-brand-chocolate hover:bg-amber-200 text-xs font-bold flex items-center justify-center"
+                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center gap-3"
                     >
-                      Login
+                      <User className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
+                      <span>Login</span>
                     </Link>
                     <Link
                       href="/signup"
                       onClick={() => setMenuOpen(false)}
-                      className="px-3 py-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white flex items-center justify-center"
+                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-caramel hover:text-brand-chocolate transition-colors flex items-center gap-3"
                     >
-                      Sign Up
+                      <Sparkles className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
+                      <span>Sign Up</span>
                     </Link>
                   </>
                 )}
