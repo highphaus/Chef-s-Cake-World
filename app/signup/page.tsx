@@ -72,16 +72,10 @@ export default function SignUpPage() {
   return (
     <div className="min-h-[80vh] flex flex-col justify-center max-w-lg mx-auto px-4 py-12 sm:py-16">
       {/* Brand Header */}
-      <div className="text-center space-y-2 mb-6">
-        <span className="text-[10px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
-          Artisan Atelier Membership
-        </span>
+      <div className="text-center mb-6">
         <h1 className="font-heading text-2xl sm:text-3xl text-brand-chocolate font-bold">
           Create Your Account
         </h1>
-        <p className="text-xs sm:text-sm text-brand-chocolate/70 max-w-sm mx-auto font-body">
-          Order handcrafted celebration cakes, track refrigerated delivery milestones, and save custom event dates.
-        </p>
       </div>
 
       {error && (
