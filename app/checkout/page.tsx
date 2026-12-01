@@ -313,8 +313,8 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-      <div className="mb-6 sm:mb-8">
-        <h1 className="font-heading text-2xl xs:text-3xl sm:text-4xl text-brand-chocolate">
+      <div className="mb-5 sm:mb-8">
+        <h1 className="font-heading text-[clamp(1.4rem,3.5vw,2.25rem)] leading-tight text-brand-chocolate">
           Complete Your Cake Order
         </h1>
         <p className="text-xs sm:text-sm text-brand-chocolate/70 mt-1">

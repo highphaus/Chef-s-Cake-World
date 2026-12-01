@@ -253,7 +253,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       </nav>
 
       {/* Main Product Showcase */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
         {/* Left: Gallery (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
           <div className="aspect-square rounded-3xl overflow-hidden bg-brand-cream/40 border border-brand-chocolate/10 shadow-cake-soft relative group">
@@ -306,7 +306,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(img)}
-                  className={`w-20 h-20 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
                     selectedImage === img ? 'border-brand-caramel scale-105' : 'border-brand-chocolate/10 opacity-70'
                   }`}
                 >
@@ -335,7 +335,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               </span>
             </a>
 
-            <h1 className="product-title font-body font-semibold text-3xl sm:text-4xl text-brand-chocolate">
+            <h1 className="product-title font-body font-semibold text-[clamp(1.375rem,3.5vw,2.25rem)] leading-tight text-brand-chocolate">
               {product.name}
             </h1>
 
@@ -537,7 +537,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             )}
 
             {/* 5. Quantity & Total Controls */}
-            <div className="flex items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
               <span className="text-xs uppercase font-bold text-brand-chocolate/70">Quantity:</span>
               <div className="flex items-center border border-brand-chocolate/20 rounded-xl bg-white">
                 <button

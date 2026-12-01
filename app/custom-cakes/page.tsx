@@ -88,24 +88,20 @@ export default function CustomCakesPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+    <div className="max-w-5xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-10 sm:space-y-14">
       {/* Header Banner */}
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-peach text-brand-chocolate text-xs font-bold uppercase tracking-wider border border-brand-chocolate/10">
-          <Sparkles className="w-3.5 h-3.5 text-brand-caramel" />
-          <span>Bespoke Artisan Studio</span>
-        </div>
-        <h1 className="hero-title font-heading text-brand-chocolate">
+      <div className="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4">
+        <h1 className="font-heading text-[clamp(1.625rem,4vw,2.75rem)] leading-tight text-brand-chocolate">
           Design Your Dream Custom Cake
         </h1>
-        <p className="text-sm sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
+        <p className="text-xs sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
           Every celebration has a unique story. Share your theme, flavors, guest size, and reference photos.
-          Our master pastry chefs will review your concept and craft a personalized quotation within 3 hours.
+          Our master cake chefs will review your concept and craft a personalized quote within 3 hours.
         </p>
       </div>
 
       {/* Workflow Steps Visual */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 p-6 rounded-3xl bg-white border border-brand-chocolate/10 shadow-cake-soft text-center text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 xs:p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-brand-chocolate/10 shadow-cake-soft text-center text-xs">
         <div className="p-3 space-y-1.5">
           <div className="w-8 h-8 rounded-full bg-brand-chocolate text-brand-gold font-bold flex items-center justify-center mx-auto text-sm">
             1
@@ -202,7 +198,7 @@ export default function CustomCakesPage() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-3xl p-6 sm:p-10 border border-brand-chocolate/10 shadow-cake-soft space-y-8"
+          className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-10 border border-brand-chocolate/10 shadow-cake-soft space-y-6 sm:space-y-8"
         >
           {error && (
             <div className="p-4 rounded-xl bg-red-50 text-red-700 text-xs sm:text-sm flex items-center gap-2">

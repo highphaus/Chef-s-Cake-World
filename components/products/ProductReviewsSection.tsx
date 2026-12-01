@@ -250,7 +250,7 @@ export default function ProductReviewsSection({
           <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block mb-1">
             Customer Feedback
           </span>
-          <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl text-brand-chocolate font-bold">
+          <h2 className="font-heading text-[clamp(1.25rem,3vw,1.875rem)] leading-tight text-brand-chocolate font-bold">
             Customer Reviews
           </h2>
         </div>
@@ -292,11 +292,11 @@ export default function ProductReviewsSection({
       )}
 
       {/* Rating Summary + Filter Bar */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white rounded-3xl p-5 sm:p-7 border border-brand-chocolate/10 shadow-2xs items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-7 border border-brand-chocolate/10 shadow-2xs items-center">
         {/* Overall Score */}
         <div className="lg:col-span-4 flex items-center gap-4 border-b lg:border-b-0 lg:border-r border-brand-chocolate/10 pb-4 lg:pb-0 lg:pr-6">
           <div className="text-center shrink-0">
-            <div className="font-heading text-4xl sm:text-5xl font-extrabold text-brand-chocolate leading-none">
+            <div className="font-heading text-[clamp(2rem,5vw,3rem)] font-extrabold text-brand-chocolate leading-none">
               {averageRating.toFixed(1)}
             </div>
             <div className="flex items-center justify-center gap-0.5 text-amber-500 mt-1.5">

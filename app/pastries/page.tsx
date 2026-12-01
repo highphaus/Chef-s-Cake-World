@@ -147,35 +147,35 @@ function PastriesCatalogueContent() {
             <span className="font-semibold text-brand-chocolate">Pastries</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
-            <div className="lg:col-span-8 space-y-3.5">
-              <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-chocolate tracking-tight">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center">
+            <div className="lg:col-span-8 space-y-3">
+              <h1 className="font-heading text-[clamp(1.5rem,4vw,2.75rem)] leading-tight font-bold text-brand-chocolate tracking-tight">
                 Fresh Pastries &amp; Dessert Slices
               </h1>
 
-              <p className="font-body text-sm sm:text-base text-brand-chocolate/75 max-w-2xl leading-relaxed">
+              <p className="font-body text-xs sm:text-base text-brand-chocolate/75 max-w-2xl leading-relaxed">
                 Freshly made chocolate, cream cheese, and fruit pastry slices prepared daily in single slices, boxes of 2, and boxes of 4 across our Kerala kitchens.
               </p>
             </div>
 
             {/* Visual Pill Card */}
-            <div className="lg:col-span-4 bg-white/80 backdrop-blur-xs rounded-3xl p-5 border border-brand-chocolate/15 shadow-sm space-y-3">
+            <div className="lg:col-span-4 bg-white/80 backdrop-blur-xs rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-brand-chocolate/15 shadow-sm space-y-3">
               <div className="flex items-center gap-3">
                 <img
                   src="/Pastries/DSC_3185.JPG"
                   alt="Pastry box preview"
-                  className="w-16 h-16 rounded-2xl object-cover shadow-sm"
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover shadow-sm shrink-0"
                 />
-                <div>
+                <div className="min-w-0">
                   <h4 className="font-heading text-sm font-bold text-brand-chocolate">
                     Curate a Pastry Box
                   </h4>
-                  <p className="text-xs text-brand-chocolate/65 mt-0.5">
-                    Mix &amp; match your favorite single slices in premium gold foil gift packaging.
+                  <p className="text-xs text-brand-chocolate/65 mt-0.5 leading-snug">
+                    Mix &amp; match your favorite single slices in gift packaging.
                   </p>
                 </div>
               </div>
-              <div className="text-[11px] text-brand-chocolate/70 bg-brand-peach/50 p-2.5 rounded-xl border border-brand-chocolate/10 flex justify-between items-center">
+              <div className="text-[11px] text-brand-chocolate/70 bg-brand-peach/50 p-2.5 rounded-xl border border-brand-chocolate/10 flex flex-wrap gap-1.5 justify-between items-center">
                 <span>Portion Options</span>
                 <span className="font-bold text-brand-chocolate">1 Slice &bull; Box of 2 &bull; Box of 4</span>
               </div>
@@ -212,12 +212,12 @@ function PastriesCatalogueContent() {
             </div>
 
             {/* Search & Sort Controls */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
               {/* Eggless Toggle Pill */}
               <button
                 type="button"
                 onClick={() => setEgglessOnly(!egglessOnly)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   egglessOnly
                     ? 'bg-emerald-700 text-white shadow-xs'
                     : 'bg-white/80 hover:bg-white text-brand-chocolate/80 border border-brand-chocolate/10'
@@ -228,7 +228,7 @@ function PastriesCatalogueContent() {
               </button>
 
               {/* Search Box */}
-              <div className="relative flex-1 md:w-56">
+              <div className="relative flex-1 min-w-[130px] md:w-56">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-brand-chocolate/50 pointer-events-none" />
                 <input
                   type="text"
@@ -272,13 +272,13 @@ function PastriesCatalogueContent() {
       {/* ─────────────────────────────────────────────────────────────
           3. PASTRY PRODUCTS CATALOGUE GRID
       ────────────────────────────────────────────────────────────── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <ActiveBranchBar className="mb-6" />
+      <main className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        <ActiveBranchBar className="mb-5 sm:mb-6" />
 
         {/* Result Counter & Active Filter Pills */}
-        <div className="flex items-center justify-between pb-4 mb-6 border-b border-brand-chocolate/10 text-xs text-brand-chocolate/70">
+        <div className="flex items-center justify-between pb-4 mb-5 sm:mb-6 border-b border-brand-chocolate/10 text-xs text-brand-chocolate/70">
           <span>
-            Showing <strong className="text-brand-chocolate font-bold">{filteredProducts.length}</strong> artisan confections
+            Showing <strong className="text-brand-chocolate font-bold">{filteredProducts.length}</strong> fresh pastries
           </span>
 
           {(selectedTag !== 'all' || egglessOnly || searchQuery) && (
@@ -301,7 +301,7 @@ function PastriesCatalogueContent() {
             ))}
           </div>
         ) : (
-          <div className="bg-white rounded-3xl p-10 sm:p-14 text-center max-w-lg mx-auto border border-brand-chocolate/15 shadow-sm space-y-4 my-8">
+          <div className="bg-white rounded-3xl p-6 sm:p-12 text-center max-w-lg mx-auto border border-brand-chocolate/15 shadow-sm space-y-4 my-6 sm:my-8">
             <div className="w-14 h-14 mx-auto rounded-full bg-brand-peach flex items-center justify-center text-brand-chocolate">
               <CakeSlice className="w-7 h-7" />
             </div>
@@ -309,9 +309,9 @@ function PastriesCatalogueContent() {
               No matching pastries found
             </h3>
             <p className="text-xs sm:text-sm text-brand-chocolate/70">
-              We couldn&apos;t find any pastries matching your criteria. Try resetting your search or exploring our full cake atelier.
+              We couldn&apos;t find any pastries matching your criteria. Try resetting your search or exploring our full cake collection.
             </p>
-            <div className="pt-2 flex justify-center gap-3">
+            <div className="pt-2 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 onClick={resetFilters}

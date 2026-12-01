@@ -153,11 +153,11 @@ export default function AdminCustomCakesPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-chocolate/10">
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl text-brand-chocolate">
+          <h1 className="font-heading text-[clamp(1.25rem,3.2vw,1.875rem)] leading-tight text-brand-chocolate">
             Custom Cake Studio Inquiries
           </h1>
           <p className="text-xs sm:text-sm text-brand-chocolate/70">

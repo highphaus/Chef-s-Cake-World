@@ -10,19 +10,19 @@ export default function WishlistPage() {
   const { wishlist, wishlistCount, clearWishlist } = useWishlist();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8 min-h-[60vh]">
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6 sm:space-y-8 min-h-[60vh]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-5 border-b border-brand-chocolate/12 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-4 sm:pb-5 border-b border-brand-chocolate/12 gap-3 sm:gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold uppercase tracking-wider mb-2">
             <Heart className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
             <span>Saved Celebrations</span>
           </div>
-          <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-black">
+          <h1 className="font-heading text-[clamp(1.375rem,3.5vw,2.25rem)] leading-tight text-brand-chocolate font-black">
             My Wishlist ({wishlistCount})
           </h1>
           <p className="text-xs sm:text-sm text-brand-chocolate/75 font-medium mt-1">
-            Keep track of your favorite artisan celebration cakes and easily add them to your cart.
+            Keep track of your favorite celebration cakes and easily add them to your cart.
           </p>
         </div>
 

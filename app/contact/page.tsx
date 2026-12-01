@@ -32,7 +32,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-10 sm:space-y-14">
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-peach/50 border border-brand-chocolate/15 text-xs font-bold text-brand-chocolate">
@@ -41,10 +41,10 @@ export default function ContactPage() {
             Direct Kitchen Support &bull; Kerala Wide
           </span>
         </div>
-        <h1 className="hero-title font-heading text-brand-chocolate text-3xl sm:text-5xl">
+        <h1 className="font-heading text-brand-chocolate text-[clamp(1.625rem,4vw,2.85rem)] leading-tight">
           Get in Touch With Us
         </h1>
-        <p className="text-sm sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
+        <p className="text-xs sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
           Have an inquiry regarding wedding cake consultations, custom designer tiers, or direct store pickup? Call our local kitchens directly or message our central customer concierge.
         </p>
       </div>
@@ -55,10 +55,10 @@ export default function ContactPage() {
       </div>
 
       {/* Contact Form & Main Info */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         {/* Contact Info (5 cols) */}
-        <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-6">
-          <h2 className="font-heading text-xl sm:text-2xl text-brand-chocolate pb-3 border-b border-brand-chocolate/10">
+        <div className="lg:col-span-5 bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-5 sm:space-y-6">
+          <h2 className="font-heading text-[clamp(1.1875rem,3vw,1.5rem)] leading-tight text-brand-chocolate pb-3 border-b border-brand-chocolate/10">
             Headquarters &amp; Direct Support
           </h2>
 
@@ -103,7 +103,7 @@ export default function ContactPage() {
         </div>
 
         {/* Message Form (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft">
+        <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft">
           {submitted ? (
             <div className="py-16 text-center space-y-3">
               <CheckCircle2 className="w-12 h-12 text-brand-caramel mx-auto" />
@@ -282,7 +282,7 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-brand-chocolate/10 flex items-center justify-between gap-2">
+                <div className="mt-5 pt-4 border-t border-brand-chocolate/10 flex flex-wrap items-center justify-between gap-2">
                   <a
                     href={`tel:${b.rawPhone}`}
                     className="py-2.5 px-4 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow"

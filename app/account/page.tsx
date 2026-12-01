@@ -57,29 +57,29 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div className="max-w-6xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-7 sm:space-y-10">
       {/* Profile Header */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft flex flex-col sm:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-4 text-center sm:text-left">
-          <div className="w-16 h-16 rounded-full bg-brand-peach flex items-center justify-center text-brand-chocolate font-bold text-2xl font-heading">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6">
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand-peach flex items-center justify-center text-brand-chocolate font-bold text-xl sm:text-2xl font-heading shrink-0">
             {user.name.charAt(0)}
           </div>
-          <div>
-            <div className="flex items-center gap-2 justify-center sm:justify-start">
-              <h1 className="font-heading text-2xl text-brand-chocolate">{user.name}</h1>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
+              <h1 className="font-heading text-[clamp(1.25rem,3vw,1.625rem)] leading-tight text-brand-chocolate">{user.name}</h1>
               {isAdmin && (
                 <span className="px-2 py-0.5 rounded bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase">
                   {user.role}
                 </span>
               )}
             </div>
-            <p className="text-xs text-brand-chocolate/70 mt-0.5">
+            <p className="text-xs text-brand-chocolate/70 mt-0.5 break-all sm:break-normal">
               {user.email} &bull; {user.phone}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           {isAdmin && (
             <Link
               href="/admin"
@@ -101,11 +101,11 @@ export default function AccountPage() {
       </div>
 
       {/* Orders List Section */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="space-y-5 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-brand-caramel" />
-            <h2 className="font-heading text-2xl text-brand-chocolate">Your Celebration Orders</h2>
+            <h2 className="font-heading text-[clamp(1.1875rem,2.8vw,1.5rem)] leading-tight text-brand-chocolate">Your Celebration Orders</h2>
           </div>
           <Link href="/cakes" className="text-xs font-bold text-brand-caramel hover:underline">
             Order More Cakes &rarr;

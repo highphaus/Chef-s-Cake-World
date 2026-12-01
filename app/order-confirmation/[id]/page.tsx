@@ -78,37 +78,37 @@ export default function OrderConfirmationPage() {
   const currentStatusIndex = stages.findIndex((s) => s.title.toLowerCase() === order.orderStatus.toLowerCase());
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div className="max-w-4xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6 sm:space-y-10">
       {/* Success Hero Card */}
-      <div className="bg-white rounded-3xl p-8 sm:p-10 border border-brand-chocolate/10 shadow-cake-soft text-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-brand-peach text-brand-chocolate flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-10 h-10 text-brand-caramel" />
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-5 xs:p-6 sm:p-10 border border-brand-chocolate/10 shadow-cake-soft text-center space-y-3 sm:space-y-4">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand-peach text-brand-chocolate flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-8 h-8 sm:w-10 sm:h-10 text-brand-caramel" />
         </div>
 
         <span className="text-xs uppercase font-bold text-brand-caramel tracking-wider block">
           Order Placed Successfully
         </span>
 
-        <h1 className="font-heading text-3xl sm:text-4xl text-brand-chocolate">
+        <h1 className="font-heading text-[clamp(1.5rem,3.5vw,2.25rem)] leading-tight text-brand-chocolate">
           Thank You, {order.customer.name.split(' ')[0]}!
         </h1>
 
-        <p className="text-sm text-brand-chocolate/80 max-w-md mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm text-brand-chocolate/80 max-w-md mx-auto leading-relaxed">
           Your order has been allocated to our <strong>{order.branch.branchName}</strong> kitchen.
-          We will bake and decorate your cakes with the highest artisan precision.
+          We will bake and decorate your cakes with the highest care and precision.
         </p>
 
-        <div className="inline-block px-4 py-2 rounded-xl bg-brand-peach/40 border border-brand-chocolate/10 font-bold text-sm text-brand-chocolate">
+        <div className="inline-block px-3.5 sm:px-4 py-2 rounded-xl bg-brand-peach/40 border border-brand-chocolate/10 font-bold text-xs sm:text-sm text-brand-chocolate">
           Order Number: <span className="text-brand-caramel font-heading tracking-wide">{order.orderNumber}</span>
         </div>
       </div>
 
       {/* Live Order Timeline */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-brand-chocolate/10">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-5 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-chocolate/10">
           <div className="flex items-center gap-2">
             <Clock className="w-5 h-5 text-brand-caramel" />
-            <h2 className="font-heading text-xl text-brand-chocolate">Live Order Progress</h2>
+            <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate">Live Order Progress</h2>
           </div>
           <span className="px-3 py-1 rounded-full bg-brand-caramel text-white font-bold text-xs uppercase tracking-wider">
             {order.orderStatus}

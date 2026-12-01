@@ -4,24 +4,24 @@ import { Cake, Award, ShieldCheck, Heart, Sparkles, MapPin, Store } from 'lucide
 
 export default function AboutPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+    <div className="max-w-5xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-10 sm:space-y-14">
       {/* Hero */}
-      <div className="text-center max-w-3xl mx-auto space-y-4">
+      <div className="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-peach text-brand-chocolate text-xs font-bold uppercase tracking-wider border border-brand-chocolate/10">
           <Sparkles className="w-3.5 h-3.5 text-brand-caramel" />
           <span>Our Story</span>
         </div>
-        <h1 className="hero-title font-heading text-brand-chocolate">
+        <h1 className="font-heading text-[clamp(1.625rem,4vw,2.75rem)] leading-tight text-brand-chocolate">
           The Chef&apos;s Cake World Story
         </h1>
-        <p className="text-base text-brand-chocolate/80 leading-relaxed font-body">
+        <p className="text-sm sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
           Freshly baked celebration cakes made with real ingredients and care across Kerala.
         </p>
       </div>
 
       {/* Narrative Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-        <div className="aspect-[4/3] rounded-3xl overflow-hidden bg-brand-chocolate/10 shadow-xl border-4 border-white relative">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 items-center">
+        <div className="aspect-[4/3] rounded-2xl sm:rounded-3xl overflow-hidden bg-brand-chocolate/10 shadow-xl border-4 border-white relative">
           <img
             src="/Cakes/cake.jpg"
             alt="Chef baking fresh cakes in kitchen"
@@ -29,8 +29,8 @@ export default function AboutPage() {
           />
         </div>
 
-        <div className="space-y-4 text-xs sm:text-sm text-brand-chocolate/80 leading-relaxed">
-          <h2 className="font-heading text-2xl text-brand-chocolate">
+        <div className="space-y-3 sm:space-y-4 text-xs sm:text-sm text-brand-chocolate/80 leading-relaxed">
+          <h2 className="font-heading text-[clamp(1.25rem,3vw,1.625rem)] leading-tight text-brand-chocolate">
             Baked With Passion &amp; Real Ingredients
           </h2>
           <p>
@@ -49,8 +49,8 @@ export default function AboutPage() {
       </div>
 
       {/* Core Values */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
-        <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 pt-2 sm:pt-6">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-2.5 sm:space-y-3">
           <div className="w-10 h-10 rounded-xl bg-brand-peach flex items-center justify-center text-brand-caramel font-bold">
             <Cake className="w-5 h-5" />
           </div>

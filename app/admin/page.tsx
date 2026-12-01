@@ -148,13 +148,13 @@ export default function AdminDashboardPage() {
   const recentOrders = (data?.recentOrders && data.recentOrders.length > 0) ? data.recentOrders : defaultRecentOrders;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-brand-chocolate/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 sm:pb-6 border-b border-brand-chocolate/10">
         <div>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-brand-caramel" />
-            <h1 className="font-heading text-2xl sm:text-3xl text-brand-chocolate">
+            <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-brand-caramel shrink-0" />
+            <h1 className="font-heading text-[clamp(1.25rem,3.2vw,1.875rem)] leading-tight text-brand-chocolate">
               Operational Management Portal
             </h1>
           </div>
@@ -250,9 +250,9 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Branch Performance & Status Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8">
         {/* Branch-wise Revenue Distribution (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-5">
+        <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4 sm:space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-brand-chocolate/10">
             <div className="flex items-center gap-2">
               <Store className="w-5 h-5 text-brand-caramel" />

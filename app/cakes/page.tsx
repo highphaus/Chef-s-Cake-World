@@ -292,9 +292,9 @@ function CakesCatalogueContent() {
         </span>
         <div className="grid grid-cols-2 gap-1.5">
           {[
-            { id: 'all', label: 'All Confections' },
+            { id: 'all', label: 'All Items' },
             { id: 'cake', label: 'Celebration Cakes' },
-            { id: 'pastry', label: 'Artisan Pastries' },
+            { id: 'pastry', label: 'Fresh Pastries' },
             { id: 'sweet', label: 'Sweets & Desserts' },
           ].map((type) => (
             <button
@@ -534,15 +534,11 @@ function CakesCatalogueContent() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 overflow-x-hidden max-w-full">
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 overflow-x-hidden max-w-full">
       {/* Header Banner */}
-      <div className="mb-6 sm:mb-8">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-peach text-brand-chocolate text-xs font-bold tracking-wide uppercase mb-2 border border-brand-chocolate/15">
-          <Sparkles className="w-3.5 h-3.5 text-brand-caramel" />
-          <span>Fresh Daily Patisserie & Confections</span>
-        </div>
-        <h1 className="font-heading text-2xl xs:text-3xl sm:text-4xl lg:text-5xl text-brand-chocolate tracking-tight">
-          Handcrafted Cakes, Pastries & Sweets
+      <div className="mb-5 sm:mb-8">
+        <h1 className="font-heading text-[clamp(1.5rem,4vw,2.75rem)] leading-tight text-brand-chocolate tracking-tight">
+          Handcrafted Cakes, Pastries &amp; Sweets
         </h1>
         <p className="text-xs sm:text-base text-brand-chocolate/75 mt-1 sm:mt-2 max-w-2xl font-body leading-relaxed">
           From 70% Callebaut Belgian chocolate truffle cakes to melt-in-mouth individual pastry slices and traditional Indian fusion sweets.
@@ -577,12 +573,12 @@ function CakesCatalogueContent() {
           </div>
 
           {/* Quick Actions (Mobile Filter Drawer Trigger + Sort Dropdown) */}
-          <div className="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-end">
+          <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
             {/* Mobile Filter Trigger Button */}
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs shadow-sm hover:bg-brand-caramel transition-all shrink-0 active:scale-95"
+              className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs shadow-sm hover:bg-brand-caramel transition-all shrink-0 active:scale-95"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filters</span>
@@ -594,16 +590,16 @@ function CakesCatalogueContent() {
             </button>
 
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-chocolate shrink-0">
-              <ArrowUpDown className="w-3.5 h-3.5 text-brand-caramel" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-chocolate min-w-0 flex-1 sm:flex-initial justify-end">
+              <ArrowUpDown className="w-3.5 h-3.5 text-brand-caramel shrink-0" />
               <span className="hidden sm:inline text-brand-chocolate/70">Sort:</span>
               <select
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-brand-chocolate/20 text-xs bg-white text-brand-chocolate focus:outline-none focus:ring-2 focus:ring-brand-caramel font-medium cursor-pointer"
+                className="w-full sm:w-auto max-w-full px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border border-brand-chocolate/20 text-xs bg-white text-brand-chocolate focus:outline-none focus:ring-2 focus:ring-brand-caramel font-medium cursor-pointer truncate"
               >
-                <option value="popularity">Most Popular &bull; High Rating</option>
-                <option value="price-asc">Price: Low to High (Pastries & Sweets)</option>
+                <option value="popularity">Most Popular</option>
+                <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
                 <option value="newest">Featured / Newest</option>
               </select>
@@ -631,7 +627,7 @@ function CakesCatalogueContent() {
                 : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
             }`}
           >
-            All Confections
+            All Items
           </button>
 
           <button
@@ -838,7 +834,7 @@ function CakesCatalogueContent() {
           <div className="flex items-center justify-between pb-4 border-b border-brand-chocolate/10 mb-6">
             <div className="flex items-center gap-2 text-brand-chocolate font-bold text-sm">
               <Filter className="w-4 h-4 text-brand-caramel" />
-              <span>Filter Confections</span>
+              <span>Filters</span>
             </div>
             {activeFiltersCount > 0 && (
               <button
@@ -860,7 +856,7 @@ function CakesCatalogueContent() {
           {/* Result Count and Quick Stats */}
           <div className="flex items-center justify-between text-xs font-semibold text-brand-chocolate/75 px-1">
             <span>
-              Showing <strong className="text-brand-chocolate font-bold">{filteredProducts.length}</strong> handcrafted confections
+              Showing <strong className="text-brand-chocolate font-bold">{filteredProducts.length}</strong> fresh items
             </span>
             <span className="text-[11px] text-brand-chocolate/50 hidden sm:inline">
               Dispatched fresh within 2 hours
@@ -870,14 +866,14 @@ function CakesCatalogueContent() {
           {loading ? (
             <div className="py-24 text-center space-y-3">
               <div className="w-10 h-10 border-4 border-brand-caramel border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-sm font-semibold text-brand-chocolate">Curating fresh artisanal creations...</p>
+              <p className="text-sm font-semibold text-brand-chocolate">Curating fresh items...</p>
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="py-20 text-center bg-white rounded-3xl border border-brand-chocolate/10 p-8 space-y-4 shadow-cake-soft">
+            <div className="py-12 sm:py-20 text-center bg-white rounded-3xl border border-brand-chocolate/10 p-5 sm:p-8 space-y-4 shadow-cake-soft">
               <div className="w-14 h-14 rounded-2xl bg-brand-peach/60 text-brand-caramel flex items-center justify-center mx-auto">
                 <Cake className="w-7 h-7" />
               </div>
-              <h3 className="font-heading text-xl sm:text-2xl text-brand-chocolate">No confections match your selection</h3>
+              <h3 className="font-heading text-lg sm:text-2xl text-brand-chocolate">No items match your selection</h3>
               <p className="text-xs sm:text-sm text-brand-chocolate/70 max-w-md mx-auto leading-relaxed">
                 Try loosening your filters, selecting a different price bracket, or clearing the search query to view our complete collection.
               </p>
@@ -916,7 +912,7 @@ function CakesCatalogueContent() {
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-brand-caramel" />
                 <h2 className="font-heading text-lg text-brand-chocolate font-bold">
-                  Filter Confections
+                  Filters
                 </h2>
                 {activeFiltersCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-black">
@@ -956,7 +952,7 @@ function CakesCatalogueContent() {
                 className="flex-1 py-3 px-5 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2"
               >
                 <Check className="w-4 h-4 text-brand-caramel" />
-                <span>Show {filteredProducts.length} Confections</span>
+                <span>Show {filteredProducts.length} Items</span>
               </button>
             </div>
           </div>

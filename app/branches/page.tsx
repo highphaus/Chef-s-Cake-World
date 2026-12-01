@@ -32,7 +32,7 @@ export default function BranchesPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-10 sm:space-y-14">
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-peach/50 border border-brand-chocolate/15 text-xs font-bold text-brand-chocolate">
@@ -41,10 +41,10 @@ export default function BranchesPage() {
             Kerala Bakery Shops &amp; Kitchens
           </span>
         </div>
-        <h1 className="hero-title font-heading text-brand-chocolate text-3xl sm:text-5xl">
+        <h1 className="font-heading text-brand-chocolate text-[clamp(1.625rem,4vw,2.85rem)] leading-tight">
           Our Kerala Cake Shops
         </h1>
-        <p className="text-sm sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
+        <p className="text-xs sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
           Chef&apos;s Cake World has bakery shops across Kerala. Every kitchen bakes fresh cakes daily, has a separate 100% eggless area, custom cake makers, and 2-hour home delivery.
         </p>
       </div>
@@ -55,12 +55,12 @@ export default function BranchesPage() {
       </div>
 
       {/* Branches Grid */}
-      <div className="space-y-6">
+      <div className="space-y-5 sm:space-y-6">
         <ActiveBranchBar />
 
         <div className="flex items-center justify-between border-b border-brand-chocolate/10 pb-4">
           <div>
-            <h2 className="font-heading text-2xl text-brand-chocolate">
+            <h2 className="font-heading text-[clamp(1.25rem,3vw,1.625rem)] leading-tight text-brand-chocolate">
               {branchOnlyMode && selectedBranch
                 ? `Your Nearest Shop: ${selectedBranch.shortName}`
                 : `All Kerala Cake Shops (${OFFICIAL_BRANCHES.length})`}
@@ -71,7 +71,7 @@ export default function BranchesPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
           {displayedBranches.map((branch: BranchItem) => {
             const isHighlighted = highlightedCode === branch.branchCode;
 
@@ -79,7 +79,7 @@ export default function BranchesPage() {
               <div
                 id={`branch-${branch.branchCode}`}
                 key={branch.branchCode}
-                className={`bg-white rounded-3xl p-6 sm:p-7 border transition-all flex flex-col justify-between relative ${
+                className={`bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-7 border transition-all flex flex-col justify-between relative ${
                   isHighlighted
                     ? 'border-brand-caramel ring-4 ring-brand-peach/60 shadow-xl scale-[1.02]'
                     : 'border-brand-chocolate/10 shadow-cake-soft hover:shadow-cake-hover'
@@ -173,7 +173,7 @@ export default function BranchesPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-brand-chocolate/10 flex items-center justify-between gap-2 text-xs">
+                <div className="mt-5 sm:mt-6 pt-4 border-t border-brand-chocolate/10 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <a
                     href={`tel:${branch.rawPhone}`}
                     className="py-2.5 px-3.5 min-h-[44px] rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white font-bold transition-colors flex items-center justify-center gap-1.5"
