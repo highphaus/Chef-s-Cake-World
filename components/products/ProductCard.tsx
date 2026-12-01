@@ -132,18 +132,6 @@ export default function ProductCard({ product }: ProductCardProps) {
             decoding="async"
           />
         </Link>
-
-        {/* Floating Top Left: Authentic Green Veg / Eggless Emblem if applicable */}
-        {product.egglessAvailable && (
-          <div className="absolute top-2 left-2 z-20 pointer-events-none">
-            <div
-              className="w-4.5 h-4.5 rounded-md bg-white/95 border border-emerald-600 flex items-center justify-center shadow-xs"
-              title="100% Pure Vegetarian / Eggless"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            </div>
-          </div>
-        )}
       </div>
 
       {/* 2. Editorial Details Under Image (No Box Container) */}
@@ -174,8 +162,11 @@ export default function ProductCard({ product }: ProductCardProps) {
             </span>
           </div>
 
-          {/* Action Icons: Wishlist & Add to Cart (Only Icons) */}
-          <div className="flex items-center gap-1 sm:gap-1.5" onClick={(e) => e.stopPropagation()}>
+          {/* Action Icons: Wishlist & Add to Cart (Shown Only On Product Hover) */}
+          <div
+            className="flex items-center gap-1 sm:gap-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto transition-opacity duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Wishlist Icon */}
             <button
               type="button"

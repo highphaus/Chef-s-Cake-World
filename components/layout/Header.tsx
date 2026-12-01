@@ -59,9 +59,9 @@ export default function Header() {
   const userRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Scroll detection: inside hero section on homepage navbar stays transparent with white items;
-  // turns into footer color (bg-brand-chocolate) strictly after scrolling past hero section bottom,
-  // and reverts back smoothly when scrolling back into the hero section.
+  // Scroll detection: stays transparent with white items while inside hero section on '/',
+  // turns into footer color (#320500) strictly after scrolling past #hero-section,
+  // and turns back to transparent when scrolling back into #hero-section.
   useEffect(() => {
     const checkHeroScroll = () => {
       if (pathname !== '/') {
@@ -74,18 +74,37 @@ export default function Header() {
         const rect = heroEl.getBoundingClientRect();
         setIsScrolled(rect.bottom <= headerHeight);
       } else {
-        setIsScrolled(window.scrollY > Math.max(window.innerHeight - headerHeight, 480));
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        setIsScrolled(scrollTop > Math.max(window.innerHeight - headerHeight, 480));
       }
     };
 
     checkHeroScroll();
     const rafId = requestAnimationFrame(checkHeroScroll);
+
+    // Listen on document with capture=true so scroll events on body/sub-containers are always caught
+    document.addEventListener('scroll', checkHeroScroll, { capture: true, passive: true });
     window.addEventListener('scroll', checkHeroScroll, { passive: true });
     window.addEventListener('resize', checkHeroScroll, { passive: true });
+
+    // Also attach IntersectionObserver on #hero-section as a zero-overhead backup trigger
+    let observer: IntersectionObserver | null = null;
+    const heroEl = pathname === '/' ? document.getElementById('hero-section') : null;
+    if (heroEl && typeof IntersectionObserver !== 'undefined') {
+      const headerHeight = headerRef.current?.offsetHeight || 72;
+      observer = new IntersectionObserver(
+        () => checkHeroScroll(),
+        { rootMargin: `-${headerHeight}px 0px 0px 0px`, threshold: [0, 0.01] }
+      );
+      observer.observe(heroEl);
+    }
+
     return () => {
       cancelAnimationFrame(rafId);
+      document.removeEventListener('scroll', checkHeroScroll, { capture: true });
       window.removeEventListener('scroll', checkHeroScroll);
       window.removeEventListener('resize', checkHeroScroll);
+      if (observer) observer.disconnect();
     };
   }, [pathname]);
 
@@ -168,10 +187,11 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 ${
+        style={{ backgroundColor: isHeroSection ? 'transparent' : '#320500' }}
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 text-white ${
           isHeroSection
-            ? 'bg-transparent border-transparent shadow-none text-white'
-            : 'bg-brand-chocolate text-white shadow-xl border-b border-white/10'
+            ? 'border-transparent shadow-none'
+            : 'shadow-xl border-b border-white/10'
         }`}
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
