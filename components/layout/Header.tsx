@@ -548,7 +548,6 @@ export default function Header() {
               <div className="flex flex-col divide-y divide-brand-chocolate/10">
                 {navLinks.map((link) => {
                   const active = isNavLinkActive(link);
-                  const Icon = link.icon;
                   return (
                     <Link
                       key={link.label}
@@ -557,17 +556,12 @@ export default function Header() {
                         setMenuOpen(false);
                         setIsEgglessActive(Boolean(link.isEggless));
                       }}
-                      className={`py-3 px-2 min-h-[44px] text-sm font-semibold transition-colors flex items-center gap-3 ${
+                      className={`py-3 px-2 min-h-[44px] text-sm font-semibold transition-colors flex items-center ${
                         active
                           ? 'text-brand-caramel font-bold'
                           : 'text-brand-chocolate hover:text-brand-caramel'
                       }`}
                     >
-                      {link.isEggless ? (
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0" />
-                      ) : Icon ? (
-                        <Icon className={`w-4 h-4 stroke-[2] shrink-0 ${active ? 'text-brand-caramel' : 'text-brand-chocolate/70'}`} />
-                      ) : null}
                       <span>{link.label}</span>
                     </Link>
                   );
@@ -578,10 +572,7 @@ export default function Header() {
                   onClick={() => setMenuOpen(false)}
                   className="py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center justify-between"
                 >
-                  <span className="flex items-center gap-3">
-                    <Heart className="w-4 h-4 text-rose-500 stroke-[2] shrink-0" />
-                    <span>Wishlist</span>
-                  </span>
+                  <span>Wishlist</span>
                   {displayWishlistCount > 0 && (
                     <span className="text-xs font-bold text-rose-600">
                       {displayWishlistCount}
@@ -597,13 +588,10 @@ export default function Header() {
                   }}
                   className="w-full py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center justify-between text-left cursor-pointer"
                 >
-                  <span className="flex items-center gap-3">
-                    <MapPin className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
-                    <span>
-                      {isMounted && selectedBranch
-                        ? `Nearest Shop: ${selectedBranch.shortName}`
-                        : 'Set Delivery PIN Code'}
-                    </span>
+                  <span>
+                    {isMounted && selectedBranch
+                      ? `Nearest Shop: ${selectedBranch.shortName}`
+                      : 'Set Delivery PIN Code'}
                   </span>
                   <span className="text-xs font-bold text-brand-caramel">Change</span>
                 </button>
@@ -613,9 +601,8 @@ export default function Header() {
                     <Link
                       href="/account"
                       onClick={() => setMenuOpen(false)}
-                      className="py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center gap-3"
+                      className="py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center"
                     >
-                      <Package className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
                       <span>My Orders</span>
                     </Link>
                     <button
@@ -624,9 +611,8 @@ export default function Header() {
                         setMenuOpen(false);
                         logout();
                       }}
-                      className="w-full py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center gap-3 text-left cursor-pointer"
+                      className="w-full py-3 px-2 min-h-[44px] text-sm font-semibold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center text-left cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
                       <span>Sign Out</span>
                     </button>
                   </>
@@ -635,17 +621,15 @@ export default function Header() {
                     <Link
                       href="/login"
                       onClick={() => setMenuOpen(false)}
-                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center gap-3"
+                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center"
                     >
-                      <User className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
                       <span>Login</span>
                     </Link>
                     <Link
                       href="/signup"
                       onClick={() => setMenuOpen(false)}
-                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-caramel hover:text-brand-chocolate transition-colors flex items-center gap-3"
+                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-caramel hover:text-brand-chocolate transition-colors flex items-center"
                     >
-                      <Sparkles className="w-4 h-4 text-brand-caramel stroke-[2] shrink-0" />
                       <span>Sign Up</span>
                     </Link>
                   </>
