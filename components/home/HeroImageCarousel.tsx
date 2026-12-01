@@ -109,7 +109,7 @@ export default function HeroImageCarousel() {
   return (
     <section
       id="hero-section"
-      className="relative w-full h-screen h-[100dvh] min-h-[580px] overflow-hidden bg-[#1A0502] text-white select-none cursor-grab active:cursor-grabbing"
+      className="relative w-full h-[84dvh] min-h-[520px] max-h-[760px] sm:h-screen sm:h-[100dvh] sm:min-h-[580px] sm:max-h-none overflow-hidden bg-[#1A0502] text-white select-none cursor-grab active:cursor-grabbing"
       aria-label="Chef's Cake World Hero Carousel"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -138,42 +138,42 @@ export default function HeroImageCarousel() {
         );
       })}
 
-      {/* Clean Left-Side Editorial Scrim (Leaves Cake Photography Bright & Clear) */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-r from-black/70 via-black/25 to-transparent pointer-events-none" />
+      {/* Clean Left & Bottom Editorial Scrim (Ensures readable white copy on both mobile and desktop) */}
+      <div className="absolute inset-0 z-10 bg-gradient-to-t sm:bg-gradient-to-r from-black/80 via-black/35 to-transparent pointer-events-none" />
 
       {/* 2. Left-Aligned Editorial Typography Stage */}
-      <div className="relative z-20 h-full max-w-7xl mx-auto pl-14 pr-14 sm:pl-20 sm:pr-20 lg:pl-24 lg:pr-16 flex flex-col justify-center items-start pointer-events-none">
+      <div className="relative z-20 h-full max-w-7xl mx-auto px-5 pb-16 sm:pb-0 sm:pl-20 sm:pr-20 lg:pl-24 lg:pr-16 flex flex-col justify-end sm:justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
-          className="max-w-lg text-left space-y-3.5 sm:space-y-4 pointer-events-auto"
+          className="max-w-lg text-left space-y-2.5 sm:space-y-4 pointer-events-auto"
         >
           {/* Editorial Index & Eyebrow */}
-          <div className="flex items-center gap-3 text-[10.5px] sm:text-[11px] uppercase tracking-[0.28em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+          <div className="flex items-center gap-2.5 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] sm:tracking-[0.28em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
             <span className="tabular-nums">0{current + 1} / 0{slides.length}</span>
-            <span className="w-7 sm:w-9 h-px bg-brand-gold/80" />
+            <span className="w-6 sm:w-9 h-px bg-brand-gold/80" />
             <span>{activeSlide.tagline}</span>
           </div>
 
           {/* Editorial Display Headline */}
-          <h1 className="font-heading text-3xl sm:text-4xl md:text-[44px] lg:text-[52px] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
+          <h1 className="font-heading text-[clamp(1.75rem,4.5vw,3.25rem)] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
             {activeSlide.title}
           </h1>
 
           {/* Thin Editorial Accent Rule */}
-          <div className="w-12 h-[1.5px] bg-brand-gold/85" />
+          <div className="w-10 sm:w-12 h-[1.5px] bg-brand-gold/85" />
 
           {/* Concise Editorial Copy */}
-          <p className="text-[13px] sm:text-[15px] text-white/90 leading-[1.6] font-normal max-w-[36ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
+          <p className="text-[13px] sm:text-[15px] text-white/90 leading-[1.55] font-normal max-w-[34ch] sm:max-w-[36ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
             {activeSlide.description}
           </p>
 
           {/* Hairline Editorial CTA */}
-          <div className="pt-2">
+          <div className="pt-1.5 sm:pt-2">
             <Link
               href={activeSlide.link}
               onPointerDown={(e) => e.stopPropagation()}
               onPointerUp={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-3 px-6 py-3 bg-black/25 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 group cursor-pointer"
+              className="inline-flex items-center gap-2.5 sm:gap-3 px-5 sm:px-6 py-2.5 sm:py-3 min-h-[44px] bg-black/25 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[11px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
             >
               <span>Explore Cakes</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
@@ -182,7 +182,7 @@ export default function HeroImageCarousel() {
         </div>
       </div>
 
-      {/* 3. Left & Right Navigation Arrows */}
+      {/* 3. Left & Right Navigation Arrows (Bottom-right on mobile so text has full width; side edges on desktop) */}
       <button
         type="button"
         onPointerDown={(e) => e.stopPropagation()}
@@ -193,9 +193,9 @@ export default function HeroImageCarousel() {
           prevSlide();
         }}
         aria-label="Previous Slide"
-        className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/50 hover:bg-black/80 text-white border border-white/25 flex items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="absolute bottom-5 right-16 sm:bottom-auto sm:right-auto sm:left-6 sm:top-1/2 sm:-translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 flex items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronLeft className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
+        <ChevronLeft className="w-5 h-5 stroke-[2]" />
       </button>
 
       <button
@@ -208,9 +208,9 @@ export default function HeroImageCarousel() {
           nextSlide();
         }}
         aria-label="Next Slide"
-        className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/50 hover:bg-black/80 text-white border border-white/25 flex items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="absolute bottom-5 right-4 sm:bottom-auto sm:right-6 sm:top-1/2 sm:-translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 flex items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronRight className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
+        <ChevronRight className="w-5 h-5 stroke-[2]" />
       </button>
     </section>
   );

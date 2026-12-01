@@ -45,52 +45,52 @@ export default function FourPillars() {
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
+      <div className="mb-5 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
         <div>
           <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
             Why Choose Us
           </span>
-          <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+          <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
             What Makes Our Cakes Special
           </h2>
         </div>
 
-        <span className="hidden lg:inline text-xs text-brand-chocolate/75 font-semibold font-body">
+        <span className="hidden lg:inline text-xs text-brand-chocolate/75 font-semibold font-body shrink-0">
           Baked Fresh Daily &bull; Since 2012
         </span>
       </div>
 
-      {/* Four Pillars Carousel on Mobile / 4-Col Grid on Desktop with Left & Right Centered Buttons */}
+      {/* Four Pillars Carousel on Mobile & Tablet / 4-Col Grid on Desktop */}
       <div className="relative">
-        {/* Left Arrow Button on Mobile */}
+        {/* Left Arrow Button on Tablet+ (Hidden below sm so native swipe has zero overlay on 320px cards) */}
         <button
           type="button"
           onClick={() => scrollPillars('left')}
           aria-label="Previous Pillar"
-          className="flex lg:hidden absolute left-0 xs:left-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-amber-300 shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          className="hidden sm:flex lg:hidden absolute -left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-amber-300 shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        {/* Right Arrow Button on Mobile */}
+        {/* Right Arrow Button on Tablet+ */}
         <button
           type="button"
           onClick={() => scrollPillars('right')}
           aria-label="Next Pillar"
-          className="flex lg:hidden absolute right-0 xs:right-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-amber-300 shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+          className="hidden sm:flex lg:hidden absolute -right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-amber-300 shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
 
         <div
           ref={pillarsScrollRef}
-          className="flex lg:grid lg:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto lg:overflow-visible scroll-smooth pb-3 -mx-4 px-4 lg:mx-0 lg:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+          className="flex lg:grid lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6 overflow-x-auto lg:overflow-visible scroll-smooth pb-3 -mx-4 px-4 lg:mx-0 lg:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {pillars.map((pillar) => (
             <div
               key={pillar.num}
-              className="w-[260px] xs:w-[280px] sm:w-[320px] lg:w-auto shrink-0 lg:shrink snap-start p-6 rounded-2xl bg-white border border-brand-chocolate/12 shadow-[0_2px_12px_rgba(42,6,0,0.04)] hover:shadow-md transition-all flex flex-col justify-between"
+              className="w-[265px] xs:w-[285px] sm:w-[305px] lg:w-auto shrink-0 lg:shrink snap-start p-4 xs:p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/12 shadow-[0_2px_12px_rgba(42,6,0,0.04)] hover:shadow-md transition-all flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-brand-chocolate text-amber-300 font-heading font-black text-xs tracking-widest shadow-xs">

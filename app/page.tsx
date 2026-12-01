@@ -766,14 +766,14 @@ export default function HomePage() {
   }, [branchOnlyMode, selectedBranch]);
 
   return (
-    <div className="space-y-16 sm:space-y-24 lg:space-y-28 pb-20 max-w-full bg-brand-cream text-brand-chocolate selection:bg-brand-caramel selection:text-white">
+    <div className="space-y-12 sm:space-y-20 lg:space-y-28 pb-14 sm:pb-20 max-w-full bg-brand-cream text-brand-chocolate selection:bg-brand-caramel selection:text-white">
       {/* ─────────────────────────────────────────────────────────────
           SECTION 1: HERO IMAGE CAROUSEL
       ────────────────────────────────────────────────────────────── */}
       <HeroImageCarousel />
 
       {selectedBranch && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mb-6 sm:-mb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mb-4 sm:-mb-10">
           <ActiveBranchBar />
         </div>
       )}
@@ -782,35 +782,35 @@ export default function HomePage() {
           SECTION 2: BROWSE BY CATEGORY (Editorial Bakery Lookbook)
       ────────────────────────────────────────────────────────────── */}
       <section id="curated-categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-black text-[#853205] tracking-[0.2em] block mb-1">
               Cake Menu
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-black tracking-tight">
+            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-black tracking-tight leading-tight">
               Browse By Category
             </h2>
           </div>
 
           <Link
             href="/categories"
-            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto"
+            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 min-h-[40px] rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto"
           >
             <span>View All Categories</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
-        {/* Editorial Category Track: Aspect 3/4 Portrait Cards (Writings Strictly Under Picture) */}
-        <div className="flex gap-4 sm:gap-6 lg:gap-7 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
+        {/* Editorial Category Track: Smooth horizontal scroll on mobile, balanced grid on tablet/desktop */}
+        <div className="flex gap-3.5 sm:gap-5 lg:gap-7 overflow-x-auto no-scrollbar scrollbar-none snap-x snap-mandatory pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
           {displayCategories.map((cat: any) => (
             <Link
               key={cat.slug}
               href={`/cakes?category=${cat.slug}`}
-              className="group flex flex-col shrink-0 w-[150px] xs:w-[170px] sm:w-auto transition-transform duration-500 hover:-translate-y-1.5 select-none"
+              className="group flex flex-col shrink-0 snap-start w-[172px] xs:w-[192px] mob-lg:w-[215px] sm:w-auto transition-transform duration-500 hover:-translate-y-1.5 select-none"
             >
-              {/* Pure, Clean Cake Photography Frame (Aspect 3/4 - NO overlays, NO text inside image) */}
-              <div className="relative aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-xl transition-all duration-500 border border-amber-900/10">
+              {/* Pure, Clean Cake Photography Frame */}
+              <div className="relative aspect-[4/5] sm:aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-xl transition-all duration-500 border border-amber-900/10">
                 <img
                   src={cat.image}
                   alt={cat.name}
@@ -821,14 +821,14 @@ export default function HomePage() {
               </div>
 
               {/* All Writings Strictly Under the Picture */}
-              <div className="pt-3 space-y-1 text-center sm:text-left">
+              <div className="pt-2.5 sm:pt-3 space-y-0.5 sm:space-y-1 text-left">
                 <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#853205] block">
                   Freshly Made
                 </span>
                 <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
                   {cat.name}
                 </h3>
-                <span className="text-xs text-[#853205] font-bold group-hover:text-brand-chocolate flex items-center justify-center sm:justify-start gap-1 transition-colors">
+                <span className="text-xs text-[#853205] font-bold group-hover:text-brand-chocolate inline-flex items-center gap-1 transition-colors">
                   <span>View Cakes</span>
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                 </span>
@@ -849,18 +849,18 @@ export default function HomePage() {
           Replaces 6 repetitive carousels with an interactive luxury switcher
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-8 gap-4 pb-3 border-b border-brand-chocolate/10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-5 sm:mb-8 gap-3 sm:gap-4 pb-3 border-b border-brand-chocolate/10">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
               Most Ordered
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
               Customer Favorites
             </h2>
           </div>
 
           {/* Interactive Category Filter Tabs (Clean Simple Pill Switcher) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5">
             {[
               { id: 'all', label: 'All Cakes' },
               { id: 'fresh-cream', label: 'Fresh Cream Cake' },
@@ -874,7 +874,7 @@ export default function HomePage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveCategoryTab(tab.id as any)}
-                  className={`btn font-body font-semibold px-3 sm:px-4 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
+                  className={`btn font-body font-semibold px-3.5 sm:px-4 py-1.5 min-h-[36px] rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
                     isSelected
                       ? 'bg-brand-chocolate text-brand-gold shadow-xs'
                       : 'bg-white hover:bg-brand-peach/40 text-brand-chocolate/75 border border-brand-chocolate/10'
@@ -887,37 +887,37 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Product Grid / Track with Left & Right Centered Buttons */}
+        {/* Product Carousel Track: Horizontal mobile cards + tablet/desktop square grid track */}
         <div className="relative group/ptrack">
-          {/* Left Arrow Button (Centered on Left Edge in Middle Portion) */}
+          {/* Left Arrow Button (tablet/desktop only so touch mobile has full unobstructed swipe cards) */}
           <button
             type="button"
             onClick={() => scrollProducts('left')}
             aria-label="Previous Products"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
 
-          {/* Right Arrow Button (Centered on Right Edge in Middle Portion) */}
+          {/* Right Arrow Button */}
           <button
             type="button"
             onClick={() => scrollProducts('right')}
             aria-label="Next Products"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
           <div
             ref={productScrollRef}
-            className="flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            className="flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {activeProducts.map((product: any) => (
               <div
                 key={product._id}
-                className="w-[190px] xs:w-[210px] sm:w-[230px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
+                className="w-[285px] xs:w-[315px] mob-lg:w-[345px] sm:w-[225px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
               >
                 <ProductCard product={product} />
               </div>
@@ -965,7 +965,7 @@ export default function HomePage() {
                 Live Feed &bull; 4.8 / 5.0
               </span>
             </div>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
               What Kerala Celebrants Say
             </h2>
           </div>
@@ -1001,14 +1001,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Scrolling Review Quotes with Left & Right Centered Buttons */}
+        {/* Scrolling Review Quotes */}
         <div className="relative group/rtrack">
-          {/* Left Arrow Button */}
+          {/* Left Arrow Button (tablet/desktop only) */}
           <button
             type="button"
             onClick={() => scrollReviews('left')}
             aria-label="Previous Review"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -1018,7 +1018,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollReviews('right')}
             aria-label="Next Review"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -1029,13 +1029,13 @@ export default function HomePage() {
             onMouseLeave={() => setIsReviewsPaused(false)}
             onTouchStart={() => setIsReviewsPaused(true)}
             onTouchEnd={() => setIsReviewsPaused(false)}
-            className="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            className="flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {customerReviews.map((rev) => (
               <div
                 key={rev.id}
-                className="w-[290px] xs:w-[320px] sm:w-[360px] shrink-0 snap-start p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between hover:border-brand-caramel/40 transition-colors"
+                className="w-[275px] xs:w-[305px] sm:w-[350px] shrink-0 snap-start p-4 xs:p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between hover:border-brand-caramel/40 transition-colors"
               >
                 <div className="space-y-3">
                   {/* Google Verified Card Header */}
@@ -1112,7 +1112,7 @@ export default function HomePage() {
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
               Single Slices &amp; Celebration Packs
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
               Fresh Pastries &amp; Cake Slices
             </h2>
             <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body">
@@ -1123,7 +1123,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
             <Link
               href="/pastries"
-              className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-3.5 py-1.5 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-2xs"
+              className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-3.5 py-2 min-h-[40px] rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-2xs"
             >
               <span>View All Pastries</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -1131,14 +1131,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Pastries Product Track with Centered Navigation Buttons */}
+        {/* Pastries Product Track */}
         <div className="relative group/pstrack">
-          {/* Left Arrow Button */}
+          {/* Left Arrow Button (tablet/desktop only) */}
           <button
             type="button"
             onClick={() => scrollPastries('left')}
             aria-label="Previous Pastries"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -1148,20 +1148,20 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollPastries('right')}
             aria-label="Next Pastries"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
           <div
             ref={pastriesScrollRef}
-            className="flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            className="flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {dedicatedPastries.map((pastry: any) => (
               <div
                 key={pastry._id}
-                className="w-[190px] xs:w-[210px] sm:w-[230px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
+                className="w-[285px] xs:w-[315px] mob-lg:w-[345px] sm:w-[225px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
               >
                 <ProductCard product={pastry} />
               </div>
@@ -1190,40 +1190,40 @@ export default function HomePage() {
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
               {branchOnlyMode && selectedBranch ? 'Your Nearest Shop' : 'Our Shops'}
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
+            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
               {branchOnlyMode && selectedBranch
                 ? selectedBranch.name
                 : `Visit Our ${OFFICIAL_BRANCHES.length} Kerala Cake Shops`}
             </h2>
           </div>
-          <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline">
+          <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline shrink-0">
             {branchOnlyMode && selectedBranch
               ? 'Same-day pickup & express delivery from your selected shop'
               : `Same-day pickup & delivery across ${OFFICIAL_BRANCHES.length} locations`}
           </span>
         </div>
 
-        {/* Horizontal Scrolling Track of Boutiques with Left & Right Centered Buttons */}
+        {/* Horizontal Scrolling Track of Shops */}
         <div className="relative group/btrack">
-          {/* Left Arrow Button (Vertically Centered on Left Edge in Middle Portion) */}
+          {/* Left Arrow Button (tablet/desktop only) */}
           {visibleBranches.length > 1 && (
             <button
               type="button"
               onClick={() => scrollBranches('left')}
               aria-label="Previous Boutique"
-              className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+              className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
           )}
 
-          {/* Right Arrow Button (Vertically Centered on Right Edge in Middle Portion) */}
+          {/* Right Arrow Button */}
           {visibleBranches.length > 1 && (
             <button
               type="button"
               onClick={() => scrollBranches('right')}
               aria-label="Next Boutique"
-              className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+              className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -1235,13 +1235,13 @@ export default function HomePage() {
             onMouseLeave={() => setIsBranchesPaused(false)}
             onTouchStart={() => setIsBranchesPaused(true)}
             onTouchEnd={() => setIsBranchesPaused(false)}
-            className="flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            className="flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {visibleBranches.map((b) => (
               <div
                 key={b.branchCode}
-                className="w-[270px] xs:w-[290px] sm:w-[310px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
+                className="w-[265px] xs:w-[285px] sm:w-[305px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
               >
                 {/* Branch Boutique Image Portion */}
                 <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-brand-chocolate/5 mb-3 group/img">
@@ -1303,12 +1303,12 @@ export default function HomePage() {
           SECTION 7: DELIVERY PINCODE CONCIERGE
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center bg-white rounded-3xl p-6 sm:p-10 border border-brand-chocolate/10 shadow-xs">
-          <div className="lg:col-span-6 space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center bg-white rounded-3xl p-4 xs:p-5 sm:p-10 border border-brand-chocolate/10 shadow-xs">
+          <div className="lg:col-span-6 space-y-2.5 sm:space-y-3">
             <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
               Home Delivery
             </span>
-            <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl text-brand-chocolate">
+            <h2 className="font-heading text-[clamp(1.25rem,2.6vw,1.95rem)] text-brand-chocolate leading-snug">
               Check Fast Delivery to Your Area
             </h2>
             <p className="text-xs sm:text-sm text-brand-chocolate/75 leading-relaxed font-body">
@@ -1327,11 +1327,11 @@ export default function HomePage() {
           SECTION 9: BRAND PROMISE
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-white border border-brand-chocolate/10 p-8 sm:p-12 lg:p-16 text-center space-y-4 max-w-3xl mx-auto shadow-xs">
+        <div className="rounded-3xl bg-white border border-brand-chocolate/10 p-5 xs:p-7 sm:p-12 lg:p-16 text-center space-y-3.5 sm:space-y-4 max-w-3xl mx-auto shadow-xs">
           <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
             Our Promise
           </span>
-          <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate">
+          <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate leading-snug">
             &ldquo;Special occasions deserve freshly baked cakes — never stored in a freezer for days.&rdquo;
           </h2>
           <p className="text-xs sm:text-sm text-brand-chocolate/75 leading-relaxed font-body pt-1">

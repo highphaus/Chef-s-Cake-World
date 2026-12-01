@@ -40,10 +40,10 @@ export default function PincodeCheckerModal({ onBranchFound, className = '' }: P
   };
 
   return (
-    <div className={`bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-lg ${className}`}>
-      <div className="flex items-center gap-2.5 text-brand-chocolate mb-2">
-        <MapPin className="w-5 h-5 text-brand-caramel animate-bounce" />
-        <h3 className="font-heading text-xl sm:text-2xl">Find Nearest Shop by PIN Code</h3>
+    <div className={`bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-8 border border-brand-chocolate/10 shadow-lg ${className}`}>
+      <div className="flex items-center gap-2 text-brand-chocolate mb-2">
+        <MapPin className="w-5 h-5 text-brand-caramel shrink-0 animate-bounce" />
+        <h3 className="font-heading text-lg xs:text-xl sm:text-2xl leading-snug">Find Nearest Shop by PIN Code</h3>
       </div>
       <p className="text-xs sm:text-sm text-brand-chocolate/70 mb-5">
         Enter your 6-digit delivery PIN code to discover your nearest Chef&apos;s Cake World kitchen, phone number, and direct delivery time.

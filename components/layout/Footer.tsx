@@ -157,12 +157,12 @@ export default function Footer() {
               </Link>
             </div>
             
-            {/* Horizontal 2-column grid for branches on mobile devices */}
-            <div className="grid grid-cols-2 gap-x-2.5 sm:gap-x-3 gap-y-1.5 text-[11px] sm:text-xs">
+            {/* Readable branch phone directory across mobile, tablet, and desktop */}
+            <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-x-3 gap-y-2 text-[11.5px] sm:text-xs">
               {branches.map((b, idx) => (
-                <div key={idx} className="truncate">
+                <div key={idx} className="flex items-center justify-between xs:block gap-2 truncate">
                   <span className="text-white font-bold">{b.name}: </span>
-                  <a href={`tel:${b.phone.replace(/\s+/g, '')}`} className="text-amber-300 font-bold hover:text-white transition-colors">
+                  <a href={`tel:${b.phone.replace(/\s+/g, '')}`} className="text-amber-300 font-bold hover:text-white transition-colors shrink-0">
                     {b.phone}
                   </a>
                 </div>

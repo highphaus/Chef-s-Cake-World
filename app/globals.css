@@ -193,15 +193,35 @@ h3.product-title,
   letter-spacing: -0.015em;
 }
 
-/* Buttons: Plus Jakarta Sans, 600 weight, confident & clean */
-button,
-.btn,
-input[type="button"],
-input[type="submit"],
-[role="button"] {
-  font-family: var(--font-heading), 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.01em;
+/* Buttons: Plus Jakarta Sans, 600 default weight without !important overrides */
+@layer base {
+  button,
+  .btn,
+  input[type="button"],
+  input[type="submit"],
+  [role="button"] {
+    font-family: var(--font-heading), 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Desktop reveals product actions on card hover; touch devices show them inline */
+.card-actions-responsive {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-actions-responsive {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .group:hover .card-actions-responsive,
+  .group:focus-within .card-actions-responsive {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 /* Touch-friendly interactive elements */

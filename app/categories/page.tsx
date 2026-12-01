@@ -23,14 +23,14 @@ export default function CategoriesPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
         {catList.map((cat) => (
           <Link
             key={cat.slug}
             href={`/cakes?category=${cat.slug}`}
-            className="group flex flex-col items-center bg-white rounded-2xl p-4 sm:p-5 border border-brand-chocolate/8 hover:border-brand-caramel/40 shadow-2xs hover:shadow-md transition-all text-center"
+            className="group flex flex-col items-center bg-white rounded-2xl p-3 xs:p-4 sm:p-5 border border-brand-chocolate/8 hover:border-brand-caramel/40 shadow-2xs hover:shadow-md transition-all text-center"
           >
-            <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-brand-chocolate/10 group-hover:border-brand-caramel transition-all duration-300 shadow-2xs bg-white">
+            <div className="relative w-20 h-20 xs:w-24 xs:h-24 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-brand-chocolate/10 group-hover:border-brand-caramel transition-all duration-300 shadow-2xs bg-white">
               <div className="w-full h-full rounded-full overflow-hidden bg-brand-cream/30">
                 <img
                   src={cat.image}

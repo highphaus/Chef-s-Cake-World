@@ -215,8 +215,8 @@ export default function Header() {
             : 'bg-brand-chocolate shadow-xl border-b border-white/10'
         }`}
       >
-        <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
-          <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20 gap-2 sm:gap-6">
+        <div className="w-full px-2.5 xs:px-4 sm:px-6 lg:px-8 xl:px-10">
+          <div className="flex items-center justify-between h-14 xs:h-16 sm:h-[72px] lg:h-20 gap-1.5 sm:gap-4 lg:gap-5">
             {searchOpen ? (
               /* Inline Search Bar shown in the exact same navbar space */
               <div className="w-full flex items-center justify-between gap-2 sm:gap-4 animate-in fade-in duration-200">
@@ -287,19 +287,19 @@ export default function Header() {
                   <Link
                     href="/"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 sm:gap-2.5 group shrink-0 transition-transform hover:scale-[1.02] active:scale-95 py-1"
+                    className="flex items-center gap-1.5 xs:gap-2 sm:gap-2.5 group shrink-0 transition-transform hover:scale-[1.02] active:scale-95 py-1"
                     title="Chef's Cake World"
                     aria-label="Chef's Cake World"
                   >
                     <img
                       src="/logo/chefcake.png"
                       alt="Chef's Cake World Logo"
-                      className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 object-contain shrink-0 select-none drop-shadow-xs"
+                      className="h-7 w-7 xs:h-8 xs:w-8 sm:h-10 sm:w-10 object-contain shrink-0 select-none drop-shadow-xs"
                     />
                     <img
                       src="/logo/chefs-cake-world-white.png"
                       alt="Chef's CAKE WORLD"
-                      className="h-[20px] xs:h-[22px] sm:h-[26px] md:h-[28px] max-w-[130px] xs:max-w-[155px] sm:max-w-[185px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
+                      className="h-[18px] xs:h-[21px] sm:h-[25px] md:h-[28px] max-w-[96px] xs:max-w-[140px] sm:max-w-[180px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
                     />
                   </Link>
                 </div>
@@ -307,7 +307,7 @@ export default function Header() {
                 {/* 2. Center Section: Primary Navigation Links directly inside the Navbar */}
                 <nav
                   aria-label="Primary Navigation"
-                  className="hidden lg:flex items-center justify-center gap-3.5 xl:gap-5 flex-1 min-w-0 px-2"
+                  className="hidden lg:flex items-center justify-center gap-2.5 xl:gap-5 flex-1 min-w-0 px-2"
                 >
                   {navLinks.map((link) => {
                     const active = isNavLinkActive(link);
@@ -319,7 +319,7 @@ export default function Header() {
                           setMenuOpen(false);
                           setIsEgglessActive(Boolean(link.isEggless));
                         }}
-                        className={`text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-colors py-1 flex items-center gap-1.5 border-b-2 [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] ${
+                        className={`text-[11.5px] xl:text-[13px] font-semibold whitespace-nowrap transition-colors py-1 flex items-center gap-1.5 border-b-2 [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] ${
                           active
                             ? isHeroSection
                               ? 'text-white border-white'
@@ -339,12 +339,12 @@ export default function Header() {
                 </nav>
 
                 {/* 3. Right Section: PIN Location, Search, Wishlist, Cart, Account, and Mobile Menu Toggle */}
-                <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-                  {/* PIN / Nearest Branch Trigger */}
+                <div className="flex items-center gap-0.5 xs:gap-1 sm:gap-1.5 shrink-0">
+                  {/* PIN / Nearest Branch Trigger (shown on tablet/desktop bar; inside menu drawer on mobile) */}
                   <button
                     type="button"
                     onClick={openPopup}
-                    className="relative p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
+                    className="hidden sm:flex relative p-2 sm:p-2.5 rounded-xl transition-all items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
                     title={
                       isMounted && selectedBranch
                         ? `${selectedBranch.shortName}${branchOnlyMode ? ' (Branch Only)' : ''} — Change PIN`
@@ -352,7 +352,7 @@ export default function Header() {
                     }
                     aria-label="Set delivery PIN code"
                   >
-                    <MapPin className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2]" />
+                    <MapPin className="w-5 h-5 stroke-[2.2]" />
                     {isMounted && selectedBranch && (
                       <span
                         className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-1 ring-white/70 ${
@@ -372,24 +372,24 @@ export default function Header() {
                         searchInputRef.current?.focus();
                       }, 100);
                     }}
-                    className="p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
+                    className="p-1.5 xs:p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
                     title="Search celebratory cakes"
                     aria-label="Search cakes"
                   >
-                    <Search className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2]" />
+                    <Search className="w-[18px] h-[18px] xs:w-5 xs:h-5 stroke-[2.2]" />
                   </button>
 
                   {/* Wishlist Trigger */}
                   <Link
                     href="/wishlist"
                     onClick={() => setMenuOpen(false)}
-                    className="relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
+                    className="relative p-1.5 xs:p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
                     aria-label={`Wishlist containing ${displayWishlistCount} items`}
                     title="View your saved favourite cakes"
                   >
-                    <Heart className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] group-hover:scale-110 transition-all duration-200" />
+                    <Heart className="w-[18px] h-[18px] xs:w-5 xs:h-5 stroke-[2.2] group-hover:scale-110 transition-all duration-200" />
                     {displayWishlistCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none bg-rose-600 text-white">
+                      <span className="absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none bg-rose-600 text-white">
                         {displayWishlistCount > 99 ? '99+' : displayWishlistCount}
                       </span>
                     )}
@@ -402,13 +402,13 @@ export default function Header() {
                       setIsCartOpen(true);
                       setMenuOpen(false);
                     }}
-                    className="relative p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
+                    className="relative p-1.5 xs:p-2 sm:p-2.5 rounded-xl transition-all group shrink-0 flex items-center justify-center cursor-pointer text-white hover:text-amber-300 hover:bg-white/10"
                     aria-label={`Cake box containing ${displayItemCount} items`}
                     title="View your celebration cake box"
                   >
-                    <CakeSlice className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2] group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
+                    <CakeSlice className="w-[18px] h-[18px] xs:w-5 xs:h-5 stroke-[2.2] group-hover:scale-110 group-hover:-rotate-12 transition-all duration-200" />
                     {displayItemCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none bg-amber-300 text-brand-chocolate font-extrabold">
+                      <span className="absolute -top-0.5 -right-0.5 font-black text-[9px] min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center shadow-xs leading-none bg-amber-300 text-brand-chocolate font-extrabold">
                         {displayItemCount > 99 ? '99+' : displayItemCount}
                       </span>
                     )}
@@ -419,15 +419,15 @@ export default function Header() {
                     <button
                       type="button"
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                      className={`p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
+                      className={`p-1.5 xs:p-2 sm:p-2.5 rounded-xl transition-all flex items-center justify-center cursor-pointer ${
                         userDropdownOpen
                           ? 'bg-amber-300 text-brand-chocolate shadow-sm'
                           : 'text-white hover:text-amber-300 hover:bg-white/10'
                       }`}
                       aria-label="User account"
-                      title={displayUser ? displayUser.name : 'Sign In / Account'}
+                      title={displayUser ? displayUser.name : 'Login / Account'}
                     >
-                      <User className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.2]" />
+                      <User className="w-[18px] h-[18px] xs:w-5 xs:h-5 stroke-[2.2]" />
                     </button>
 
                     {userDropdownOpen && (
@@ -539,14 +539,14 @@ export default function Header() {
           </div>
         </div>
 
-        {/* 4. Mobile Navigation Bar (toggled on small screens only) */}
+        {/* 4. Mobile Navigation Menu (Clean 2-column grid drawer on small screens) */}
         {menuOpen && (
           <nav
             aria-label="Mobile Navigation Bar"
             className="lg:hidden w-full border-t border-brand-gold/25 bg-brand-chocolate text-white shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
           >
-            <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-              <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
+            <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {navLinks.map((link) => {
                   const active = isNavLinkActive(link);
                   const Icon = link.icon;
@@ -558,22 +558,38 @@ export default function Header() {
                         setMenuOpen(false);
                         setIsEgglessActive(Boolean(link.isEggless));
                       }}
-                      className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
+                      className={`px-3 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-[13px] font-bold transition-all flex items-center gap-2 border ${
                         active
                           ? 'bg-amber-300 text-brand-chocolate border-amber-300 font-extrabold shadow-sm'
-                          : 'bg-white/15 text-white border-white/20 hover:bg-amber-300 hover:text-brand-chocolate hover:border-amber-300'
+                          : 'bg-white/10 text-white border-white/15 hover:bg-amber-300 hover:text-brand-chocolate hover:border-amber-300'
                       }`}
                     >
                       {link.isEggless ? (
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block shrink-0 ring-1 ring-white/50" />
                       ) : Icon ? (
-                        <Icon className="w-3.5 h-3.5 stroke-[2.2]" />
+                        <Icon className="w-4 h-4 stroke-[2.2] shrink-0" />
                       ) : null}
-                      <span>{link.label}</span>
+                      <span className="truncate">{link.label}</span>
                     </Link>
                   );
                 })}
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openPopup();
+                }}
+                className="sm:hidden w-full py-2.5 px-3 min-h-[44px] rounded-xl bg-white/15 hover:bg-white/20 border border-white/20 text-xs font-bold text-amber-300 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <MapPin className="w-4 h-4 shrink-0" />
+                <span>
+                  {isMounted && selectedBranch
+                    ? `Nearest Shop: ${selectedBranch.shortName} (Change PIN)`
+                    : 'Set Delivery PIN Code'}
+                </span>
+              </button>
             </div>
           </nav>
         )}
@@ -581,7 +597,7 @@ export default function Header() {
 
       {/* Spacer so content is not obscured on inner pages */}
       {!isHomePage && (
-        <div className="h-16 sm:h-18 lg:h-20 w-full" aria-hidden="true" />
+        <div className="h-14 xs:h-16 sm:h-[72px] lg:h-20 w-full" aria-hidden="true" />
       )}
 
       {/* Cart Drawer */}
