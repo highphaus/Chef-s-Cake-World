@@ -71,10 +71,6 @@ export default function HeroImageCarousel() {
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   }, []);
 
-  const goToSlide = (index: number) => {
-    setCurrent(index);
-  };
-
   // Continuous auto-scrolling (resets cleanly whenever current slide changes)
   useEffect(() => {
     const timer = setInterval(() => {
@@ -213,34 +209,6 @@ export default function HeroImageCarousel() {
       >
         <ChevronRight className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2]" />
       </button>
-
-      {/* 4. Centered Indicator Dots */}
-      <div className="absolute bottom-7 sm:bottom-9 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 border border-white/20">
-        {slides.map((_, idx) => {
-          const isActive = idx === current;
-          return (
-            <button
-              key={idx}
-              type="button"
-              onPointerDown={(e) => e.stopPropagation()}
-              onPointerUp={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                goToSlide(idx);
-              }}
-              aria-label={`Slide ${idx + 1}`}
-              className="p-1 cursor-pointer transition-transform active:scale-90"
-            >
-              <div
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  isActive ? 'w-7 bg-brand-gold' : 'w-1.5 bg-white/45 hover:bg-white/80'
-                }`}
-              />
-            </button>
-          );
-        })}
-      </div>
     </section>
   );
 }
