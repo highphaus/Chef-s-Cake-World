@@ -72,11 +72,13 @@ export default function Header() {
       const headerHeight = headerRef.current?.offsetHeight || 72;
       if (heroEl) {
         const rect = heroEl.getBoundingClientRect();
-        setIsScrolled(rect.bottom <= headerHeight);
-      } else {
-        const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-        setIsScrolled(scrollTop > Math.max(window.innerHeight - headerHeight, 480));
+        if (rect.height > 100) {
+          setIsScrolled(rect.bottom <= headerHeight + 2);
+          return;
+        }
       }
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      setIsScrolled(scrollTop > Math.max(window.innerHeight - headerHeight, 480));
     };
 
     let observer: IntersectionObserver | null = null;
@@ -198,11 +200,11 @@ export default function Header() {
     <>
       <header
         ref={headerRef}
-        style={{ backgroundColor: isHeroSection ? 'transparent' : '#320500' }}
+        style={{ backgroundColor: isHeroSection ? 'rgba(50, 5, 0, 0)' : '#320500' }}
         className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 text-white ${
           isHeroSection
-            ? 'border-transparent shadow-none'
-            : 'shadow-xl border-b border-white/10'
+            ? 'bg-transparent border-transparent shadow-none'
+            : 'bg-[#320500] shadow-xl border-b border-white/10'
         }`}
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">
