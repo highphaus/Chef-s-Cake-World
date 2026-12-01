@@ -739,9 +739,6 @@ export default function HomePage() {
 
               {/* All Writings Strictly Under the Picture */}
               <div className="pt-2.5 sm:pt-3 space-y-0.5 sm:space-y-1 text-left">
-                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#853205] block">
-                  Freshly Made
-                </span>
                 <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
                   {cat.name}
                 </h3>
