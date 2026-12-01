@@ -188,7 +188,6 @@ export default function HeroImageCarousel() {
           {/* Editorial Index & Eyebrow */}
           <div className="flex items-center gap-2.5 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] sm:tracking-[0.28em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
             <span className="tabular-nums">0{current + 1} / 0{slides.length}</span>
-            <span className="w-6 sm:w-9 h-px bg-brand-gold/80" />
             <span>{activeSlide.tagline}</span>
           </div>
 
@@ -196,9 +195,6 @@ export default function HeroImageCarousel() {
           <h1 className="font-heading text-[clamp(1.75rem,4.5vw,3.25rem)] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
             {activeSlide.title}
           </h1>
-
-          {/* Thin Editorial Accent Rule */}
-          <div className="w-10 sm:w-12 h-[1.5px] bg-brand-gold/85" />
 
           {/* Concise Editorial Copy */}
           <p className="text-[13px] sm:text-[15px] text-white/90 leading-[1.55] font-normal max-w-[34ch] sm:max-w-[36ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
