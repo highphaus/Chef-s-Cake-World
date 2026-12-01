@@ -79,27 +79,38 @@ export default function Header() {
       }
     };
 
+    let observer: IntersectionObserver | null = null;
+    let cancelled = false;
+    let rafId = 0;
+
+    const attachHeroObserver = () => {
+      if (cancelled || pathname !== '/') return;
+      const heroEl = document.getElementById('hero-section');
+      if (!heroEl) {
+        rafId = requestAnimationFrame(attachHeroObserver);
+        return;
+      }
+      checkHeroScroll();
+      if (typeof IntersectionObserver !== 'undefined') {
+        const headerHeight = headerRef.current?.offsetHeight || 72;
+        observer = new IntersectionObserver(
+          () => checkHeroScroll(),
+          { rootMargin: `-${headerHeight}px 0px 0px 0px`, threshold: [0, 0.01, 0.1] }
+        );
+        observer.observe(heroEl);
+      }
+    };
+
     checkHeroScroll();
-    const rafId = requestAnimationFrame(checkHeroScroll);
+    rafId = requestAnimationFrame(attachHeroObserver);
 
     // Listen on document with capture=true so scroll events on body/sub-containers are always caught
     document.addEventListener('scroll', checkHeroScroll, { capture: true, passive: true });
     window.addEventListener('scroll', checkHeroScroll, { passive: true });
     window.addEventListener('resize', checkHeroScroll, { passive: true });
 
-    // Also attach IntersectionObserver on #hero-section as a zero-overhead backup trigger
-    let observer: IntersectionObserver | null = null;
-    const heroEl = pathname === '/' ? document.getElementById('hero-section') : null;
-    if (heroEl && typeof IntersectionObserver !== 'undefined') {
-      const headerHeight = headerRef.current?.offsetHeight || 72;
-      observer = new IntersectionObserver(
-        () => checkHeroScroll(),
-        { rootMargin: `-${headerHeight}px 0px 0px 0px`, threshold: [0, 0.01] }
-      );
-      observer.observe(heroEl);
-    }
-
     return () => {
+      cancelled = true;
       cancelAnimationFrame(rafId);
       document.removeEventListener('scroll', checkHeroScroll, { capture: true });
       window.removeEventListener('scroll', checkHeroScroll);
