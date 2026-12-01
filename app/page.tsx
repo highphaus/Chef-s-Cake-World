@@ -712,23 +712,10 @@ export default function HomePage() {
           SECTION 2: BROWSE BY CATEGORY (Editorial Bakery Lookbook)
       ────────────────────────────────────────────────────────────── */}
       <section id="curated-categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
-          <div>
-            <span className="text-[10px] xs:text-[11px] uppercase font-black text-[#853205] tracking-[0.2em] block mb-1">
-              Cake Menu
-            </span>
-            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-black tracking-tight leading-tight">
-              Browse By Category
-            </h2>
-          </div>
-
-          <Link
-            href="/categories"
-            className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-4 py-2 min-h-[40px] rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-xs shrink-0 self-start sm:self-auto"
-          >
-            <span>View All Categories</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-          </Link>
+        <div className="mb-5 sm:mb-8 pb-3 border-b border-brand-chocolate/10">
+          <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-black tracking-tight leading-tight">
+            Choose Your Favorite Cake
+          </h2>
         </div>
 
         {/* Editorial Category Track: Smooth horizontal scroll on mobile, balanced grid on tablet/desktop */}

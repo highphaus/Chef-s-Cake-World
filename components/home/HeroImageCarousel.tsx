@@ -60,6 +60,8 @@ export default function HeroImageCarousel() {
   const [current, setCurrent] = useState(0);
   const pointerStartXRef = useRef<number | null>(null);
   const pointerEndXRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchEndRef = useRef<{ x: number; y: number } | null>(null);
 
   const SLIDE_DURATION = 4500;
 
@@ -81,20 +83,51 @@ export default function HeroImageCarousel() {
     return () => clearInterval(timer);
   }, [current]);
 
-  // Unified pointer swipe support (ignores clicks originating on interactive buttons or links)
+  // Native mobile touch swipe support (horizontal swipe changes slides while keeping vertical scroll smooth)
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+    touchEndRef.current = null;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!touchStartRef.current || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    touchEndRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartRef.current && touchEndRef.current) {
+      const dx = touchStartRef.current.x - touchEndRef.current.x;
+      const dy = touchStartRef.current.y - touchEndRef.current.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0) nextSlide();
+        else prevSlide();
+      }
+    }
+    touchStartRef.current = null;
+    touchEndRef.current = null;
+  };
+
+  // Mouse drag swipe support on desktop (ignores touch pointers so touch uses native handlers above)
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     if ((e.target as HTMLElement).closest('button, a')) return;
     pointerStartXRef.current = e.clientX;
     pointerEndXRef.current = null;
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     if (pointerStartXRef.current !== null) {
       pointerEndXRef.current = e.clientX;
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     if (pointerStartXRef.current !== null && pointerEndXRef.current !== null) {
       const diff = pointerStartXRef.current - pointerEndXRef.current;
       if (diff > 45) nextSlide();
@@ -109,8 +142,13 @@ export default function HeroImageCarousel() {
   return (
     <section
       id="hero-section"
+      style={{ touchAction: 'pan-y' }}
       className="relative w-full h-[84dvh] min-h-[520px] max-h-[760px] sm:h-screen sm:h-[100dvh] sm:min-h-[580px] sm:max-h-none overflow-hidden bg-[#1A0502] text-white select-none cursor-grab active:cursor-grabbing"
       aria-label="Chef's Cake World Hero Carousel"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
