@@ -292,17 +292,39 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, [isBranchesPaused]);
 
-  // Mobile Category Carousel Navigation
+  // Category Carousel Auto-Scroll & Navigation
   const categoryScrollRef = useRef<HTMLDivElement>(null);
+  const [isCategoriesPaused, setIsCategoriesPaused] = useState(false);
+
   const scrollCategory = (direction: 'left' | 'right') => {
     if (!categoryScrollRef.current) return;
     const clientWidth = categoryScrollRef.current.clientWidth;
-    const scrollAmount = clientWidth < 640 ? clientWidth * 0.75 : 300;
+    const scrollAmount = clientWidth < 640 ? clientWidth * 0.8 : 340;
     categoryScrollRef.current.scrollBy({
       left: direction === 'left' ? -scrollAmount : scrollAmount,
       behavior: 'smooth',
     });
   };
+
+  useEffect(() => {
+    if (isCategoriesPaused) return;
+
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (categoryScrollRef.current) {
+        const { scrollLeft, scrollWidth, clientWidth } = categoryScrollRef.current;
+        if (scrollWidth <= clientWidth + 5) return;
+        const step = clientWidth < 640 ? clientWidth * 0.8 : 340;
+        if (scrollLeft + clientWidth >= scrollWidth - 15) {
+          categoryScrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          categoryScrollRef.current.scrollBy({ left: step, behavior: 'smooth' });
+        }
+      }
+    }, 3800);
+
+    return () => clearInterval(timer);
+  }, [isCategoriesPaused]);
 
   // Reviews Carousel Movement & Navigation
   const reviewsScrollRef = useRef<HTMLDivElement>(null);
@@ -718,37 +740,67 @@ export default function HomePage() {
           </h2>
         </div>
 
-        {/* Editorial Category Track: Smooth horizontal scroll on mobile, balanced grid on tablet/desktop */}
-        <div className="flex gap-3.5 sm:gap-5 lg:gap-7 overflow-x-auto no-scrollbar scrollbar-none snap-x snap-mandatory pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
-          {displayCategories.map((cat: any) => (
-            <Link
-              key={cat.slug}
-              href={`/cakes?category=${cat.slug}`}
-              className="group flex flex-col shrink-0 snap-start w-[172px] xs:w-[192px] mob-lg:w-[215px] sm:w-auto transition-transform duration-500 hover:-translate-y-1.5 select-none"
-            >
-              {/* Pure, Clean Cake Photography Frame */}
-              <div className="relative aspect-[4/5] sm:aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-xl transition-all duration-500 border border-amber-900/10">
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+        {/* Editorial Category Auto-Scrolling Carousel Track */}
+        <div className="relative group/ctrack">
+          {/* Left Arrow Button (tablet/desktop only) */}
+          <button
+            type="button"
+            onClick={() => scrollCategory('left')}
+            aria-label="Previous Category"
+            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-              {/* All Writings Strictly Under the Picture */}
-              <div className="pt-2.5 sm:pt-3 space-y-0.5 sm:space-y-1 text-left">
-                <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
-                  {cat.name}
-                </h3>
-                <span className="text-xs text-[#853205] font-bold group-hover:text-brand-chocolate inline-flex items-center gap-1 transition-colors">
-                  <span>View Cakes</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </div>
-            </Link>
-          ))}
+          {/* Right Arrow Button */}
+          <button
+            type="button"
+            onClick={() => scrollCategory('right')}
+            aria-label="Next Category"
+            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+
+          <div
+            ref={categoryScrollRef}
+            onMouseEnter={() => setIsCategoriesPaused(true)}
+            onMouseLeave={() => setIsCategoriesPaused(false)}
+            onTouchStart={() => setIsCategoriesPaused(true)}
+            onTouchEnd={() => setIsCategoriesPaused(false)}
+            className="flex gap-3.5 sm:gap-5 lg:gap-6 overflow-x-auto scroll-smooth no-scrollbar scrollbar-none snap-x snap-mandatory pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {displayCategories.map((cat: any) => (
+              <Link
+                key={cat.slug}
+                href={`/cakes?category=${cat.slug}`}
+                className="group flex flex-col shrink-0 snap-start w-[172px] xs:w-[192px] mob-lg:w-[215px] sm:w-[250px] md:w-[280px] lg:w-[330px] transition-transform duration-500 hover:-translate-y-1.5 select-none"
+              >
+                {/* Pure, Clean Cake Photography Frame */}
+                <div className="relative aspect-[4/5] sm:aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-xl transition-all duration-500 border border-amber-900/10">
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+
+                {/* All Writings Strictly Under the Picture */}
+                <div className="pt-2.5 sm:pt-3 space-y-0.5 sm:space-y-1 text-left">
+                  <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
+                    {cat.name}
+                  </h3>
+                  <span className="text-xs text-[#853205] font-bold group-hover:text-brand-chocolate inline-flex items-center gap-1 transition-colors">
+                    <span>View Cakes</span>
+                    <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
