@@ -206,10 +206,10 @@ export default function Header() {
       <header
         ref={headerRef}
         data-hero={isHeroSection ? 'true' : 'false'}
-        style={{ backgroundColor: isHeroSection ? 'rgba(50, 5, 0, 0)' : '#320500' }}
-        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 text-white ${
+        style={{ backgroundColor: isHeroSection ? 'rgba(255, 255, 255, 0.16)' : '#320500' }}
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-all duration-300 text-white ${
           isHeroSection
-            ? 'bg-transparent border-transparent shadow-none'
+            ? 'backdrop-blur-md border-b border-white/25 shadow-sm'
             : 'bg-brand-chocolate shadow-xl border-b border-white/10'
         }`}
       >
@@ -319,7 +319,11 @@ export default function Header() {
                         }}
                         className={`text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-colors py-1 flex items-center gap-1.5 border-b-2 [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] ${
                           active
-                            ? 'text-amber-300 border-amber-300'
+                            ? isHeroSection
+                              ? 'text-white border-white'
+                              : 'text-amber-300 border-amber-300'
+                            : isHeroSection
+                            ? 'text-white/95 border-transparent hover:text-white hover:border-white/70'
                             : 'text-white/95 border-transparent hover:text-amber-300'
                         }`}
                       >
