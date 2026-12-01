@@ -180,7 +180,7 @@ export default function Header() {
     'Pastries',
   ];
 
-  const isHomePage = pathname === '/';
+  const isHomePage = pathname === '/' || pathname === '';
 
   const navLinks = [
     { label: 'Home', href: '/', icon: Home },
@@ -206,10 +206,10 @@ export default function Header() {
       <header
         ref={headerRef}
         data-hero={isHeroSection ? 'true' : 'false'}
-        style={{ backgroundColor: isHeroSection ? 'rgba(255, 255, 255, 0.16)' : '#320500' }}
-        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-all duration-300 text-white ${
+        style={{ backgroundColor: isHeroSection ? 'transparent' : '#320500' }}
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 text-white ${
           isHeroSection
-            ? 'backdrop-blur-md border-b border-white/25 shadow-sm'
+            ? 'bg-transparent border-transparent shadow-none'
             : 'bg-brand-chocolate shadow-xl border-b border-white/10'
         }`}
       >
