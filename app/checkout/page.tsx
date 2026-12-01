@@ -299,7 +299,7 @@ export default function CheckoutPage() {
         </div>
         <h2 className="font-heading text-2xl text-brand-chocolate">Your Cart is Empty</h2>
         <p className="text-sm text-brand-chocolate/70">
-          Please add a fresh artisanal cake to your celebration cart before proceeding to checkout.
+          Please add a fresh cake to your celebration cart before proceeding to checkout.
         </p>
         <Link
           href="/cakes"
@@ -473,12 +473,12 @@ export default function CheckoutPage() {
                 </div>
 
                 {pincodeResolution && (
-                  <div className="p-3 rounded-xl bg-brand-peach/60 text-brand-chocolate border border-brand-chocolate/15 text-xs flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 font-semibold">
-                      <CheckCircle2 className="w-4 h-4 text-brand-caramel" />
-                      Assigned Fulfilling Hub: <strong>{pincodeResolution.branch?.name}</strong>
+                  <div className="p-3 rounded-xl bg-brand-peach/60 text-brand-chocolate border border-brand-chocolate/15 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 font-semibold min-w-0">
+                      <CheckCircle2 className="w-4 h-4 text-brand-caramel shrink-0" />
+                      <span className="truncate">Assigned Branch: <strong>{pincodeResolution.branch?.name}</strong></span>
                     </span>
-                    <span className="font-bold text-brand-chocolate">Fee: ₹{pincodeResolution.deliveryFee}</span>
+                    <span className="font-bold text-brand-chocolate shrink-0">Fee: ₹{pincodeResolution.deliveryFee}</span>
                   </div>
                 )}
               </div>
@@ -562,8 +562,8 @@ export default function CheckoutPage() {
             </h2>
 
             <div className="space-y-3">
-              <label className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate bg-brand-peach/20 touch-manipulation min-h-[48px]">
-                <div className="flex items-center gap-3">
+              <label className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate bg-brand-peach/20 touch-manipulation min-h-[48px]">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <input
                     type="radio"
                     name="payment"
@@ -572,8 +572,8 @@ export default function CheckoutPage() {
                     onChange={() => setPaymentMethod('RAZORPAY')}
                     className="accent-brand-chocolate w-4 h-4 shrink-0"
                   />
-                  <div>
-                    <span className="font-bold text-xs sm:text-sm text-brand-chocolate block">
+                  <div className="min-w-0">
+                    <span className="font-bold text-xs sm:text-sm text-brand-chocolate block leading-snug">
                       Razorpay Secure (UPI, GPay, Credit/Debit Cards, NetBanking)
                     </span>
                     <span className="text-[10px] xs:text-[11px] text-brand-chocolate/70 block">
@@ -584,8 +584,8 @@ export default function CheckoutPage() {
                 <CreditCard className="w-5 h-5 text-brand-caramel flex-shrink-0" />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate/20 hover:border-brand-chocolate touch-manipulation min-h-[48px]">
-                <div className="flex items-center gap-3">
+              <label className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate/20 hover:border-brand-chocolate touch-manipulation min-h-[48px]">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <input
                     type="radio"
                     name="payment"
@@ -594,7 +594,7 @@ export default function CheckoutPage() {
                     onChange={() => setPaymentMethod('COD')}
                     className="accent-brand-chocolate w-4 h-4 shrink-0"
                   />
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-bold text-xs sm:text-sm text-brand-chocolate block">
                       Cash on Delivery (COD)
                     </span>
@@ -611,7 +611,7 @@ export default function CheckoutPage() {
 
         {/* Right: Order Summary Sidebar (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4 sm:space-y-5 sticky top-28">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4 sm:space-y-5 lg:sticky lg:top-28">
             <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10">
               Order Summary ({cart.items.length} Cakes)
             </h2>
@@ -663,9 +663,9 @@ export default function CheckoutPage() {
                 <span>Bakery GST (5%)</span>
                 <span className="font-bold text-brand-chocolate">₹{cart.tax}</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-brand-chocolate pt-3 border-t border-brand-chocolate/10">
+              <div className="flex justify-between items-center text-sm sm:text-base font-bold text-brand-chocolate pt-3 border-t border-brand-chocolate/10">
                 <span>Total Payable</span>
-                <span className="font-heading text-2xl font-extrabold text-brand-chocolate">₹{finalTotal}</span>
+                <span className="font-heading text-[clamp(1.25rem,3vw,1.5rem)] font-extrabold text-brand-chocolate">₹{finalTotal}</span>
               </div>
             </div>
 
