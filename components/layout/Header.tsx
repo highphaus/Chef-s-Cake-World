@@ -421,7 +421,7 @@ export default function Header() {
         {menuOpen && (
           <nav
             aria-label="Horizontal Navigation Bar"
-            className="w-full border-t border-brand-caramel/30 bg-brand-chocolate text-white shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
+            className="w-full border-t border-brand-gold/25 bg-brand-chocolate text-white shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
           >
             <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
               <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5">

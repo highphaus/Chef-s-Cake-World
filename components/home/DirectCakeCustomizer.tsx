@@ -83,11 +83,11 @@ Please confirm availability and share design options!`;
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Form Card styled with the rich footer chocolate palette */}
-      <div className="bg-brand-chocolate text-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-brand-caramel/30 shadow-2xl relative overflow-hidden">
+      <div className="bg-brand-chocolate text-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-brand-gold/30 shadow-2xl relative overflow-hidden">
         {/* Form Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-brand-caramel/25 gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-brand-gold/25 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-caramel/25 text-amber-300 text-[11px] font-black uppercase tracking-wider mb-2 border border-brand-caramel/40 shadow-xs">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-gold/20 text-amber-300 text-[11px] font-black uppercase tracking-wider mb-2 border border-brand-gold/40 shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>Custom Cake Order Form</span>
             </div>

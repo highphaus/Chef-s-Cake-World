@@ -1,26 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bebas+Neue&family=Great+Vibes&family=Oswald:wght@600;700;800;900&family=Playball&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.font-brand-script {
-  font-family: 'Great Vibes', 'Alex Brush', 'Playball', 'Brush Script MT', 'Dancing Script', cursive;
-  font-style: normal;
-}
-
-.font-brand-condensed {
-  font-family: 'Oswald', 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif-condensed, sans-serif;
-  letter-spacing: 0.18em;
-}
-
 :root {
   /* Brand Palette */
   --color-chocolate: #320500; /* Rich Belgian Couverture Espresso */
-  --color-caramel: #E8B984;   /* Requested signature warm color #E8B984 */
-  --color-gold: #E8B984;      /* Requested signature warm color #E8B984 */
-  --color-accent: #E8B984;    /* Primary Brand Accent #E8B984 */
-  --color-peach: #FDF6EE;     /* Soft warm tint derived from #E8B984 */
+  --color-caramel: #853205;   /* Rich Roasted Caramel (High contrast on light surfaces) */
+  --color-gold: #E8B984;      /* Warm Gold Accent (For dark surfaces) */
+  --color-accent: #853205;    /* High-contrast Primary Brand Accent */
+  --color-peach: #FDF6EE;     /* Soft warm tint */
   --color-cream: #FAF8F5;     /* Pure Alabaster / Architectural Linen Background */
 
   /* Neutral Surface Shades */

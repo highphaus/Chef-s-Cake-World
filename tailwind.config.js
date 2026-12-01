@@ -26,10 +26,10 @@ module.exports = {
       colors: {
         brand: {
           chocolate: '#320500', // Rich Belgian Couverture Espresso
-          caramel: '#E8B984',   // Requested Signature Brand Color #E8B984
-          gold: '#E8B984',      // Requested Signature Brand Color #E8B984
-          accent: '#E8B984',    // Requested Signature Brand Color #E8B984
-          peach: '#FDF6EE',     // Soft warm tint derived from #E8B984
+          caramel: '#853205',   // Rich Roasted Caramel (High contrast on white/cream surfaces)
+          gold: '#E8B984',      // Warm Gold Accent (For dark chocolate backgrounds)
+          accent: '#853205',    // High-contrast Primary Brand Accent
+          peach: '#FDF6EE',     // Soft warm tint
           cream: '#FAF8F5',     // Pure Alabaster / Architectural Linen Background
         },
         surface: {
