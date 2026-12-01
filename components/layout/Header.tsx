@@ -170,14 +170,12 @@ export default function Header() {
   };
 
   const quickSearchTags = [
-    'Pastries',
-    'Sweets & Desserts',
-    'Belgian Truffle',
-    'Red Velvet',
+    'Fresh Cream Cake',
+    'Fruit Cake',
+    'CheeseCake',
+    'Premium Cake',
     '100% Eggless',
-    'Lotus Biscoff',
-    'Wedding Cake',
-    'Fresh Fruit'
+    'Pastries',
   ];
 
   const isHomePage = pathname === '/';

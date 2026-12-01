@@ -79,11 +79,11 @@ function CakesCatalogueContent() {
           api.getProducts('limit=50'),
         ]);
         if (catRes.success && catRes.categories && catRes.categories.length > 0) {
-          // Merge with MASTER_CATEGORIES to ensure pastries and sweets are always included
-          const existingSlugs = new Set(catRes.categories.map((c: any) => c.slug));
+          // Prioritize MASTER_CATEGORIES so Fresh Cream Cake, Fruit Cake, CheeseCake, and Premium Cake appear first
+          const masterSlugs = new Set(MASTER_CATEGORIES.map((c) => c.slug));
           const mergedCats = [
-            ...catRes.categories,
-            ...MASTER_CATEGORIES.filter((c) => !existingSlugs.has(c.slug)),
+            ...MASTER_CATEGORIES,
+            ...catRes.categories.filter((c: any) => !masterSlugs.has(c.slug)),
           ];
           setCategories(mergedCats);
         }
@@ -107,6 +107,56 @@ function CakesCatalogueContent() {
     fetchApiData();
   }, []);
 
+  const matchesCategoryFilter = (p: ProductItem, categorySlug: string): boolean => {
+    if (!categorySlug) return true;
+    const text = `${p.name} ${p.description} ${(p.availableFlavours || []).join(' ')}`.toLowerCase();
+    switch (categorySlug) {
+      case 'eggless-cakes':
+        return Boolean(p.egglessAvailable);
+      case 'fresh-cream-cakes':
+        return (
+          p.category?.slug === 'fresh-cream-cakes' ||
+          p.category?.slug === 'birthday-cakes' ||
+          text.includes('cream') ||
+          text.includes('black forest') ||
+          text.includes('white forest') ||
+          text.includes('butterscotch')
+        );
+      case 'fruit-cakes':
+      case 'fresh-fruit-cakes':
+        return (
+          p.category?.slug === 'fruit-cakes' ||
+          p.category?.slug === 'fresh-fruit-cakes' ||
+          text.includes('fruit') ||
+          text.includes('mango') ||
+          text.includes('berry') ||
+          text.includes('cherry') ||
+          text.includes('strawberry') ||
+          text.includes('pineapple')
+        );
+      case 'cheesecakes':
+        return (
+          p.category?.slug === 'cheesecakes' ||
+          text.includes('cheesecake') ||
+          text.includes('cream cheese') ||
+          text.includes('mascarpone') ||
+          text.includes('biscoff') ||
+          text.includes('tiramisu')
+        );
+      case 'premium-cakes':
+        return (
+          p.category?.slug === 'premium-cakes' ||
+          p.category?.slug === 'chocolate-cakes' ||
+          p.category?.slug === 'wedding-cakes' ||
+          p.category?.slug === 'designer-cakes' ||
+          p.category?.slug === 'anniversary-cakes' ||
+          p.basePrice >= 799
+        );
+      default:
+        return p.category?.slug === categorySlug;
+    }
+  };
+
   // Filter & Sort Products
   const filteredProducts = useMemo(() => {
     let result = [...allProducts];
@@ -123,11 +173,7 @@ function CakesCatalogueContent() {
 
     // 2. Category filter
     if (selectedCategory) {
-      if (selectedCategory === 'eggless-cakes') {
-        result = result.filter((p) => p.egglessAvailable);
-      } else {
-        result = result.filter((p) => p.category?.slug === selectedCategory);
-      }
+      result = result.filter((p) => matchesCategoryFilter(p, selectedCategory));
     }
 
     // 3. Eggless filter
@@ -317,7 +363,7 @@ function CakesCatalogueContent() {
           </button>
 
           {categories.map((c) => {
-            const count = allProducts.filter((p) => p.category?.slug === c.slug).length;
+            const count = allProducts.filter((p) => matchesCategoryFilter(p, c.slug)).length;
             const isSelected = selectedCategory === c.slug;
 
             return (

@@ -113,23 +113,23 @@ export default function Footer() {
             <h3 className="font-heading font-black text-sm sm:text-base lg:text-lg text-amber-300">Cake Menu</h3>
             <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-white font-semibold">
               <li>
-                <Link href="/cakes?category=birthday-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Birthday Cakes
+                <Link href="/cakes?category=fresh-cream-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
+                  Fresh Cream Cake
                 </Link>
               </li>
               <li>
-                <Link href="/cakes?category=wedding-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Wedding Tiers
+                <Link href="/cakes?category=fruit-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
+                  Fruit Cake
                 </Link>
               </li>
               <li>
-                <Link href="/cakes?category=chocolate-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Belgian Truffle
+                <Link href="/cakes?category=cheesecakes" className="hover:text-amber-300 transition-colors block py-0.5">
+                  CheeseCake
                 </Link>
               </li>
               <li>
-                <Link href="/cakes?category=photo-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Photo Cakes
+                <Link href="/cakes?category=premium-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
+                  Premium Cake
                 </Link>
               </li>
               <li>
@@ -143,7 +143,7 @@ export default function Footer() {
           {/* Col 4: Kerala Branches (Horizontal 2-column layout on mobile, 4-col span on desktop) */}
           <div className="col-span-2 lg:col-span-4 space-y-2.5 sm:space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading font-black text-sm sm:text-base lg:text-lg text-amber-300">Kerala Hubs</h3>
+              <h3 className="font-heading font-black text-sm sm:text-base lg:text-lg text-amber-300">Our Shops</h3>
               <Link
                 href="/branches"
                 className="text-[11px] sm:text-xs text-amber-300 hover:text-white font-extrabold inline-flex items-center gap-1"

@@ -199,7 +199,7 @@ const customerReviews = [
 export default function HomePage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [bestSellers, setBestSellers] = useState<any[]>([]);
-  const [activeCategoryTab, setActiveCategoryTab] = useState<'all' | 'chocolate' | 'birthday' | 'eggless' | 'wedding' | 'pastries'>('all');
+  const [activeCategoryTab, setActiveCategoryTab] = useState<'all' | 'fresh-cream' | 'fruit' | 'cheesecake' | 'premium'>('all');
 
 
 
@@ -333,54 +333,35 @@ export default function HomePage() {
   }, [isReviewsPaused]);
 
   // Master Categories
-  // Master Categories in Simple Everyday English
+  // Primary Website Categories
   const DEFAULT_CATEGORIES = [
     {
-      name: 'Birthday Cakes',
-      slug: 'birthday-cakes',
-      image: '/Cakes/d3a5afe4913cfb730896c2b6a1cce517.jpg',
-      blurb: 'Freshly baked birthday and party cakes.',
-    },
-    {
-      name: 'Chocolate Cakes',
-      slug: 'chocolate-cakes',
+      name: 'Fresh Cream Cake',
+      slug: 'fresh-cream-cakes',
       image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
-      blurb: 'Rich pure 70% Belgian dark chocolate cakes.',
+      blurb: 'Light sponge layered with fresh whipped dairy cream.',
     },
     {
-      name: '100% Pure Eggless',
-      slug: 'eggless-cakes',
-      image: '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
-      blurb: '100% vegetarian eggless cakes baked fresh.',
-    },
-    {
-      name: 'Wedding & Custom',
-      slug: 'custom-cakes',
-      image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
-      blurb: 'Custom tiered wedding and party cakes.',
-    },
-    {
-      name: 'Fresh Pastries',
-      slug: 'pastries',
-      image: '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
-      blurb: 'Fresh pastries, cheesecakes, and sweet slices.',
-    },
-    {
-      name: 'Fresh Fruit Cakes',
-      slug: 'fresh-fruit-cakes',
+      name: 'Fruit Cake',
+      slug: 'fruit-cakes',
       image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
-      blurb: 'Fresh fruit and berry cakes with light cream.',
+      blurb: 'Fresh seasonal fruit and berry cakes with smooth light cream.',
+    },
+    {
+      name: 'CheeseCake',
+      slug: 'cheesecakes',
+      image: '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
+      blurb: 'Creamy baked cheesecakes with blueberry and biscoff toppings.',
+    },
+    {
+      name: 'Premium Cake',
+      slug: 'premium-cakes',
+      image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+      blurb: 'Rich Belgian chocolate, hazelnut, and special celebration cakes.',
     },
   ];
 
-  const displayCategories = (categories.length > 0
-    ? categories.map((cat: any, idx: number) => ({
-        ...DEFAULT_CATEGORIES[idx % DEFAULT_CATEGORIES.length],
-        ...cat,
-        image: cat.image || DEFAULT_CATEGORIES[idx % DEFAULT_CATEGORIES.length].image,
-        blurb: cat.blurb || DEFAULT_CATEGORIES[idx % DEFAULT_CATEGORIES.length].blurb,
-      }))
-    : DEFAULT_CATEGORIES).slice(0, 6);
+  const displayCategories = DEFAULT_CATEGORIES;
 
   // Master Curated Product Lists
   const displayBestSellers = bestSellers.length > 0 ? bestSellers : [
@@ -695,19 +676,68 @@ export default function HomePage() {
     }
   ];
 
+  const freshCreamCakes = useMemo(
+    () =>
+      MASTER_PRODUCTS.filter(
+        (p) =>
+          p.itemType === 'cake' &&
+          (p.category?.slug === 'fresh-cream-cakes' ||
+            p.category?.slug === 'birthday-cakes' ||
+            p.name.toLowerCase().includes('cream') ||
+            p.name.toLowerCase().includes('black forest') ||
+            p.name.toLowerCase().includes('white forest'))
+      ),
+    []
+  );
+
+  const fruitCakesList = useMemo(
+    () =>
+      MASTER_PRODUCTS.filter(
+        (p) =>
+          p.category?.slug === 'fruit-cakes' ||
+          p.name.toLowerCase().includes('fruit') ||
+          p.name.toLowerCase().includes('mango') ||
+          p.name.toLowerCase().includes('berry')
+      ),
+    []
+  );
+
+  const cheeseCakesList = useMemo(
+    () =>
+      MASTER_PRODUCTS.filter(
+        (p) =>
+          p.category?.slug === 'cheesecakes' ||
+          p.name.toLowerCase().includes('cheesecake') ||
+          p.name.toLowerCase().includes('cream cheese') ||
+          p.name.toLowerCase().includes('biscoff')
+      ),
+    []
+  );
+
+  const premiumCakesList = useMemo(
+    () =>
+      MASTER_PRODUCTS.filter(
+        (p) =>
+          p.itemType === 'cake' &&
+          (p.category?.slug === 'premium-cakes' ||
+            p.category?.slug === 'chocolate-cakes' ||
+            p.category?.slug === 'wedding-cakes' ||
+            p.basePrice >= 799)
+      ),
+    []
+  );
+
   // Dynamic filter products by active tab
   const getTabProducts = () => {
     switch (activeCategoryTab) {
-      case 'chocolate':
-        return chocolateCakes;
-      case 'birthday':
-        return birthdayCakes;
-      case 'eggless':
-        return egglessCakes;
-      case 'wedding':
-        return weddingCakes;
-      case 'pastries':
-        return pastriesAndSweets;
+      case 'fresh-cream':
+        return freshCreamCakes.length > 0 ? freshCreamCakes : displayBestSellers;
+      case 'fruit':
+        return fruitCakesList.length > 0 ? fruitCakesList : displayBestSellers;
+      case 'cheesecake':
+        return cheeseCakesList.length > 0 ? cheeseCakesList : displayBestSellers;
+      case 'premium':
+        return premiumCakesList.length > 0 ? premiumCakesList : displayBestSellers;
       case 'all':
       default:
         return displayBestSellers;
@@ -747,7 +777,7 @@ export default function HomePage() {
         </div>
 
         {/* Editorial Category Track: Aspect 3/4 Portrait Cards (Writings Strictly Under Picture) */}
-        <div className="flex gap-4 sm:gap-6 lg:gap-7 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:overflow-visible">
+        <div className="flex gap-4 sm:gap-6 lg:gap-7 overflow-x-auto no-scrollbar scrollbar-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
           {displayCategories.map((cat: any) => (
             <Link
               key={cat.slug}
@@ -808,11 +838,10 @@ export default function HomePage() {
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             {[
               { id: 'all', label: 'All Cakes' },
-              { id: 'chocolate', label: 'Chocolate' },
-              { id: 'birthday', label: 'Birthday' },
-              { id: 'eggless', label: '100% Eggless' },
-              { id: 'wedding', label: 'Wedding' },
-              { id: 'pastries', label: 'Pastries' },
+              { id: 'fresh-cream', label: 'Fresh Cream Cake' },
+              { id: 'fruit', label: 'Fruit Cake' },
+              { id: 'cheesecake', label: 'CheeseCake' },
+              { id: 'premium', label: 'Premium Cake' },
             ].map((tab) => {
               const isSelected = activeCategoryTab === tab.id;
               return (
