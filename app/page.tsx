@@ -828,16 +828,15 @@ export default function HomePage() {
           Brought immediately after the product cards
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 sm:mb-8 pb-4 border-b border-brand-chocolate/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="mb-5 sm:mb-8 pb-4 border-b border-brand-chocolate/10 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-brand-chocolate/12 shadow-2xs text-[10.5px] font-bold text-brand-chocolate">
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#853205]">
                 <GoogleLogo className="w-3.5 h-3.5" />
-                <span>Verified Google Reviews</span>
+                <span>Customer Reviews</span>
               </span>
-              <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Feed &bull; 4.8 / 5.0
+              <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/80">
+                4.8 ★ (1,240+)
               </span>
             </div>
             <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
@@ -845,38 +844,19 @@ export default function HomePage() {
             </h2>
           </div>
 
-          {/* Google Summary Badge */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white border border-brand-chocolate/12 shadow-xs">
-              <GoogleLogo className="w-5 h-5" />
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1">
-                  <span className="font-heading font-extrabold text-sm text-brand-chocolate leading-none">4.8</span>
-                  <div className="flex text-amber-500">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-500" />
-                    ))}
-                  </div>
-                </div>
-                <span className="text-[10.5px] text-brand-chocolate/70 font-semibold font-body">
-                  1,240+ Verified Reviews
-                </span>
-              </div>
-            </div>
-
-            <a
-              href="https://www.google.com/search?q=Chef's+Cake+World+Attingal+reviews"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs"
-            >
-              <span>View on Google</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
+          <a
+            href="https://www.google.com/search?q=Chef's+Cake+World+Attingal+reviews"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full bg-white hover:bg-brand-chocolate text-brand-chocolate hover:text-brand-gold border border-brand-chocolate/15 text-xs font-bold transition-all shadow-2xs self-start sm:self-auto shrink-0"
+          >
+            <GoogleLogo className="w-3.5 h-3.5" />
+            <span>View on Google</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
         </div>
 
-        {/* Scrolling Review Quotes */}
+        {/* Scrolling Review Cards: Open, breathing layout across mobile, tablet & desktop */}
         <div className="relative group/rtrack">
           {/* Left Arrow Button (tablet/desktop only) */}
           <button
@@ -904,75 +884,59 @@ export default function HomePage() {
             onMouseLeave={() => setIsReviewsPaused(false)}
             onTouchStart={() => setIsReviewsPaused(true)}
             onTouchEnd={() => setIsReviewsPaused(false)}
-            className="flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            className="flex gap-4 sm:gap-5 lg:gap-6 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-pl-4 sm:scroll-pl-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {customerReviews.map((rev) => (
-              <div
+              <article
                 key={rev.id}
-                className="w-[275px] xs:w-[305px] sm:w-[350px] shrink-0 snap-start p-4 xs:p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between hover:border-brand-caramel/40 transition-colors"
+                className="w-[82vw] max-w-[330px] sm:w-[340px] lg:w-[365px] sm:max-w-none shrink-0 snap-start p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between gap-4 hover:border-brand-caramel/40 transition-colors"
               >
-                <div className="space-y-3">
-                  {/* Google Verified Card Header */}
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-brand-chocolate/8">
-                    <div className="flex items-center gap-2.5">
+                <div className="space-y-3.5">
+                  {/* Card Header: Reviewer + Stars */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm border shadow-2xs shrink-0 ${rev.color}`}
+                        className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm border shrink-0 ${rev.color}`}
                       >
                         {rev.initial}
                       </div>
                       <div className="min-w-0">
-                        <span className="font-bold text-xs sm:text-sm text-brand-chocolate block truncate">
+                        <h3 className="font-heading font-bold text-sm text-brand-chocolate truncate leading-snug">
                           {rev.name}
-                        </span>
-                        <span className="text-[10px] text-brand-chocolate/60 flex items-center gap-1 font-semibold">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600 fill-emerald-100 shrink-0" />
-                          <span>{rev.badge}</span>
-                        </span>
+                        </h3>
+                        <p className="text-[11px] text-brand-chocolate/60 truncate flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-3 h-3 text-brand-caramel shrink-0" />
+                          <span className="truncate">{rev.location}</span>
+                        </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0 bg-brand-cream/60 px-2 py-1 rounded-lg border border-brand-chocolate/8">
-                      <GoogleLogo className="w-3.5 h-3.5" />
-                      <span className="text-[9.5px] font-bold text-brand-chocolate/70">Google</span>
+
+                    <div className="flex items-center gap-1 shrink-0 pt-0.5">
+                      <div className="flex text-amber-500">
+                        {[...Array(rev.rating)].map((_, i) => (
+                          <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Stars + Date + Cake Tag */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex text-amber-500">
-                      {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                      ))}
-                    </div>
-                    <span className="text-[10px] font-medium text-brand-chocolate/50 font-body">
-                      {rev.date}
-                    </span>
-                  </div>
-
-                  {/* Cake Flavor Pill */}
-                  <div>
-                    <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-peach/40 text-brand-chocolate border border-brand-chocolate/10 font-body">
-                      {rev.cake}
-                    </span>
-                  </div>
-
-                  {/* Review Text */}
-                  <p className="text-xs sm:text-sm text-brand-chocolate/85 italic leading-relaxed font-body">
+                  {/* Clean Review Quote */}
+                  <p className="text-[13px] sm:text-sm text-brand-chocolate/85 leading-relaxed font-body line-clamp-4">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
 
-                {/* Branch Location Footer */}
-                <div className="pt-3 mt-3 border-t border-brand-chocolate/8 flex items-center justify-between text-xs font-body">
-                  <span className="text-[10.5px] font-semibold text-brand-caramel flex items-center gap-1">
-                    <MapPin className="w-3 h-3 shrink-0" />
-                    <span>{rev.location}</span>
+                {/* Clean Card Footer: Cake Item + Date */}
+                <div className="pt-3 border-t border-brand-chocolate/8 flex items-center justify-between gap-2 text-[11px] font-body">
+                  <span className="font-semibold text-brand-caramel truncate">
+                    {rev.cake}
                   </span>
-                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    Verified 5.0 ★
+                  <span className="text-brand-chocolate/50 shrink-0">
+                    {rev.date}
                   </span>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
