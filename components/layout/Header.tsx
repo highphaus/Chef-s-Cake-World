@@ -227,7 +227,7 @@ export default function Header() {
                   <img
                     src="/logo/chefcake.png"
                     alt="Chef's Cake World Logo"
-                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-contain bg-white p-0.5 ring-1 ring-brand-gold/40 shrink-0 select-none shadow-xs"
+                    className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0 select-none drop-shadow-xs"
                   />
                   <img
                     src="/logo/chefs-cake-world-white.png"
@@ -287,7 +287,7 @@ export default function Header() {
                     <img
                       src="/logo/chefcake.png"
                       alt="Chef's Cake World Logo"
-                      className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 rounded-full object-contain bg-white p-0.5 ring-1 ring-brand-gold/40 shrink-0 select-none shadow-xs"
+                      className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 object-contain shrink-0 select-none drop-shadow-xs"
                     />
                     <img
                       src="/logo/chefs-cake-world-white.png"

@@ -33,7 +33,7 @@ export default function Footer() {
               <img
                 src="/logo/chefcake.png"
                 alt="Chef's Cake World Logo"
-                className="h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full object-contain bg-white p-0.5 ring-1 ring-brand-gold/50 shrink-0 select-none shadow-sm"
+                className="h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 object-contain shrink-0 select-none drop-shadow-sm"
               />
               <img
                 src="/logo/chefs-cake-world-white.png"
