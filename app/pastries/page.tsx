@@ -175,7 +175,7 @@ function PastriesCatalogueContent() {
             <div className="lg:col-span-4 bg-white/80 backdrop-blur-xs rounded-3xl p-5 border border-brand-chocolate/15 shadow-sm space-y-3">
               <div className="flex items-center gap-3">
                 <img
-                  src="/hero section/Cut inner/6d7a427cd0c48be5f486a4220aa6a805.jpg"
+                  src="/Pastries/DSC_3185.JPG"
                   alt="Pastry box preview"
                   className="w-16 h-16 rounded-2xl object-cover shadow-sm"
                 />
