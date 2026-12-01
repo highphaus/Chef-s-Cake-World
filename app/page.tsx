@@ -924,6 +924,27 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+
+        {/* Centered Explore More Cakes Button */}
+        <div className="mt-7 sm:mt-8 flex justify-center">
+          <Link
+            href={
+              activeCategoryTab === 'fresh-cream'
+                ? '/cakes?category=fresh-cream-cakes'
+                : activeCategoryTab === 'fruit'
+                ? '/cakes?category=fruit-cakes'
+                : activeCategoryTab === 'cheesecake'
+                ? '/cakes?category=cheesecakes'
+                : activeCategoryTab === 'premium'
+                ? '/cakes?category=premium-cakes'
+                : '/cakes'
+            }
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md group"
+          >
+            <span>Explore More</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </div>
       </section>
 
 
@@ -1146,6 +1167,17 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Centered Explore More Pastries Button */}
+        <div className="mt-7 sm:mt-8 flex justify-center">
+          <Link
+            href="/pastries"
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md group"
+          >
+            <span>Explore More</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
         </div>
       </section>
 
