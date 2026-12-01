@@ -1072,18 +1072,32 @@ export default function HomePage() {
               >
                 {/* Branch Boutique Image Portion */}
                 <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-brand-chocolate/5 mb-3 group/img">
+                  {b.imageZoomOut && (
+                    <img
+                      src={b.image || '/story/ccstory23.jpg'}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45 pointer-events-none"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
                   <img
                     src={b.image || '/story/ccstory23.jpg'}
                     alt={`${b.name} Boutique`}
-                    className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 ease-out"
+                    className={`relative z-[1] w-full h-full transition-transform duration-500 ease-out ${
+                      b.imageZoomOut
+                        ? 'object-contain group-hover/img:scale-[1.03]'
+                        : 'object-cover group-hover/img:scale-105'
+                    }`}
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
-                  <span className="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-brand-chocolate/95 text-brand-gold shadow-xs">
+                  <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
+                  <span className="absolute top-2 left-2 z-[3] text-[9px] font-bold px-2 py-0.5 rounded-full bg-brand-chocolate/95 text-brand-gold shadow-xs">
                     {b.branchCode.replace('CCW-', '')}
                   </span>
-                  <span className="absolute bottom-2 left-2 flex items-center gap-1.5 text-[10px] font-semibold text-white drop-shadow-sm">
+                  <span className="absolute bottom-2 left-2 z-[3] flex items-center gap-1.5 text-[10px] font-semibold text-white drop-shadow-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <span>Open Now</span>
                   </span>

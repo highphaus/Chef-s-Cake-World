@@ -231,10 +231,23 @@ export default function ContactPage() {
                 <div className="space-y-3">
                   {/* Branch Photo */}
                   <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-brand-chocolate/5 mb-1">
+                    {b.imageZoomOut && (
+                      <img
+                        src={b.image || '/story/ccstory23.jpg'}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45 pointer-events-none"
+                        loading="lazy"
+                      />
+                    )}
                     <img
                       src={b.image || '/story/ccstory23.jpg'}
                       alt={b.name}
-                      className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500 ease-out"
+                      className={`relative z-[1] w-full h-full transition-transform duration-500 ease-out ${
+                        b.imageZoomOut
+                          ? 'object-contain group-hover/card:scale-[1.03]'
+                          : 'object-cover group-hover/card:scale-105'
+                      }`}
                       loading="lazy"
                     />
                   </div>

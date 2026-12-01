@@ -95,14 +95,28 @@ export default function BranchesPage() {
                 <div className="space-y-4">
                   {/* Branch Boutique Photo */}
                   <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-brand-chocolate/5">
+                    {branch.imageZoomOut && (
+                      <img
+                        src={branch.image || '/story/ccstory23.jpg'}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45 pointer-events-none"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                     <img
                       src={branch.image || '/story/ccstory23.jpg'}
                       alt={branch.name}
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                      className={`relative z-[1] w-full h-full transition-transform duration-500 ${
+                        branch.imageZoomOut
+                          ? 'object-contain hover:scale-[1.03]'
+                          : 'object-cover hover:scale-105'
+                      }`}
                       loading="lazy"
                       decoding="async"
                     />
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-brand-chocolate/90 text-brand-gold font-bold text-[10px] shadow-xs">
+                    <span className="absolute top-2.5 left-2.5 z-[2] px-2.5 py-1 rounded-full bg-brand-chocolate/90 text-brand-gold font-bold text-[10px] shadow-xs">
                       {branch.branchCode}
                     </span>
                   </div>

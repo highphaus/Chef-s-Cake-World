@@ -14,6 +14,7 @@ export interface BranchItem {
   mapUrl?: string;
   landmark: string;
   image?: string;
+  imageZoomOut?: boolean;
 }
 
 export const OFFICIAL_BRANCHES: BranchItem[] = [
@@ -112,7 +113,8 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     mapQuery: "Chef's Cake World Vetturoad Kazhakoottm",
     mapUrl: 'https://maps.app.goo.gl/kZZ4BkUdYE1kBwKn6',
     landmark: 'Vetturoad Junction, NH Bypass (near Kaniyapuram)',
-    image: '/Branches/Vettu%20road.webp'
+    image: '/Branches/Vettu%20road.webp',
+    imageZoomOut: true
   },
   {
     branchCode: 'CCW-KL-07',
