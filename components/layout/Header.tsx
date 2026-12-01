@@ -187,12 +187,17 @@ export default function Header() {
     { label: 'Cakes', href: '/cakes', icon: Cake },
     { label: 'Pastries', href: '/pastries', icon: CakeSlice },
     { label: 'Eggless Cakes', href: '/cakes?category=eggless-cakes', isEggless: true },
-    { label: 'Wishlist', href: '/wishlist', icon: Heart },
     { label: 'Customize Cake', href: '/custom-cakes', icon: Sparkles },
     { label: 'Branches', href: '/branches', icon: MapPin },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact', icon: Phone },
   ];
+
+  const isNavLinkActive = (link: { href: string; isEggless?: boolean }) => {
+    if (link.href === '/') return pathname === '/';
+    if (link.isEggless) return isEgglessActive;
+    return pathname.startsWith(link.href) && (!link.href.includes('cakes') || !isEgglessActive);
+  };
 
   const isHeroSection = (pathname === '/' || pathname === '') && !isScrolled && !menuOpen && !searchOpen;
 
@@ -297,8 +302,38 @@ export default function Header() {
                   </Link>
                 </div>
 
-                {/* 2. Right Section: Search, Cake/Cart, Profile/User, and Menu Toggle */}
-                <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                {/* 2. Center Section: Primary Navigation Links directly inside the Navbar */}
+                <nav
+                  aria-label="Primary Navigation"
+                  className="hidden lg:flex items-center justify-center gap-3.5 xl:gap-5 flex-1 min-w-0 px-2"
+                >
+                  {navLinks.map((link) => {
+                    const active = isNavLinkActive(link);
+                    return (
+                      <Link
+                        key={link.label}
+                        href={link.href}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setIsEgglessActive(Boolean(link.isEggless));
+                        }}
+                        className={`text-xs xl:text-[13px] font-semibold whitespace-nowrap transition-colors py-1 flex items-center gap-1.5 border-b-2 [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] ${
+                          active
+                            ? 'text-amber-300 border-amber-300'
+                            : 'text-white/95 border-transparent hover:text-amber-300'
+                        }`}
+                      >
+                        {link.isEggless && (
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0 ring-1 ring-white/50" />
+                        )}
+                        <span>{link.label}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+
+                {/* 3. Right Section: Search, Wishlist, Cart, Account, and Mobile Menu Toggle */}
+                <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                   {/* Search Trigger */}
                   <button
                     type="button"
@@ -449,14 +484,14 @@ export default function Header() {
                     )}
                   </div>
 
-                  {/* Menu / Close Toggle Button with distinct Close state */}
+                  {/* Mobile Menu Toggle Button (shown only on smaller screens) */}
                   <button
                     type="button"
                     onClick={() => {
                       setMenuOpen((prev) => !prev);
                       setSearchOpen(false);
                     }}
-                    className={`p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
+                    className={`lg:hidden p-2 sm:p-2.5 rounded-xl transition-all shrink-0 flex items-center justify-center cursor-pointer ${
                       menuOpen
                         ? 'bg-amber-300 text-brand-chocolate shadow-md scale-105'
                         : 'text-white hover:text-amber-300 hover:bg-white/10'
@@ -476,27 +511,25 @@ export default function Header() {
           </div>
         </div>
 
-        {/* 3. Horizontal Navigation Buttons Bar (Toggled smoothly by the Menu Button for all screen sizes) */}
+        {/* 4. Mobile Navigation Bar (toggled on small screens only) */}
         {menuOpen && (
           <nav
-            aria-label="Horizontal Navigation Bar"
-            className="w-full border-t border-brand-gold/25 bg-brand-chocolate text-white shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
+            aria-label="Mobile Navigation Bar"
+            className="lg:hidden w-full border-t border-brand-gold/25 bg-brand-chocolate text-white shadow-2xl transition-all duration-300 animate-in fade-in slide-in-from-top-1"
           >
             <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
               <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5">
                 {navLinks.map((link) => {
-                  const active =
-                    link.href === '/'
-                      ? pathname === '/'
-                      : link.isEggless
-                      ? isEgglessActive
-                      : pathname.startsWith(link.href) && (!link.href.includes('cakes') || !isEgglessActive);
+                  const active = isNavLinkActive(link);
                   const Icon = link.icon;
                   return (
                     <Link
                       key={link.label}
                       href={link.href}
-                      onClick={() => setMenuOpen(false)}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setIsEgglessActive(Boolean(link.isEggless));
+                      }}
                       className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border ${
                         active
                           ? 'bg-amber-300 text-brand-chocolate border-amber-300 font-extrabold shadow-sm'
@@ -512,18 +545,6 @@ export default function Header() {
                     </Link>
                   );
                 })}
-
-                {/* Explicit Close Button inside Navigation Bar */}
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-black whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border border-white/30 bg-white/20 hover:bg-amber-300 hover:text-brand-chocolate hover:border-amber-300 text-white cursor-pointer shadow-xs"
-                  title="Close Navigation Menu"
-                  aria-label="Close Navigation Menu"
-                >
-                  <X className="w-4 h-4 stroke-[2.5]" />
-                  <span>Close</span>
-                </button>
               </div>
             </div>
           </nav>
