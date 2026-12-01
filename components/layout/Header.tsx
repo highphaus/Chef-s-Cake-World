@@ -63,8 +63,10 @@ export default function Header() {
   // turns into footer color (#320500) strictly after scrolling past #hero-section,
   // and turns back to transparent when scrolling back into #hero-section.
   useEffect(() => {
+    const isHomePage = pathname === '/' || pathname === '';
+
     const checkHeroScroll = () => {
-      if (pathname !== '/') {
+      if (!isHomePage) {
         setIsScrolled(true);
         return;
       }
@@ -73,12 +75,12 @@ export default function Header() {
       if (heroEl) {
         const rect = heroEl.getBoundingClientRect();
         if (rect.height > 100) {
-          setIsScrolled(rect.bottom <= headerHeight + 2);
+          setIsScrolled(rect.bottom <= headerHeight + 4);
           return;
         }
       }
       const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      setIsScrolled(scrollTop > Math.max(window.innerHeight - headerHeight, 480));
+      setIsScrolled(scrollTop > Math.max((window.innerHeight || 720) - headerHeight, 480));
     };
 
     let observer: IntersectionObserver | null = null;
@@ -86,7 +88,7 @@ export default function Header() {
     let rafId = 0;
 
     const attachHeroObserver = () => {
-      if (cancelled || pathname !== '/') return;
+      if (cancelled || !isHomePage) return;
       const heroEl = document.getElementById('hero-section');
       if (!heroEl) {
         rafId = requestAnimationFrame(attachHeroObserver);
@@ -97,7 +99,7 @@ export default function Header() {
         const headerHeight = headerRef.current?.offsetHeight || 72;
         observer = new IntersectionObserver(
           () => checkHeroScroll(),
-          { rootMargin: `-${headerHeight}px 0px 0px 0px`, threshold: [0, 0.01, 0.1] }
+          { rootMargin: `-${headerHeight}px 0px 0px 0px`, threshold: [0, 0.01, 0.05, 0.1] }
         );
         observer.observe(heroEl);
       }
@@ -192,17 +194,18 @@ export default function Header() {
     { label: 'Contact', href: '/contact', icon: Phone },
   ];
 
-  const isHeroSection = pathname === '/' && !isScrolled && !menuOpen && !searchOpen;
+  const isHeroSection = (pathname === '/' || pathname === '') && !isScrolled && !menuOpen && !searchOpen;
 
   return (
     <>
       <header
         ref={headerRef}
+        data-hero={isHeroSection ? 'true' : 'false'}
         style={{ backgroundColor: isHeroSection ? 'rgba(50, 5, 0, 0)' : '#320500' }}
         className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 text-white ${
           isHeroSection
             ? 'bg-transparent border-transparent shadow-none'
-            : 'bg-[#320500] shadow-xl border-b border-white/10'
+            : 'bg-brand-chocolate shadow-xl border-b border-white/10'
         }`}
       >
         <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10">

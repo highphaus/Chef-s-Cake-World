@@ -16,41 +16,41 @@ interface Slide {
 const slides: Slide[] = [
   {
     id: 1,
-    title: 'Customized Cakes',
-    tagline: 'Custom Made',
-    description: 'Handcrafted cakes designed the way you want for any special occasion.',
+    title: 'Custom Cakes',
+    tagline: 'Made to Order',
+    description: 'Fresh sponge and pure dairy cream shaped around your theme, colors, and celebration.',
     image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
     link: '/custom-cakes',
   },
   {
     id: 2,
     title: 'Birthday Cakes',
-    tagline: 'Freshly Baked',
-    description: 'Rich chocolate sponges layered with fresh dairy cream and delicious flavors.',
+    tagline: 'Baked Fresh Daily',
+    description: 'Light, fluffy sponge layers finished with rich chocolate and fresh cream every morning.',
     image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
     link: '/cakes?category=birthday-cakes',
   },
   {
     id: 3,
     title: 'Wedding Cakes',
-    tagline: 'Special Tiers',
-    description: 'Beautiful multi-tier cakes made fresh for weddings and grand receptions.',
+    tagline: 'Tiered Specials',
+    description: 'Graceful multi-tier cakes made by hand for weddings and family receptions.',
     image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
     link: '/cakes?category=wedding-cakes',
   },
   {
     id: 4,
     title: 'Anniversary Cakes',
-    tagline: 'Celebration Favorites',
-    description: 'Soft sponge cakes with smooth fresh cream for your special milestone day.',
+    tagline: 'Celebrate Together',
+    description: 'Smooth fresh cream cakes with gentle flavors made to share on your special day.',
     image: '/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
     link: '/cakes?category=anniversary-cakes',
   },
   {
     id: 5,
     title: 'Chocolate Cakes',
-    tagline: 'Rich Belgian Chocolate',
-    description: 'Smooth dark chocolate ganache poured fresh over moist chocolate cake.',
+    tagline: 'Rich Belgian Cocoa',
+    description: 'Moist chocolate cake topped with silky dark chocolate in every single slice.',
     image: '/hero-cakes/black-forest.jpg',
     link: '/cakes?category=chocolate-cakes',
   },
@@ -145,22 +145,25 @@ export default function HeroImageCarousel() {
       <div className="relative z-20 h-full max-w-7xl mx-auto pl-14 pr-14 sm:pl-20 sm:pr-20 lg:pl-24 lg:pr-16 flex flex-col justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
-          className="max-w-md text-left space-y-3 sm:space-y-4 pointer-events-auto"
+          className="max-w-lg text-left space-y-3.5 sm:space-y-4 pointer-events-auto"
         >
           {/* Editorial Index & Eyebrow */}
-          <div className="flex items-center gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.28em] font-medium text-brand-gold">
-            <span>0{current + 1} / 0{slides.length}</span>
-            <span className="w-6 sm:w-8 h-px bg-brand-gold/70" />
+          <div className="flex items-center gap-3 text-[10.5px] sm:text-[11px] uppercase tracking-[0.28em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+            <span className="tabular-nums">0{current + 1} / 0{slides.length}</span>
+            <span className="w-7 sm:w-9 h-px bg-brand-gold/80" />
             <span>{activeSlide.tagline}</span>
           </div>
 
-          {/* Refined Editorial Display Headline */}
-          <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-light text-white tracking-[-0.015em] leading-[1.15]">
+          {/* Editorial Display Headline */}
+          <h1 className="font-heading text-3xl sm:text-4xl md:text-[44px] lg:text-[52px] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
             {activeSlide.title}
           </h1>
 
+          {/* Thin Editorial Accent Rule */}
+          <div className="w-12 h-[1.5px] bg-brand-gold/85" />
+
           {/* Concise Editorial Copy */}
-          <p className="text-xs sm:text-[13px] text-white/80 leading-relaxed font-light max-w-sm tracking-wide">
+          <p className="text-[13px] sm:text-[15px] text-white/90 leading-[1.6] font-normal max-w-[36ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
             {activeSlide.description}
           </p>
 
@@ -170,7 +173,7 @@ export default function HeroImageCarousel() {
               href={activeSlide.link}
               onPointerDown={(e) => e.stopPropagation()}
               onPointerUp={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-3 px-6 py-2.5 border border-white/65 hover:bg-white hover:text-brand-chocolate text-white text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em] transition-all duration-300 group cursor-pointer"
+              className="inline-flex items-center gap-3 px-6 py-3 bg-black/25 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 group cursor-pointer"
             >
               <span>Explore Cakes</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
