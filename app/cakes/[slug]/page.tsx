@@ -39,7 +39,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const cleanSlug = slugStr ? decodeURIComponent(slugStr).trim() : '';
 
   const router = useRouter();
-  const { addToCart } = useCart();
+  const { addToCart, setIsCartOpen } = useCart();
 
   // Instantly resolve initial product from local master repository with zero network delay
   const initialResolved = cleanSlug ? findMasterProduct(cleanSlug) : MASTER_PRODUCTS[0];
@@ -179,27 +179,35 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     }
   };
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async (openDrawer = true) => {
     if (!product) return;
     setIsAdding(true);
-    await addToCart({
-      productId: product._id,
-      productName: product.name,
-      productImage: selectedImage || product.images?.[0] || '/Cakes/cake.jpg',
-      productSlug: product.slug || cleanSlug,
-      selectedWeight,
-      selectedFlavour,
-      isEggless,
-      customMessage: customMessage.trim(),
-      candlesCount,
-      unitPrice: calculateCurrentPrice(),
-      quantity,
-    });
-    setIsAdding(false);
+    try {
+      const pastryItem = product.itemType === 'pastry' || product.category?.slug === 'pastries';
+      await addToCart(
+        {
+          productId: product._id,
+          productName: product.name,
+          productImage: selectedImage || product.images?.[0] || '/Cakes/cake.jpg',
+          productSlug: product.slug || cleanSlug,
+          selectedWeight,
+          selectedFlavour,
+          isEggless,
+          customMessage: pastryItem ? '' : customMessage.trim(),
+          candlesCount: pastryItem ? 0 : candlesCount,
+          unitPrice: calculateCurrentPrice(),
+          quantity,
+        },
+        openDrawer
+      );
+    } finally {
+      setIsAdding(false);
+    }
   };
 
   const handleBuyNow = async () => {
-    await handleAddToCart();
+    await handleAddToCart(false);
+    setIsCartOpen(false);
     router.push('/checkout');
   };
 
@@ -231,6 +239,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
   const unitPrice = calculateCurrentPrice();
   const totalPrice = unitPrice * quantity;
+  const isPastry = product.itemType === 'pastry' || product.category?.slug === 'pastries';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 sm:space-y-16">
@@ -407,11 +416,11 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
           {/* Customization Options */}
           <div className="space-y-5">
-            {/* 1. Weight Selection */}
+            {/* 1. Weight / Pack Selection */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block">
-                  1. Select Cake Weight:
+                  {isPastry ? '1. Select Pack Size:' : '1. Select Cake Weight:'}
                 </label>
                 <span className="text-[11px] font-semibold text-brand-caramel">
                   {getServingForWeight(selectedWeight)}
@@ -452,7 +461,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             {product.availableFlavours && product.availableFlavours.length > 0 && (
               <div>
                 <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
-                  2. Cake Flavor:
+                  {isPastry ? '2. Pastry Flavor:' : '2. Cake Flavor:'}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {product.availableFlavours.map((fl: string) => (
@@ -507,23 +516,25 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               </div>
             </div>
 
-            {/* 4. Custom Plaque Message */}
-            <div>
-              <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-1">
-                4. Message on Cake (Free):
-              </label>
-              <input
-                type="text"
-                maxLength={35}
-                placeholder="e.g. Happy 30th Birthday Rahul!"
-                value={customMessage}
-                onChange={(e) => setCustomMessage(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel bg-white"
-              />
-              <span className="text-[10px] text-brand-chocolate/50 block text-right mt-1">
-                {customMessage.length}/35 characters
-              </span>
-            </div>
+            {/* 4. Custom Cake Message (Hidden for individual pastry slices) */}
+            {!isPastry && (
+              <div>
+                <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-1">
+                  4. Message on Cake (Free):
+                </label>
+                <input
+                  type="text"
+                  maxLength={35}
+                  placeholder="e.g. Happy 30th Birthday Rahul!"
+                  value={customMessage}
+                  onChange={(e) => setCustomMessage(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel bg-white"
+                />
+                <span className="text-[10px] text-brand-chocolate/50 block text-right mt-1">
+                  {customMessage.length}/35 characters
+                </span>
+              </div>
+            )}
 
             {/* 5. Quantity & Total Controls */}
             <div className="flex items-center gap-4 pt-2">
@@ -605,7 +616,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <button
               type="button"
-              onClick={handleAddToCart}
+              onClick={() => handleAddToCart(true)}
               disabled={isAdding}
               className="btn font-body font-semibold py-3.5 px-6 min-h-[48px] rounded-xl bg-brand-chocolate text-brand-gold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
             >

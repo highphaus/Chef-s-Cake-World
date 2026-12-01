@@ -38,7 +38,7 @@ interface CartContextType {
   setDeliveryDate: (date: string) => void;
   deliverySlot: string;
   setDeliverySlot: (slot: string) => void;
-  addToCart: (itemData: any) => Promise<void>;
+  addToCart: (itemData: any, openDrawer?: boolean) => Promise<void>;
   updateQuantity: (itemId: string, qty: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   applyCoupon: (code: string) => Promise<{ success: boolean; message: string }>;
@@ -174,7 +174,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshCart();
   }, []);
 
-  const addItemLocally = (itemData: any) => {
+  const addItemLocally = (itemData: any, openDrawer = true) => {
     const unitPrice = Number(itemData.unitPrice) || 0;
     const quantity = Math.max(1, Number(itemData.quantity) || 1);
     const selectedWeight = itemData.selectedWeight || '0.5 kg';
@@ -227,10 +227,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       saveLocalCart(nextCart);
       return nextCart;
     });
-    setIsCartOpen(true);
+    if (openDrawer) setIsCartOpen(true);
   };
 
-  const addToCart = async (itemData: any) => {
+  const addToCart = async (itemData: any, openDrawer = true) => {
     try {
       setLoading(true);
       const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
@@ -238,14 +238,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const res = await api.addToCart(itemData);
         if (res.success && res.cart) {
           applyCartState(res.cart);
-          setIsCartOpen(true);
+          if (openDrawer) setIsCartOpen(true);
           return;
         }
       }
-      addItemLocally(itemData);
+      addItemLocally(itemData, openDrawer);
     } catch {
       // Fallback seamlessly to local browser cart so users can always add items
-      addItemLocally(itemData);
+      addItemLocally(itemData, openDrawer);
     } finally {
       setLoading(false);
     }
