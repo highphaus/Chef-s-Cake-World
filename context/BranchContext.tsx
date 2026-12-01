@@ -70,10 +70,19 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch {
       // Ignore corrupted stored preference
     }
-    // First-time visitor: show the PIN code popup automatically
+    // First-time visitor: show the PIN code popup automatically after 10 seconds
     const timer = setTimeout(() => {
+      try {
+        const latest = localStorage.getItem(STORAGE_KEY);
+        if (latest) {
+          const parsedLatest: StoredBranchPref = JSON.parse(latest);
+          if (parsedLatest.pincode || parsedLatest.promptDismissed) return;
+        }
+      } catch {
+        // Ignore storage read errors
+      }
       setIsPopupOpen(true);
-    }, 350);
+    }, 10000);
     return () => clearTimeout(timer);
   }, []);
 
