@@ -126,27 +126,14 @@ export default function HeroImageCarousel() {
               isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
             }`}
           >
-            {/* Ambient blurred fill matching the slide colors */}
             <img
               src={s.image}
-              alt=""
-              aria-hidden="true"
+              alt={s.title}
               draggable={false}
-              className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-2xl opacity-45 select-none"
+              className="w-full h-full object-cover object-center select-none"
               loading="eager"
               decoding="async"
             />
-            {/* Zoomed-out cake photo showing the complete cake without cropping */}
-            <div className="relative z-10 w-full md:w-[62%] lg:w-[58%] ml-auto h-full flex items-center justify-center px-6 sm:px-10 md:pr-16 pt-20 pb-8">
-              <img
-                src={s.image}
-                alt={s.title}
-                draggable={false}
-                className="max-h-full max-w-full w-auto h-auto object-contain rounded-2xl shadow-2xl select-none"
-                loading="eager"
-                decoding="async"
-              />
-            </div>
           </div>
         );
       })}
