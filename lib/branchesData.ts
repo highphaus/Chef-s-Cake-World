@@ -95,7 +95,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Vattappara Thiruvananthapuram",
     landmark: 'Vattappara Main Junction',
-    image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg'
+    image: '/Branches/Vattapaara.webp'
   },
   {
     branchCode: 'CCW-KL-06',
