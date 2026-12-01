@@ -129,6 +129,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             alt={product.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
             loading="lazy"
+            decoding="async"
           />
         </Link>
 
@@ -136,7 +137,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         {product.egglessAvailable && (
           <div className="absolute top-2 left-2 z-20 pointer-events-none">
             <div
-              className="w-4.5 h-4.5 rounded-md bg-white/95 backdrop-blur-xs border border-emerald-600 flex items-center justify-center shadow-xs"
+              className="w-4.5 h-4.5 rounded-md bg-white/95 border border-emerald-600 flex items-center justify-center shadow-xs"
               title="100% Pure Vegetarian / Eggless"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />

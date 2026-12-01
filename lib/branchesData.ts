@@ -47,7 +47,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Ambalathinkara Kazhakootam",
     landmark: 'Near Ambalathinkara Main Road',
-    image: '/hero section/389b2411a02123d77893478f9f904dee.jpg'
+    image: '/Branches/Ambalathinkara.webp'
   },
   {
     branchCode: 'CCW-KL-03',
@@ -63,7 +63,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Kumarapuram Thiruvananthapuram",
     landmark: 'Near Medical College - Kumarapuram Road',
-    image: '/hero section/c3704644895e682030e64e6b28158764.jpg'
+    image: '/Branches/Kumarapuram.jpg'
   },
   {
     branchCode: 'CCW-KL-04',
@@ -79,7 +79,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Ulloor Thiruvananthapuram",
     landmark: 'Near Ulloor Signal Junction',
-    image: '/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg'
+    image: '/Branches/Ulloor.webp'
   },
   {
     branchCode: 'CCW-KL-05',
@@ -106,13 +106,13 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     rawPhone: '8921029932',
     email: 'vetturoad@chefscakeworld.com',
     openingHours: '09:00 AM - 11:00 PM',
-    serviceablePincodes: ['695301', '695582', '695317', '695316', '695584', '695589', '695302'],
+    serviceablePincodes: ['695301', '695582', '695316', '695584', '695589', '695302'],
     city: 'Vetturoad, Kazhakootam',
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Vetturoad Kazhakoottm",
     mapUrl: 'https://maps.app.goo.gl/kZZ4BkUdYE1kBwKn6',
     landmark: 'Vetturoad Junction, NH Bypass (near Kaniyapuram)',
-    image: '/story/ccstory23.jpg'
+    image: '/Branches/Vettu%20road.webp'
   },
   {
     branchCode: 'CCW-KL-07',
@@ -145,6 +145,22 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     mapQuery: "Chef's Cake World Kazhakootam Technopark",
     landmark: 'Opposite Technopark Main Entrance',
     image: '/hero section/c3704644895e682030e64e6b28158764.jpg'
+  },
+  {
+    branchCode: 'CCW-KL-09',
+    name: "Chef's Cake World - Keezhthonnakkal",
+    shortName: 'Keezhthonnakkal',
+    address: 'Keezhthonnakkal Junction, NH66, Mangalapuram, Thiruvananthapuram, Kerala 695317',
+    phone: '+91 89210 29932',
+    rawPhone: '8921029932',
+    email: 'keezhthonnakkal@chefscakeworld.com',
+    openingHours: '09:00 AM - 10:30 PM',
+    serviceablePincodes: ['695317', '695316', '695302', '695313', '695305'],
+    city: 'Keezhthonnakkal, Mangalapuram',
+    pickupAvailable: true,
+    mapQuery: "Chef's Cake World Keezhthonnakkal Thiruvananthapuram",
+    landmark: 'Near Keezhthonnakkal NH66 Junction',
+    image: '/Branches/Keezhthonnakkal.webp'
   }
 ];
 

@@ -12,6 +12,7 @@ export default function Footer() {
     { name: 'Vattappara', phone: '+91 97458 41777' },
     { name: 'Vetturoad', phone: '+91 89210 29932' },
     { name: 'Kazhakootam', phone: '+91 89210 29932' },
+    { name: 'Keezhthonnakkal', phone: '+91 89210 29932' },
   ];
 
   return (

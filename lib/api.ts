@@ -22,22 +22,32 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
     }
   }
 
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...defaultHeaders,
-      ...(options.headers as Record<string, string>),
-    },
-    credentials: 'omit', // Using explicit Authorization header and localStorage token for cross-origin reliability
-  });
+  const controller = new AbortController();
+  const isMutation = options.method && options.method.toUpperCase() !== 'GET';
+  const timeoutMs = isMutation ? 8000 : 3000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  const data = await response.json().catch(() => ({}));
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: options.signal || controller.signal,
+      headers: {
+        ...defaultHeaders,
+        ...(options.headers as Record<string, string>),
+      },
+      credentials: 'omit', // Using explicit Authorization header and localStorage token for cross-origin reliability
+    });
 
-  if (!response.ok) {
-    throw new Error(data.message || `Request failed with status ${response.status}`);
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.message || `Request failed with status ${response.status}`);
+    }
+
+    return data as T;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  return data as T;
 }
 
 export const api = {

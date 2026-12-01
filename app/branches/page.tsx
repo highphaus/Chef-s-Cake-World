@@ -75,10 +75,21 @@ export default function BranchesPage() {
                 )}
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-md bg-brand-peach text-brand-chocolate font-bold text-xs">
+                  {/* Branch Boutique Photo */}
+                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-brand-chocolate/5">
+                    <img
+                      src={branch.image || '/story/ccstory23.jpg'}
+                      alt={branch.name}
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-brand-chocolate/90 text-brand-gold font-bold text-[10px] shadow-xs">
                       {branch.branchCode}
                     </span>
+                  </div>
+
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="flex items-center gap-1 text-[11px] text-brand-chocolate/80 font-medium">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block" />

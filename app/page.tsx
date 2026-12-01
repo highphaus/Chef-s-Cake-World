@@ -272,6 +272,7 @@ export default function HomePage() {
     if (isBranchesPaused) return;
 
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       if (branchesScrollRef.current) {
         const { scrollLeft, scrollWidth, clientWidth } = branchesScrollRef.current;
         const step = clientWidth < 640 ? clientWidth * 0.85 : 340;
@@ -281,7 +282,7 @@ export default function HomePage() {
           branchesScrollRef.current.scrollBy({ left: step, behavior: 'smooth' });
         }
       }
-    }, 4000);
+    }, 5000);
 
     return () => clearInterval(timer);
   }, [isBranchesPaused]);
@@ -316,6 +317,7 @@ export default function HomePage() {
     if (isReviewsPaused) return;
 
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       if (reviewsScrollRef.current) {
         const { scrollLeft, scrollWidth, clientWidth } = reviewsScrollRef.current;
         const step = clientWidth < 640 ? clientWidth * 0.85 : 360;
@@ -325,7 +327,7 @@ export default function HomePage() {
           reviewsScrollRef.current.scrollBy({ left: step, behavior: 'smooth' });
         }
       }
-    }, 4500);
+    }, 5500);
 
     return () => clearInterval(timer);
   }, [isReviewsPaused]);
@@ -757,8 +759,9 @@ export default function HomePage() {
                 <img
                   src={cat.image}
                   alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700 ease-out block"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
 
@@ -837,7 +840,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollProducts('left')}
             aria-label="Previous Products"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -847,7 +850,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollProducts('right')}
             aria-label="Next Products"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -930,7 +933,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollReviews('left')}
             aria-label="Previous Review"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -940,7 +943,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollReviews('right')}
             aria-label="Next Review"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -1060,7 +1063,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollPastries('left')}
             aria-label="Previous Pastries"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -1070,7 +1073,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollPastries('right')}
             aria-label="Next Pastries"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -1098,7 +1101,7 @@ export default function HomePage() {
       <DirectCakeCustomizer />
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 9: OUR 8 KERALA PATISSERIES (Boutique Network)
+          SECTION 9: OUR KERALA PATISSERIES (Boutique Network)
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
@@ -1107,11 +1110,11 @@ export default function HomePage() {
               Store Network
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Visit Our 8 Kerala Patisseries
+              Visit Our {OFFICIAL_BRANCHES.length} Kerala Patisseries
             </h2>
           </div>
           <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline">
-            Same-day pickup &amp; delivery across 8 Kerala hubs
+            Same-day pickup &amp; delivery across {OFFICIAL_BRANCHES.length} Kerala hubs
           </span>
         </div>
 
@@ -1122,7 +1125,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollBranches('left')}
             aria-label="Previous Boutique"
-            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -1132,7 +1135,7 @@ export default function HomePage() {
             type="button"
             onClick={() => scrollBranches('right')}
             aria-label="Next Boutique"
-            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+            className="flex absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -1149,7 +1152,7 @@ export default function HomePage() {
             {OFFICIAL_BRANCHES.map((b) => (
               <div
                 key={b.branchCode}
-                className="w-[270px] xs:w-[290px] sm:w-[310px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
+                className="w-[270px] xs:w-[290px] sm:w-[310px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
               >
                 {/* Branch Boutique Image Portion */}
                 <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-brand-chocolate/5 mb-3 group/img">
@@ -1158,13 +1161,14 @@ export default function HomePage() {
                     alt={`${b.name} Boutique`}
                     className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 ease-out"
                     loading="lazy"
+                    decoding="async"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
-                  <span className="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-brand-chocolate/90 text-brand-gold backdrop-blur-xs shadow-xs">
+                  <span className="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-brand-chocolate/95 text-brand-gold shadow-xs">
                     {b.branchCode.replace('CCW-', '')}
                   </span>
                   <span className="absolute bottom-2 left-2 flex items-center gap-1.5 text-[10px] font-semibold text-white drop-shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <span>Kitchen &amp; Boutique Open</span>
                   </span>
                 </div>
