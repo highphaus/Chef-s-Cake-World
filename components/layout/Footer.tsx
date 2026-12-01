@@ -23,22 +23,17 @@ export default function Footer() {
           
           {/* Col 1: Brand Info (Full width on mobile, 4 columns on desktop) */}
           <div className="col-span-2 lg:col-span-4 space-y-3 sm:space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2.5 sm:gap-3 group transition-transform active:scale-95" title="Chef's Cake World">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shrink-0">
-                <img
-                  src="/logo/chefcake.png"
-                  alt="Chef's Cake World Logo"
-                  className="w-full h-full object-contain drop-shadow-md"
-                />
-              </div>
-              <div className="flex items-baseline gap-1.5 sm:gap-2">
-                <span className="font-brand-script text-2xl sm:text-3xl text-amber-300 font-normal leading-none select-none">
-                  Chef&apos;s
-                </span>
-                <span className="font-brand-condensed font-black text-sm sm:text-base tracking-[0.18em] uppercase text-white leading-none select-none">
-                  CAKE WORLD
-                </span>
-              </div>
+            <Link
+              href="/"
+              className="inline-flex items-center group transition-transform hover:scale-[1.02] active:scale-95 py-1"
+              title="Chef's Cake World"
+              aria-label="Chef's Cake World"
+            >
+              <img
+                src="/logo/chefs-cake-world-white.png"
+                alt="Chef's CAKE WORLD"
+                className="h-[26px] xs:h-[28px] sm:h-[32px] md:h-[36px] w-auto object-contain block select-none drop-shadow-sm"
+              />
             </Link>
             <p className="text-xs sm:text-sm text-white/95 max-w-sm sm:max-w-md leading-relaxed font-medium">
               Kerala&apos;s celebrated artisan patisserie and cake boutique. Handcrafted custom designer cakes,
