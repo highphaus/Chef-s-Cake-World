@@ -617,22 +617,22 @@ export default function Header() {
                     </button>
                   </>
                 ) : (
-                  <>
+                  <div className="grid grid-cols-2 divide-x divide-brand-chocolate/10">
                     <Link
                       href="/login"
                       onClick={() => setMenuOpen(false)}
-                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center"
+                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-chocolate hover:text-brand-caramel transition-colors flex items-center justify-center"
                     >
                       <span>Login</span>
                     </Link>
                     <Link
                       href="/signup"
                       onClick={() => setMenuOpen(false)}
-                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-caramel hover:text-brand-chocolate transition-colors flex items-center"
+                      className="py-3 px-2 min-h-[44px] text-sm font-bold text-brand-caramel hover:text-brand-chocolate transition-colors flex items-center justify-center"
                     >
                       <span>Sign Up</span>
                     </Link>
-                  </>
+                  </div>
                 )}
               </div>
             </div>
