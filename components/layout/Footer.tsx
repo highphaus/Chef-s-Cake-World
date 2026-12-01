@@ -26,14 +26,19 @@ export default function Footer() {
           <div className="col-span-2 lg:col-span-4 space-y-3 sm:space-y-4">
             <Link
               href="/"
-              className="inline-flex items-center group transition-transform hover:scale-[1.02] active:scale-95 py-1"
+              className="inline-flex items-center gap-2.5 sm:gap-3 group transition-transform hover:scale-[1.02] active:scale-95 py-1"
               title="Chef's Cake World"
               aria-label="Chef's Cake World"
             >
               <img
+                src="/logo/chefcake.png"
+                alt="Chef's Cake World Logo"
+                className="h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full object-contain bg-white p-0.5 ring-1 ring-brand-gold/50 shrink-0 select-none shadow-sm"
+              />
+              <img
                 src="/logo/chefs-cake-world-white.png"
                 alt="Chef's CAKE WORLD"
-                className="h-[26px] xs:h-[28px] sm:h-[32px] md:h-[36px] w-auto object-contain block select-none drop-shadow-sm"
+                className="h-[24px] xs:h-[26px] sm:h-[30px] md:h-[34px] w-auto object-contain block select-none drop-shadow-sm"
               />
             </Link>
             <p className="text-xs sm:text-sm text-white/95 max-w-sm sm:max-w-md leading-relaxed font-medium">

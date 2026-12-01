@@ -220,14 +220,19 @@ export default function Header() {
                     setSearchOpen(false);
                     setMenuOpen(false);
                   }}
-                  className="hidden sm:flex items-center shrink-0 group transition-transform active:scale-95 py-1"
+                  className="hidden sm:flex items-center gap-2 sm:gap-2.5 shrink-0 group transition-transform active:scale-95 py-1"
                   title="Chef's Cake World"
                   aria-label="Chef's Cake World"
                 >
                   <img
+                    src="/logo/chefcake.png"
+                    alt="Chef's Cake World Logo"
+                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-contain bg-white p-0.5 ring-1 ring-brand-gold/40 shrink-0 select-none shadow-xs"
+                  />
+                  <img
                     src="/logo/chefs-cake-world-white.png"
                     alt="Chef's CAKE WORLD"
-                    className="h-6 sm:h-7 w-auto object-contain block select-none drop-shadow-xs"
+                    className="h-5 sm:h-6 w-auto object-contain block select-none drop-shadow-xs"
                   />
                 </Link>
 
@@ -275,14 +280,19 @@ export default function Header() {
                   <Link
                     href="/"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center group shrink-0 transition-transform hover:scale-[1.02] active:scale-95 py-1"
+                    className="flex items-center gap-2 sm:gap-2.5 group shrink-0 transition-transform hover:scale-[1.02] active:scale-95 py-1"
                     title="Chef's Cake World"
                     aria-label="Chef's Cake World"
                   >
                     <img
+                      src="/logo/chefcake.png"
+                      alt="Chef's Cake World Logo"
+                      className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 rounded-full object-contain bg-white p-0.5 ring-1 ring-brand-gold/40 shrink-0 select-none shadow-xs"
+                    />
+                    <img
                       src="/logo/chefs-cake-world-white.png"
                       alt="Chef's CAKE WORLD"
-                      className="h-[22px] xs:h-[24px] sm:h-[28px] md:h-[32px] max-w-[145px] xs:max-w-[170px] sm:max-w-[200px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
+                      className="h-[20px] xs:h-[22px] sm:h-[26px] md:h-[28px] max-w-[130px] xs:max-w-[155px] sm:max-w-[185px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
                     />
                   </Link>
                 </div>
