@@ -23,6 +23,7 @@ import {
 import { api } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/products/ProductCard';
+import ProductReviewsSection from '@/components/products/ProductReviewsSection';
 import { MASTER_PRODUCTS, findMasterProduct } from '@/lib/productsData';
 
 interface ProductDetailPageProps {
@@ -306,15 +307,20 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
         {/* Right: Customization & Actions (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <a
+              href="#customer-reviews"
+              className="inline-flex items-center gap-2 mb-2 group cursor-pointer"
+            >
               <div className="flex text-brand-caramel">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="w-4 h-4 fill-current" />
                 ))}
               </div>
               <span className="text-xs font-bold text-brand-chocolate">{product.averageRating.toFixed(1)}</span>
-              <span className="text-xs text-brand-chocolate/50">({product.reviewCount} customer reviews)</span>
-            </div>
+              <span className="text-xs text-brand-caramel group-hover:underline font-medium">
+                ({product.reviewCount} customer reviews)
+              </span>
+            </a>
 
             <h1 className="product-title font-body font-semibold text-3xl sm:text-4xl text-brand-chocolate">
               {product.name}
@@ -614,12 +620,20 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
         </div>
       </div>
 
-      {/* Related Products - Reduced Card Size on Smaller Devices (2 Cards Per Row) */}
+      {/* Customer Reviews & Ratings Section */}
+      <ProductReviewsSection
+        productSlug={product.slug || cleanSlug}
+        productName={product.name}
+        averageRating={product.averageRating || 4.9}
+        reviewCount={product.reviewCount || 48}
+      />
+
+      {/* Related Products */}
       {relatedProducts.length > 0 && (
         <div className="pt-8 sm:pt-12 border-t border-brand-chocolate/10">
           <div className="flex items-center justify-between mb-4 sm:mb-8">
             <h2 className="font-heading text-lg sm:text-2xl text-brand-chocolate">
-              You May Also Savor
+              You May Also Like
             </h2>
             <Link href="/cakes" className="text-xs font-bold text-brand-caramel hover:underline">
               View All

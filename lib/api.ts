@@ -59,6 +59,9 @@ export const api = {
   // Products & Categories
   getProducts: (queryString: string = '') => fetchApi<{ success: boolean; products: any[]; pagination: any }>(`/products${queryString ? `?${queryString}` : ''}`),
   getProductBySlug: (slug: string) => fetchApi<{ success: boolean; product: any; relatedProducts: any[] }>(`/products/${slug}`),
+  getProductReviews: (slug: string) => fetchApi<{ success: boolean; reviews: any[] }>(`/products/${slug}/reviews`),
+  createProductReview: (slug: string, payload: { userName: string; rating: number; title: string; comment: string; location?: string }) =>
+    fetchApi<{ success: boolean; review: any }>(`/products/${slug}/reviews`, { method: 'POST', body: JSON.stringify(payload) }),
   getCategories: () => fetchApi<{ success: boolean; categories: any[] }>('/categories'),
 
   // Branches & Pincode Locator
