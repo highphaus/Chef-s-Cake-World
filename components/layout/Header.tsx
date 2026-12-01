@@ -55,23 +55,37 @@ export default function Header() {
     }
   }, [pathname]);
 
+  const headerRef = useRef<HTMLElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Scroll detection: inside hero section on homepage navbar is transparent with white icons,
-  // once scrolled past the full-screen hero section, navbar transitions to footer color (bg-brand-chocolate)
+  // Scroll detection: inside hero section on homepage navbar stays transparent with white items;
+  // turns into footer color (bg-brand-chocolate) strictly after scrolling past hero section bottom,
+  // and reverts back smoothly when scrolling back into the hero section.
   useEffect(() => {
-    const handleScroll = () => {
-      const heroThreshold = typeof window !== 'undefined' ? (window.innerHeight - 80) : 200;
-      const threshold = pathname === '/' ? heroThreshold : 20;
-      setIsScrolled(window.scrollY > threshold);
+    const checkHeroScroll = () => {
+      if (pathname !== '/') {
+        setIsScrolled(true);
+        return;
+      }
+      const heroEl = document.getElementById('hero-section');
+      const headerHeight = headerRef.current?.offsetHeight || 72;
+      if (heroEl) {
+        const rect = heroEl.getBoundingClientRect();
+        setIsScrolled(rect.bottom <= headerHeight);
+      } else {
+        setIsScrolled(window.scrollY > Math.max(window.innerHeight - headerHeight, 480));
+      }
     };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+
+    checkHeroScroll();
+    const rafId = requestAnimationFrame(checkHeroScroll);
+    window.addEventListener('scroll', checkHeroScroll, { passive: true });
+    window.addEventListener('resize', checkHeroScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', checkHeroScroll);
+      window.removeEventListener('resize', checkHeroScroll);
     };
   }, [pathname]);
 
@@ -153,9 +167,10 @@ export default function Header() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-all duration-300 ${
+        ref={headerRef}
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full pointer-events-auto transition-colors duration-300 ${
           isHeroSection
-            ? 'bg-gradient-to-b from-black/65 via-black/25 to-transparent border-transparent shadow-none text-white'
+            ? 'bg-transparent border-transparent shadow-none text-white'
             : 'bg-brand-chocolate text-white shadow-xl border-b border-white/10'
         }`}
       >
