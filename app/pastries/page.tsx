@@ -149,34 +149,13 @@ function PastriesCatalogueContent() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
             <div className="lg:col-span-8 space-y-3.5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-peach/90 border border-brand-chocolate/15 text-brand-chocolate text-xs font-bold shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5 text-brand-caramel" />
-                <span>Single Slices &amp; Assorted Box Collections</span>
-              </div>
-
               <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-chocolate tracking-tight">
-                Artisan Pastries &amp; Dessert Slices
+                Fresh Pastries &amp; Dessert Slices
               </h1>
 
               <p className="font-body text-sm sm:text-base text-brand-chocolate/75 max-w-2xl leading-relaxed">
-                Single-origin Callebaut chocolate, whipped Philadelphia cream cheese, and French berry coulis portioned to perfection. Prepared fresh daily in individual slices, boxes of 2, and celebratory party sets of 4 across our 8 Kerala boutique kitchens.
+                Freshly made chocolate, cream cheese, and fruit pastry slices prepared daily in single slices, boxes of 2, and boxes of 4 across our Kerala kitchens.
               </p>
-
-              {/* Quality & Delivery Highlights */}
-              <div className="flex flex-wrap items-center gap-3 sm:gap-6 pt-2 text-xs font-semibold text-brand-chocolate/85">
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-brand-caramel" />
-                  <span>2-Hour Express Delivery</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block shadow-xs" />
-                  <span>100% Pure Eggless Available</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-brand-caramel" />
-                  <span>Chilled Box Packaging</span>
-                </div>
-              </div>
             </div>
 
             {/* Visual Pill Card */}
