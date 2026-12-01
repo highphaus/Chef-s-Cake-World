@@ -133,7 +133,7 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
         {/* Compact Heading & Unified Tab Switcher */}
         <div className="space-y-3">
           <h1 className="font-heading text-xl sm:text-2xl text-brand-chocolate font-bold text-center">
-            {activeTab === 'login' ? 'Welcome Back' : 'Create Your Account'}
+            {activeTab === 'login' ? 'Login' : 'Sign Up'}
           </h1>
 
           <div
@@ -152,7 +152,7 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
                   : 'text-brand-chocolate/70 hover:text-brand-chocolate'
               }`}
             >
-              Sign In
+              Login
             </button>
             <button
               type="button"
@@ -237,7 +237,7 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
                 disabled={loading}
                 className="w-full py-2.5 min-h-[42px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>{loading ? 'Signing In...' : 'Sign In'}</span>
+                <span>{loading ? 'Logging In...' : 'Login'}</span>
                 {!loading && <ArrowRight className="w-4 h-4" />}
               </button>
             </form>
@@ -389,7 +389,7 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
               disabled={loading}
               className="w-full py-2.5 min-h-[42px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
+              <span>{loading ? 'Signing Up...' : 'Sign Up'}</span>
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>

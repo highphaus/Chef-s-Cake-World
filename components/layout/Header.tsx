@@ -487,7 +487,7 @@ export default function Header() {
                             <div className="space-y-1">
                               <h4 className="font-heading text-base text-brand-chocolate">Welcome!</h4>
                               <p className="text-xs text-brand-chocolate/70">
-                                Sign in to track orders, save favorites, and enjoy express checkout.
+                                Login to track orders, save favorites, and enjoy express checkout.
                               </p>
                             </div>
                             <div className="flex flex-col gap-2 pt-1">
@@ -496,14 +496,14 @@ export default function Header() {
                                 onClick={() => setUserDropdownOpen(false)}
                                 className="w-full py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-xs text-center"
                               >
-                                Sign In
+                                Login
                               </Link>
                               <Link
                                 href="/signup"
                                 onClick={() => setUserDropdownOpen(false)}
                                 className="w-full py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-brand-chocolate text-xs font-bold hover:bg-brand-peach/40 transition-all text-center"
                               >
-                                Create Account
+                                Sign Up
                               </Link>
                             </div>
                           </div>
