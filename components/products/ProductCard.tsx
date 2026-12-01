@@ -33,7 +33,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
 
   const isWished = isInWishlist(product._id);
-  const flavourNote = product.availableFlavours?.[0] || 'Artisan Couverture';
+  const flavourNote = product.availableFlavours?.[0] || 'Fresh Belgian Chocolate';
   const defaultWeight = product.availableWeights?.[0] || '0.5 kg';
 
   // Resilient slug resolution: use slug, or slugified name, or _id as fallback

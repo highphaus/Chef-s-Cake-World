@@ -19,27 +19,27 @@ export default function FourPillars() {
   const pillars = [
     {
       num: '01',
-      title: 'Pure Callebaut Couverture',
-      desc: 'Imported 70% dark Belgian cocoa butter. We strictly reject hydrogenated vegetable fat substitutes used in ordinary cakes.',
-      highlight: 'Wieze, Belgium Sourcing',
+      title: 'Real Belgian Chocolate',
+      desc: 'Made with pure 70% dark Belgian chocolate instead of cheap vegetable oil substitutes used in regular cakes.',
+      highlight: 'Pure Ingredients',
     },
     {
       num: '02',
-      title: 'Segregated Vegetarian Line',
-      desc: 'Our dedicated eggless atelier operates with segregated utensils, European yogurt culture, and pure organic vanilla.',
-      highlight: '100% Certified Purity',
+      title: '100% Eggless Kitchen',
+      desc: 'Our eggless cakes are baked in a separate vegetarian area with clean tools and pure vanilla.',
+      highlight: '100% Pure Veg',
     },
     {
       num: '03',
-      title: 'Chime-of-Midnight Dispatch',
-      desc: 'Custom chilled delivery vehicles ensure your cake arrives between 11:30 PM & 12:00 AM with immaculate glaze and zero tilt.',
-      highlight: 'Temperature-Controlled Transit',
+      title: 'On-Time Cold Delivery',
+      desc: 'Delivered in cooled vehicles — including midnight delivery — so your cake arrives fresh and neat.',
+      highlight: 'Safe Cold Delivery',
     },
     {
       num: '04',
-      title: 'Architectural Sugar Artistry',
-      desc: 'Every wedding and custom tier is handcrafted with food-grade edible 24K gold foil and botanically accurate sugar peonies.',
-      highlight: 'Bespoke Couture Craft',
+      title: 'Custom Cake Designs',
+      desc: 'Hand-decorated wedding and birthday cakes made to match your exact photo or party theme.',
+      highlight: 'Made to Order',
     },
   ];
 
@@ -48,15 +48,15 @@ export default function FourPillars() {
       <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
         <div>
           <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-            Uncompromised Standards
+            Why Choose Us
           </span>
           <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-            The Four Pillars of Distinction
+            What Makes Our Cakes Special
           </h2>
         </div>
 
         <span className="hidden lg:inline text-xs text-brand-chocolate/75 font-semibold font-body">
-          Audited Culinary Integrity &bull; Since 2012
+          Baked Fresh Daily &bull; Since 2012
         </span>
       </div>
 

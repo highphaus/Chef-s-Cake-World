@@ -29,9 +29,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Chef's Cake World | Handcrafted Luxury Cakes & Celebration Desserts",
+  title: "Chef's Cake World | Freshly Baked Celebration Cakes & Pastries",
   description:
-    "Chef's Cake World delivers artisan handcrafted celebration cakes across Kerala (Attingal, Kazhakootam). Order custom designer birthday cakes, tiered wedding masterworks, and 100% eggless delights.",
+    "Chef's Cake World delivers freshly baked birthday cakes, custom wedding cakes, and 100% eggless cakes across Kerala (Attingal, Kazhakootam, Trivandrum).",
   keywords: "cake shop Kerala, bakery Attingal, cake delivery Kazhakootam, custom cakes Kerala, birthday cake, wedding cake, eggless cakes, Chef's Cake World",
   metadataBase: new URL('https://www.chefscakeworld.com'),
   icons: {
@@ -39,8 +39,8 @@ export const metadata: Metadata = {
     apple: '/logo/chefcake.png',
   },
   openGraph: {
-    title: "Chef's Cake World | Handcrafted Luxury Celebration Cakes",
-    description: "Premium handcrafted cakes baked with pure Belgian couverture chocolate and fresh artisan ingredients.",
+    title: "Chef's Cake World | Freshly Baked Celebration Cakes",
+    description: "Freshly baked cakes made with pure Belgian chocolate and fresh farm dairy ingredients.",
     url: 'https://www.chefscakeworld.com',
     siteName: "Chef's Cake World",
     locale: 'en_IN',

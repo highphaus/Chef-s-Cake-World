@@ -17,40 +17,40 @@ const slides: Slide[] = [
   {
     id: 1,
     title: 'Customized Cakes',
-    tagline: 'Bespoke Editions',
-    description: 'Sculpted bespoke centerpieces tailored to your milestone celebrations and personal aesthetic.',
+    tagline: 'Custom Made',
+    description: 'Handcrafted cakes designed the way you want for any special occasion.',
     image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
     link: '/custom-cakes',
   },
   {
     id: 2,
     title: 'Birthday Cakes',
-    tagline: 'Signature Celebrations',
-    description: 'Handcrafted Belgian couverture sponge layered with fresh dairy cream and toasted pralines.',
+    tagline: 'Freshly Baked',
+    description: 'Rich chocolate sponges layered with fresh dairy cream and delicious flavors.',
     image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
     link: '/cakes?category=birthday-cakes',
   },
   {
     id: 3,
     title: 'Wedding Cakes',
-    tagline: 'Nuptial Architecture',
-    description: 'Graceful multi-tiered centerpieces finished with delicate sugar florals and edible gold leaf.',
+    tagline: 'Special Tiers',
+    description: 'Beautiful multi-tier cakes made fresh for weddings and grand receptions.',
     image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
     link: '/cakes?category=wedding-cakes',
   },
   {
     id: 4,
     title: 'Anniversary Cakes',
-    tagline: 'Romantic Heritage',
-    description: 'Velvety mascarpone textures and seasonal fruit compotes celebrating timeless milestones.',
+    tagline: 'Celebration Favorites',
+    description: 'Soft sponge cakes with smooth fresh cream for your special milestone day.',
     image: '/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
     link: '/cakes?category=anniversary-cakes',
   },
   {
     id: 5,
     title: 'Chocolate Cakes',
-    tagline: '70% Belgian Couverture',
-    description: 'Rich Callebaut dark ganache poured warm over moist, cloud-light artisan cocoa sponge.',
+    tagline: 'Rich Belgian Chocolate',
+    description: 'Smooth dark chocolate ganache poured fresh over moist chocolate cake.',
     image: '/hero-cakes/black-forest.jpg',
     link: '/cakes?category=chocolate-cakes',
   },
@@ -176,7 +176,7 @@ export default function HeroImageCarousel() {
               onPointerUp={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-3 px-6 py-2.5 border border-white/65 hover:bg-white hover:text-brand-chocolate text-white text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em] transition-all duration-300 group cursor-pointer"
             >
-              <span>Explore Collection</span>
+              <span>Explore Cakes</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>

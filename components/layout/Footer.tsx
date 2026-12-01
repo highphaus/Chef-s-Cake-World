@@ -37,8 +37,7 @@ export default function Footer() {
               />
             </Link>
             <p className="text-xs sm:text-sm text-white/95 max-w-sm sm:max-w-md leading-relaxed font-medium">
-              Kerala&apos;s celebrated artisan patisserie and cake boutique. Handcrafted custom designer cakes,
-              tiered wedding centerpieces, and 100% pure eggless confections.
+              Freshly baked birthday cakes, custom designer cakes, wedding cakes, and 100% eggless treats across Kerala.
             </p>
             {/* Social Links (Horizontal row) */}
             <div className="flex items-center gap-2.5 pt-1">

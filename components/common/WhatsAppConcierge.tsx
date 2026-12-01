@@ -11,11 +11,11 @@ export default function WhatsAppConcierge() {
 
   // Default greeting based on page
   const getWhatsAppUrl = () => {
-    let message = "Hello Chef's Cake World! I would like assistance with selecting a celebration cake for my upcoming event.";
+    let message = "Hello Chef's Cake World! I need help choosing a cake for my upcoming event.";
     if (pathname.includes('/cakes/')) {
-      message = "Hello Chef's Cake World! I am browsing your artisan cakes and would like concierge advice on sizing and custom celebration options.";
+      message = "Hello Chef's Cake World! I am looking at your cakes and need advice on size and custom options.";
     } else if (pathname.includes('/custom-cakes')) {
-      message = "Hello Chef's Cake World! I am interested in designing a bespoke couture wedding/milestone cake.";
+      message = "Hello Chef's Cake World! I want to order a custom birthday or wedding cake.";
     }
     return `https://wa.me/919847960677?text=${encodeURIComponent(message)}`;
   };
@@ -33,10 +33,10 @@ export default function WhatsAppConcierge() {
                 <ChefHat className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-brand-chocolate font-heading">Cake Sommelier</p>
+                <p className="text-xs font-bold text-brand-chocolate font-heading">Cake Help Desk</p>
                 <p className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Concierge &bull; Kerala Ateliers
+                  Online &bull; Kerala Shops
                 </p>
               </div>
             </div>
@@ -49,7 +49,7 @@ export default function WhatsAppConcierge() {
           </div>
 
           <p className="text-xs text-brand-chocolate/80 leading-relaxed font-body">
-            Need guidance on guest serving sizes, bespoke flavor pairings, or midnight delivery coordination?
+            Need help picking a cake weight, flavor, or midnight delivery time? Chat with us on WhatsApp.
           </p>
 
           <a

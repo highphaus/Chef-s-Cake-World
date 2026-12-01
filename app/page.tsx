@@ -75,20 +75,20 @@ const customerReviews = [
     cake: 'Royal Belgian Chocolate Truffle',
     rating: 5,
     comment:
-      'The Royal Belgian Chocolate Truffle was an absolute showstopper for my parents’ 60th birthday celebration! Rich, velvety, and balanced sweetness with authentic couverture cocoa. Delivered right at midnight in Attingal with pristine refrigerated packaging.',
+      'The Royal Belgian Chocolate Truffle was the highlight of my parents’ 60th birthday! Rich, smooth, and balanced sweetness with pure cocoa flavor. Delivered right at midnight in Attingal in neat cooled packaging.',
   },
   {
     id: 2,
     name: 'Rohan & Arya',
     initial: 'R',
     color: 'bg-amber-100 text-amber-800 border-amber-200',
-    location: 'Kazhakootam Atelier',
+    location: 'Kazhakootam Shop',
     badge: 'Verified Buyer',
     date: '2 weeks ago',
-    cake: 'Bespoke 3-Tier Fondant Atelier',
+    cake: 'Custom 3-Tier Floral Cake',
     rating: 5,
     comment:
-      'Chef’s Cake World made our engagement ceremony unforgettable! We shared a moodboard for a 3-tier pastel floral fondant cake and they executed it flawlessly. Every guest at the venue complimented both the design and the sponge moistness.',
+      'Chef’s Cake World made our engagement party unforgettable! We shared a photo of a 3-tier pastel floral cake and they made it perfectly. Every guest loved both the design and the soft cake inside.',
   },
   {
     id: 3,
@@ -101,7 +101,7 @@ const customerReviews = [
     cake: 'Signature Red Velvet (100% Eggless)',
     rating: 5,
     comment:
-      'As a strict vegetarian family, finding high-end eggless celebration cakes that do not feel dense or rubbery is rare in Kerala. Chef’s Cake World’s Eggless Red Velvet is cloud-soft, moist, and authentic cream cheese frosted. 5 stars without hesitation!',
+      'As a strict vegetarian family, finding good eggless cakes that are not heavy or rubbery is rare in Kerala. Chef’s Cake World’s Eggless Red Velvet is soft, moist, and topped with real cream cheese. Easy 5 stars!',
   },
   {
     id: 4,
@@ -111,10 +111,10 @@ const customerReviews = [
     location: 'Kumarapuram, Trivandrum',
     badge: 'Verified Buyer',
     date: '1 month ago',
-    cake: 'Fresh Berry Vanilla Mascarpone',
+    cake: 'Fresh Berry Vanilla Cream',
     rating: 5,
     comment:
-      'Impeccable craftsmanship and fresh ingredients. Ordered for my daughter’s 1st birthday. The sponge was cloud-light, layered with real strawberry compote and zero chemical aftertastes. Friendly concierge support and prompt doorstep delivery.',
+      'Great quality and fresh ingredients. Ordered for my daughter’s 1st birthday. The sponge was super light, filled with real strawberry jam and zero artificial taste. Helpful customer support and fast home delivery.',
   },
   {
     id: 5,
@@ -127,7 +127,7 @@ const customerReviews = [
     cake: 'Lotus Biscoff Salted Caramel',
     rating: 5,
     comment:
-      'Ordered 3 kg Lotus Biscoff cake for our product launch team at Technopark. The caramelized speculoos crunch and silky cream layers were sensational. Arrived chilled and intact within 45 minutes of dispatch. Everyone in office loved it!',
+      'Ordered a 3 kg Lotus Biscoff cake for our team celebration at Technopark. The caramel crunch and smooth cream layers tasted amazing. Arrived chilled and safe within 45 minutes. Everyone in office loved it!',
   },
   {
     id: 6,
@@ -137,10 +137,10 @@ const customerReviews = [
     location: 'Alamcode Branch',
     badge: 'Verified Buyer',
     date: '1 month ago',
-    cake: 'Hazelnut Praline Crunch Luxe',
+    cake: 'Hazelnut Crunch Chocolate Cake',
     rating: 5,
     comment:
-      'Chef’s Cake World Alamcode branch always exceeds expectations. Roasted Piedmont hazelnut crunch with dark milk ganache is world-class confectionery. The personalized gold cake topper and knife set made our anniversary super special.',
+      'Chef’s Cake World Alamcode shop always does a great job. The roasted hazelnut crunch with milk chocolate is delicious. The custom gold cake topper made our anniversary extra special.',
   },
   {
     id: 7,
@@ -150,10 +150,10 @@ const customerReviews = [
     location: 'Attingal, Kerala',
     badge: 'Local Guide',
     date: '2 months ago',
-    cake: 'German Black Forest Gateau',
+    cake: 'Classic Black Forest Cake',
     rating: 5,
     comment:
-      'Hands down the best Black Forest in the district! Real Morello cherries, dark Belgian shavings, and freshly whipped dairy cream. Not loaded with artificial syrup like ordinary bakeries. Super clean boutique atelier and respectful staff.',
+      'Hands down the best Black Forest in the area! Real cherries, rich dark chocolate flakes, and fresh whipped cream. Not loaded with heavy sugar syrup like ordinary bakeries. Very clean shop and polite staff.',
   },
   {
     id: 8,
@@ -333,43 +333,43 @@ export default function HomePage() {
   }, [isReviewsPaused]);
 
   // Master Categories
-  // Master Categories: Premier Collections (CakeWorld & The Muffin House Style)
+  // Master Categories in Simple Everyday English
   const DEFAULT_CATEGORIES = [
     {
-      name: 'Celebration Cakes',
+      name: 'Birthday Cakes',
       slug: 'birthday-cakes',
       image: '/Cakes/d3a5afe4913cfb730896c2b6a1cce517.jpg',
-      blurb: 'Artisanal birthday & milestone celebration cakes.',
+      blurb: 'Freshly baked birthday and party cakes.',
     },
     {
-      name: 'Belgian Couverture',
+      name: 'Chocolate Cakes',
       slug: 'chocolate-cakes',
       image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
-      blurb: 'Pure 70% Callebaut dark ganache creations.',
+      blurb: 'Rich pure 70% Belgian dark chocolate cakes.',
     },
     {
       name: '100% Pure Eggless',
       slug: 'eggless-cakes',
       image: '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
-      blurb: 'Certified pure vegetarian bakery confections.',
+      blurb: '100% vegetarian eggless cakes baked fresh.',
     },
     {
-      name: 'Designer Wedding',
+      name: 'Wedding & Custom',
       slug: 'custom-cakes',
       image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
-      blurb: 'Architectural tiered luxury centerpieces.',
+      blurb: 'Custom tiered wedding and party cakes.',
     },
     {
-      name: 'Artisan Pastries',
+      name: 'Fresh Pastries',
       slug: 'pastries',
       image: '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
-      blurb: 'Cheesecakes, truffles & gourmet slices.',
+      blurb: 'Fresh pastries, cheesecakes, and sweet slices.',
     },
     {
-      name: 'Fresh Fruit Velvets',
+      name: 'Fresh Fruit Cakes',
       slug: 'fresh-fruit-cakes',
       image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
-      blurb: 'Fresh berry coulis & Italian mascarpone.',
+      blurb: 'Fresh fruit and berry cakes with light cream.',
     },
   ];
 
@@ -730,10 +730,10 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 gap-3">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-black text-[#853205] tracking-[0.2em] block mb-1">
-              Bakery Collections
+              Cake Menu
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-black tracking-tight">
-              Explore By Category
+              Browse By Category
             </h2>
           </div>
 
@@ -767,14 +767,14 @@ export default function HomePage() {
 
               {/* All Writings Strictly Under the Picture */}
               <div className="pt-3 space-y-1 text-center sm:text-left">
-                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-700 block">
-                  Handcrafted
+                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#853205] block">
+                  Freshly Made
                 </span>
-                <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-amber-700 transition-colors line-clamp-1 leading-snug">
+                <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
                   {cat.name}
                 </h3>
-                <span className="text-xs text-amber-800/80 font-bold group-hover:text-amber-900 flex items-center justify-center sm:justify-start gap-1 transition-colors">
-                  <span>Explore Cakes</span>
+                <span className="text-xs text-[#853205] font-bold group-hover:text-brand-chocolate flex items-center justify-center sm:justify-start gap-1 transition-colors">
+                  <span>View Cakes</span>
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
@@ -797,22 +797,22 @@ export default function HomePage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-8 gap-4 pb-3 border-b border-brand-chocolate/10">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              The Signature Edit
+              Most Ordered
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Masterwork Creations
+              Customer Favorites
             </h2>
           </div>
 
-          {/* Interactive Category Filter Tabs (MNC Clean Pill Switcher) */}
+          {/* Interactive Category Filter Tabs (Clean Simple Pill Switcher) */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             {[
-              { id: 'all', label: 'All Curations' },
-              { id: 'chocolate', label: 'Belgian Truffle' },
-              { id: 'birthday', label: 'Celebration' },
+              { id: 'all', label: 'All Cakes' },
+              { id: 'chocolate', label: 'Chocolate' },
+              { id: 'birthday', label: 'Birthday' },
               { id: 'eggless', label: '100% Eggless' },
-              { id: 'wedding', label: 'Wedding Tiers' },
-              { id: 'pastries', label: 'Patisserie' },
+              { id: 'wedding', label: 'Wedding' },
+              { id: 'pastries', label: 'Pastries' },
             ].map((tab) => {
               const isSelected = activeCategoryTab === tab.id;
               return (
@@ -1038,10 +1038,10 @@ export default function HomePage() {
               Single Slices &amp; Celebration Packs
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Artisan Pastries &amp; Gourmet Slices
+              Fresh Pastries &amp; Cake Slices
             </h2>
             <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body">
-              Individual patisserie slices crafted fresh daily from 70% Belgian chocolate, New York cream cheese, and French fruit coulis.
+              Freshly made single pastry slices prepared daily with rich chocolate, cream cheese, and fresh fruit.
             </p>
           </div>
 
@@ -1050,7 +1050,7 @@ export default function HomePage() {
               href="/pastries"
               className="text-xs sm:text-sm font-bold text-[#301612] hover:text-brand-caramel flex items-center gap-1.5 group font-body px-3.5 py-1.5 rounded-full border border-brand-chocolate/15 bg-white hover:border-brand-caramel transition-all shadow-2xs"
             >
-              <span>Explore All Pastries</span>
+              <span>View All Pastries</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -1107,14 +1107,14 @@ export default function HomePage() {
         <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Store Network
+              Our Shops
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate font-extrabold">
-              Visit Our {OFFICIAL_BRANCHES.length} Kerala Patisseries
+              Visit Our {OFFICIAL_BRANCHES.length} Kerala Cake Shops
             </h2>
           </div>
           <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline">
-            Same-day pickup &amp; delivery across {OFFICIAL_BRANCHES.length} Kerala hubs
+            Same-day pickup &amp; delivery across {OFFICIAL_BRANCHES.length} locations
           </span>
         </div>
 
@@ -1169,7 +1169,7 @@ export default function HomePage() {
                   </span>
                   <span className="absolute bottom-2 left-2 flex items-center gap-1.5 text-[10px] font-semibold text-white drop-shadow-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <span>Kitchen &amp; Boutique Open</span>
+                    <span>Open Now</span>
                   </span>
                 </div>
 
@@ -1217,14 +1217,14 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center bg-white rounded-3xl p-6 sm:p-10 border border-brand-chocolate/10 shadow-xs">
           <div className="lg:col-span-6 space-y-3">
             <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
-              Multi-Branch Dispatch
+              Home Delivery
             </span>
             <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl text-brand-chocolate">
-              Verify Express Delivery to Your Location
+              Check Fast Delivery to Your Area
             </h2>
             <p className="text-xs sm:text-sm text-brand-chocolate/75 leading-relaxed font-body">
-              All creations are baked fresh on the day of delivery at the Chef&apos;s Cake World branch closest to your venue.
-              Enter your PIN code to see available delivery slots.
+              Every cake is baked fresh on the day of delivery at the Chef&apos;s Cake World shop closest to your home.
+              Enter your PIN code to check delivery times.
             </p>
           </div>
 
@@ -1235,26 +1235,26 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 9: BRAND MANIFESTO (Quiet Luxury Statement)
+          SECTION 9: BRAND PROMISE
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-white border border-brand-chocolate/10 p-8 sm:p-12 lg:p-16 text-center space-y-4 max-w-3xl mx-auto shadow-xs">
           <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
-            The Philosophy
+            Our Promise
           </span>
           <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-brand-chocolate">
-            &ldquo;Celebrations deserve more than mass-produced cakes stored in cold storage for days.&rdquo;
+            &ldquo;Special occasions deserve freshly baked cakes — never stored in a freezer for days.&rdquo;
           </h2>
           <p className="text-xs sm:text-sm text-brand-chocolate/75 leading-relaxed font-body pt-1">
-            Chef&apos;s Cake World marries time-honored European confectionery craft with the joyous traditions of Kerala.
-            Every layer is sculpted to order using authentic Belgian couverture, farm-fresh dairy, and zero artificial shortcuts.
+            At Chef&apos;s Cake World, we combine proven baking craft with Kerala&apos;s warm celebrations.
+            Every cake is baked fresh to order with real Belgian chocolate, fresh farm dairy, and zero shortcuts.
           </p>
           <div className="pt-3">
             <Link
               href="/about"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-caramel hover:text-brand-chocolate transition-colors font-body"
             >
-              <span>Discover Our Story</span>
+              <span>Read Our Story</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

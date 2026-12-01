@@ -92,10 +92,10 @@ Please confirm availability and share design options!`;
               <span>Custom Cake Order Form</span>
             </div>
             <h2 className="font-heading text-2xl sm:text-3xl text-white font-black tracking-tight">
-              Customize Your Celebration Cake
+              Order a Custom Cake
             </h2>
             <p className="text-xs sm:text-sm text-brand-cream font-medium mt-1 max-w-xl leading-relaxed">
-              Select your event, gourmet flavor, size, and inscription below for an immediate estimate and quick WhatsApp booking.
+              Choose your occasion, flavor, weight, and cake message below to see the estimated price and book on WhatsApp.
             </p>
           </div>
 
@@ -104,7 +104,7 @@ Please confirm availability and share design options!`;
             className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-white transition-colors shrink-0 py-2 px-4 rounded-full border border-amber-300/40 hover:border-amber-300 bg-white/15 hover:bg-white/20 shadow-xs"
           >
             <Upload className="w-3.5 h-3.5 text-amber-300" />
-            <span>Upload Photo Moodboard</span>
+            <span>Upload Reference Photo</span>
             <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
           </Link>
         </div>

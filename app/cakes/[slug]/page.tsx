@@ -330,7 +330,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 <h4 className="font-bold text-brand-chocolate flex items-center gap-1.5">
                   <Info className="w-4 h-4 text-brand-caramel shrink-0" />
                   <span className="font-heading text-xs uppercase tracking-wider text-brand-chocolate">
-                    Artisan Ingredients &amp; Allergens
+                    Ingredients &amp; Allergens
                   </span>
                 </h4>
                 <button
@@ -339,42 +339,42 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   className="text-[11px] font-bold text-brand-caramel hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>{showAnatomy ? 'Hide Layers' : 'Explore Cake Anatomy'}</span>
+                  <span>{showAnatomy ? 'Hide Layers' : 'View Cake Layers'}</span>
                 </button>
               </div>
 
               <p className="text-brand-chocolate/75 leading-relaxed font-body">
-                <strong className="text-brand-chocolate">Crafted with:</strong>{' '}
+                <strong className="text-brand-chocolate">Made with:</strong>{' '}
                 {product.ingredients?.join(', ') ||
-                  'Belgian couverture chocolate, heavy fresh dairy cream, Madagascar vanilla bean, organic cane sugar.'}
+                  'Belgian chocolate, fresh dairy cream, pure vanilla, and cane sugar.'}
               </p>
               <p className="text-brand-chocolate/65 text-[11px] font-body">
-                <strong className="text-brand-chocolate/85">Allergen Notice:</strong> Contains{' '}
-                {product.allergens?.join(', ') || 'Dairy, Wheat/Gluten'}. Handcrafted in an artisan kitchen that handles tree nuts.
+                <strong className="text-brand-chocolate/85">Allergen Info:</strong> Contains{' '}
+                {product.allergens?.join(', ') || 'Dairy, Wheat/Gluten'}. Made in a kitchen that handles nuts.
               </p>
 
-              {/* Feature: Interactive Cake Anatomy / Cross-Section Layers */}
+              {/* Cake Layers Breakdown */}
               {showAnatomy && (
                 <div className="mt-3 pt-3 border-t border-brand-chocolate/10 space-y-2 animate-in fade-in duration-200">
                   <p className="text-[10.5px] font-bold uppercase tracking-wider text-brand-caramel">
-                    Cross-Section Layer Architecture:
+                    Layers Inside This Cake:
                   </p>
                   <div className="space-y-1.5 border-l-2 border-brand-caramel pl-3 text-[11px] font-body">
                     <div>
-                      <strong className="text-brand-chocolate">Crown Layer:</strong>{' '}
-                      <span className="text-brand-chocolate/70">Glossy 70% Callebaut dark chocolate mirror glaze &amp; edible gold leaf.</span>
+                      <strong className="text-brand-chocolate">Top Finish:</strong>{' '}
+                      <span className="text-brand-chocolate/70">Smooth 70% Belgian dark chocolate glaze with gold leaf.</span>
                     </div>
                     <div>
-                      <strong className="text-brand-chocolate">Filling Mousse:</strong>{' '}
-                      <span className="text-brand-chocolate/70">Slow-whipped Belgian couverture ganache with Madagascar bourbon vanilla.</span>
+                      <strong className="text-brand-chocolate">Cream Filling:</strong>{' '}
+                      <span className="text-brand-chocolate/70">Fresh whipped chocolate ganache with pure vanilla.</span>
                     </div>
                     <div>
-                      <strong className="text-brand-chocolate">Airy Sponge:</strong>{' '}
-                      <span className="text-brand-chocolate/70">Cloud-light cocoa chiffon sponge, moist and velvety.</span>
+                      <strong className="text-brand-chocolate">Soft Sponge:</strong>{' '}
+                      <span className="text-brand-chocolate/70">Light, moist chocolate sponge baked fresh daily.</span>
                     </div>
                     <div>
-                      <strong className="text-brand-chocolate">Praline Crunch:</strong>{' '}
-                      <span className="text-brand-chocolate/70">Roasted Piedmont hazelnut crisps and butter speculoos crumble.</span>
+                      <strong className="text-brand-chocolate">Crunch Layer:</strong>{' '}
+                      <span className="text-brand-chocolate/70">Roasted hazelnut bits and crispy biscuit crumble.</span>
                     </div>
                   </div>
                 </div>
@@ -442,7 +442,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             {product.availableFlavours && product.availableFlavours.length > 0 && (
               <div>
                 <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
-                  2. Flavour Profile:
+                  2. Cake Flavor:
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {product.availableFlavours.map((fl: string) => (
@@ -466,7 +466,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             {/* 3. Egg Preference */}
             <div>
               <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
-                3. Dietary Preference:
+                3. Egg or Eggless:
               </label>
               <div className="flex gap-3">
                 <button
@@ -500,7 +500,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             {/* 4. Custom Plaque Message */}
             <div>
               <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-1">
-                4. Custom Message on Cake Plaque (Complimentary):
+                4. Message on Cake (Free):
               </label>
               <input
                 type="text"
@@ -547,7 +547,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
           <div className="bg-brand-peach/40 p-5 rounded-2xl border border-brand-chocolate/10 space-y-3">
             <div className="flex items-center gap-2 text-brand-chocolate font-bold text-sm">
               <Truck className="w-4 h-4 text-brand-caramel" />
-              <span>Verify Branch Delivery to Your PIN Code</span>
+              <span>Check Delivery to Your PIN Code</span>
             </div>
 
             <form onSubmit={handlePincodeCheck} className="flex gap-2">
@@ -608,7 +608,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               onClick={handleBuyNow}
               className="btn font-body font-semibold py-3.5 px-6 min-h-[48px] rounded-xl bg-brand-caramel text-white text-sm hover:bg-brand-chocolate hover:text-brand-gold transition-all shadow-md flex items-center justify-center gap-2"
             >
-              <span>Instant Buy Now</span>
+              <span>Buy Now</span>
             </button>
           </div>
         </div>

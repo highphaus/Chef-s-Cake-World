@@ -24,14 +24,14 @@ export default function BranchesPage() {
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-peach/50 border border-brand-chocolate/15 text-xs font-bold text-brand-chocolate">
           <Sparkles className="w-4 h-4 text-brand-caramel" />
           <span className="tracking-widest uppercase text-[11px] sm:text-xs">
-            Kerala Physical Stores &amp; Fulfillment Kitchens
+            Kerala Bakery Shops &amp; Kitchens
           </span>
         </div>
         <h1 className="hero-title font-heading text-brand-chocolate text-3xl sm:text-5xl">
-          Our Kerala Artisan Branches
+          Our Kerala Cake Shops
         </h1>
         <p className="text-sm sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
-          Chef&apos;s Cake World operates artisan bakery boutiques and fulfillment hubs across Kerala. Every single kitchen houses master pastry ovens, segregated 100% pure eggless baking stations, cake artists for bespoke inscriptions, and 2-hour doorstep dispatch.
+          Chef&apos;s Cake World has bakery shops across Kerala. Every kitchen bakes fresh cakes daily, has a separate 100% eggless area, custom cake makers, and 2-hour home delivery.
         </p>
       </div>
 
@@ -45,10 +45,10 @@ export default function BranchesPage() {
         <div className="flex items-center justify-between border-b border-brand-chocolate/10 pb-4">
           <div>
             <h2 className="font-heading text-2xl text-brand-chocolate">
-              All Kerala Kitchen Hubs ({OFFICIAL_BRANCHES.length})
+              All Kerala Cake Shops ({OFFICIAL_BRANCHES.length})
             </h2>
             <p className="text-xs sm:text-sm text-brand-chocolate/70 mt-0.5">
-              Click any phone number to connect directly with your local branch kitchen.
+              Tap any phone number to call your local shop directly.
             </p>
           </div>
         </div>
