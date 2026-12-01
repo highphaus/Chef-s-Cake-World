@@ -215,20 +215,30 @@ export default function ContactPage() {
               <div
                 id={`contact-branch-${b.branchCode}`}
                 key={b.branchCode}
-                className={`bg-white rounded-3xl p-6 border transition-all flex flex-col justify-between relative ${
+                className={`group/card bg-white rounded-3xl p-5 sm:p-6 border transition-all flex flex-col justify-between relative ${
                   isHighlighted
                     ? 'border-brand-caramel ring-4 ring-brand-peach/60 shadow-xl scale-[1.02]'
                     : 'border-brand-chocolate/10 shadow-cake-soft hover:shadow-cake-hover'
                 }`}
               >
                 {isHighlighted && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[11px] font-bold shadow-md flex items-center gap-1.5 whitespace-nowrap">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[11px] font-bold shadow-md flex items-center gap-1.5 whitespace-nowrap">
                     <Store className="w-3.5 h-3.5" />
                     <span>Your Nearest Matched Store</span>
                   </div>
                 )}
 
                 <div className="space-y-3">
+                  {/* Branch Photo */}
+                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-brand-chocolate/5 mb-1">
+                    <img
+                      src={b.image || '/story/ccstory23.jpg'}
+                      alt={b.name}
+                      className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500 ease-out"
+                      loading="lazy"
+                    />
+                  </div>
+
                   <div className="flex items-center justify-between">
                     <span className="px-2.5 py-0.5 rounded-md bg-brand-peach text-brand-chocolate font-bold text-xs">
                       {b.shortName}
