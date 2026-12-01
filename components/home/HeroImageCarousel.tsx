@@ -220,7 +220,24 @@ export default function HeroImageCarousel() {
         </div>
       </div>
 
-      {/* 3. Left & Right Navigation Arrows (Bottom-right on mobile so text has full width; side edges on desktop) */}
+      {/* 3. Mobile Swipe + Arrow Hint (shown on phones in place of circular buttons) */}
+      <button
+        type="button"
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          nextSlide();
+        }}
+        aria-label="Swipe for next slide"
+        className="sm:hidden absolute bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-xs border border-white/30 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/95 cursor-pointer active:scale-95 transition-transform"
+      >
+        <span>Swipe</span>
+        <ArrowRight className="w-3.5 h-3.5 text-brand-gold stroke-[2]" />
+      </button>
+
+      {/* 4. Desktop & Tablet Left/Right Navigation Arrows */}
       <button
         type="button"
         onPointerDown={(e) => e.stopPropagation()}
@@ -231,7 +248,7 @@ export default function HeroImageCarousel() {
           prevSlide();
         }}
         aria-label="Previous Slide"
-        className="absolute bottom-5 right-16 sm:bottom-auto sm:right-auto sm:left-6 sm:top-1/2 sm:-translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 flex items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="hidden sm:flex absolute left-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
         <ChevronLeft className="w-5 h-5 stroke-[2]" />
       </button>
@@ -246,7 +263,7 @@ export default function HeroImageCarousel() {
           nextSlide();
         }}
         aria-label="Next Slide"
-        className="absolute bottom-5 right-4 sm:bottom-auto sm:right-6 sm:top-1/2 sm:-translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 flex items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
         <ChevronRight className="w-5 h-5 stroke-[2]" />
       </button>
