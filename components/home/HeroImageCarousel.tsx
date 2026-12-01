@@ -227,10 +227,10 @@ export default function HeroImageCarousel() {
           nextSlide();
         }}
         aria-label="Swipe for next slide"
-        className="sm:hidden absolute bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-xs border border-white/30 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/95 cursor-pointer active:scale-95 transition-transform"
+        className="sm:hidden absolute bottom-5 right-5 z-30 inline-flex items-center gap-1.5 text-xs font-normal text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] py-1 px-1 cursor-pointer active:scale-95 transition-transform"
       >
         <span>Swipe</span>
-        <ArrowRight className="w-3.5 h-3.5 text-brand-gold stroke-[2]" />
+        <ArrowRight className="w-3.5 h-3.5 text-brand-gold stroke-[1.5]" />
       </button>
 
       {/* 4. Desktop & Tablet Left/Right Navigation Arrows */}
