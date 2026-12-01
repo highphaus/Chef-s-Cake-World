@@ -193,7 +193,9 @@ export default function WelcomePincodePopup() {
                   <img
                     src={matchedResult.branch.image || '/story/ccstory23.jpg'}
                     alt={matchedResult.branch.name}
-                    className="w-16 h-16 rounded-xl object-cover shrink-0 border border-brand-chocolate/10"
+                    className={`w-16 h-16 rounded-xl shrink-0 border border-brand-chocolate/10 ${
+                      matchedResult.branch.imageZoomOut ? 'object-contain bg-brand-chocolate/10' : 'object-cover'
+                    }`}
                   />
                   <div className="min-w-0">
                     <h3 className="font-heading text-base font-bold text-brand-chocolate leading-snug">
