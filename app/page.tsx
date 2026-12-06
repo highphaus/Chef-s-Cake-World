@@ -306,7 +306,7 @@ export default function HomePage() {
   const scrollCategory = (direction: 'left' | 'right') => {
     if (!categoryScrollRef.current) return;
     const clientWidth = categoryScrollRef.current.clientWidth;
-    const scrollAmount = clientWidth < 640 ? clientWidth * 0.75 : 225;
+    const scrollAmount = clientWidth < 640 ? clientWidth * 0.7 : 180;
     categoryScrollRef.current.scrollBy({
       left: direction === 'left' ? -scrollAmount : scrollAmount,
       behavior: 'smooth',
@@ -321,7 +321,7 @@ export default function HomePage() {
       if (categoryScrollRef.current) {
         const { scrollLeft, scrollWidth, clientWidth } = categoryScrollRef.current;
         if (scrollWidth <= clientWidth + 5) return;
-        const step = clientWidth < 640 ? clientWidth * 0.75 : 225;
+        const step = clientWidth < 640 ? clientWidth * 0.7 : 180;
         if (scrollLeft + clientWidth >= scrollWidth - 15) {
           categoryScrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
@@ -784,10 +784,10 @@ export default function HomePage() {
               <Link
                 key={cat.slug}
                 href={`/cakes?category=${cat.slug}`}
-                className="group flex flex-col shrink-0 snap-start w-[132px] xs:w-[144px] mob-lg:w-[156px] sm:w-[172px] md:w-[188px] lg:w-[205px] transition-transform duration-500 hover:-translate-y-1.5 select-none"
+                className="group flex flex-col shrink-0 snap-start w-[112px] xs:w-[120px] mob-lg:w-[128px] sm:w-[140px] md:w-[152px] lg:w-[164px] transition-transform duration-500 hover:-translate-y-1.5 select-none"
               >
                 {/* Pure, Clean Cake Photography Frame */}
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-xl transition-all duration-500 border border-amber-900/10">
+                <div className="relative aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-lg transition-all duration-500 border border-amber-900/10">
                   <img
                     src={cat.image}
                     alt={cat.name}
@@ -798,11 +798,11 @@ export default function HomePage() {
                 </div>
 
                 {/* All Writings Strictly Under the Picture */}
-                <div className="pt-2.5 sm:pt-3 space-y-0.5 sm:space-y-1 text-left">
-                  <h3 className="font-heading font-black text-sm sm:text-base text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
+                <div className="pt-2 space-y-0.5 text-left">
+                  <h3 className="font-heading font-black text-xs sm:text-sm text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
                     {cat.name}
                   </h3>
-                  <span className="text-xs text-[#853205] font-bold group-hover:text-brand-chocolate inline-flex items-center gap-1 transition-colors">
+                  <span className="text-[11px] text-[#853205] font-bold group-hover:text-brand-chocolate inline-flex items-center gap-1 transition-colors">
                     <span>View Cakes</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                   </span>
