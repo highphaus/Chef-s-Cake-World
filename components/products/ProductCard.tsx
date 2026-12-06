@@ -80,7 +80,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       name: product.name,
       slug: productSlug,
       basePrice: product.basePrice,
-      images: product.images && product.images.length > 0 ? product.images : ['/Cakes/cake.jpg'],
+      images: product.images && product.images.length > 0 ? product.images : ['/Cakes/DSC_3142.JPG'],
       description: product.description,
       availableWeights: product.availableWeights,
       availableFlavours: product.availableFlavours,
@@ -98,7 +98,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       await addToCart({
         productId: product._id,
         productName: product.name,
-        productImage: product.images?.[0] || '/Cakes/cake.jpg',
+        productImage: product.images?.[0] || '/Cakes/DSC_3142.JPG',
         productSlug: productSlug,
         selectedWeight: defaultWeight,
         selectedFlavour: flavourNote,
@@ -138,7 +138,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           aria-label={`View ${product.name}`}
         >
           <img
-            src={product.images?.[0] || '/Cakes/cake.jpg'}
+            src={product.images?.[0] || '/Cakes/DSC_3142.JPG'}
             alt={product.name}
             className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block ${
               isOutAtStore ? 'opacity-65' : ''

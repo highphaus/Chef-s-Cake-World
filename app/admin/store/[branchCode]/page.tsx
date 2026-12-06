@@ -298,7 +298,7 @@ export default function StoreAdminPanelPage() {
         slug: newItemCategory,
       },
       basePrice: price,
-      images: [newItemType === 'pastry' ? '/Pastries/DSC_3185.JPG' : '/Cakes/cake.jpg'],
+      images: [newItemType === 'pastry' ? '/Pastries/DSC_3185.JPG' : '/Cakes/DSC_3142.JPG'],
       availableWeights: newItemType === 'pastry' ? ['1 Slice', 'Box of 2', 'Box of 4'] : ['0.5 kg', '1 kg', '2 kg'],
       availableFlavours: ['Signature Flavor'],
       egglessAvailable: true,
@@ -636,7 +636,7 @@ export default function StoreAdminPanelPage() {
                   {/* Item Identity */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <img
-                      src={product.images?.[0] || '/Cakes/cake.jpg'}
+                      src={product.images?.[0] || '/Cakes/DSC_3142.JPG'}
                       alt={product.name}
                       className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
                     />

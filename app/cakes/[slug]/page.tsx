@@ -188,7 +188,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
         {
           productId: product._id,
           productName: product.name,
-          productImage: selectedImage || product.images?.[0] || '/Cakes/cake.jpg',
+          productImage: selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG',
           productSlug: product.slug || cleanSlug,
           selectedWeight,
           selectedFlavour,
@@ -258,7 +258,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
         <div className="lg:col-span-5 space-y-4">
           <div className="aspect-square rounded-3xl overflow-hidden bg-brand-cream/40 border border-brand-chocolate/10 shadow-cake-soft relative group">
             <img
-              src={selectedImage || product.images?.[0] || '/Cakes/cake.jpg'}
+              src={selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG'}
               alt={product.name}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />

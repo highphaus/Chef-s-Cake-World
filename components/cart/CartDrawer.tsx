@@ -26,28 +26,28 @@ const CELEBRATION_ADDONS = [
     id: 'addon-candles',
     name: 'Metallic 24K Gold Number Candles',
     price: 79,
-    image: '/Cakes/cake.jpg',
+    image: '/Cakes/DSC_3105.JPG',
     tag: 'Celebration Essential',
   },
   {
     id: 'addon-macarons',
     name: 'Artisan French Macarons Box (4 pcs)',
     price: 199,
-    image: '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
+    image: '/Cakes/DSC_3130.JPG',
     tag: 'Chef Favorite',
   },
   {
     id: 'addon-sparkler',
     name: 'Golden Celebration Birthday Sparkler',
     price: 99,
-    image: '/Cakes/d3a5afe4913cfb730896c2b6a1cce517.jpg',
+    image: '/Cakes/DSC_3167.JPG',
     tag: 'Party Wow',
   },
   {
     id: 'addon-card',
     name: 'Handcrafted Calligraphy Greeting Card',
     price: 49,
-    image: '/Cakes/da137e0e2f85163498af483676d4ccd8.jpg',
+    image: '/Cakes/DSC_3147.JPG',
     tag: 'Bespoke Note',
   },
 ];
@@ -186,7 +186,7 @@ export default function CartDrawer() {
                       {/* Product Thumbnail */}
                       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-brand-cream/60 relative shrink-0">
                         <img
-                          src={item.productImage || '/Cakes/cake.jpg'}
+                          src={item.productImage || '/Cakes/DSC_3142.JPG'}
                           alt={item.productName}
                           className="w-full h-full object-cover"
                         />

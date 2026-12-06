@@ -156,7 +156,7 @@ export default function OrderConfirmationPage() {
             {order.items.map((item: any, idx: number) => (
               <div key={idx} className="flex gap-3 text-xs pb-3 border-b border-brand-chocolate/5">
                 <img
-                  src={item.productImage || '/Cakes/cake.jpg'}
+                  src={item.productImage || '/Cakes/DSC_3142.JPG'}
                   alt={item.productName}
                   className="w-12 h-12 rounded-lg object-cover bg-brand-cream/40 flex-shrink-0"
                 />

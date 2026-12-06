@@ -26,11 +26,17 @@ import {
 } from '@/lib/productsData';
 
 const IMAGE_PRESETS = [
-  { label: 'Belgian Chocolate Cake', path: '/Cakes/cake.jpg' },
-  { label: 'Red Velvet Luxe', path: '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg' },
-  { label: 'Fresh Cream Cake', path: '/hero section/389b2411a02123d77893478f9f904dee.jpg' },
-  { label: 'Fruit Cake', path: '/hero section/c3704644895e682030e64e6b28158764.jpg' },
-  { label: 'Premium Cake', path: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg' },
+  { label: 'Belgian Chocolate Mirror', path: '/Cakes/DSC_3142.JPG' },
+  { label: 'Belgian Choco Flake', path: '/Cakes/DSC_3176.JPG' },
+  { label: 'Red Velvet Cream Cheese', path: '/Cakes/DSC_3121.JPG' },
+  { label: 'Caramel Hazelnut Truffle', path: '/Cakes/DSC_3124.JPG' },
+  { label: 'Lotus Biscoff Caramel', path: '/Cakes/DSC_3157.JPG' },
+  { label: 'Golden Butterscotch Crunch', path: '/Cakes/DSC_3105.JPG' },
+  { label: 'White Forest Cherry', path: '/Cakes/DSC_3167.JPG' },
+  { label: 'Alphonso Mango Cream', path: '/Cakes/DSC_3111.JPG' },
+  { label: 'Rainbow Kids Fantasy', path: '/Cakes/DSC_3130.JPG' },
+  { label: 'Pistachio Kulfi Bliss', path: '/Cakes/DSC_3133.JPG' },
+  { label: 'Strawberry Marble Swirl', path: '/Cakes/DSC_3147.JPG' },
   { label: 'Chocolate Truffle Pastry', path: '/Pastries/DSC_3185.JPG' },
   { label: 'Red Velvet Pastry', path: '/Pastries/DSC_3183.JPG' },
   { label: 'White Forest Pastry', path: '/Pastries/DSC_3168.JPG' },
@@ -61,7 +67,7 @@ const DEFAULT_FORM: ProductFormState = {
   description: '',
   weightsText: '0.5 kg, 1 kg, 2 kg',
   flavoursText: 'Belgian Chocolate, Vanilla',
-  image: '/Cakes/cake.jpg',
+  image: '/Cakes/DSC_3142.JPG',
   egglessAvailable: true,
   eggOptionAvailable: true,
   isBestSeller: false,
@@ -147,7 +153,7 @@ export default function AdminProductsPage() {
       description: product.description || '',
       weightsText: (product.availableWeights || ['0.5 kg', '1 kg', '2 kg']).join(', '),
       flavoursText: (product.availableFlavours || []).join(', '),
-      image: product.images?.[0] || '/Cakes/cake.jpg',
+      image: product.images?.[0] || '/Cakes/DSC_3142.JPG',
       egglessAvailable: Boolean(product.egglessAvailable),
       eggOptionAvailable: product.eggOptionAvailable !== false,
       isBestSeller: Boolean(product.isBestSeller),
@@ -201,7 +207,7 @@ export default function AdminProductsPage() {
         slug: form.categorySlug,
       },
       basePrice: Number(form.basePrice) || 499,
-      images: [form.image.trim() || '/Cakes/cake.jpg'],
+      images: [form.image.trim() || '/Cakes/DSC_3142.JPG'],
       availableWeights: weights.length > 0 ? weights : ['0.5 kg', '1 kg'],
       availableFlavours: flavours,
       egglessAvailable: form.egglessAvailable,
@@ -386,7 +392,7 @@ export default function AdminProductsPage() {
             >
               <div className="flex gap-3 items-start">
                 <img
-                  src={product.images?.[0] || '/Cakes/cake.jpg'}
+                  src={product.images?.[0] || '/Cakes/DSC_3142.JPG'}
                   alt={product.name}
                   className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
                 />

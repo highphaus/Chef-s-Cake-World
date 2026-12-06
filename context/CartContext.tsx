@@ -208,7 +208,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           _id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           productId: String(itemData.productId),
           productName: itemData.productName || 'Fresh Celebration Cake',
-          productImage: itemData.productImage || '/Cakes/cake.jpg',
+          productImage: itemData.productImage || '/Cakes/DSC_3142.JPG',
           productSlug: itemData.productSlug || 'custom-cake',
           selectedWeight,
           selectedFlavour,

@@ -58,7 +58,7 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     name: 'CheeseCake',
     slug: 'cheesecakes',
     description: 'Creamy baked cheesecakes topped with blueberry, biscoff, and berries.',
-    image: '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
+    image: '/Cakes/DSC_3157.JPG',
     icon: '',
     displayOrder: 3,
     badge: 'Customer Favorite',
@@ -84,7 +84,7 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     name: '100% Pure Eggless',
     slug: 'eggless-cakes',
     description: '100% vegetarian eggless cakes baked fresh in our separate kitchen.',
-    image: '/Cakes/da137e0e2f85163498af483676d4ccd8.jpg',
+    image: '/Cakes/DSC_3121.JPG',
     icon: '',
     displayOrder: 6,
   },
@@ -313,8 +313,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'sweets-desserts', name: 'Sweets & Desserts' },
     basePrice: 139,
     images: [
-      '/Cakes/b3392f499749364b011f93c6634cf890.jpg',
-      '/Cakes/3b109e1a28abe394a7b3a23ecf94450b.jpg',
+      '/Cakes/DSC_3133.JPG',
+      '/Cakes/DSC_3105.JPG',
     ],
     availableWeights: ['1 Cup', 'Pack of 2', 'Pack of 4'],
     availableFlavours: ['Saffron Rabdi Fusion'],
@@ -337,7 +337,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'sweets-desserts', name: 'Sweets & Desserts' },
     basePrice: 349,
     images: [
-      '/Cakes/2bb7cee4f7aea565457d0eec341cb3d7.jpg',
+      '/Cakes/DSC_3130.JPG',
     ],
     availableWeights: ['Box of 6', 'Box of 12'],
     availableFlavours: ['Assorted Parisian Flavors'],
@@ -360,7 +360,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'sweets-desserts', name: 'Sweets & Desserts' },
     basePrice: 169,
     images: [
-      '/Cakes/49d646997a3a90a8d9104f47746cf1b5.jpg',
+      '/Cakes/DSC_3124.JPG',
     ],
     availableWeights: ['1 Cup', 'Pack of 2', 'Pack of 4'],
     availableFlavours: ['Espresso Mascarpone'],
@@ -383,7 +383,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'sweets-desserts', name: 'Sweets & Desserts' },
     basePrice: 159,
     images: [
-      '/Cakes/80752952afded3b566677838ba839337.jpg',
+      '/Cakes/DSC_3151.JPG',
     ],
     availableWeights: ['1 Cup', 'Pack of 2', 'Pack of 4'],
     availableFlavours: ['Kesar Rasmalai Tres Leches'],
@@ -406,7 +406,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'sweets-desserts', name: 'Sweets & Desserts' },
     basePrice: 119,
     images: [
-      '/Cakes/372a0db0f1591612b07a001b2d8cc6f7.jpg',
+      '/Cakes/DSC_3176.JPG',
     ],
     availableWeights: ['1 Piece', 'Box of 2', 'Box of 4', 'Box of 6'],
     availableFlavours: ['Double Chocolate Walnut'],
@@ -429,7 +429,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'sweets-desserts', name: 'Sweets & Desserts' },
     basePrice: 139,
     images: [
-      '/Cakes/be4642911468d018066e50e8d9392619.jpg',
+      '/Cakes/DSC_3115.JPG',
     ],
     availableWeights: ['1 Jar', 'Pack of 2', 'Pack of 4'],
     availableFlavours: ['Pure Ghee Motichoor Rabdi'],
@@ -456,8 +456,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'chocolate-cakes', name: 'Chocolate Cakes' },
     basePrice: 699,
     images: [
-      '/Cakes/c0b4391c72a48711cfe4eff6e5274523.jpg',
-      '/Cakes/e8b9a0c87a7d23ac176188e63655a4d1.jpg',
+      '/Cakes/DSC_3142.JPG',
+      '/Cakes/DSC_3176.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg', '2 kg', '3 kg'],
     availableFlavours: ['Belgian Dark Truffle', 'Dutch Milk Chocolate', 'Ferrero Hazelnut'],
@@ -480,8 +480,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'eggless-cakes', name: 'Eggless Delights' },
     basePrice: 749,
     images: [
-      '/Cakes/cake.jpg',
-      '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
+      '/Cakes/DSC_3121.JPG',
+      '/Cakes/DSC_3147.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg', '2 kg'],
     availableFlavours: ['Classic Cream Cheese', 'White Chocolate Infusion'],
@@ -504,7 +504,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'designer-cakes', name: 'Designer Cakes' },
     basePrice: 799,
     images: [
-      '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
+      '/Cakes/DSC_3157.JPG',
+      '/Cakes/DSC_3163.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg', '2 kg'],
     availableFlavours: ['Original Lotus Biscoff', 'Caramel Buttercrunch'],
@@ -527,7 +528,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'birthday-cakes', name: 'Birthday Cakes' },
     basePrice: 699,
     images: [
-      '/Cakes/d3a5afe4913cfb730896c2b6a1cce517.jpg',
+      '/Cakes/DSC_3111.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg', '2 kg'],
     availableFlavours: ['Fresh Fruit Mascarpone', 'Vanilla Pineapple Fusion'],
@@ -550,7 +551,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'birthday-cakes', name: 'Birthday Cakes' },
     basePrice: 599,
     images: [
-      '/Cakes/da137e0e2f85163498af483676d4ccd8.jpg',
+      '/Cakes/DSC_3107.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg', '2 kg'],
     availableFlavours: ['Classic Black Forest', 'Dark Cherry Truffle'],
@@ -573,7 +574,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'wedding-cakes', name: 'Wedding Masterpieces' },
     basePrice: 3499,
     images: [
-      '/Cakes/b3392f499749364b011f93c6634cf890.jpg',
+      '/Cakes/DSC_3167.JPG',
     ],
     availableWeights: ['3 kg', '4 kg', '5 kg'],
     availableFlavours: ['Tier 1: Belgian Truffle / Tier 2: Red Velvet / Tier 3: White Chocolate Berry'],
@@ -596,7 +597,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'kids-cakes', name: "Kids' Cakes" },
     basePrice: 899,
     images: [
-      '/Cakes/3b109e1a28abe394a7b3a23ecf94450b.jpg',
+      '/Cakes/DSC_3130.JPG',
     ],
     availableWeights: ['1 kg', '1.5 kg', '2 kg'],
     availableFlavours: ['Strawberry Buttercream', 'Vanilla Confetti Surprise'],
@@ -619,7 +620,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'photo-cakes', name: 'Photo Cakes' },
     basePrice: 799,
     images: [
-      '/Cakes/2bb7cee4f7aea565457d0eec341cb3d7.jpg',
+      '/Cakes/DSC_3147.JPG',
     ],
     availableWeights: ['1 kg', '1.5 kg', '2 kg', '3 kg'],
     availableFlavours: ['Belgian Chocolate', 'Vanilla Truffle', 'Butterscotch Delight'],
@@ -642,8 +643,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'chocolate-cakes', name: 'Chocolate Cakes' },
     basePrice: 899,
     images: [
-      '/Cakes/49d646997a3a90a8d9104f47746cf1b5.jpg',
-      '/Cakes/80752952afded3b566677838ba839337.jpg',
+      '/Cakes/DSC_3105.JPG',
+      '/Cakes/DSC_3124.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg', '2 kg'],
     availableFlavours: ['Ferrero Hazelnut Praline', 'Belgian Dark Ganache'],
@@ -666,7 +667,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'chocolate-cakes', name: 'Chocolate Cakes' },
     basePrice: 749,
     images: [
-      '/Cakes/372a0db0f1591612b07a001b2d8cc6f7.jpg',
+      '/Cakes/DSC_3124.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Roasted Hazelnut Dark', 'Callebaut Truffle'],
@@ -689,7 +690,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'chocolate-cakes', name: 'Chocolate Cakes' },
     basePrice: 799,
     images: [
-      '/Cakes/be4642911468d018066e50e8d9392619.jpg',
+      '/Cakes/DSC_3176.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Triple Mousse Fusion'],
@@ -712,7 +713,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'chocolate-cakes', name: 'Chocolate Cakes' },
     basePrice: 849,
     images: [
-      '/Cakes/c0b4391c72a48711cfe4eff6e5274523.jpg',
+      '/Cakes/DSC_3142.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Mirror Glaze Ganache'],
@@ -735,7 +736,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'birthday-cakes', name: 'Birthday Cakes' },
     basePrice: 649,
     images: [
-      '/Cakes/e8b9a0c87a7d23ac176188e63655a4d1.jpg',
+      '/Cakes/DSC_3138.JPG',
+      '/Cakes/DSC_3105.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Butterscotch Praline', 'Salted Caramel Crunch'],
@@ -758,7 +760,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'eggless-cakes', name: 'Eggless Delights' },
     basePrice: 799,
     images: [
-      '/Cakes/cake.jpg',
+      '/Cakes/DSC_3133.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Pistachio Saffron Kulfi'],
@@ -781,7 +783,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'eggless-cakes', name: 'Eggless Delights' },
     basePrice: 749,
     images: [
-      '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
+      '/Cakes/DSC_3176.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Dutch Ganache Truffle'],
@@ -804,7 +806,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'anniversary-cakes', name: 'Anniversary Cakes' },
     basePrice: 2699,
     images: [
-      '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
+      '/Cakes/DSC_3167.JPG',
     ],
     availableWeights: ['2 kg', '3 kg', '4 kg'],
     availableFlavours: ['White Truffle Hazelnut', 'Raspberry White Chocolate'],
@@ -827,7 +829,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'wedding-cakes', name: 'Wedding Masterpieces' },
     basePrice: 2299,
     images: [
-      '/Cakes/d3a5afe4913cfb730896c2b6a1cce517.jpg',
+      '/Cakes/DSC_3147.JPG',
     ],
     availableWeights: ['2 kg', '3 kg', '4 kg'],
     availableFlavours: ['Vanilla Berry Mascarpone'],
@@ -850,7 +852,7 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'cheesecakes', name: 'CheeseCake' },
     basePrice: 849,
     images: [
-      '/Cakes/38499c1ae99d95bfe134d660e4c5d6ea.jpg',
+      '/Cakes/DSC_3115.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg'],
     availableFlavours: ['Classic Blueberry CheeseCake', 'Strawberry CheeseCake'],
@@ -873,7 +875,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'cheesecakes', name: 'CheeseCake' },
     basePrice: 899,
     images: [
-      '/Cakes/6077fa416087bf801e907887a53cfe1d.jpg',
+      '/Cakes/DSC_3163.JPG',
+      '/Cakes/DSC_3157.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '1.5 kg'],
     availableFlavours: ['Lotus Biscoff CheeseCake', 'Salted Caramel CheeseCake'],
@@ -896,7 +899,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'fruit-cakes', name: 'Fruit Cake' },
     basePrice: 729,
     images: [
-      '/Cakes/e8b9a0c87a7d23ac176188e63655a4d1.jpg',
+      '/Cakes/DSC_3111.JPG',
+      '/Cakes/DSC_3151.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Fresh Mixed Fruit', 'Alphonso Mango Cream'],
@@ -919,7 +923,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'fresh-cream-cakes', name: 'Fresh Cream Cake' },
     basePrice: 649,
     images: [
-      '/Cakes/be4642911468d018066e50e8d9392619.jpg',
+      '/Cakes/DSC_3167.JPG',
+      '/Cakes/DSC_3107.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['White Forest Cream', 'Classic Vanilla Cream'],
@@ -942,7 +947,8 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     category: { slug: 'premium-cakes', name: 'Premium Cake' },
     basePrice: 949,
     images: [
-      '/Cakes/49d646997a3a90a8d9104f47746cf1b5.jpg',
+      '/Cakes/DSC_3105.JPG',
+      '/Cakes/DSC_3138.JPG',
     ],
     availableWeights: ['0.5 kg', '1 kg', '2 kg'],
     availableFlavours: ['Belgian Hazelnut', 'Dark Truffle Royale'],

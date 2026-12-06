@@ -59,7 +59,7 @@ export default function ProductQuickViewModal() {
   useEffect(() => {
     if (!product || !isOpen) return;
 
-    setSelectedImage(product.images?.[0] || '/Cakes/cake.jpg');
+    setSelectedImage(product.images?.[0] || '/Cakes/DSC_3142.JPG');
     setSelectedWeight(product.availableWeights?.[0] || '0.5 kg');
     setSelectedFlavour(product.availableFlavours?.[0] || 'Classic');
     setIsEggless(product.egglessAvailable ?? true);
@@ -177,7 +177,7 @@ export default function ProductQuickViewModal() {
         {
           productId: product._id,
           productName: product.name,
-          productImage: selectedImage || product.images?.[0] || '/Cakes/cake.jpg',
+          productImage: selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG',
           productSlug,
           selectedWeight,
           selectedFlavour,
@@ -250,7 +250,7 @@ export default function ProductQuickViewModal() {
             <div className="lg:col-span-5 space-y-3.5">
               <div className="aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-brand-chocolate/10 shadow-cake-soft relative group">
                 <img
-                  src={selectedImage || product.images?.[0] || '/Cakes/cake.jpg'}
+                  src={selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG'}
                   alt={product.name}
                   className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
@@ -662,7 +662,7 @@ export default function ProductQuickViewModal() {
                       name: product.name,
                       slug: productSlug,
                       basePrice: product.basePrice,
-                      images: product.images?.length ? product.images : ['/Cakes/cake.jpg'],
+                      images: product.images?.length ? product.images : ['/Cakes/DSC_3142.JPG'],
                       description: product.description,
                       availableWeights: product.availableWeights,
                       availableFlavours: product.availableFlavours,
@@ -708,7 +708,7 @@ export default function ProductQuickViewModal() {
                   >
                     <div className="aspect-square w-full rounded-xl overflow-hidden bg-brand-cream mb-2">
                       <img
-                        src={item.images?.[0] || '/Cakes/cake.jpg'}
+                        src={item.images?.[0] || '/Cakes/DSC_3142.JPG'}
                         alt={item.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
