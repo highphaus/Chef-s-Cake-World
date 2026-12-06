@@ -1,7 +1,79 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const RAW_ENV_API_URL = (process.env.NEXT_PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
+
+const isLocalOrPrivateHost = (hostname: string): boolean => {
+  const host = hostname.toLowerCase();
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host === '[::1]' ||
+    host === '0.0.0.0' ||
+    host.endsWith('.local')
+  ) {
+    return true;
+  }
+  if (/^10\./.test(host) || /^192\.168\./.test(host)) {
+    return true;
+  }
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) {
+    return true;
+  }
+  return false;
+};
+
+/**
+ * Resolves a browser-safe API base URL without ever making direct cross-origin
+ * requests to localhost/private network ports (which trigger Chrome's
+ * "Access other apps and devices" Local Network Access permission prompt).
+ */
+const resolveApiBaseUrl = (): string => {
+  if (!RAW_ENV_API_URL) {
+    return process.env.NODE_ENV === 'development' ? '/api-proxy' : '';
+  }
+
+  if (RAW_ENV_API_URL.startsWith('/')) {
+    return RAW_ENV_API_URL;
+  }
+
+  try {
+    const parsed = new URL(RAW_ENV_API_URL);
+    if (isLocalOrPrivateHost(parsed.hostname)) {
+      return process.env.NODE_ENV === 'development' ? '/api-proxy' : '';
+    }
+    return RAW_ENV_API_URL;
+  } catch {
+    return '';
+  }
+};
+
+const shouldBlockNetworkRequest = (url: string): boolean => {
+  if (!url) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    const parsed = new URL(url, window.location.origin);
+    if (isLocalOrPrivateHost(parsed.hostname) && parsed.origin !== window.location.origin) {
+      return true;
+    }
+    if (window.location.protocol === 'https:' && parsed.protocol === 'http:') {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+};
 
 export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+  const baseUrl = resolveApiBaseUrl();
+  if (!endpoint.startsWith('http') && !baseUrl) {
+    throw new Error('Backend API URL is not configured');
+  }
+
+  const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}${endpoint}`;
+
+  if (shouldBlockNetworkRequest(url)) {
+    throw new Error('Skipping local network request from external origin');
+  }
 
   const defaultHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
