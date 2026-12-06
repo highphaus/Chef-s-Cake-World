@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Clock, CheckCircle2, Navigation, Sparkles, Store } from 'lucide-react';
-import { OFFICIAL_BRANCHES, BranchItem } from '@/lib/branchesData';
+import { BranchItem } from '@/lib/branchesData';
+import { useBranch } from '@/context/BranchContext';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 
 export default function ContactPage() {
+  const { branches } = useBranch();
   const [submitted, setSubmitted] = useState(false);
   const [highlightedCode, setHighlightedCode] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -162,7 +164,7 @@ export default function ContactPage() {
                   onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-2 focus:ring-brand-caramel focus:outline-none"
                 >
-                  {OFFICIAL_BRANCHES.map((b) => (
+                  {branches.map((b) => (
                     <option key={b.branchCode} value={b.shortName}>
                       {b.shortName} ({b.phone})
                     </option>
@@ -208,7 +210,7 @@ export default function ContactPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {OFFICIAL_BRANCHES.map((b: BranchItem) => {
+          {branches.map((b: BranchItem) => {
             const isHighlighted = highlightedCode === b.branchCode;
 
             return (

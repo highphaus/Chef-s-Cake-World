@@ -1,0 +1,719 @@
+'use client';
+
+import React, { useEffect, useState, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Star,
+  Truck,
+  Heart,
+  CheckCircle2,
+  AlertCircle,
+  Plus,
+  Minus,
+  ShoppingBag,
+  Sparkles,
+  Info,
+  Layers,
+  Eye,
+  X,
+  Store,
+} from 'lucide-react';
+import { useProductQuickView } from '@/context/ProductQuickViewContext';
+import { useCart } from '@/context/CartContext';
+import { useWishlist } from '@/context/WishlistContext';
+import { useBranch } from '@/context/BranchContext';
+import { api } from '@/lib/api';
+import {
+  MASTER_PRODUCTS,
+  applyAdminProductOverrides,
+  getPriceForWeight,
+  getServingForWeight,
+} from '@/lib/productsData';
+import { isProductAvailableAtBranch } from '@/lib/branchesData';
+import ProductReviewsSection from './ProductReviewsSection';
+
+export default function ProductQuickViewModal() {
+  const router = useRouter();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { isOpen, product, openProductModal, closeProductModal } = useProductQuickView();
+  const { addToCart, setIsCartOpen } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const { pincode: savedPincode, selectedBranch, branchResult, applyPincode } = useBranch();
+
+  const [selectedImage, setSelectedImage] = useState('');
+  const [selectedWeight, setSelectedWeight] = useState('0.5 kg');
+  const [selectedFlavour, setSelectedFlavour] = useState('');
+  const [isEggless, setIsEggless] = useState(true);
+  const [customMessage, setCustomMessage] = useState('');
+  const [quantity, setQuantity] = useState(1);
+
+  const [showAnatomy, setShowAnatomy] = useState(false);
+  const [showPlaquePreview, setShowPlaquePreview] = useState(true);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [pinChecking, setPinChecking] = useState(false);
+  const [pinCheckResult, setPinCheckResult] = useState<any>(null);
+  const [isAdding, setIsAdding] = useState(false);
+
+  // Sync modal state whenever active product changes
+  useEffect(() => {
+    if (!product || !isOpen) return;
+
+    setSelectedImage(product.images?.[0] || '/Cakes/cake.jpg');
+    setSelectedWeight(product.availableWeights?.[0] || '0.5 kg');
+    setSelectedFlavour(product.availableFlavours?.[0] || 'Classic');
+    setIsEggless(product.egglessAvailable ?? true);
+    setCustomMessage('');
+    setQuantity(1);
+    setShowAnatomy(false);
+    setShowPlaquePreview(true);
+    setPinError('');
+    setPinInput(savedPincode || '');
+    setPinCheckResult(
+      branchResult
+        ? {
+            isServiceable: true,
+            branch: branchResult.branch,
+            deliveryFee: branchResult.deliveryFee,
+            estimatedDeliveryHours: branchResult.estimatedDeliveryHours,
+            message: branchResult.message,
+          }
+        : null
+    );
+
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+
+    // Background hydrate from API if slug resolves live details
+    const slug = product.slug || product._id;
+    if (slug) {
+      api
+        .getProductBySlug(slug)
+        .then((res) => {
+          if (res?.success && res.product) {
+            if (res.product.images?.[0] && !product.images?.length) {
+              setSelectedImage(res.product.images[0]);
+            }
+          }
+        })
+        .catch(() => {
+          // Fallback data already loaded instantaneously
+        });
+    }
+  }, [product, isOpen, savedPincode, branchResult]);
+
+  if (!isOpen || !product) return null;
+
+  const productSlug =
+    product.slug ||
+    product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
+    product._id;
+  const isPastry = product.itemType === 'pastry' || product.category?.slug === 'pastries';
+  const unitPrice = getPriceForWeight(product.basePrice, selectedWeight);
+  const totalPrice = unitPrice * quantity;
+  const wished = isInWishlist(product._id);
+
+  const activeBranch = pinCheckResult?.branch || selectedBranch;
+  const availableAtMatchedBranch = activeBranch
+    ? isProductAvailableAtBranch(product, activeBranch.branchCode)
+    : true;
+
+  const relatedItems = applyAdminProductOverrides(MASTER_PRODUCTS)
+    .filter((p) => p._id !== product._id && p.slug !== product.slug)
+    .slice(0, 4);
+
+  const handlePincodeCheck = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanPin = pinInput.replace(/\D/g, '').trim();
+    if (cleanPin.length !== 6) {
+      setPinError('Please enter a valid 6-digit PIN code.');
+      return;
+    }
+
+    setPinError('');
+    setPinChecking(true);
+
+    try {
+      const localMatch = applyPincode(cleanPin);
+      if (localMatch) {
+        setPinCheckResult({
+          isServiceable: localMatch.isDirectServiceable,
+          branch: localMatch.branch,
+          deliveryFee: localMatch.deliveryFee,
+          estimatedDeliveryHours: localMatch.estimatedDeliveryHours,
+          message: localMatch.message,
+        });
+      }
+
+      try {
+        const res = await api.checkPincode(cleanPin);
+        if (res?.success && res.isServiceable && res.branch) {
+          setPinCheckResult((prev: any) => ({
+            ...res,
+            branch: {
+              ...prev?.branch,
+              ...res.branch,
+            },
+          }));
+        }
+      } catch {
+        // Local lookup remains active if backend is offline
+      }
+    } finally {
+      setPinChecking(false);
+    }
+  };
+
+  const handleAddToCart = async (openDrawer = true) => {
+    setIsAdding(true);
+    try {
+      await addToCart(
+        {
+          productId: product._id,
+          productName: product.name,
+          productImage: selectedImage || product.images?.[0] || '/Cakes/cake.jpg',
+          productSlug,
+          selectedWeight,
+          selectedFlavour,
+          isEggless,
+          customMessage: isPastry ? '' : customMessage.trim(),
+          candlesCount: 0,
+          unitPrice,
+          quantity,
+        },
+        openDrawer
+      );
+      if (openDrawer) {
+        closeProductModal();
+      }
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  const handleBuyNow = async () => {
+    await handleAddToCart(false);
+    setIsCartOpen(false);
+    closeProductModal();
+    router.push('/checkout');
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[105] bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 xs:p-3 sm:p-6 animate-in fade-in duration-200"
+      onClick={closeProductModal}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quick-view-product-title"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-5xl max-h-[92dvh] bg-brand-cream rounded-2xl sm:rounded-3xl shadow-2xl border border-brand-chocolate/15 flex flex-col overflow-hidden"
+      >
+        {/* Top Modal Header Bar */}
+        <div className="px-4 sm:px-6 py-3 sm:py-3.5 bg-white border-b border-brand-chocolate/10 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-peach text-brand-chocolate shrink-0">
+              {product.category?.name || (isPastry ? 'Pastries' : 'Celebration Cakes')}
+            </span>
+            {activeBranch && (
+              <span className="hidden xs:inline-flex items-center gap-1 text-[11px] font-semibold text-brand-caramel truncate">
+                <Store className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{activeBranch.shortName}</span>
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={closeProductModal}
+            aria-label="Close product popup"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-cream hover:bg-brand-peach text-brand-chocolate flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Scrollable Popup Body */}
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 overflow-y-auto p-3.5 xs:p-5 sm:p-8 space-y-8"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            {/* Left Column: Product Photos & Plaque Preview */}
+            <div className="lg:col-span-5 space-y-3.5">
+              <div className="aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-brand-chocolate/10 shadow-cake-soft relative group">
+                <img
+                  src={selectedImage || product.images?.[0] || '/Cakes/cake.jpg'}
+                  alt={product.name}
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+
+                {product.isBestSeller && (
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase tracking-wider shadow">
+                    Best Seller
+                  </span>
+                )}
+
+                {!isPastry && customMessage.trim() && showPlaquePreview && (
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[88%] p-2.5 rounded-2xl bg-gradient-to-r from-[#240400]/95 via-[#380700]/95 to-[#240400]/95 border border-brand-gold/70 shadow-2xl text-center backdrop-blur-xs">
+                    <span className="text-[8.5px] uppercase tracking-[0.2em] text-brand-gold/75 block font-body">
+                      Cake Message Preview
+                    </span>
+                    <p className="font-heading italic font-bold text-sm text-brand-gold tracking-wide truncate mt-0.5">
+                      &ldquo;{customMessage.trim()}&rdquo;
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {!isPastry && customMessage.trim() && (
+                <div className="flex items-center justify-between text-xs px-3 py-2 text-brand-chocolate/80 bg-white rounded-xl border border-brand-chocolate/10">
+                  <span className="flex items-center gap-1.5 font-semibold text-[11px]">
+                    <Sparkles className="w-3.5 h-3.5 text-brand-caramel" />
+                    <span>Message Shown on Cake</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowPlaquePreview(!showPlaquePreview)}
+                    className="text-brand-caramel hover:underline font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>{showPlaquePreview ? 'Hide' : 'Show'}</span>
+                  </button>
+                </div>
+              )}
+
+              {product.images && product.images.length > 1 && (
+                <div className="flex gap-2.5 overflow-x-auto pb-1">
+                  {product.images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setSelectedImage(img)}
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all cursor-pointer ${
+                        selectedImage === img
+                          ? 'border-brand-chocolate ring-2 ring-brand-caramel/40'
+                          : 'border-brand-chocolate/15 opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={img} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Customizations, Pincode Check & Purchase CTAs */}
+            <div className="lg:col-span-7 space-y-5">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-brand-chocolate/75 mb-1.5">
+                  <div className="flex text-brand-caramel items-center gap-0.5">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-3.5 h-3.5 ${
+                          i < Math.round(product.averageRating || 4.8)
+                            ? 'fill-brand-caramel text-brand-caramel'
+                            : 'text-brand-chocolate/20'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <a
+                    href="#popup-customer-reviews"
+                    className="font-bold text-brand-chocolate hover:text-brand-caramel underline-offset-2 hover:underline"
+                  >
+                    {(product.averageRating || 4.8).toFixed(1)} ({product.reviewCount || 42} reviews)
+                  </a>
+                  <span>&bull;</span>
+                  <span className="text-brand-chocolate font-semibold">
+                    {isPastry ? 'Fresh Daily Slices' : 'Baked Fresh Daily'}
+                  </span>
+                </div>
+
+                <h1
+                  id="quick-view-product-title"
+                  className="font-heading font-bold text-[clamp(1.375rem,3vw,2.15rem)] leading-tight text-brand-chocolate"
+                >
+                  {product.name}
+                </h1>
+
+                <p className="text-xs sm:text-sm text-brand-chocolate/80 mt-2 leading-relaxed">
+                  {product.description || 'Baked fresh with rich cream and real cake ingredients.'}
+                </p>
+
+                {/* Ingredients & Layers */}
+                <div className="mt-4 p-3.5 rounded-2xl bg-white border border-brand-chocolate/10 text-xs space-y-2 shadow-2xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-bold text-brand-chocolate flex items-center gap-1.5">
+                      <Info className="w-4 h-4 text-brand-caramel shrink-0" />
+                      <span className="font-heading text-xs uppercase tracking-wider">
+                        Ingredients &amp; Allergens
+                      </span>
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setShowAnatomy(!showAnatomy)}
+                      className="text-[11px] font-bold text-brand-caramel hover:underline flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>{showAnatomy ? 'Hide Layers' : 'View Layers'}</span>
+                    </button>
+                  </div>
+
+                  <p className="text-brand-chocolate/75 leading-relaxed">
+                    <strong className="text-brand-chocolate">Made with:</strong>{' '}
+                    {product.ingredients?.join(', ') ||
+                      'Belgian chocolate, fresh dairy cream, pure vanilla, and cane sugar.'}
+                  </p>
+                  <p className="text-brand-chocolate/65 text-[11px]">
+                    <strong className="text-brand-chocolate/85">Allergens:</strong>{' '}
+                    {product.allergens?.join(', ') || 'Dairy, Wheat/Gluten'}.
+                  </p>
+
+                  {showAnatomy && (
+                    <div className="mt-2.5 pt-2.5 border-t border-brand-chocolate/10 space-y-1.5 border-l-2 border-l-brand-caramel pl-3 text-[11px]">
+                      <div>
+                        <strong className="text-brand-chocolate">Top Glaze:</strong>{' '}
+                        <span className="text-brand-chocolate/70">Smooth chocolate finish and fresh garnish.</span>
+                      </div>
+                      <div>
+                        <strong className="text-brand-chocolate">Cream Filling:</strong>{' '}
+                        <span className="text-brand-chocolate/70">Light whipped fresh dairy cream and mousse.</span>
+                      </div>
+                      <div>
+                        <strong className="text-brand-chocolate">Soft Sponge:</strong>{' '}
+                        <span className="text-brand-chocolate/70">Moist freshly baked sponge made daily.</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Live Price */}
+                <div className="mt-4 flex flex-wrap items-baseline gap-2.5">
+                  <span className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-chocolate tracking-tight">
+                    ₹{unitPrice}
+                  </span>
+                  <span className="text-xs text-brand-chocolate/60">
+                    (Includes 5% GST &bull; Delivery shown at PIN check)
+                  </span>
+                </div>
+              </div>
+
+              <hr className="border-brand-chocolate/10" />
+
+              {/* Options */}
+              <div className="space-y-4">
+                {/* Weight / Size */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider">
+                      {isPastry ? '1. Pack Size:' : '1. Cake Weight:'}
+                    </label>
+                    <span className="text-[11px] font-semibold text-brand-caramel">
+                      {getServingForWeight(selectedWeight)}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {(product.availableWeights && product.availableWeights.length > 0
+                      ? product.availableWeights
+                      : ['0.5 kg', '1 kg', '2 kg']
+                    ).map((w) => {
+                      const isSelected = selectedWeight === w;
+                      const wPrice = getPriceForWeight(product.basePrice, w);
+                      return (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => setSelectedWeight(w)}
+                          className={`p-2.5 rounded-xl text-left transition-all border touch-manipulation min-h-[44px] cursor-pointer ${
+                            isSelected
+                              ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-sm'
+                              : 'bg-white border-brand-chocolate/20 text-brand-chocolate hover:bg-brand-peach/30'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-bold text-xs sm:text-sm">{w}</span>
+                            <span className={`text-[11px] font-bold ${isSelected ? 'text-brand-gold' : 'text-brand-chocolate'}`}>
+                              ₹{wPrice}
+                            </span>
+                          </div>
+                          <span className={`text-[10px] block mt-0.5 ${isSelected ? 'text-brand-cream/80' : 'text-brand-chocolate/60'}`}>
+                            {getServingForWeight(w)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Flavour */}
+                {product.availableFlavours && product.availableFlavours.length > 0 && (
+                  <div>
+                    <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
+                      {isPastry ? '2. Pastry Flavor:' : '2. Cake Flavor:'}
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {product.availableFlavours.map((fl) => (
+                        <button
+                          key={fl}
+                          type="button"
+                          onClick={() => setSelectedFlavour(fl)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                            selectedFlavour === fl
+                              ? 'bg-brand-caramel text-white font-bold'
+                              : 'bg-white border border-brand-chocolate/20 text-brand-chocolate hover:bg-brand-peach/30'
+                          }`}
+                        >
+                          {fl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Eggless / Egg */}
+                <div>
+                  <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
+                    3. Egg Preference:
+                  </label>
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsEggless(true)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        isEggless
+                          ? 'bg-brand-chocolate text-brand-gold shadow-sm'
+                          : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
+                      }`}
+                    >
+                      100% Pure Eggless
+                    </button>
+
+                    {product.eggOptionAvailable !== false && (
+                      <button
+                        type="button"
+                        onClick={() => setIsEggless(false)}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          !isEggless
+                            ? 'bg-brand-chocolate text-white shadow-sm'
+                            : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
+                        }`}
+                      >
+                        Contains Egg
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Custom Message */}
+                {!isPastry && (
+                  <div>
+                    <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-1">
+                      4. Message on Cake (Free):
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={35}
+                      placeholder="e.g. Happy Birthday Ananya!"
+                      value={customMessage}
+                      onChange={(e) => setCustomMessage(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel bg-white"
+                    />
+                    <span className="text-[10px] text-brand-chocolate/50 block text-right mt-1">
+                      {customMessage.length}/35 characters
+                    </span>
+                  </div>
+                )}
+
+                {/* Quantity & Subtotal */}
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <span className="text-xs uppercase font-bold text-brand-chocolate/70">Quantity:</span>
+                  <div className="flex items-center border border-brand-chocolate/20 rounded-xl bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="p-2 text-brand-chocolate hover:text-brand-caramel cursor-pointer"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="px-4 text-sm font-bold text-brand-chocolate">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="p-2 text-brand-chocolate hover:text-brand-caramel cursor-pointer"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="ml-auto text-right">
+                    <span className="text-[11px] text-brand-chocolate/60 block">Item Subtotal</span>
+                    <span className="font-heading text-xl sm:text-2xl font-bold text-brand-chocolate">
+                      ₹{totalPrice}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <hr className="border-brand-chocolate/10" />
+
+              {/* Pincode Nearest Branch Check */}
+              <div className="bg-brand-peach/60 p-4 rounded-2xl border border-brand-chocolate/10 space-y-2.5">
+                <div className="flex items-center gap-2 text-brand-chocolate font-bold text-xs sm:text-sm">
+                  <Truck className="w-4 h-4 text-brand-caramel shrink-0" />
+                  <span>Check Nearest Shop by Delivery PIN Code</span>
+                </div>
+
+                <form onSubmit={handlePincodeCheck} className="flex gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="Enter 6-digit PIN code (e.g. 695101)..."
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
+                    className="w-full px-3 py-2 rounded-xl text-xs border border-brand-chocolate/20 bg-white text-brand-chocolate font-semibold focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={pinChecking}
+                    className="px-4 py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shrink-0 cursor-pointer"
+                  >
+                    {pinChecking ? 'Checking...' : 'Check'}
+                  </button>
+                </form>
+
+                {pinError && <p className="text-xs text-red-700 font-semibold">{pinError}</p>}
+
+                {pinCheckResult && (
+                  <div className="pt-1 text-xs">
+                    {pinCheckResult.isServiceable && pinCheckResult.branch ? (
+                      <div className="p-2.5 rounded-xl bg-white border border-brand-chocolate/15 space-y-1">
+                        <p className="font-bold flex items-center gap-1.5 text-brand-chocolate">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>
+                            Nearest Shop: {pinCheckResult.branch.name}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-brand-chocolate/75">
+                          Delivery Fee: <strong>₹{pinCheckResult.deliveryFee}</strong> &bull; Est. Delivery:{' '}
+                          <strong>{pinCheckResult.estimatedDeliveryHours || 2} Hours</strong>
+                        </p>
+                        {!availableAtMatchedBranch && (
+                          <p className="text-[11px] text-amber-800 font-semibold flex items-center gap-1 pt-0.5">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>This item may have limited stock at {pinCheckResult.branch.shortName}; Express nearby transfer available.</span>
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="p-2.5 rounded-xl bg-white border border-brand-chocolate/15 text-brand-chocolate text-[11px]">
+                        <AlertCircle className="w-3.5 h-3.5 inline mr-1 text-brand-caramel" />
+                        <span>{pinCheckResult.message}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Action CTAs */}
+              <div className="flex items-center gap-2.5 sm:gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleAddToCart(true)}
+                  disabled={isAdding}
+                  className="flex-1 py-3 sm:py-3.5 px-4 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs sm:text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 min-h-[46px]"
+                >
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
+                  <span>{isAdding ? 'Adding...' : 'Add to Cart'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  className="flex-1 py-3 sm:py-3.5 px-4 rounded-xl bg-brand-caramel text-white font-bold text-xs sm:text-sm hover:bg-brand-chocolate hover:text-brand-gold transition-all shadow-md cursor-pointer min-h-[46px]"
+                >
+                  Buy Now
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    toggleWishlist({
+                      _id: product._id,
+                      name: product.name,
+                      slug: productSlug,
+                      basePrice: product.basePrice,
+                      images: product.images?.length ? product.images : ['/Cakes/cake.jpg'],
+                      description: product.description,
+                      availableWeights: product.availableWeights,
+                      availableFlavours: product.availableFlavours,
+                      egglessAvailable: product.egglessAvailable,
+                    })
+                  }
+                  aria-label="Toggle wishlist"
+                  className={`p-3 rounded-xl border transition-all cursor-pointer min-h-[46px] flex items-center justify-center shrink-0 ${
+                    wished
+                      ? 'bg-rose-50 border-rose-200 text-rose-600'
+                      : 'bg-white border-brand-chocolate/20 text-brand-chocolate hover:bg-brand-peach/40'
+                  }`}
+                >
+                  <Heart className={`w-5 h-5 ${wished ? 'fill-rose-600 text-rose-600' : ''}`} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Customer Reviews Inside Popup */}
+          <div id="popup-customer-reviews">
+            <ProductReviewsSection
+              productSlug={productSlug}
+              productName={product.name}
+              averageRating={product.averageRating || 4.8}
+              reviewCount={product.reviewCount || 42}
+            />
+          </div>
+
+          {/* Quick Switch to Related Cakes */}
+          {relatedItems.length > 0 && (
+            <section className="pt-6 border-t border-brand-chocolate/10 space-y-4">
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-brand-chocolate">
+                More Cakes You Might Love
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                {relatedItems.map((item) => (
+                  <button
+                    key={item._id}
+                    type="button"
+                    onClick={() => openProductModal(item)}
+                    className="text-left group bg-white rounded-2xl p-2.5 border border-brand-chocolate/10 hover:shadow-md transition-all cursor-pointer"
+                  >
+                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-brand-cream mb-2">
+                      <img
+                        src={item.images?.[0] || '/Cakes/cake.jpg'}
+                        alt={item.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <p className="font-heading text-xs font-bold text-brand-chocolate truncate">
+                      {item.name}
+                    </p>
+                    <p className="text-xs font-extrabold text-brand-caramel mt-0.5">
+                      ₹{item.basePrice}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

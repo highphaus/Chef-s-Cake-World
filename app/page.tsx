@@ -32,8 +32,8 @@ import {
   CakeSlice
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { OFFICIAL_BRANCHES, isProductAvailableAtBranch } from '@/lib/branchesData';
-import { MASTER_PRODUCTS } from '@/lib/productsData';
+import { isProductAvailableAtBranch } from '@/lib/branchesData';
+import { MASTER_PRODUCTS, applyAdminProductOverrides } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
@@ -198,11 +198,10 @@ const customerReviews = [
 ];
 
 export default function HomePage() {
-  const { selectedBranch, branchOnlyMode } = useBranch();
+  const { branches, selectedBranch, branchOnlyMode } = useBranch();
   const [categories, setCategories] = useState<any[]>([]);
-  const [bestSellers, setBestSellers] = useState<any[]>([]);
-
-
+  const [bestSellers, setBestSellers] = useState<any[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType !== 'pastry').slice(0, 12));
+  const [catalogRevision, setCatalogRevision] = useState(0);
 
   // Fetch initial live products from API
   useEffect(() => {
@@ -210,19 +209,22 @@ export default function HomePage() {
       try {
         const [catRes, prodRes] = await Promise.all([
           api.getCategories().catch(() => ({ categories: [] })),
-          api.getProducts('limit=12').catch(() => ({ products: [] })),
+          api.getProducts('limit=24').catch(() => ({ products: [] })),
         ]);
         if (catRes.categories && catRes.categories.length > 0) {
           setCategories(catRes.categories);
         }
         if (prodRes.products && prodRes.products.length > 0) {
-          setBestSellers(prodRes.products);
+          setBestSellers(applyAdminProductOverrides(prodRes.products));
         }
       } catch (err) {
         // Fallback remains active
       }
     };
     fetchHomeData();
+    const onCatalogUpdate = () => setCatalogRevision((r) => r + 1);
+    window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
+    return () => window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
   }, []);
 
   // Product Showcase Scroll Track
@@ -251,13 +253,14 @@ export default function HomePage() {
 
   // Dedicated Pastry Items from Master Products (scoped to nearest branch if active)
   const dedicatedPastries = useMemo(() => {
-    const base = MASTER_PRODUCTS.filter((p) => p.itemType === 'pastry');
+    void catalogRevision;
+    const base = applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType === 'pastry');
     const source = base.length > 0 ? base : pastriesAndSweets;
     if (branchOnlyMode && selectedBranch) {
       return source.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
     }
     return source;
-  }, [branchOnlyMode, selectedBranch]);
+  }, [branchOnlyMode, selectedBranch, catalogRevision]);
 
   // Branches Carousel Movement & Navigation
   const branchesScrollRef = useRef<HTMLDivElement>(null);
@@ -704,18 +707,20 @@ export default function HomePage() {
   ];
 
   const activeProducts = useMemo(() => {
+    void catalogRevision;
+    const merged = applyAdminProductOverrides(displayBestSellers);
     if (branchOnlyMode && selectedBranch) {
-      return displayBestSellers.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
+      return merged.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
     }
-    return displayBestSellers;
-  }, [displayBestSellers, branchOnlyMode, selectedBranch]);
+    return merged;
+  }, [displayBestSellers, branchOnlyMode, selectedBranch, catalogRevision]);
 
   const visibleBranches = useMemo(() => {
     if (branchOnlyMode && selectedBranch) {
-      return OFFICIAL_BRANCHES.filter((b) => b.branchCode === selectedBranch.branchCode);
+      return branches.filter((b) => b.branchCode === selectedBranch.branchCode);
     }
-    return OFFICIAL_BRANCHES;
-  }, [branchOnlyMode, selectedBranch]);
+    return branches;
+  }, [branches, branchOnlyMode, selectedBranch]);
 
   return (
     <div className="space-y-12 sm:space-y-20 lg:space-y-28 pb-14 sm:pb-20 max-w-full bg-brand-cream text-brand-chocolate selection:bg-brand-caramel selection:text-white">
@@ -1072,13 +1077,13 @@ export default function HomePage() {
             <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
               {branchOnlyMode && selectedBranch
                 ? selectedBranch.name
-                : `Visit Our ${OFFICIAL_BRANCHES.length} Kerala Cake Shops`}
+                : `Visit Our ${branches.length} Kerala Cake Shops`}
             </h2>
           </div>
           <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline shrink-0">
             {branchOnlyMode && selectedBranch
               ? 'Same-day pickup & express delivery from your selected shop'
-              : `Same-day pickup & delivery across ${OFFICIAL_BRANCHES.length} locations`}
+              : `Same-day pickup & delivery across ${branches.length} locations`}
           </span>
         </div>
 

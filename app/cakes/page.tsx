@@ -22,7 +22,7 @@ import ProductCard from '@/components/products/ProductCard';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import { useBranch } from '@/context/BranchContext';
 import { isProductAvailableAtBranch } from '@/lib/branchesData';
-import { MASTER_PRODUCTS, MASTER_CATEGORIES, ProductItem, CategoryItem } from '@/lib/productsData';
+import { MASTER_PRODUCTS, MASTER_CATEGORIES, ProductItem, CategoryItem, applyAdminProductOverrides } from '@/lib/productsData';
 
 function CakesCatalogueContent() {
   const searchParams = useSearchParams();
@@ -34,7 +34,7 @@ function CakesCatalogueContent() {
   const initialEggless = searchParams.get('eggless') === 'true' || initialCategory === 'eggless-cakes';
 
   const [categories, setCategories] = useState<CategoryItem[]>(MASTER_CATEGORIES);
-  const [allProducts, setAllProducts] = useState<ProductItem[]>(MASTER_PRODUCTS);
+  const [allProducts, setAllProducts] = useState<ProductItem[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS));
   const [loading, setLoading] = useState(false);
 
   // Filters state
@@ -100,15 +100,18 @@ function CakesCatalogueContent() {
             })),
             ...MASTER_PRODUCTS.filter((p) => !existingSlugs.has(p.slug)),
           ];
-          setAllProducts(mergedProds);
+          setAllProducts(applyAdminProductOverrides(mergedProds));
         }
       } catch (err) {
         // Safe offline fallback
         setCategories(MASTER_CATEGORIES);
-        setAllProducts(MASTER_PRODUCTS);
+        setAllProducts(applyAdminProductOverrides(MASTER_PRODUCTS));
       }
     };
     fetchApiData();
+    const onCatalogUpdate = () => setAllProducts((prev) => applyAdminProductOverrides(prev.length > 0 ? prev : MASTER_PRODUCTS));
+    window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
+    return () => window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
   }, []);
 
   const matchesCategoryFilter = (p: ProductItem, categorySlug: string): boolean => {

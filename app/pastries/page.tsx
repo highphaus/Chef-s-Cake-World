@@ -19,7 +19,7 @@ import {
   ChevronRight,
   CakeSlice
 } from 'lucide-react';
-import { MASTER_PRODUCTS, ProductItem } from '@/lib/productsData';
+import { MASTER_PRODUCTS, ProductItem, applyAdminProductOverrides } from '@/lib/productsData';
 import { isProductAvailableAtBranch } from '@/lib/branchesData';
 import { useBranch } from '@/context/BranchContext';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
@@ -34,13 +34,21 @@ function PastriesCatalogueContent() {
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [egglessOnly, setEgglessOnly] = useState<boolean>(false);
   const [sortOption, setSortOption] = useState<string>('popularity');
+  const [catalogVersion, setCatalogVersion] = useState(0);
 
-  // Filter MASTER_PRODUCTS for pastry items or category 'pastries'
+  React.useEffect(() => {
+    const refresh = () => setCatalogVersion((v) => v + 1);
+    window.addEventListener('ccw:catalog-updated', refresh);
+    return () => window.removeEventListener('ccw:catalog-updated', refresh);
+  }, []);
+
+  // Filter live products for pastry items or category 'pastries'
   const pastryProducts = useMemo(() => {
-    return MASTER_PRODUCTS.filter(
+    void catalogVersion;
+    return applyAdminProductOverrides(MASTER_PRODUCTS).filter(
       (p) => p.itemType === 'pastry' || p.category?.slug === 'pastries'
     );
-  }, []);
+  }, [catalogVersion]);
 
   // Filter & sort logic
   const filteredProducts = useMemo(() => {

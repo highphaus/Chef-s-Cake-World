@@ -22,6 +22,7 @@ export interface ProductItem {
   averageRating: number;
   reviewCount: number;
   itemType: 'cake' | 'pastry' | 'sweet';
+  availableBranches?: string[];
 }
 
 export interface CategoryItem {
@@ -998,5 +999,105 @@ export function findMasterProduct(rawSlug: string): ProductItem {
 
   // 6. Graceful fallback
   return MASTER_PRODUCTS[0];
+}
+
+/** Calculates dynamic price from basePrice and selected weight / pack size label. */
+export function getPriceForWeight(basePrice: number, weight: string): number {
+  const base = Number(basePrice) || 0;
+  const lower = String(weight || '').toLowerCase();
+
+  if (lower.includes('1 slice') || lower.includes('1 piece') || lower.includes('1 cup') || lower.includes('1 jar')) return base;
+  if (lower.includes('box of 2') || lower.includes('pack of 2')) return Math.round(base * 1.95);
+  if (lower.includes('box of 4') || lower.includes('pack of 4')) return Math.round(base * 3.8);
+  if (lower.includes('box of 6')) return Math.round(base * 5.5);
+  if (lower.includes('box of 12')) return Math.round(base * 10.5);
+
+  if (lower.includes('0.5')) return base;
+  if (lower.includes('1.5')) return Math.round(base * 2.8);
+  if (lower.includes('1')) return Math.round(base * 1.9);
+  if (lower.includes('2')) return Math.round(base * 3.6);
+  if (lower.includes('3')) return Math.round(base * 5.2);
+  if (lower.includes('4')) return Math.round(base * 6.8);
+  if (lower.includes('5')) return Math.round(base * 8.4);
+  return base;
+}
+
+/** Returns friendly serving estimate for a cake weight or pastry pack size. */
+export function getServingForWeight(weight: string): string {
+  const lower = String(weight || '').toLowerCase();
+  if (lower.includes('1 slice') || lower.includes('1 piece') || lower.includes('1 cup') || lower.includes('1 jar')) {
+    return 'Individual Treat (Serves 1)';
+  }
+  if (lower.includes('box of 2') || lower.includes('pack of 2')) return 'Pair Indulgence (Serves 2)';
+  if (lower.includes('box of 4') || lower.includes('pack of 4')) return 'Dessert Sharing Box (Serves 3 to 4)';
+  if (lower.includes('box of 6')) return 'Celebration Box (Serves 4 to 6)';
+  if (lower.includes('box of 12')) return 'Party Sharing Box (Serves 8 to 12)';
+
+  if (lower.includes('0.5')) return 'Serves 4 to 6';
+  if (lower.includes('1.5')) return 'Serves 12 to 16';
+  if (lower.includes('1')) return 'Serves 8 to 12';
+  if (lower.includes('2')) return 'Serves 16 to 22';
+  if (lower.includes('3')) return 'Serves 25 to 35';
+  if (lower.includes('4')) return 'Serves 35 to 50';
+  return 'Celebration size';
+}
+
+export const ADMIN_PRODUCTS_OVERRIDE_KEY = 'ccw_admin_products_override';
+
+export interface AdminProductsOverride {
+  added: ProductItem[];
+  updated: Record<string, Partial<ProductItem>>;
+  deletedIds: string[];
+}
+
+export function readAdminProductsOverride(): AdminProductsOverride {
+  if (typeof window === 'undefined') {
+    return { added: [], updated: {}, deletedIds: [] };
+  }
+  try {
+    const raw = localStorage.getItem(ADMIN_PRODUCTS_OVERRIDE_KEY);
+    if (!raw) return { added: [], updated: {}, deletedIds: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      added: Array.isArray(parsed?.added) ? parsed.added : [],
+      updated: parsed?.updated && typeof parsed.updated === 'object' ? parsed.updated : {},
+      deletedIds: Array.isArray(parsed?.deletedIds) ? parsed.deletedIds : [],
+    };
+  } catch {
+    return { added: [], updated: {}, deletedIds: [] };
+  }
+}
+
+export function writeAdminProductsOverride(next: AdminProductsOverride): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(ADMIN_PRODUCTS_OVERRIDE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event('ccw:catalog-updated'));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+/** Applies admin-added, edited, and deleted products on top of base catalog products. */
+export function applyAdminProductOverrides(baseProducts: ProductItem[]): ProductItem[] {
+  const { added, updated, deletedIds } = readAdminProductsOverride();
+  const deletedSet = new Set(deletedIds);
+
+  const mergedBase = baseProducts
+    .filter((p) => !deletedSet.has(p._id) && !deletedSet.has(p.slug))
+    .map((p) => {
+      const patch = updated[p._id] || updated[p.slug];
+      return patch ? { ...p, ...patch } : p;
+    });
+
+  const existingIds = new Set(mergedBase.map((p) => p._id));
+  const extraAdded = added
+    .filter((p) => !deletedSet.has(p._id) && !existingIds.has(p._id))
+    .map((p) => {
+      const patch = updated[p._id] || updated[p.slug];
+      return patch ? { ...p, ...patch } : p;
+    });
+
+  return [...extraAdded, ...mergedBase];
 }
 

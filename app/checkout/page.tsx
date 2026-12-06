@@ -19,6 +19,7 @@ import {
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
+import { findNearestBranchByPincode } from '@/lib/branchesData';
 import { api } from '@/lib/api';
 
 declare global {
@@ -31,7 +32,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { cart, refreshCart, deliveryDate: contextDeliveryDate, deliverySlot: contextDeliverySlot } = useCart();
   const { user } = useAuth();
-  const { pincode: savedPincode, selectedBranch: contextBranch, branchResult } = useBranch();
+  const { branches: contextBranches, pincode: savedPincode, selectedBranch: contextBranch, branchResult } = useBranch();
 
   const [customerDetails, setCustomerDetails] = useState({
     name: user?.name || '',
@@ -91,21 +92,33 @@ export default function CheckoutPage() {
     };
   }, []);
 
-  // Fetch branches
+  // Fetch branches with local live admin branches fallback
   useEffect(() => {
+    const fallbackBranches = contextBranches.map((b) => ({
+      _id: b._id || b.branchCode,
+      branchCode: b.branchCode,
+      name: b.name,
+      address: b.address,
+    }));
+    setBranches(fallbackBranches);
+
     const fetchBranches = async () => {
       try {
         const res = await api.getBranches();
-        if (res.success && res.branches) {
+        if (res.success && res.branches && res.branches.length > 0) {
           setBranches(res.branches);
-          if (res.branches.length > 0) {
-            setSelectedBranchId(res.branches[0]._id);
-          }
+          setSelectedBranchId((prev) => prev || res.branches[0]._id);
+          return;
         }
-      } catch (err) {}
+      } catch (err) {
+        // Fallback already seeded from contextBranches
+      }
+      if (fallbackBranches.length > 0) {
+        setSelectedBranchId((prev) => prev || fallbackBranches[0]._id);
+      }
     };
     fetchBranches();
-  }, []);
+  }, [contextBranches]);
 
   // Check pincode when pincode changes and reaches 6 digits
   useEffect(() => {
@@ -114,26 +127,44 @@ export default function CheckoutPage() {
         setPincodeLoading(true);
         setPincodeResolution(null);
         setErrorMessage('');
+
+        const localMatch = findNearestBranchByPincode(address.pincode, contextBranches);
+        if (localMatch) {
+          setPincodeResolution({
+            isServiceable: localMatch.isDirectServiceable,
+            deliveryFee: localMatch.deliveryFee,
+            branch: {
+              id: localMatch.branch._id || localMatch.branch.branchCode,
+              name: localMatch.branch.name,
+              address: localMatch.branch.address,
+              phone: localMatch.branch.phone,
+            },
+          });
+          setSelectedBranchId(localMatch.branch._id || localMatch.branch.branchCode);
+        }
+
         try {
           const res = await api.checkPincode(address.pincode);
-          setPincodeResolution(res);
           if (res.isServiceable && res.branch) {
+            setPincodeResolution(res);
             setSelectedBranchId(res.branch.id);
             if (res.deliverySlots && res.deliverySlots.length > 0) {
               setDeliverySlot(res.deliverySlots[0].label);
             }
-          } else {
+          } else if (!localMatch) {
             setErrorMessage(res.message || 'Pincode not serviceable for home delivery.');
           }
-        } catch (err: any) {
-          setErrorMessage(err.message || 'Error validating pincode');
+        } catch {
+          if (!localMatch) {
+            setErrorMessage('Could not validate PIN code. Please choose self-pickup.');
+          }
         } finally {
           setPincodeLoading(false);
         }
       };
       checkPin();
     }
-  }, [address.pincode, deliveryType]);
+  }, [address.pincode, deliveryType, contextBranches]);
 
   useEffect(() => {
     if (savedPincode && !address.pincode) {

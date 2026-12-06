@@ -1,4 +1,5 @@
 export interface BranchItem {
+  _id?: string;
   branchCode: string;
   name: string;
   shortName: string;
@@ -15,6 +16,7 @@ export interface BranchItem {
   landmark: string;
   image?: string;
   imageZoomOut?: boolean;
+  defaultDeliveryFee?: number;
 }
 
 export const OFFICIAL_BRANCHES: BranchItem[] = [
@@ -175,19 +177,83 @@ export interface NearestBranchResult {
   message: string;
 }
 
-export function findNearestBranchByPincode(rawPin: string): NearestBranchResult | null {
+export const ADMIN_BRANCHES_OVERRIDE_KEY = 'ccw_admin_branches_override';
+
+export interface AdminBranchesOverride {
+  added: BranchItem[];
+  updated: Record<string, Partial<BranchItem>>;
+  deletedCodes: string[];
+}
+
+export function readAdminBranchesOverride(): AdminBranchesOverride {
+  if (typeof window === 'undefined') {
+    return { added: [], updated: {}, deletedCodes: [] };
+  }
+  try {
+    const raw = localStorage.getItem(ADMIN_BRANCHES_OVERRIDE_KEY);
+    if (!raw) return { added: [], updated: {}, deletedCodes: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      added: Array.isArray(parsed?.added) ? parsed.added : [],
+      updated: parsed?.updated && typeof parsed.updated === 'object' ? parsed.updated : {},
+      deletedCodes: Array.isArray(parsed?.deletedCodes) ? parsed.deletedCodes : [],
+    };
+  } catch {
+    return { added: [], updated: {}, deletedCodes: [] };
+  }
+}
+
+export function writeAdminBranchesOverride(next: AdminBranchesOverride): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(ADMIN_BRANCHES_OVERRIDE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event('ccw:branches-updated'));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+/** Merges base/API shops with local admin additions, edits, and deletions. */
+export function applyAdminBranchOverrides(baseBranches: BranchItem[] = OFFICIAL_BRANCHES): BranchItem[] {
+  const { added, updated, deletedCodes } = readAdminBranchesOverride();
+  const deletedSet = new Set(deletedCodes.map((c) => c.toUpperCase()));
+
+  const mergedBase = baseBranches
+    .filter((b) => !deletedSet.has(b.branchCode.toUpperCase()) && !(b._id && deletedSet.has(b._id.toUpperCase())))
+    .map((b) => {
+      const patch = updated[b.branchCode] || (b._id ? updated[b._id] : undefined);
+      return patch ? { ...b, ...patch } : b;
+    });
+
+  const existingCodes = new Set(mergedBase.map((b) => b.branchCode.toUpperCase()));
+  const extraAdded = added
+    .filter((b) => !deletedSet.has(b.branchCode.toUpperCase()) && !existingCodes.has(b.branchCode.toUpperCase()))
+    .map((b) => {
+      const patch = updated[b.branchCode] || (b._id ? updated[b._id] : undefined);
+      return patch ? { ...b, ...patch } : b;
+    });
+
+  return [...mergedBase, ...extraAdded];
+}
+
+export function findNearestBranchByPincode(rawPin: string, customBranches?: BranchItem[]): NearestBranchResult | null {
   const pin = rawPin.replace(/\D/g, '').trim();
   if (pin.length !== 6) return null;
 
+  const branches = customBranches && customBranches.length > 0
+    ? customBranches
+    : applyAdminBranchOverrides(OFFICIAL_BRANCHES);
+  if (branches.length === 0) return null;
+
   // 1. Exact match in branch's dedicated serviceable pincodes
-  for (const b of OFFICIAL_BRANCHES) {
+  for (const b of branches) {
     if (b.serviceablePincodes.includes(pin)) {
       return {
         branch: b,
         isDirectServiceable: true,
         distanceEstimate: 'Under 3-5 km (Primary Hub)',
         estimatedDeliveryHours: 2,
-        deliveryFee: 40,
+        deliveryFee: b.defaultDeliveryFee ?? 40,
         message: `Great news! Your location (${pin}) is within direct 2-hour doorstep delivery from our ${b.shortName} shop.`
       };
     }
@@ -200,47 +266,51 @@ export function findNearestBranchByPincode(rawPin: string): NearestBranchResult 
   // Attingal & Alamcode belt (6951xx)
   if (prefix4 === '6951') {
     const isAlamcodeArea = ['695102', '695104', '695105'].includes(pin);
-    const target = OFFICIAL_BRANCHES.find(b => b.branchCode === (isAlamcodeArea ? 'CCW-KL-01' : 'CCW-KL-07'))!;
+    const target =
+      branches.find(b => b.branchCode === (isAlamcodeArea ? 'CCW-KL-01' : 'CCW-KL-07')) ||
+      branches[0];
     return {
       branch: target,
       isDirectServiceable: true,
       distanceEstimate: 'Approx. 4-6 km',
       estimatedDeliveryHours: 2,
-      deliveryFee: 49,
+      deliveryFee: target.defaultDeliveryFee ?? 49,
       message: `Your nearest branch is Chef's Cake World ${target.shortName}. Express delivery is available!`
     };
   }
 
   // Kazhakootam, Ambalathinkara & Vetturoad belt (69558x, 69531x)
   if (prefix4 === '6955' || prefix4 === '6953') {
-    const target = OFFICIAL_BRANCHES.find(b => b.branchCode === 'CCW-KL-02')!;
+    const target = branches.find(b => b.branchCode === 'CCW-KL-02') || branches[0];
     return {
       branch: target,
       isDirectServiceable: true,
       distanceEstimate: 'Approx. 3-6 km',
       estimatedDeliveryHours: 2,
-      deliveryFee: 45,
-      message: `Your nearest shop is Chef's Cake World ${target.shortName} (Kazhakootam). Delivery ready within 2 hours.`
+      deliveryFee: target.defaultDeliveryFee ?? 45,
+      message: `Your nearest shop is Chef's Cake World ${target.shortName} (${target.city}). Delivery ready within 2 hours.`
     };
   }
 
   // Trivandrum City / Medical College / Ulloor / Kumarapuram belt (6950xx)
   if (prefix4 === '6950') {
     const isVattapparaBelt = ['695028', '695043', '695020'].includes(pin);
-    const target = OFFICIAL_BRANCHES.find(b => b.branchCode === (isVattapparaBelt ? 'CCW-KL-05' : 'CCW-KL-04'))!;
+    const target =
+      branches.find(b => b.branchCode === (isVattapparaBelt ? 'CCW-KL-05' : 'CCW-KL-04')) ||
+      branches[0];
     return {
       branch: target,
       isDirectServiceable: true,
       distanceEstimate: 'Approx. 4-8 km',
       estimatedDeliveryHours: 2,
-      deliveryFee: 49,
+      deliveryFee: target.defaultDeliveryFee ?? 49,
       message: `Your nearest shop is Chef's Cake World ${target.shortName}. Rapid delivery available.`
     };
   }
 
   // Other Trivandrum / Kerala (695xxx)
   if (prefix3 === '695') {
-    const target = OFFICIAL_BRANCHES.find(b => b.branchCode === 'CCW-KL-07')!;
+    const target = branches.find(b => b.branchCode === 'CCW-KL-07') || branches[0];
     return {
       branch: target,
       isDirectServiceable: true,
@@ -252,14 +322,14 @@ export function findNearestBranchByPincode(rawPin: string): NearestBranchResult 
   }
 
   // Outside Trivandrum / General Kerala
-  const defaultHub = OFFICIAL_BRANCHES.find(b => b.branchCode === 'CCW-KL-07')!;
+  const defaultHub = branches.find(b => b.branchCode === 'CCW-KL-07') || branches[0];
   return {
     branch: defaultHub,
     isDirectServiceable: false,
     distanceEstimate: 'Extended Kerala Zone',
     estimatedDeliveryHours: 4,
     deliveryFee: 99,
-    message: `Nearest hub is our Attingal branch. For special out-of-district deliveries, please call our hotline directly at ${defaultHub.phone}.`
+    message: `Nearest hub is our ${defaultHub.shortName} branch. For special out-of-district deliveries, please call us directly at ${defaultHub.phone}.`
   };
 }
 

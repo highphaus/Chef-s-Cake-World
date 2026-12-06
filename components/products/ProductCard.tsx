@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ShoppingBag, Heart, Check } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
+import { useProductQuickView } from '@/context/ProductQuickViewContext';
 
 interface ProductCardProps {
   product: {
@@ -13,6 +13,7 @@ interface ProductCardProps {
     name: string;
     slug?: string;
     description?: string;
+    category?: { name: string; slug: string };
     basePrice: number;
     images?: string[];
     availableWeights?: string[];
@@ -22,13 +23,18 @@ interface ProductCardProps {
     isBestSeller?: boolean;
     isFeatured?: boolean;
     egglessAvailable?: boolean;
+    eggOptionAvailable?: boolean;
+    ingredients?: string[];
+    allergens?: string[];
+    itemType?: 'cake' | 'pastry' | 'sweet';
+    availableBranches?: string[];
   };
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const router = useRouter();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
+  const { openProductModal } = useProductQuickView();
   const [isAdding, setIsAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
@@ -48,12 +54,13 @@ export default function ProductCard({ product }: ProductCardProps) {
     product._id;
   const productHref = productSlug ? `/cakes/${encodeURIComponent(productSlug)}` : '/cakes';
 
-  const handleCardClick = (e: React.MouseEvent) => {
-    // If the click happened on or inside an interactive action button (Wishlist or Cart), do not navigate
+  const handleOpenPopup = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('button')) {
       return;
     }
-    router.push(productHref);
+    e.preventDefault();
+    e.stopPropagation();
+    openProductModal(product);
   };
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
@@ -101,14 +108,14 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div
-      onClick={handleCardClick}
-      role="link"
+      onClick={handleOpenPopup}
+      role="button"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           if ((e.target as HTMLElement).closest('button')) return;
           e.preventDefault();
-          router.push(productHref);
+          openProductModal(product);
         }
       }}
       className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
@@ -117,10 +124,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#FAF6F0] shrink-0">
         <Link
           href={productHref}
-          onClick={(e) => {
-            // Stop propagation so card click doesn't double-trigger
-            e.stopPropagation();
-          }}
+          onClick={handleOpenPopup}
           className="block w-full h-full"
           aria-label={`View ${product.name}`}
         >
@@ -139,9 +143,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Title */}
         <Link
           href={productHref}
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
+          onClick={handleOpenPopup}
           className="block group/title"
         >
           <h3

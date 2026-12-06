@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { MapPin, CheckCircle2, AlertCircle, Clock, Truck, Store, Phone, Navigation } from 'lucide-react';
 import { findNearestBranchByPincode, NearestBranchResult } from '@/lib/branchesData';
+import { useBranch } from '@/context/BranchContext';
 
 interface PincodeCheckerProps {
   onBranchFound?: (branchCode: string) => void;
@@ -10,6 +11,7 @@ interface PincodeCheckerProps {
 }
 
 export default function PincodeCheckerModal({ onBranchFound, className = '' }: PincodeCheckerProps) {
+  const { applyPincode, confirmBranchChoice } = useBranch();
   const [pincode, setPincode] = useState('');
   const [result, setResult] = useState<NearestBranchResult | null>(null);
   const [error, setError] = useState('');
@@ -25,7 +27,7 @@ export default function PincodeCheckerModal({ onBranchFound, className = '' }: P
     }
 
     setError('');
-    const matched = findNearestBranchByPincode(cleanPin);
+    const matched = applyPincode(cleanPin) || findNearestBranchByPincode(cleanPin);
 
     if (!matched) {
       setError('Could not locate a nearest store. Please check the PIN code.');
@@ -33,6 +35,7 @@ export default function PincodeCheckerModal({ onBranchFound, className = '' }: P
       return;
     }
 
+    confirmBranchChoice(false, matched);
     setResult(matched);
     if (onBranchFound) {
       onBranchFound(matched.branch.branchCode);

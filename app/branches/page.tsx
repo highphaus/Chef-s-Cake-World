@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { MapPin, Phone, Mail, Clock, CheckCircle2, Navigation, Sparkles, Store } from 'lucide-react';
-import { OFFICIAL_BRANCHES, BranchItem } from '@/lib/branchesData';
+import { BranchItem } from '@/lib/branchesData';
 import { useBranch } from '@/context/BranchContext';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 
 export default function BranchesPage() {
-  const { selectedBranch, branchOnlyMode } = useBranch();
+  const { branches, selectedBranch, branchOnlyMode } = useBranch();
   const [highlightedCode, setHighlightedCode] = useState<string | null>(null);
 
   useEffect(() => {
@@ -19,8 +19,8 @@ export default function BranchesPage() {
 
   const displayedBranches =
     branchOnlyMode && selectedBranch
-      ? OFFICIAL_BRANCHES.filter((b) => b.branchCode === selectedBranch.branchCode)
-      : OFFICIAL_BRANCHES;
+      ? branches.filter((b) => b.branchCode === selectedBranch.branchCode)
+      : branches;
 
   const handleBranchFound = (branchCode: string) => {
     setHighlightedCode(branchCode);
@@ -63,7 +63,7 @@ export default function BranchesPage() {
             <h2 className="font-heading text-[clamp(1.25rem,3vw,1.625rem)] leading-tight text-brand-chocolate">
               {branchOnlyMode && selectedBranch
                 ? `Your Nearest Shop: ${selectedBranch.shortName}`
-                : `All Kerala Cake Shops (${OFFICIAL_BRANCHES.length})`}
+                : `All Kerala Cake Shops (${branches.length})`}
             </h2>
             <p className="text-xs sm:text-sm text-brand-chocolate/70 mt-0.5">
               Tap any phone number to call your local shop directly.

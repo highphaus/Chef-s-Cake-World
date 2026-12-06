@@ -65,8 +65,36 @@ export const api = {
   getCategories: () => fetchApi<{ success: boolean; categories: any[] }>('/categories'),
 
   // Branches & Pincode Locator
-  getBranches: () => fetchApi<{ success: boolean; branches: any[] }>('/branches'),
-  checkPincode: (pincode: string) => fetchApi<any>('/branches/check-pincode', { method: 'POST', body: JSON.stringify({ pincode }) }),
+  getBranches: (includeInactive = false) =>
+    fetchApi<{ success: boolean; branches: any[] }>(`/branches${includeInactive ? '?includeInactive=true' : ''}`),
+  checkPincode: (pincode: string) =>
+    fetchApi<any>('/branches/check-pincode', { method: 'POST', body: JSON.stringify({ pincode }) }),
+  createBranch: (payload: any) =>
+    fetchApi<{ success: boolean; branch: any; message?: string }>('/branches', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateBranch: (id: string, payload: any) =>
+    fetchApi<{ success: boolean; branch: any; message?: string }>(`/branches/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteBranch: (id: string) =>
+    fetchApi<{ success: boolean; message?: string }>(`/branches/${id}`, { method: 'DELETE' }),
+
+  // Admin Product Management
+  createProduct: (payload: any) =>
+    fetchApi<{ success: boolean; product: any; message?: string }>('/products', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateProduct: (id: string, payload: any) =>
+    fetchApi<{ success: boolean; product: any; message?: string }>(`/products/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteProduct: (id: string) =>
+    fetchApi<{ success: boolean; message?: string }>(`/products/${id}?hard=true`, { method: 'DELETE' }),
 
   // Cart
   getCart: () => fetchApi<{ success: boolean; cart: any }>('/cart'),
