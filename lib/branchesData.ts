@@ -21,22 +21,6 @@ export interface BranchItem {
 
 export const OFFICIAL_BRANCHES: BranchItem[] = [
   {
-    branchCode: 'CCW-KL-01',
-    name: "Chef's Cake World, Alamcode",
-    shortName: 'Alamcode',
-    address: 'Near Alamcode Junction, Attingal, Thiruvananthapuram, Kerala 695102',
-    phone: '+91 98479 60677',
-    rawPhone: '9847960677',
-    email: 'alamcode@chefscakeworld.com',
-    openingHours: '09:00 AM - 10:30 PM',
-    serviceablePincodes: ['695102', '695103', '695104', '695105', '695605', '695606', '695601'],
-    city: 'Alamcode, Attingal',
-    pickupAvailable: true,
-    mapQuery: "Chef's Cake World Alamcode Attingal",
-    landmark: 'Near Alamcode Town Junction',
-    image: '/story/ccstory23.jpg'
-  },
-  {
     branchCode: 'CCW-KL-02',
     name: "Chef's Cake World, Ambalathinkara",
     shortName: 'Ambalathinkara',
@@ -127,28 +111,12 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     rawPhone: '9847960677',
     email: 'attingal@chefscakeworld.com',
     openingHours: '09:00 AM - 10:30 PM',
-    serviceablePincodes: ['695101', '695102', '695103', '695104', '695301', '695304', '695306', '695308', '695309'],
+    serviceablePincodes: ['695101', '695102', '695103', '695104', '695105', '695605', '695606', '695601', '695304', '695306', '695308', '695309'],
     city: 'Attingal Town',
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Attingal Main Road",
     landmark: 'Near KSRTC Bus Stand & Municipal Town Hall',
     image: '/hero section/389b2411a02123d77893478f9f904dee.jpg'
-  },
-  {
-    branchCode: 'CCW-KL-08',
-    name: "Chef's Cake World, Kazhakootam",
-    shortName: 'Kazhakootam',
-    address: 'Near Technopark Campus, Kazhakootam, Thiruvananthapuram, Kerala 695582',
-    phone: '+91 89210 29932',
-    rawPhone: '8921029932',
-    email: 'kazhakootam@chefscakeworld.com',
-    openingHours: '09:00 AM - 11:00 PM',
-    serviceablePincodes: ['695582', '695581', '695583', '695584', '695585', '695586'],
-    city: 'Kazhakootam',
-    pickupAvailable: true,
-    mapQuery: "Chef's Cake World Kazhakootam Technopark",
-    landmark: 'Opposite Technopark Main Entrance',
-    image: '/hero section/c3704644895e682030e64e6b28158764.jpg'
   },
   {
     branchCode: 'CCW-KL-09',
@@ -263,12 +231,9 @@ export function findNearestBranchByPincode(rawPin: string, customBranches?: Bran
   const prefix3 = pin.substring(0, 3);
   const prefix4 = pin.substring(0, 4);
 
-  // Attingal & Alamcode belt (6951xx)
+  // Attingal belt (6951xx)
   if (prefix4 === '6951') {
-    const isAlamcodeArea = ['695102', '695104', '695105'].includes(pin);
-    const target =
-      branches.find(b => b.branchCode === (isAlamcodeArea ? 'CCW-KL-01' : 'CCW-KL-07')) ||
-      branches[0];
+    const target = branches.find(b => b.branchCode === 'CCW-KL-07') || branches[0];
     return {
       branch: target,
       isDirectServiceable: true,
@@ -458,5 +423,65 @@ export function isProductAvailableAtBranch(
   if (!branchCode) return true;
   const stock = getProductStockForBranch(product, branchCode);
   return stock.isAvailable && stock.stockCount > 0;
+}
+
+export const STORE_ADMINS_STORAGE_KEY = 'ccw_store_admins_v1';
+
+export interface StoreAdminAccount {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  branchCode: string;
+  role: 'BRANCH_MANAGER' | 'BRANCH_STAFF';
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export const DEFAULT_STORE_ADMINS: StoreAdminAccount[] = OFFICIAL_BRANCHES.map((b) => ({
+  _id: `admin_${b.branchCode}`,
+  name: `${b.shortName} Store Admin`,
+  email: b.email,
+  phone: b.rawPhone,
+  password: 'Store@123',
+  branchCode: b.branchCode,
+  role: 'BRANCH_MANAGER',
+  isActive: true,
+}));
+
+export function readStoreAdmins(): StoreAdminAccount[] {
+  if (typeof window === 'undefined') return DEFAULT_STORE_ADMINS;
+  try {
+    const raw = localStorage.getItem(STORE_ADMINS_STORAGE_KEY);
+    if (!raw) return DEFAULT_STORE_ADMINS;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_STORE_ADMINS;
+  } catch {
+    return DEFAULT_STORE_ADMINS;
+  }
+}
+
+export function writeStoreAdmins(accounts: StoreAdminAccount[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORE_ADMINS_STORAGE_KEY, JSON.stringify(accounts));
+    window.dispatchEvent(new Event('ccw:store-admins-updated'));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function findAssignedAdminByIdentifier(identifier: string): StoreAdminAccount | undefined {
+  const clean = String(identifier || '').trim().toLowerCase();
+  if (!clean) return undefined;
+  const cleanDigits = clean.replace(/\D/g, '');
+  const list = readStoreAdmins();
+  return list.find(
+    (a) =>
+      a.email.toLowerCase() === clean ||
+      (cleanDigits.length >= 8 && a.phone.replace(/\D/g, '').endsWith(cleanDigits.slice(-10))) ||
+      a.branchCode.toLowerCase() === clean
+  );
 }
 

@@ -18,9 +18,9 @@ import { NearestBranchResult } from '@/lib/branchesData';
 
 const QUICK_PINCODES = [
   { pin: '695101', label: 'Attingal' },
-  { pin: '695582', label: 'Kazhakootam' },
-  { pin: '695011', label: 'Trivandrum' },
-  { pin: '695102', label: 'Alamcode' },
+  { pin: '695582', label: 'Ambalathinkara' },
+  { pin: '695011', label: 'Kumarapuram' },
+  { pin: '695301', label: 'Vetturoad' },
 ];
 
 /** Global popup shown on first visit (or via Change PIN) to find the user's nearest branch. */

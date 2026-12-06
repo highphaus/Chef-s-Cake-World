@@ -100,7 +100,10 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       const res = await api.getBranches();
       if (res?.success && Array.isArray(res.branches) && res.branches.length > 0) {
-        const apiBranches = res.branches.map(normalizeApiBranch);
+        const retiredCodes = new Set(['CCW-KL-01', 'CCW-KL-08']);
+        const apiBranches = res.branches
+          .map(normalizeApiBranch)
+          .filter((b) => !retiredCodes.has(b.branchCode.toUpperCase()));
         const apiCodes = new Set(apiBranches.map((b) => b.branchCode.toUpperCase()));
         baseList = [
           ...apiBranches,

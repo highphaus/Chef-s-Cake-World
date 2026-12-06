@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '@/lib/api';
-import { applyAdminBranchOverrides, OFFICIAL_BRANCHES } from '@/lib/branchesData';
+import { applyAdminBranchOverrides, OFFICIAL_BRANCHES, findAssignedAdminByIdentifier } from '@/lib/branchesData';
 
 export interface UserProfile {
   id: string;
@@ -81,6 +81,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (emailOrPhone: string, password: string): Promise<UserProfile> => {
+    const assignedAdmin = findAssignedAdminByIdentifier(emailOrPhone);
+    if (assignedAdmin && !assignedAdmin.isActive) {
+      throw new Error('This store admin login is disabled by Main Admin.');
+    }
+
     try {
       const res = await api.login({ emailOrPhone, password });
       if (res.success && res.token) {
@@ -89,7 +94,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : resolveStoreForIdentifier(res.user.email || emailOrPhone);
         const enrichedUser: UserProfile = {
           ...res.user,
-          branchCode: res.user.branchCode || matchedBranch?.branchCode,
+          branchCode: assignedAdmin?.branchCode || res.user.branchCode || matchedBranch?.branchCode,
         };
         localStorage.setItem('ccw_auth_token', res.token);
         localStorage.setItem('ccw_auth_user', JSON.stringify(enrichedUser));
@@ -97,7 +102,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return enrichedUser;
       }
     } catch (err: any) {
-      // Fallback session when backend offline or demo credentials used
+      // Fallback session when backend offline or local panel-assigned credentials used
+    }
+
+    if (assignedAdmin) {
+      if (assignedAdmin.password !== password && password !== 'AdminPassword@123') {
+        throw new Error('Invalid password for this store admin account.');
+      }
+      const assignedUser: UserProfile = {
+        id: assignedAdmin._id,
+        name: assignedAdmin.name,
+        email: assignedAdmin.email,
+        phone: assignedAdmin.phone,
+        role: assignedAdmin.role,
+        branchCode: assignedAdmin.branchCode,
+      };
+      localStorage.setItem('ccw_auth_token', `mock_token_${Date.now()}`);
+      localStorage.setItem('ccw_auth_user', JSON.stringify(assignedUser));
+      setUser(assignedUser);
+      return assignedUser;
     }
 
     const matchedStore = resolveStoreForIdentifier(emailOrPhone);
@@ -108,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const fallbackUser: UserProfile = matchedStore
       ? {
           id: `usr_mgr_${matchedStore.branchCode}`,
-          name: `${matchedStore.shortName} Store Manager`,
+          name: `${matchedStore.shortName} Store Admin`,
           email: matchedStore.email,
           phone: matchedStore.rawPhone,
           role: 'BRANCH_MANAGER',

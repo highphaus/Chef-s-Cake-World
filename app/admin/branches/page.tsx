@@ -208,6 +208,12 @@ export default function AdminBranchesPage() {
             <span>Add New Shop</span>
           </button>
           <Link
+            href="/admin/store-admins"
+            className="px-3.5 py-2.5 rounded-xl bg-brand-caramel text-white text-xs font-bold hover:bg-brand-chocolate hover:text-brand-gold transition-colors"
+          >
+            Assign Store Admins
+          </Link>
+          <Link
             href="/admin/products"
             className="px-3.5 py-2.5 rounded-xl bg-brand-peach text-brand-chocolate border border-brand-chocolate/15 text-xs font-bold hover:bg-brand-peach/70"
           >

@@ -433,9 +433,7 @@ export default function ProductReviewsSection({
                 className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
               >
                 <option value="Attingal">Attingal</option>
-                <option value="Alamcode">Alamcode</option>
                 <option value="Ambalathinkara">Ambalathinkara</option>
-                <option value="Kazhakootam">Kazhakootam</option>
                 <option value="Keezhthonnakkal">Keezhthonnakkal</option>
                 <option value="Kumarapuram">Kumarapuram</option>
                 <option value="Ulloor">Ulloor</option>

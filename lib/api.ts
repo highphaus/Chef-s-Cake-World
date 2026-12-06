@@ -124,6 +124,21 @@ export const api = {
   // Admin
   getDashboardStats: () => fetchApi<any>('/admin/overview'),
   getCustomers: () => fetchApi<any>('/admin/customers'),
+  getStoreAdmins: () => fetchApi<{ success: boolean; storeAdmins: any[] }>('/admin/store-admins'),
+  createStoreAdmin: (payload: any) =>
+    fetchApi<{ success: boolean; storeAdmin: any; message?: string }>('/admin/store-admins', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateStoreAdmin: (id: string, payload: any) =>
+    fetchApi<{ success: boolean; storeAdmin: any; message?: string }>(`/admin/store-admins/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteStoreAdmin: (id: string) =>
+    fetchApi<{ success: boolean; message?: string }>(`/admin/store-admins/${id}`, {
+      method: 'DELETE',
+    }),
   updateOrderStatus: (orderId: string, status: string, note?: string) => fetchApi<any>(`/orders/${orderId}/status`, { method: 'PATCH', body: JSON.stringify({ status, note }) }),
 };
 

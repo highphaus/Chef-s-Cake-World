@@ -20,12 +20,14 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
+import { readStoreAdmins } from '@/lib/branchesData';
 import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { user, isAdmin, isStoreManager, loading: authLoading } = useAuth();
   const { branches } = useBranch();
+  const [storeAdmins, setStoreAdmins] = useState(() => readStoreAdmins());
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -55,9 +57,13 @@ export default function AdminDashboardPage() {
     };
 
     if (isAdmin) {
+      setStoreAdmins(readStoreAdmins());
       loadStats();
     }
-  }, [isAdmin, authLoading, router]);
+    const onAdminsUpdate = () => setStoreAdmins(readStoreAdmins());
+    window.addEventListener('ccw:store-admins-updated', onAdminsUpdate);
+    return () => window.removeEventListener('ccw:store-admins-updated', onAdminsUpdate);
+  }, [isAdmin, isStoreManager, user, authLoading, router]);
 
   if (authLoading || loading) {
     return (
@@ -173,11 +179,18 @@ export default function AdminDashboardPage() {
         {/* Quick Nav Links */}
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/admin/branches"
+            href="/admin/store-admins"
             className="px-3.5 py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-sm flex items-center gap-1.5"
           >
+            <Users className="w-3.5 h-3.5" />
+            <span>Assign Store Admins</span>
+          </Link>
+          <Link
+            href="/admin/branches"
+            className="px-3.5 py-2 rounded-xl bg-brand-peach text-brand-chocolate border border-brand-chocolate/15 text-xs font-bold hover:bg-brand-peach/70 transition-all shadow-sm flex items-center gap-1.5"
+          >
             <Store className="w-3.5 h-3.5" />
-            <span>Manage Shops ({branches.length})</span>
+            <span>Manage Branches ({branches.length})</span>
           </Link>
           <Link
             href="/admin/products"
@@ -297,6 +310,9 @@ export default function AdminDashboardPage() {
               const perf = branchPerformance.find((bp: any) =>
                 bp.name?.toLowerCase().includes(branch.shortName.toLowerCase())
               );
+              const assignedAdmin = storeAdmins.find(
+                (a) => a.branchCode.toUpperCase() === branch.branchCode.toUpperCase() && a.isActive
+              );
               return (
                 <div
                   key={branch.branchCode}
@@ -317,6 +333,14 @@ export default function AdminDashboardPage() {
                         ? ` +${branch.serviceablePincodes.length - 4}`
                         : ''}
                     </p>
+                    <p className="text-[11px] font-semibold text-brand-chocolate/80 truncate">
+                      Admin:{' '}
+                      {assignedAdmin ? (
+                        <span className="text-emerald-700 font-bold">{assignedAdmin.email}</span>
+                      ) : (
+                        <span className="text-amber-700 font-bold">Unassigned</span>
+                      )}
+                    </p>
                     {perf && (
                       <p className="text-[11px] font-semibold text-brand-caramel">
                         ₹{perf.revenue.toLocaleString()} &bull; {perf.orderCount} orders
@@ -324,13 +348,21 @@ export default function AdminDashboardPage() {
                     )}
                   </div>
 
-                  <Link
-                    href={`/admin/store/${branch.branchCode}`}
-                    className="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-brand-chocolate text-brand-chocolate hover:text-brand-gold border border-brand-chocolate/15 text-[11px] font-bold transition-colors flex items-center justify-center gap-1"
-                  >
-                    <span>Open {branch.shortName} Panel</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href={`/admin/store/${branch.branchCode}`}
+                      className="flex-1 py-1.5 px-2.5 rounded-xl bg-white hover:bg-brand-chocolate text-brand-chocolate hover:text-brand-gold border border-brand-chocolate/15 text-[11px] font-bold transition-colors flex items-center justify-center gap-1"
+                    >
+                      <span>Store Panel</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                    <Link
+                      href={`/admin/store-admins?branch=${branch.branchCode}`}
+                      className="py-1.5 px-2.5 rounded-xl bg-brand-peach/70 hover:bg-brand-caramel text-brand-chocolate hover:text-white text-[11px] font-bold transition-colors shrink-0"
+                    >
+                      {assignedAdmin ? 'Edit Admin' : 'Assign'}
+                    </Link>
+                  </div>
                 </div>
               );
             })}

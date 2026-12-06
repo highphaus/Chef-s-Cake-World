@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
+import { readStoreAdmins } from '@/lib/branchesData';
 
 interface AuthCardProps {
   initialTab?: 'login' | 'signup';
@@ -91,13 +92,21 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
 
   const handleQuickDemo = async (role: 'admin' | 'customer' | 'store') => {
     const targetBranch = branches.find((b) => b.branchCode === selectedStoreCode) || branches[0];
+    const assigned = readStoreAdmins().find(
+      (a) => a.branchCode === targetBranch?.branchCode && a.isActive
+    );
     const id =
       role === 'admin'
         ? 'admin@chefscakeworld.com'
         : role === 'store'
-        ? targetBranch?.email || 'attingal@chefscakeworld.com'
+        ? assigned?.email || targetBranch?.email || 'attingal@chefscakeworld.com'
         : 'rahul.nair@gmail.com';
-    const pass = role === 'customer' ? 'Password@123' : 'AdminPassword@123';
+    const pass =
+      role === 'customer'
+        ? 'Password@123'
+        : role === 'store'
+        ? assigned?.password || 'Store@123'
+        : 'AdminPassword@123';
     setError('');
     setLoading(true);
     setLoginIdentifier(id);
