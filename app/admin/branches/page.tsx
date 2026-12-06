@@ -324,14 +324,21 @@ export default function AdminBranchesPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-brand-chocolate/10 flex items-center gap-2">
+            <div className="pt-3 border-t border-brand-chocolate/10 flex flex-wrap items-center gap-2">
+              <Link
+                href={`/admin/store/${branch.branchCode}`}
+                className="py-2 px-3 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Store className="w-3.5 h-3.5" />
+                <span>Store Panel</span>
+              </Link>
               <button
                 type="button"
                 onClick={() => openEditModal(branch)}
                 className="flex-1 py-2 px-3 rounded-xl bg-brand-cream hover:bg-brand-peach text-brand-chocolate font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5 text-brand-caramel" />
-                <span>Edit Shop</span>
+                <span>Edit</span>
               </button>
               <button
                 type="button"

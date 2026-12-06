@@ -29,7 +29,7 @@ import {
   getPriceForWeight,
   getServingForWeight,
 } from '@/lib/productsData';
-import { isProductAvailableAtBranch } from '@/lib/branchesData';
+import { isProductAvailableAtBranch, getProductStockForBranch } from '@/lib/branchesData';
 import ProductReviewsSection from './ProductReviewsSection';
 
 export default function ProductQuickViewModal() {
@@ -110,14 +110,19 @@ export default function ProductQuickViewModal() {
     product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
     product._id;
   const isPastry = product.itemType === 'pastry' || product.category?.slug === 'pastries';
-  const unitPrice = getPriceForWeight(product.basePrice, selectedWeight);
-  const totalPrice = unitPrice * quantity;
-  const wished = isInWishlist(product._id);
 
   const activeBranch = pinCheckResult?.branch || selectedBranch;
+  const storeStock = activeBranch
+    ? getProductStockForBranch({ ...product, slug: productSlug }, activeBranch.branchCode)
+    : null;
+  const effectiveBasePrice = storeStock?.branchPrice ?? product.basePrice;
   const availableAtMatchedBranch = activeBranch
-    ? isProductAvailableAtBranch(product, activeBranch.branchCode)
+    ? isProductAvailableAtBranch({ ...product, slug: productSlug }, activeBranch.branchCode)
     : true;
+
+  const unitPrice = getPriceForWeight(effectiveBasePrice, selectedWeight);
+  const totalPrice = unitPrice * quantity;
+  const wished = isInWishlist(product._id);
 
   const relatedItems = applyAdminProductOverrides(MASTER_PRODUCTS)
     .filter((p) => p._id !== product._id && p.slug !== product.slug)
@@ -423,7 +428,7 @@ export default function ProductQuickViewModal() {
                       : ['0.5 kg', '1 kg', '2 kg']
                     ).map((w) => {
                       const isSelected = selectedWeight === w;
-                      const wPrice = getPriceForWeight(product.basePrice, w);
+                      const wPrice = getPriceForWeight(effectiveBasePrice, w);
                       return (
                         <button
                           key={w}
@@ -604,11 +609,17 @@ export default function ProductQuickViewModal() {
                         <p className="text-[11px] text-brand-chocolate/75">
                           Delivery Fee: <strong>₹{pinCheckResult.deliveryFee}</strong> &bull; Est. Delivery:{' '}
                           <strong>{pinCheckResult.estimatedDeliveryHours || 2} Hours</strong>
+                          {storeStock && availableAtMatchedBranch && (
+                            <>
+                              {' '}
+                              &bull; Stock: <strong className="text-emerald-700">{storeStock.stockCount} available</strong>
+                            </>
+                          )}
                         </p>
                         {!availableAtMatchedBranch && (
-                          <p className="text-[11px] text-amber-800 font-semibold flex items-center gap-1 pt-0.5">
+                          <p className="text-[11px] text-red-700 font-semibold flex items-center gap-1 pt-0.5">
                             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                            <span>This item may have limited stock at {pinCheckResult.branch.shortName}; Express nearby transfer available.</span>
+                            <span>Currently out of stock at {pinCheckResult.branch.shortName}. Try another cake or branch!</span>
                           </p>
                         )}
                       </div>
@@ -627,17 +638,18 @@ export default function ProductQuickViewModal() {
                 <button
                   type="button"
                   onClick={() => handleAddToCart(true)}
-                  disabled={isAdding}
-                  className="flex-1 py-3 sm:py-3.5 px-4 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs sm:text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 min-h-[46px]"
+                  disabled={isAdding || !availableAtMatchedBranch}
+                  className="flex-1 py-3 sm:py-3.5 px-4 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs sm:text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 min-h-[46px]"
                 >
                   <ShoppingBag className="w-4 h-4 shrink-0" />
-                  <span>{isAdding ? 'Adding...' : 'Add to Cart'}</span>
+                  <span>{!availableAtMatchedBranch ? 'Out of Stock' : isAdding ? 'Adding...' : 'Add to Cart'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleBuyNow}
-                  className="flex-1 py-3 sm:py-3.5 px-4 rounded-xl bg-brand-caramel text-white font-bold text-xs sm:text-sm hover:bg-brand-chocolate hover:text-brand-gold transition-all shadow-md cursor-pointer min-h-[46px]"
+                  disabled={!availableAtMatchedBranch}
+                  className="flex-1 py-3 sm:py-3.5 px-4 rounded-xl bg-brand-caramel text-white font-bold text-xs sm:text-sm hover:bg-brand-chocolate hover:text-brand-gold transition-all shadow-md cursor-pointer disabled:opacity-50 min-h-[46px]"
                 >
                   Buy Now
                 </button>

@@ -224,7 +224,11 @@ export default function HomePage() {
     fetchHomeData();
     const onCatalogUpdate = () => setCatalogRevision((r) => r + 1);
     window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
-    return () => window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
+    window.addEventListener('ccw:store-inventory-updated', onCatalogUpdate);
+    return () => {
+      window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
+      window.removeEventListener('ccw:store-inventory-updated', onCatalogUpdate);
+    };
   }, []);
 
   // Product Showcase Scroll Track

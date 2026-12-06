@@ -359,8 +359,80 @@ const BRANCH_UNAVAILABLE_SLUGS: Record<string, string[]> = {
   'CCW-KL-09': ['regal-pearl-white-truffle-anniversary-tier', 'lotus-biscoff-cream-cheesecake', 'pistachio-chocolate-truffle-pastry', 'custom-edible-memories-photo-cake'],
 };
 
-/** Checks whether a cake or pastry is stocked at the given branch. */
-export function isProductAvailableAtBranch(
+export const ADMIN_STORE_INVENTORY_KEY = 'ccw_store_inventory_v1';
+
+export interface StoreStockEntry {
+  isAvailable: boolean;
+  stockCount: number;
+  dailyCapacity: number;
+  branchPrice?: number;
+  updatedAt?: string;
+}
+
+export function readAllStoreInventory(): Record<string, Record<string, StoreStockEntry>> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(ADMIN_STORE_INVENTORY_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function readStoreInventory(branchCode: string): Record<string, StoreStockEntry> {
+  if (!branchCode) return {};
+  const all = readAllStoreInventory();
+  return all[branchCode.toUpperCase()] || {};
+}
+
+export function writeStoreInventory(branchCode: string, entries: Record<string, StoreStockEntry>): void {
+  if (typeof window === 'undefined' || !branchCode) return;
+  try {
+    const all = readAllStoreInventory();
+    all[branchCode.toUpperCase()] = entries;
+    localStorage.setItem(ADMIN_STORE_INVENTORY_KEY, JSON.stringify(all));
+    window.dispatchEvent(new Event('ccw:store-inventory-updated'));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+/** Resolves effective stock status, quantity, and store price for a product at a branch. */
+export function getProductStockForBranch(
+  product: { slug?: string; _id?: string; basePrice?: number; availableBranches?: string[] },
+  branchCode?: string | null
+): StoreStockEntry {
+  const defaultAvailable = checkDefaultBranchStock(product, branchCode);
+  if (!branchCode) {
+    return {
+      isAvailable: defaultAvailable,
+      stockCount: defaultAvailable ? 25 : 0,
+      dailyCapacity: 50,
+    };
+  }
+
+  const invMap = readStoreInventory(branchCode);
+  const override =
+    (product.slug && invMap[product.slug]) ||
+    (product._id && invMap[product._id]);
+
+  if (override) {
+    return {
+      ...override,
+      isAvailable: Boolean(override.isAvailable) && override.stockCount > 0,
+    };
+  }
+
+  return {
+    isAvailable: defaultAvailable,
+    stockCount: defaultAvailable ? 20 : 0,
+    dailyCapacity: 40,
+  };
+}
+
+function checkDefaultBranchStock(
   product: { slug?: string; _id?: string; availableBranches?: string[] },
   branchCode?: string | null
 ): boolean {
@@ -376,5 +448,15 @@ export function isProductAvailableAtBranch(
     return false;
   }
   return true;
+}
+
+/** Checks whether a cake or pastry is stocked at the given branch (including live store stock updates). */
+export function isProductAvailableAtBranch(
+  product: { slug?: string; _id?: string; availableBranches?: string[] },
+  branchCode?: string | null
+): boolean {
+  if (!branchCode) return true;
+  const stock = getProductStockForBranch(product, branchCode);
+  return stock.isAvailable && stock.stockCount > 0;
 }
 

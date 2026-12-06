@@ -82,11 +82,11 @@ export default function AccountPage() {
         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           {isAdmin && (
             <Link
-              href="/admin"
+              href={user.branchCode ? `/admin/store/${user.branchCode}` : '/admin'}
               className="px-4 py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all flex items-center gap-1.5 shadow-sm"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>Admin Portal</span>
+              <span>{user.branchCode ? 'Store Admin Panel' : 'Main Admin Panel'}</span>
             </Link>
           )}
 

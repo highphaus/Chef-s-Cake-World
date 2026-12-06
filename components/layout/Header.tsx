@@ -481,12 +481,12 @@ export default function Header() {
 
                               {displayIsAdmin && (
                                 <Link
-                                  href="/admin"
+                                  href={displayUser?.branchCode ? `/admin/store/${displayUser.branchCode}` : '/admin'}
                                   onClick={() => setUserDropdownOpen(false)}
                                   className="flex items-center gap-2 px-3 py-2 rounded-lg text-brand-chocolate hover:bg-brand-peach/40 font-semibold"
                                 >
                                   <ShieldCheck className="w-4 h-4 text-brand-caramel" />
-                                  <span>Admin Operations</span>
+                                  <span>{displayUser?.branchCode ? 'Store Admin Panel' : 'Main Admin Panel'}</span>
                                 </Link>
                               )}
 

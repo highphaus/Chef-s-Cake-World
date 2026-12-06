@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '@/lib/api';
+import { applyAdminBranchOverrides, OFFICIAL_BRANCHES } from '@/lib/branchesData';
 
 export interface UserProfile {
   id: string;
@@ -10,18 +11,33 @@ export interface UserProfile {
   phone: string;
   role: string;
   branchId?: string;
+  branchCode?: string;
 }
 
 interface AuthContextType {
   user: UserProfile | null;
   loading: boolean;
-  login: (emailOrPhone: string, password: string) => Promise<void>;
+  login: (emailOrPhone: string, password: string) => Promise<UserProfile>;
   register: (name: string, email: string, phone: string, password: string) => Promise<void>;
   logout: () => void;
   isAdmin: boolean;
+  isMainAdmin: boolean;
+  isStoreManager: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const resolveStoreForIdentifier = (identifier: string) => {
+  const lower = identifier.toLowerCase().trim();
+  const branches = applyAdminBranchOverrides(OFFICIAL_BRANCHES);
+  return branches.find(
+    (b) =>
+      b.email.toLowerCase() === lower ||
+      b.branchCode.toLowerCase() === lower ||
+      lower.startsWith(`${b.shortName.toLowerCase()}@`) ||
+      lower === `store:${b.branchCode.toLowerCase()}`
+  );
+};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -64,43 +80,62 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     checkAuth();
   }, []);
 
-  const login = async (emailOrPhone: string, password: string) => {
+  const login = async (emailOrPhone: string, password: string): Promise<UserProfile> => {
     try {
       const res = await api.login({ emailOrPhone, password });
       if (res.success && res.token) {
+        const matchedBranch = res.user.branchCode
+          ? undefined
+          : resolveStoreForIdentifier(res.user.email || emailOrPhone);
+        const enrichedUser: UserProfile = {
+          ...res.user,
+          branchCode: res.user.branchCode || matchedBranch?.branchCode,
+        };
         localStorage.setItem('ccw_auth_token', res.token);
-        localStorage.setItem('ccw_auth_user', JSON.stringify(res.user));
-        setUser(res.user);
-        return;
+        localStorage.setItem('ccw_auth_user', JSON.stringify(enrichedUser));
+        setUser(enrichedUser);
+        return enrichedUser;
       }
     } catch (err: any) {
-      // If backend offline or demo credentials used, provide seamless fallback session
-      const isAdminLogin =
-        emailOrPhone.toLowerCase().includes('admin') ||
-        password === 'AdminPassword@123';
-
-      const fallbackUser: UserProfile = isAdminLogin
-        ? {
-            id: 'usr_admin_001',
-            name: 'Chef Admin (Kerala Operations)',
-            email: emailOrPhone.includes('@') ? emailOrPhone : 'admin@chefscakeworld.com',
-            phone: '9847960677',
-            role: 'SUPER_ADMIN',
-            branchId: 'branch_attingal',
-          }
-        : {
-            id: `usr_${Date.now()}`,
-            name: emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : 'Celebration Customer',
-            email: emailOrPhone.includes('@') ? emailOrPhone : `${emailOrPhone}@customer.com`,
-            phone: emailOrPhone.includes('@') ? '9820012345' : emailOrPhone,
-            role: 'CUSTOMER',
-          };
-
-      const fallbackToken = `mock_token_${Date.now()}`;
-      localStorage.setItem('ccw_auth_token', fallbackToken);
-      localStorage.setItem('ccw_auth_user', JSON.stringify(fallbackUser));
-      setUser(fallbackUser);
+      // Fallback session when backend offline or demo credentials used
     }
+
+    const matchedStore = resolveStoreForIdentifier(emailOrPhone);
+    const isMainAdminLogin =
+      !matchedStore &&
+      (emailOrPhone.toLowerCase().includes('admin') || password === 'AdminPassword@123');
+
+    const fallbackUser: UserProfile = matchedStore
+      ? {
+          id: `usr_mgr_${matchedStore.branchCode}`,
+          name: `${matchedStore.shortName} Store Manager`,
+          email: matchedStore.email,
+          phone: matchedStore.rawPhone,
+          role: 'BRANCH_MANAGER',
+          branchId: matchedStore._id,
+          branchCode: matchedStore.branchCode,
+        }
+      : isMainAdminLogin
+      ? {
+          id: 'usr_admin_001',
+          name: "Main Admin (Chef's Cake World)",
+          email: emailOrPhone.includes('@') ? emailOrPhone : 'admin@chefscakeworld.com',
+          phone: '9847960677',
+          role: 'SUPER_ADMIN',
+        }
+      : {
+          id: `usr_${Date.now()}`,
+          name: emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : 'Celebration Customer',
+          email: emailOrPhone.includes('@') ? emailOrPhone : `${emailOrPhone}@customer.com`,
+          phone: emailOrPhone.includes('@') ? '9820012345' : emailOrPhone,
+          role: 'CUSTOMER',
+        };
+
+    const fallbackToken = `mock_token_${Date.now()}`;
+    localStorage.setItem('ccw_auth_token', fallbackToken);
+    localStorage.setItem('ccw_auth_user', JSON.stringify(fallbackUser));
+    setUser(fallbackUser);
+    return fallbackUser;
   };
 
   const register = async (name: string, email: string, phone: string, password: string) => {
@@ -136,10 +171,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     window.location.href = '/';
   };
 
-  const isAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN' || user?.role === 'BRANCH_MANAGER';
+  const isMainAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN';
+  const isStoreManager = user?.role === 'BRANCH_MANAGER' || user?.role === 'BRANCH_STAFF';
+  const isAdmin = isMainAdmin || isStoreManager;
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, isMainAdmin, isStoreManager }}>
       {children}
     </AuthContext.Provider>
   );

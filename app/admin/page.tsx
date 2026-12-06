@@ -24,7 +24,7 @@ import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { user, isAdmin, isStoreManager, loading: authLoading } = useAuth();
   const { branches } = useBranch();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +32,11 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!authLoading && !isAdmin) {
       router.push('/login');
+      return;
+    }
+
+    if (!authLoading && isStoreManager && user?.branchCode) {
+      router.replace(`/admin/store/${user.branchCode}`);
       return;
     }
 
@@ -157,11 +162,11 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-brand-caramel shrink-0" />
             <h1 className="font-heading text-[clamp(1.25rem,3.2vw,1.875rem)] leading-tight text-brand-chocolate">
-              Operational Management Portal
+              Main Admin Panel
             </h1>
           </div>
           <p className="text-xs text-brand-chocolate/70 mt-1 font-body">
-            Authenticated as <strong>{user?.name}</strong> ({user?.role}) &bull; Multi-Branch Central Control
+            Authenticated as <strong>{user?.name}</strong> ({user?.role}) &bull; Central Main Admin &amp; Multi-Store Control
           </p>
         </div>
 
@@ -267,16 +272,24 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-2">
               <Store className="w-5 h-5 text-brand-caramel" />
               <h2 className="font-heading text-lg text-brand-chocolate">
-                Active Shops &amp; PIN Code Coverage ({branches.length})
+                Store Admin Panels &amp; PIN Coverage ({branches.length})
               </h2>
             </div>
-            <Link
-              href="/admin/branches"
-              className="text-xs font-bold text-brand-caramel hover:underline flex items-center gap-1"
-            >
-              <span>Add / Edit / Delete Shops</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/admin/store"
+                className="text-xs font-bold text-brand-chocolate hover:text-brand-caramel hover:underline"
+              >
+                All Store Panels
+              </Link>
+              <Link
+                href="/admin/branches"
+                className="text-xs font-bold text-brand-caramel hover:underline flex items-center gap-1"
+              >
+                <span>Add / Edit / Delete Shops</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -287,27 +300,37 @@ export default function AdminDashboardPage() {
               return (
                 <div
                   key={branch.branchCode}
-                  className="p-3.5 rounded-2xl bg-brand-cream/35 border border-brand-chocolate/10 space-y-1.5"
+                  className="p-3.5 rounded-2xl bg-brand-cream/35 border border-brand-chocolate/10 flex flex-col justify-between gap-2.5"
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-sm text-brand-chocolate truncate">
-                      {branch.shortName}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-brand-chocolate text-brand-gold text-[10px] font-bold shrink-0">
-                      {branch.branchCode}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-brand-chocolate/70 truncate">
-                    PINs: {branch.serviceablePincodes.slice(0, 4).join(', ')}
-                    {branch.serviceablePincodes.length > 4
-                      ? ` +${branch.serviceablePincodes.length - 4}`
-                      : ''}
-                  </p>
-                  {perf && (
-                    <p className="text-[11px] font-semibold text-brand-caramel">
-                      ₹{perf.revenue.toLocaleString()} &bull; {perf.orderCount} orders
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-sm text-brand-chocolate truncate">
+                        {branch.shortName}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-brand-chocolate text-brand-gold text-[10px] font-bold shrink-0">
+                        {branch.branchCode}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-brand-chocolate/70 truncate">
+                      PINs: {branch.serviceablePincodes.slice(0, 4).join(', ')}
+                      {branch.serviceablePincodes.length > 4
+                        ? ` +${branch.serviceablePincodes.length - 4}`
+                        : ''}
                     </p>
-                  )}
+                    {perf && (
+                      <p className="text-[11px] font-semibold text-brand-caramel">
+                        ₹{perf.revenue.toLocaleString()} &bull; {perf.orderCount} orders
+                      </p>
+                    )}
+                  </div>
+
+                  <Link
+                    href={`/admin/store/${branch.branchCode}`}
+                    className="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-brand-chocolate text-brand-chocolate hover:text-brand-gold border border-brand-chocolate/15 text-[11px] font-bold transition-colors flex items-center justify-center gap-1"
+                  >
+                    <span>Open {branch.shortName} Panel</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
                 </div>
               );
             })}

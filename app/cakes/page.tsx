@@ -111,7 +111,11 @@ function CakesCatalogueContent() {
     fetchApiData();
     const onCatalogUpdate = () => setAllProducts((prev) => applyAdminProductOverrides(prev.length > 0 ? prev : MASTER_PRODUCTS));
     window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
-    return () => window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
+    window.addEventListener('ccw:store-inventory-updated', onCatalogUpdate);
+    return () => {
+      window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
+      window.removeEventListener('ccw:store-inventory-updated', onCatalogUpdate);
+    };
   }, []);
 
   const matchesCategoryFilter = (p: ProductItem, categorySlug: string): boolean => {

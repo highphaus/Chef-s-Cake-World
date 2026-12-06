@@ -6,6 +6,8 @@ import { ShoppingBag, Heart, Check } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
 import { useProductQuickView } from '@/context/ProductQuickViewContext';
+import { useBranch } from '@/context/BranchContext';
+import { getProductStockForBranch } from '@/lib/branchesData';
 
 interface ProductCardProps {
   product: {
@@ -35,6 +37,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const { openProductModal } = useProductQuickView();
+  const { selectedBranch } = useBranch();
   const [isAdding, setIsAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
@@ -53,6 +56,12 @@ export default function ProductCard({ product }: ProductCardProps) {
       : '') ||
     product._id;
   const productHref = productSlug ? `/cakes/${encodeURIComponent(productSlug)}` : '/cakes';
+
+  const storeStock = selectedBranch
+    ? getProductStockForBranch({ ...product, slug: productSlug }, selectedBranch.branchCode)
+    : null;
+  const displayPrice = storeStock?.branchPrice ?? product.basePrice;
+  const isOutAtStore = Boolean(storeStock && (!storeStock.isAvailable || storeStock.stockCount <= 0));
 
   const handleOpenPopup = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('button')) {
@@ -94,7 +103,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         selectedWeight: defaultWeight,
         selectedFlavour: flavourNote,
         isEggless: Boolean(product.egglessAvailable),
-        unitPrice: product.basePrice,
+        unitPrice: displayPrice,
         quantity: 1,
       });
       setJustAdded(true);
@@ -131,10 +140,17 @@ export default function ProductCard({ product }: ProductCardProps) {
           <img
             src={product.images?.[0] || '/Cakes/cake.jpg'}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
+            className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block ${
+              isOutAtStore ? 'opacity-65' : ''
+            }`}
             loading="lazy"
             decoding="async"
           />
+          {isOutAtStore && (
+            <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-red-600/95 text-white text-[9px] font-bold uppercase tracking-wider shadow-xs">
+              Out of Stock
+            </span>
+          )}
         </Link>
       </div>
 
@@ -160,7 +176,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <div className="flex items-baseline gap-0.5 shrink-0">
             <span className="text-[11px] sm:text-xs font-black text-amber-800 font-heading">₹</span>
             <span className="font-heading text-xs xs:text-sm sm:text-base font-black text-[#260A05] leading-none">
-              {product.basePrice}
+              {displayPrice}
             </span>
           </div>
 
@@ -188,10 +204,10 @@ export default function ProductCard({ product }: ProductCardProps) {
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={isAdding}
+              disabled={isAdding || isOutAtStore}
               aria-label={`Add ${product.name} to Cart`}
-              title={justAdded ? 'Added to Cart' : `Add ${product.name} to Cart`}
-              className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 ${
+              title={isOutAtStore ? 'Out of stock at selected shop' : justAdded ? 'Added to Cart' : `Add ${product.name} to Cart`}
+              className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed ${
                 justAdded
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'bg-[#260A05] hover:bg-black text-amber-300 hover:text-white shadow-xs'

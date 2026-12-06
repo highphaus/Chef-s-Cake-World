@@ -81,6 +81,15 @@ export const api = {
     }),
   deleteBranch: (id: string) =>
     fetchApi<{ success: boolean; message?: string }>(`/branches/${id}`, { method: 'DELETE' }),
+  getBranchInventory: (branchCode: string) =>
+    fetchApi<{ success: boolean; branchCode: string; inventory: any[] }>(`/branches/${branchCode}/inventory`),
+  updateBranchInventory: (branchCode: string, payload: { items: any[] } | any) =>
+    fetchApi<{ success: boolean; message?: string; inventory: any[] }>(`/branches/${branchCode}/inventory`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  getBranchOrders: (branchCode: string) =>
+    fetchApi<{ success: boolean; orders: any[] }>(`/orders/branch/${branchCode}`),
 
   // Admin Product Management
   createProduct: (payload: any) =>

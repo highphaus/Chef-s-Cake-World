@@ -39,7 +39,11 @@ function PastriesCatalogueContent() {
   React.useEffect(() => {
     const refresh = () => setCatalogVersion((v) => v + 1);
     window.addEventListener('ccw:catalog-updated', refresh);
-    return () => window.removeEventListener('ccw:catalog-updated', refresh);
+    window.addEventListener('ccw:store-inventory-updated', refresh);
+    return () => {
+      window.removeEventListener('ccw:catalog-updated', refresh);
+      window.removeEventListener('ccw:store-inventory-updated', refresh);
+    };
   }, []);
 
   // Filter live products for pastry items or category 'pastries'

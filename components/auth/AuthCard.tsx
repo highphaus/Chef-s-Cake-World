@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useBranch } from '@/context/BranchContext';
 
 interface AuthCardProps {
   initialTab?: 'login' | 'signup';
@@ -23,9 +24,11 @@ interface AuthCardProps {
 /** Unified single-screen authentication card supporting both Sign In and Sign Up. */
 export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
   const router = useRouter();
-  const { login, register, user, isAdmin } = useAuth();
+  const { login, register, user, isAdmin, isStoreManager } = useAuth();
+  const { branches } = useBranch();
 
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
+  const [selectedStoreCode, setSelectedStoreCode] = useState('CCW-KL-07');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -50,9 +53,13 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
 
   useEffect(() => {
     if (user) {
-      router.push(isAdmin ? '/admin' : '/account');
+      if (isStoreManager && user.branchCode) {
+        router.push(`/admin/store/${user.branchCode}`);
+      } else {
+        router.push(isAdmin ? '/admin' : '/account');
+      }
     }
-  }, [user, isAdmin, router]);
+  }, [user, isAdmin, isStoreManager, router]);
 
   if (user) return null;
 
@@ -67,11 +74,14 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
     setError('');
     setLoading(true);
     try {
-      await login(loginIdentifier, loginPassword);
-      const goesToAdmin =
-        loginIdentifier.toLowerCase().includes('admin') ||
-        loginPassword === 'AdminPassword@123';
-      router.push(goesToAdmin ? '/admin' : '/account');
+      const signedIn = await login(loginIdentifier, loginPassword);
+      if (signedIn.role === 'BRANCH_MANAGER' && signedIn.branchCode) {
+        router.push(`/admin/store/${signedIn.branchCode}`);
+      } else if (signedIn.role === 'SUPER_ADMIN' || signedIn.role === 'ADMIN') {
+        router.push('/admin');
+      } else {
+        router.push('/account');
+      }
     } catch (err: any) {
       setError(err.message || 'Invalid login details. Please check your email/phone and password.');
     } finally {
@@ -79,16 +89,26 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
     }
   };
 
-  const handleQuickDemo = async (role: 'admin' | 'customer') => {
-    const id = role === 'admin' ? 'admin@chefscakeworld.com' : 'rahul.nair@gmail.com';
-    const pass = role === 'admin' ? 'AdminPassword@123' : 'Password@123';
+  const handleQuickDemo = async (role: 'admin' | 'customer' | 'store') => {
+    const targetBranch = branches.find((b) => b.branchCode === selectedStoreCode) || branches[0];
+    const id =
+      role === 'admin'
+        ? 'admin@chefscakeworld.com'
+        : role === 'store'
+        ? targetBranch?.email || 'attingal@chefscakeworld.com'
+        : 'rahul.nair@gmail.com';
+    const pass = role === 'customer' ? 'Password@123' : 'AdminPassword@123';
     setError('');
     setLoading(true);
     setLoginIdentifier(id);
     setLoginPassword(pass);
     try {
-      await login(id, pass);
-      router.push(role === 'admin' ? '/admin' : '/account');
+      const signedIn = await login(id, pass);
+      if (role === 'store' || (signedIn.role === 'BRANCH_MANAGER' && signedIn.branchCode)) {
+        router.push(`/admin/store/${signedIn.branchCode || targetBranch?.branchCode || 'CCW-KL-07'}`);
+      } else {
+        router.push(role === 'admin' ? '/admin' : '/account');
+      }
     } catch (err: any) {
       setError(err.message || 'Could not sign in.');
     } finally {
@@ -242,7 +262,7 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
               </button>
             </form>
 
-            <div className="pt-3 border-t border-brand-chocolate/10 space-y-2">
+            <div className="pt-3 border-t border-brand-chocolate/10 space-y-2.5">
               <p className="text-[10px] text-center uppercase tracking-wider font-bold text-brand-chocolate/50">
                 Quick Demo Access
               </p>
@@ -254,7 +274,7 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
                   className="py-2 px-2.5 rounded-xl bg-brand-peach/80 hover:bg-brand-peach border border-brand-chocolate/15 text-brand-chocolate text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-brand-caramel shrink-0" />
-                  <span>Admin Demo</span>
+                  <span>Main Admin</span>
                 </button>
                 <button
                   type="button"
@@ -264,6 +284,29 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
                 >
                   <User className="w-3.5 h-3.5 text-brand-caramel shrink-0" />
                   <span>Customer Demo</span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedStoreCode}
+                  onChange={(e) => setSelectedStoreCode(e.target.value)}
+                  className="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-brand-chocolate/15 bg-white text-[11px] font-semibold text-brand-chocolate truncate"
+                  aria-label="Select Store for Store Admin Login"
+                >
+                  {branches.map((b) => (
+                    <option key={b.branchCode} value={b.branchCode}>
+                      {b.shortName} ({b.branchCode})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemo('store')}
+                  disabled={loading}
+                  className="px-3 py-2 rounded-xl bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
+                >
+                  Open Store Panel
                 </button>
               </div>
             </div>
