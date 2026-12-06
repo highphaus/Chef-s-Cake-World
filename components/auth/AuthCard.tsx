@@ -12,11 +12,8 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useBranch } from '@/context/BranchContext';
-import { readStoreAdmins } from '@/lib/branchesData';
 
 interface AuthCardProps {
   initialTab?: 'login' | 'signup';
@@ -26,10 +23,8 @@ interface AuthCardProps {
 export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
   const router = useRouter();
   const { login, register, user, isAdmin, isStoreManager } = useAuth();
-  const { branches } = useBranch();
 
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
-  const [selectedStoreCode, setSelectedStoreCode] = useState('CCW-KL-07');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -85,41 +80,6 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
       }
     } catch (err: any) {
       setError(err.message || 'Invalid login details. Please check your email/phone and password.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickDemo = async (role: 'admin' | 'customer' | 'store') => {
-    const targetBranch = branches.find((b) => b.branchCode === selectedStoreCode) || branches[0];
-    const assigned = readStoreAdmins().find(
-      (a) => a.branchCode === targetBranch?.branchCode && a.isActive
-    );
-    const id =
-      role === 'admin'
-        ? 'admin@chefscakeworld.com'
-        : role === 'store'
-        ? assigned?.email || targetBranch?.email || 'attingal@chefscakeworld.com'
-        : 'rahul.nair@gmail.com';
-    const pass =
-      role === 'customer'
-        ? 'Password@123'
-        : role === 'store'
-        ? assigned?.password || 'Store@123'
-        : 'AdminPassword@123';
-    setError('');
-    setLoading(true);
-    setLoginIdentifier(id);
-    setLoginPassword(pass);
-    try {
-      const signedIn = await login(id, pass);
-      if (role === 'store' || (signedIn.role === 'BRANCH_MANAGER' && signedIn.branchCode)) {
-        router.push(`/admin/store/${signedIn.branchCode || targetBranch?.branchCode || 'CCW-KL-07'}`);
-      } else {
-        router.push(role === 'admin' ? '/admin' : '/account');
-      }
-    } catch (err: any) {
-      setError(err.message || 'Could not sign in.');
     } finally {
       setLoading(false);
     }
@@ -207,119 +167,68 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
         )}
 
         {activeTab === 'login' ? (
-          <div className="space-y-4">
-            <form onSubmit={handleLoginSubmit} className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                  Email or Phone Number
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Email or phone number"
-                    value={loginIdentifier}
-                    onChange={(e) => setLoginIdentifier(e.target.value)}
-                    className={inputCls}
-                  />
-                  <Mail className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    placeholder="Enter your password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    className={`${inputCls} pr-9`}
-                  />
-                  <Lock className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-chocolate/50 hover:text-brand-chocolate cursor-pointer"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 text-xs text-brand-chocolate/75 cursor-pointer pt-0.5">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="accent-brand-chocolate w-3.5 h-3.5 rounded"
-                />
-                <span>Remember this device</span>
+          <form onSubmit={handleLoginSubmit} className="space-y-3">
+            <div>
+              <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                Email or Phone Number
               </label>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 min-h-[42px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>{loading ? 'Logging In...' : 'Login'}</span>
-                {!loading && <ArrowRight className="w-4 h-4" />}
-              </button>
-            </form>
-
-            <div className="pt-3 border-t border-brand-chocolate/10 space-y-2.5">
-              <p className="text-[10px] text-center uppercase tracking-wider font-bold text-brand-chocolate/50">
-                Quick Demo Access
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemo('admin')}
-                  disabled={loading}
-                  className="py-2 px-2.5 rounded-xl bg-brand-peach/80 hover:bg-brand-peach border border-brand-chocolate/15 text-brand-chocolate text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-brand-caramel shrink-0" />
-                  <span>Main Admin</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemo('customer')}
-                  disabled={loading}
-                  className="py-2 px-2.5 rounded-xl bg-white hover:bg-brand-cream/60 border border-brand-chocolate/15 text-brand-chocolate text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <User className="w-3.5 h-3.5 text-brand-caramel shrink-0" />
-                  <span>Customer Demo</span>
-                </button>
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  placeholder="Email or phone number"
+                  value={loginIdentifier}
+                  onChange={(e) => setLoginIdentifier(e.target.value)}
+                  className={inputCls}
+                />
+                <Mail className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={selectedStoreCode}
-                  onChange={(e) => setSelectedStoreCode(e.target.value)}
-                  className="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-brand-chocolate/15 bg-white text-[11px] font-semibold text-brand-chocolate truncate"
-                  aria-label="Select Store for Store Admin Login"
-                >
-                  {branches.map((b) => (
-                    <option key={b.branchCode} value={b.branchCode}>
-                      {b.shortName} ({b.branchCode})
-                    </option>
-                  ))}
-                </select>
+            <div>
+              <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  placeholder="Enter your password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className={`${inputCls} pr-9`}
+                />
+                <Lock className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
                 <button
                   type="button"
-                  onClick={() => handleQuickDemo('store')}
-                  disabled={loading}
-                  className="px-3 py-2 rounded-xl bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-chocolate/50 hover:text-brand-chocolate cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  Open Store Panel
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-          </div>
+
+            <label className="flex items-center gap-2 text-xs text-brand-chocolate/75 cursor-pointer pt-0.5">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="accent-brand-chocolate w-3.5 h-3.5 rounded"
+              />
+              <span>Remember this device</span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 min-h-[42px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>{loading ? 'Logging In...' : 'Login'}</span>
+              {!loading && <ArrowRight className="w-4 h-4" />}
+            </button>
+          </form>
         ) : (
           <form onSubmit={handleSignUpSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
