@@ -7,6 +7,8 @@ export interface ProductItem {
     name: string;
     slug: string;
   };
+  subcategorySlug?: string;
+  isVegan?: boolean;
   basePrice: number;
   images: string[];
   availableWeights: string[];
@@ -25,6 +27,12 @@ export interface ProductItem {
   availableBranches?: string[];
 }
 
+export interface SubcategoryItem {
+  name: string;
+  slug: string;
+  description?: string;
+}
+
 export interface CategoryItem {
   name: string;
   slug: string;
@@ -33,111 +41,223 @@ export interface CategoryItem {
   icon?: string;
   displayOrder: number;
   badge?: string;
+  subcategories: SubcategoryItem[];
 }
 
 export const MASTER_CATEGORIES: CategoryItem[] = [
   {
-    name: 'Fresh Cream Cake',
-    slug: 'fresh-cream-cakes',
-    description: 'Light, soft sponge cakes layered with fresh whipped dairy cream.',
-    image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
+    name: 'Birthday Cakes',
+    slug: 'birthday-cakes',
+    description: 'Kids theme cakes, milestone adult cakes, and edible photo cakes.',
+    image: '/Cakes/DSC_3130.JPG',
     icon: '',
     displayOrder: 1,
-    badge: 'Fresh Daily',
+    badge: 'Celebration Favorites',
+    subcategories: [
+      { name: 'Kids Cakes', slug: 'kids-cakes', description: 'Rainbow & playful birthday cakes for kids.' },
+      { name: 'Adults Cakes', slug: 'adults-cakes', description: 'Sophisticated truffle, caramel & nutty cakes for grown-up milestones.' },
+      { name: 'Photo Cakes', slug: 'photo-cakes', description: 'Custom edible photo-printed birthday centerpieces.' },
+    ],
   },
   {
-    name: 'Fruit Cake',
-    slug: 'fruit-cakes',
-    description: 'Fresh seasonal fruit and berry cakes with smooth light cream.',
-    image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
+    name: 'Cake Flavours',
+    slug: 'cake-flavours',
+    description: 'Signature Chocolate, Vanilla, Red Velvet, and Black Forest classics.',
+    image: '/Cakes/DSC_3142.JPG',
     icon: '',
     displayOrder: 2,
-    badge: 'Fresh Fruit',
+    badge: 'Popular Flavours',
+    subcategories: [
+      { name: 'Chocolate Cakes', slug: 'chocolate-cakes', description: '70% Belgian dark ganache and truffle favorites.' },
+      { name: 'Vanilla Cakes', slug: 'vanilla-cakes', description: 'Smooth Madagascar vanilla bean fresh cream cakes.' },
+      { name: 'Red Velvet Cakes', slug: 'red-velvet-cakes', description: 'Lush crimson velvet sponge with cream cheese frosting.' },
+      { name: 'Black Forest Cakes', slug: 'black-forest-cakes', description: 'Chocolate shavings, fresh whipped cream & sweet cherries.' },
+    ],
   },
   {
-    name: 'CheeseCake',
-    slug: 'cheesecakes',
-    description: 'Creamy baked cheesecakes topped with blueberry, biscoff, and berries.',
+    name: 'Special Cakes',
+    slug: 'special-cakes',
+    description: 'Handcrafted Designer cakes, petite Bento cakes, and viral Pull-Me-Up cakes.',
     image: '/Cakes/DSC_3157.JPG',
     icon: '',
     displayOrder: 3,
-    badge: 'Customer Favorite',
+    badge: 'Trending',
+    subcategories: [
+      { name: 'Designer Cakes', slug: 'designer-cakes', description: 'Custom gourmet creations & Biscoff showstoppers.' },
+      { name: 'Bento Cakes', slug: 'bento-cakes', description: 'Charming mini lunchbox cakes for intimate gifting.' },
+      { name: 'Pull-Me-Up Cakes', slug: 'pull-me-up-cakes', description: 'Interactive molten ganache waterfall cakes.' },
+    ],
   },
   {
-    name: 'Premium Cake',
-    slug: 'premium-cakes',
-    description: 'Rich Belgian dark chocolate, hazelnut, and special celebration cakes.',
-    image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
-    icon: '',
-    displayOrder: 4,
-    badge: 'Popular',
-  },
-  {
-    name: 'Chocolate Truffle',
-    slug: 'chocolate-cakes',
-    description: 'Single-origin 70% Callebaut chocolate ganache and rich truffle cakes.',
-    image: '/Cakes/DSC_3142.JPG',
-    icon: '',
-    displayOrder: 5,
-    badge: 'Best Seller',
-  },
-  {
-    name: 'Red Velvet',
-    slug: 'red-velvet-cakes',
-    description: 'Velvety crimson cocoa sponge layered with smooth cream cheese frosting.',
-    image: '/Cakes/DSC_3121.JPG',
-    icon: '',
-    displayOrder: 6,
-  },
-  {
-    name: 'Butterscotch & Nuts',
-    slug: 'butterscotch-cakes',
-    description: 'Crunchy golden butterscotch praline, roasted cashews, and caramel glaze cakes.',
-    image: '/Cakes/DSC_3105.JPG',
-    icon: '',
-    displayOrder: 7,
-  },
-  {
-    name: 'White & Black Forest',
-    slug: 'forest-cakes',
-    description: 'Classic cream, dark & white chocolate shavings, and sweet cherry cakes.',
+    name: 'Cakes for Occasions',
+    slug: 'cakes-for-occasions',
+    description: 'Bespoke cakes for weddings, anniversaries, and graduation celebrations.',
     image: '/Cakes/DSC_3167.JPG',
     icon: '',
-    displayOrder: 8,
+    displayOrder: 4,
+    subcategories: [
+      { name: 'Wedding Cakes', slug: 'wedding-cakes', description: 'Architectural multi-tier wedding centerpieces.' },
+      { name: 'Anniversary Cakes', slug: 'anniversary-cakes', description: 'Romantic centerpieces for timeless milestones.' },
+      { name: 'Graduation Cakes', slug: 'graduation-cakes', description: 'Congratulatory celebration cakes for big achievements.' },
+    ],
   },
   {
-    name: 'Birthday Cakes',
-    slug: 'birthday-cakes',
-    description: 'Rainbow swirl, photo cakes, and handcrafted birthday celebration favorites.',
-    image: '/Cakes/DSC_3130.JPG',
+    name: 'Cake Types',
+    slug: 'cake-types',
+    description: 'Baked Cheesecakes, airy Mousse cakes, Kerala Plum cakes, and Fruit cakes.',
+    image: '/Cakes/DSC_3111.JPG',
     icon: '',
-    displayOrder: 9,
+    displayOrder: 5,
+    subcategories: [
+      { name: 'Cheesecakes', slug: 'cheesecakes', description: 'Rich New York, blueberry & Lotus Biscoff baked cheesecakes.' },
+      { name: 'Mousse Cakes', slug: 'mousse-cakes', description: 'Cloud-light whipped chocolate & hazelnut mousse layers.' },
+      { name: 'Plum Cakes', slug: 'plum-cakes', description: 'Traditional spiced dry fruit & caramel Kerala plum cakes.' },
+      { name: 'Fruit Cakes', slug: 'fruit-cakes', description: 'Fresh mango, pineapple & seasonal berry cream cakes.' },
+    ],
   },
   {
-    name: '100% Pure Eggless',
-    slug: 'eggless-cakes',
-    description: '100% vegetarian eggless cakes baked fresh in our separate kitchen.',
+    name: 'Dietary Options',
+    slug: 'dietary-options',
+    description: '100% Pure Eggless vegetarian cakes and plant-based Vegan options.',
     image: '/Cakes/DSC_3133.JPG',
     icon: '',
-    displayOrder: 10,
-  },
-  {
-    name: 'Wedding & Tier Cakes',
-    slug: 'wedding-cakes',
-    description: 'Architectural multi-tier wedding and milestone anniversary centerpieces.',
-    image: '/Cakes/DSC_3147.JPG',
-    icon: '',
-    displayOrder: 11,
-  },
-  {
-    name: 'Pastries',
-    slug: 'pastries',
-    description: 'Freshly made single pastry slices layered with chocolate and cream.',
-    image: '/Pastries/DSC_3185.JPG',
-    icon: '',
-    displayOrder: 12,
+    displayOrder: 6,
+    badge: '100% Pure Veg',
+    subcategories: [
+      { name: 'Eggless Cakes', slug: 'eggless-cakes', description: 'Baked in strictly segregated pure vegetarian ovens.' },
+      { name: 'Vegan Cakes', slug: 'vegan-cakes', description: '100% dairy-free & egg-free plant-based cakes.' },
+    ],
   },
 ];
+
+const LEGACY_SUBCATEGORY_TO_MAIN: Record<string, { main: string; sub?: string }> = {
+  'kids-cakes': { main: 'birthday-cakes', sub: 'kids-cakes' },
+  'adults-cakes': { main: 'birthday-cakes', sub: 'adults-cakes' },
+  'photo-cakes': { main: 'birthday-cakes', sub: 'photo-cakes' },
+  'chocolate-cakes': { main: 'cake-flavours', sub: 'chocolate-cakes' },
+  'vanilla-cakes': { main: 'cake-flavours', sub: 'vanilla-cakes' },
+  'red-velvet-cakes': { main: 'cake-flavours', sub: 'red-velvet-cakes' },
+  'black-forest-cakes': { main: 'cake-flavours', sub: 'black-forest-cakes' },
+  'forest-cakes': { main: 'cake-flavours', sub: 'black-forest-cakes' },
+  'butterscotch-cakes': { main: 'birthday-cakes', sub: 'adults-cakes' },
+  'fresh-cream-cakes': { main: 'cake-flavours', sub: 'vanilla-cakes' },
+  'designer-cakes': { main: 'special-cakes', sub: 'designer-cakes' },
+  'bento-cakes': { main: 'special-cakes', sub: 'bento-cakes' },
+  'pull-me-up-cakes': { main: 'special-cakes', sub: 'pull-me-up-cakes' },
+  'premium-cakes': { main: 'special-cakes', sub: 'designer-cakes' },
+  'wedding-cakes': { main: 'cakes-for-occasions', sub: 'wedding-cakes' },
+  'anniversary-cakes': { main: 'cakes-for-occasions', sub: 'anniversary-cakes' },
+  'graduation-cakes': { main: 'cakes-for-occasions', sub: 'graduation-cakes' },
+  'cheesecakes': { main: 'cake-types', sub: 'cheesecakes' },
+  'mousse-cakes': { main: 'cake-types', sub: 'mousse-cakes' },
+  'plum-cakes': { main: 'cake-types', sub: 'plum-cakes' },
+  'fruit-cakes': { main: 'cake-types', sub: 'fruit-cakes' },
+  'fresh-fruit-cakes': { main: 'cake-types', sub: 'fruit-cakes' },
+  'eggless-cakes': { main: 'dietary-options', sub: 'eggless-cakes' },
+  'vegan-cakes': { main: 'dietary-options', sub: 'vegan-cakes' },
+};
+
+export function resolveMainCategoryAndSubcategory(
+  rawCategory?: string,
+  rawSubcategory?: string
+): { mainSlug: string; subSlug: string } {
+  const cat = (rawCategory || '').trim().toLowerCase();
+  const sub = (rawSubcategory || '').trim().toLowerCase();
+
+  if (!cat && !sub) return { mainSlug: '', subSlug: '' };
+  if (cat === 'pastries' || cat === 'sweets-desserts') {
+    return { mainSlug: cat, subSlug: '' };
+  }
+
+  const isMain = MASTER_CATEGORIES.some((m) => m.slug === cat);
+  if (isMain) {
+    return { mainSlug: cat, subSlug: sub };
+  }
+
+  const mapped = LEGACY_SUBCATEGORY_TO_MAIN[cat];
+  if (mapped) {
+    return { mainSlug: mapped.main, subSlug: sub || mapped.sub || '' };
+  }
+
+  if (sub && LEGACY_SUBCATEGORY_TO_MAIN[sub]) {
+    const subMapped = LEGACY_SUBCATEGORY_TO_MAIN[sub];
+    return { mainSlug: subMapped.main, subSlug: subMapped.sub || sub };
+  }
+
+  return { mainSlug: cat, subSlug: sub };
+}
+
+export function matchesCakeSubcategory(p: ProductItem, subSlug: string): boolean {
+  if (!subSlug) return true;
+  if (p.itemType === 'pastry' || p.itemType === 'sweet') return false;
+  if (p.subcategorySlug === subSlug) return true;
+
+  const text = `${p.name} ${p.description} ${(p.availableFlavours || []).join(' ')}`.toLowerCase();
+  switch (subSlug) {
+    case 'kids-cakes':
+      return p.category?.slug === 'kids-cakes' || text.includes('kids') || text.includes('unicorn') || text.includes('rainbow') || text.includes('funfetti');
+    case 'adults-cakes':
+      return p.category?.slug === 'adults-cakes' || p.category?.slug === 'butterscotch-cakes' || text.includes('espresso') || text.includes('butterscotch') || text.includes('hazelnut') || text.includes('adult');
+    case 'photo-cakes':
+      return p.category?.slug === 'photo-cakes' || text.includes('photo');
+    case 'chocolate-cakes':
+      return p.category?.slug === 'chocolate-cakes' || text.includes('truffle') || text.includes('ganache') || text.includes('chocolate');
+    case 'vanilla-cakes':
+      return p.category?.slug === 'vanilla-cakes' || text.includes('vanilla') || text.includes('pineapple') || text.includes('marble cream');
+    case 'red-velvet-cakes':
+      return p.category?.slug === 'red-velvet-cakes' || text.includes('red velvet') || text.includes('crimson');
+    case 'black-forest-cakes':
+      return p.category?.slug === 'black-forest-cakes' || p.category?.slug === 'forest-cakes' || text.includes('black forest') || text.includes('white forest') || text.includes('cherry');
+    case 'designer-cakes':
+      return p.category?.slug === 'designer-cakes' || p.category?.slug === 'premium-cakes' || text.includes('designer') || text.includes('biscoff') || text.includes('pistachio');
+    case 'bento-cakes':
+      return p.category?.slug === 'bento-cakes' || text.includes('bento');
+    case 'pull-me-up-cakes':
+      return p.category?.slug === 'pull-me-up-cakes' || text.includes('pull-me-up') || text.includes('tsunami') || text.includes('waterfall');
+    case 'wedding-cakes':
+      return p.category?.slug === 'wedding-cakes' || text.includes('wedding') || text.includes('banquet');
+    case 'anniversary-cakes':
+      return p.category?.slug === 'anniversary-cakes' || text.includes('anniversary') || text.includes('pearl');
+    case 'graduation-cakes':
+      return p.category?.slug === 'graduation-cakes' || text.includes('graduation') || text.includes('congratulations');
+    case 'cheesecakes':
+      return p.category?.slug === 'cheesecakes' || text.includes('cheesecake');
+    case 'mousse-cakes':
+      return p.category?.slug === 'mousse-cakes' || text.includes('mousse');
+    case 'plum-cakes':
+      return p.category?.slug === 'plum-cakes' || text.includes('plum');
+    case 'fruit-cakes':
+      return p.category?.slug === 'fruit-cakes' || text.includes('fruit') || text.includes('mango') || text.includes('berry') || text.includes('pineapple');
+    case 'eggless-cakes':
+      return Boolean(p.egglessAvailable);
+    case 'vegan-cakes':
+      return Boolean(p.isVegan) || p.category?.slug === 'vegan-cakes' || text.includes('vegan') || text.includes('plant-based') || text.includes('dairy-free');
+    default:
+      return p.category?.slug === subSlug;
+  }
+}
+
+export function matchesMainCategoryFilter(p: ProductItem, mainSlug: string, subSlug = ''): boolean {
+  if (!mainSlug) return true;
+  if (mainSlug === 'pastries') {
+    return p.itemType === 'pastry' || p.category?.slug === 'pastries';
+  }
+  if (mainSlug === 'sweets-desserts') {
+    return p.itemType === 'sweet' || p.category?.slug === 'sweets-desserts';
+  }
+  if (p.itemType === 'pastry' || p.itemType === 'sweet') {
+    return false;
+  }
+  if (subSlug) {
+    return matchesCakeSubcategory(p, subSlug);
+  }
+  const mainCat = MASTER_CATEGORIES.find((m) => m.slug === mainSlug);
+  if (!mainCat) {
+    return matchesCakeSubcategory(p, mainSlug);
+  }
+  if (p.category?.slug === mainSlug) return true;
+  return mainCat.subcategories.some((sub) => matchesCakeSubcategory(p, sub.slug));
+}
 
 export const MASTER_PRODUCTS: ProductItem[] = [
   // ==========================================
@@ -1245,6 +1365,228 @@ export const MASTER_PRODUCTS: ProductItem[] = [
     isFeatured: true,
     averageRating: 4.96,
     reviewCount: 77,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-33',
+    name: 'Madagascar Vanilla Bean Cream Cake',
+    slug: 'madagascar-vanilla-bean-cream-cake',
+    description: 'Cloud-soft Bourbon vanilla sponge frosted with silky whipped dairy cream and golden crumble border.',
+    category: { slug: 'cake-flavours', name: 'Cake Flavours' },
+    subcategorySlug: 'vanilla-cakes',
+    basePrice: 599,
+    images: ['/Cakes/DSC_3151.JPG'],
+    availableWeights: ['0.5 kg', '1 kg', '2 kg'],
+    availableFlavours: ['Madagascar Vanilla', 'French Vanilla Cream'],
+    egglessAvailable: true,
+    eggOptionAvailable: true,
+    ingredients: ['Madagascar Vanilla Pods', 'Whipped Dairy Cream', 'Artisanal Sponge'],
+    allergens: ['Dairy', 'Gluten'],
+    preparationTimeHours: 2,
+    isBestSeller: true,
+    isFeatured: true,
+    averageRating: 4.89,
+    reviewCount: 82,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-34',
+    name: 'Petite Pastel Bento Celebration Cake',
+    slug: 'petite-pastel-bento-celebration-cake',
+    description: 'Adorable 350g Korean-style mini bento cake finished in marble cream and delicate chocolate curls for intimate surprises.',
+    category: { slug: 'special-cakes', name: 'Special Cakes' },
+    subcategorySlug: 'bento-cakes',
+    basePrice: 399,
+    images: ['/Cakes/DSC_3147.JPG', '/Cakes/DSC_3130.JPG'],
+    availableWeights: ['0.5 kg', '1 kg'],
+    availableFlavours: ['Strawberry Vanilla Bento', 'Belgian Truffle Bento'],
+    egglessAvailable: true,
+    eggOptionAvailable: false,
+    ingredients: ['White Chocolate Swirl', 'Whipped Mascarpone Cream', 'Soft Sponge'],
+    allergens: ['Dairy', 'Gluten'],
+    preparationTimeHours: 2,
+    isBestSeller: true,
+    isFeatured: true,
+    averageRating: 4.95,
+    reviewCount: 94,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-35',
+    name: 'Belgian Chocolate Pull-Me-Up Tsunami Cake',
+    slug: 'belgian-chocolate-pull-me-up-tsunami-cake',
+    description: 'Lift the collar to unleash a warm cascading waterfall of glossy 70% dark chocolate ganache and roasted praline pearls.',
+    category: { slug: 'special-cakes', name: 'Special Cakes' },
+    subcategorySlug: 'pull-me-up-cakes',
+    basePrice: 949,
+    images: ['/Cakes/DSC_3142.JPG', '/Cakes/DSC_3124.JPG'],
+    availableWeights: ['1 kg', '1.5 kg'],
+    availableFlavours: ['Belgian Dark Pull-Me-Up', 'Caramel Hazelnut Tsunami'],
+    egglessAvailable: true,
+    eggOptionAvailable: true,
+    ingredients: ['Warm Dark Chocolate Sauce', 'Hazelnut Crunch', 'Belgian Cocoa Sponge'],
+    allergens: ['Dairy', 'Gluten', 'Tree Nuts'],
+    preparationTimeHours: 3,
+    isBestSeller: true,
+    isFeatured: true,
+    averageRating: 4.97,
+    reviewCount: 112,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-36',
+    name: 'Class Milestone Graduation Celebration Cake',
+    slug: 'class-milestone-graduation-celebration-cake',
+    description: 'Roasted praline and rich chocolate crunch centerpiece crafted to celebrate graduations, convocation, and career milestones.',
+    category: { slug: 'cakes-for-occasions', name: 'Cakes for Occasions' },
+    subcategorySlug: 'graduation-cakes',
+    basePrice: 849,
+    images: ['/Cakes/DSC_3105.JPG', '/Cakes/DSC_3138.JPG'],
+    availableWeights: ['1 kg', '1.5 kg', '2 kg'],
+    availableFlavours: ['Butterscotch Praline', 'Belgian Truffle'],
+    egglessAvailable: true,
+    eggOptionAvailable: true,
+    ingredients: ['Roasted Cashews & Hazelnuts', 'Belgian Ganache', 'Gold Chocolate Curls'],
+    allergens: ['Dairy', 'Gluten', 'Tree Nuts'],
+    preparationTimeHours: 4,
+    isBestSeller: false,
+    isFeatured: true,
+    averageRating: 4.91,
+    reviewCount: 41,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-37',
+    name: 'Kerala Heritage Spiced Rich Plum Cake',
+    slug: 'kerala-heritage-spiced-rich-plum-cake',
+    description: 'Slow-matured candied fruits, golden raisins, roasted cashews, warm Ceylon cinnamon, and caramelized cane sugar.',
+    category: { slug: 'cake-types', name: 'Cake Types' },
+    subcategorySlug: 'plum-cakes',
+    basePrice: 649,
+    images: ['/Cakes/DSC_3138.JPG', '/Cakes/DSC_3157.JPG'],
+    availableWeights: ['0.5 kg', '1 kg'],
+    availableFlavours: ['Classic Kerala Spiced Plum', 'Roasted Nut Plum'],
+    egglessAvailable: true,
+    eggOptionAvailable: true,
+    ingredients: ['Black Currants', 'Roasted Cashews', 'Caramelized Sugar', 'Ceylon Cinnamon'],
+    allergens: ['Gluten', 'Tree Nuts'],
+    preparationTimeHours: 3,
+    isBestSeller: true,
+    isFeatured: true,
+    averageRating: 4.93,
+    reviewCount: 105,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-38',
+    name: 'Roasted Nut Caramel Plum Cake',
+    slug: 'roasted-nut-caramel-plum-cake',
+    description: 'Moist dark caramel fruit plum cake generously encrusted with crunchy toasted cashews and spiced citrus peel.',
+    category: { slug: 'cake-types', name: 'Cake Types' },
+    subcategorySlug: 'plum-cakes',
+    basePrice: 699,
+    images: ['/Cakes/DSC_3157.JPG'],
+    availableWeights: ['0.5 kg', '1 kg'],
+    availableFlavours: ['Caramel Nut Plum'],
+    egglessAvailable: true,
+    eggOptionAvailable: false,
+    ingredients: ['Dried Figs & Dates', 'Cashews', 'Toasted Almonds', 'Warm Spices'],
+    allergens: ['Gluten', 'Tree Nuts'],
+    preparationTimeHours: 3,
+    isBestSeller: false,
+    isFeatured: false,
+    averageRating: 4.88,
+    reviewCount: 49,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-39',
+    name: 'Silky Belgian Dark Hazelnut Mousse Cake',
+    slug: 'silky-belgian-dark-hazelnut-mousse-cake',
+    description: 'Feather-light aerated 70% chocolate and roasted hazelnut mousse layers with a glossy mirror chocolate glaze.',
+    category: { slug: 'cake-types', name: 'Cake Types' },
+    subcategorySlug: 'mousse-cakes',
+    basePrice: 779,
+    images: ['/Cakes/DSC_3124.JPG', '/Cakes/DSC_3176.JPG'],
+    availableWeights: ['0.5 kg', '1 kg', '2 kg'],
+    availableFlavours: ['Dark Hazelnut Mousse', 'Double Chocolate Mousse'],
+    egglessAvailable: true,
+    eggOptionAvailable: true,
+    ingredients: ['Aerated Dark Mousse', 'Piedmont Hazelnut Paste', 'Dutch Cocoa Sponge'],
+    allergens: ['Dairy', 'Gluten', 'Tree Nuts'],
+    preparationTimeHours: 3,
+    isBestSeller: true,
+    isFeatured: true,
+    averageRating: 4.94,
+    reviewCount: 87,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-40',
+    name: 'Plant-Based Vegan Dark Truffle Cake',
+    slug: 'plant-based-vegan-dark-truffle-cake',
+    description: '100% dairy-free & egg-free dark Belgian chocolate ganache crafted with oat cream and pure cocoa sponge.',
+    category: { slug: 'dietary-options', name: 'Dietary Options' },
+    subcategorySlug: 'vegan-cakes',
+    isVegan: true,
+    basePrice: 799,
+    images: ['/Cakes/DSC_3142.JPG'],
+    availableWeights: ['0.5 kg', '1 kg'],
+    availableFlavours: ['Vegan Dark Truffle', 'Vegan Almond Cocoa'],
+    egglessAvailable: true,
+    eggOptionAvailable: false,
+    ingredients: ['70% Dark Couverture', 'Oat Milk Cream', 'Organic Coconut Oil', 'Cocoa Flour'],
+    allergens: ['Gluten'],
+    preparationTimeHours: 4,
+    isBestSeller: false,
+    isFeatured: true,
+    averageRating: 4.9,
+    reviewCount: 53,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-41',
+    name: 'Vegan Alphonso Mango & Almond Cream Cake',
+    slug: 'vegan-alphonso-mango-almond-cream-cake',
+    description: 'Pure plant-based vanilla sponge layered with whipped almond cream and fresh Alphonso mango compote.',
+    category: { slug: 'dietary-options', name: 'Dietary Options' },
+    subcategorySlug: 'vegan-cakes',
+    isVegan: true,
+    basePrice: 769,
+    images: ['/Cakes/DSC_3111.JPG'],
+    availableWeights: ['0.5 kg', '1 kg'],
+    availableFlavours: ['Vegan Mango Almond'],
+    egglessAvailable: true,
+    eggOptionAvailable: false,
+    ingredients: ['Alphonso Mango', 'Whipped Almond Cream', 'Vegan Vanilla Sponge'],
+    allergens: ['Gluten', 'Tree Nuts'],
+    preparationTimeHours: 4,
+    isBestSeller: false,
+    isFeatured: true,
+    averageRating: 4.88,
+    reviewCount: 38,
+    itemType: 'cake',
+  },
+  {
+    _id: 'cake-42',
+    name: 'Espresso Dark Truffle Adults Milestone Cake',
+    slug: 'espresso-dark-truffle-adults-milestone-cake',
+    description: 'Bold single-origin dark chocolate infused with aromatic roast coffee notes and caramelized hazelnut praline for adult birthdays.',
+    category: { slug: 'birthday-cakes', name: 'Birthday Cakes' },
+    subcategorySlug: 'adults-cakes',
+    basePrice: 829,
+    images: ['/Cakes/DSC_3124.JPG'],
+    availableWeights: ['0.5 kg', '1 kg', '2 kg'],
+    availableFlavours: ['Espresso Dark Truffle', 'Mocha Hazelnut'],
+    egglessAvailable: true,
+    eggOptionAvailable: true,
+    ingredients: ['Arabica Espresso', '70% Dark Ganache', 'Roasted Hazelnuts', 'Moist Cocoa Sponge'],
+    allergens: ['Dairy', 'Gluten', 'Tree Nuts'],
+    preparationTimeHours: 3,
+    isBestSeller: true,
+    isFeatured: true,
+    averageRating: 4.95,
+    reviewCount: 68,
     itemType: 'cake',
   },
 ];

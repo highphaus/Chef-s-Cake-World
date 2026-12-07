@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { isProductAvailableAtBranch } from '@/lib/branchesData';
-import { MASTER_PRODUCTS, applyAdminProductOverrides } from '@/lib/productsData';
+import { MASTER_PRODUCTS, MASTER_CATEGORIES, applyAdminProductOverrides } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
@@ -365,84 +365,8 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, [isReviewsPaused]);
 
-  // Master Categories
-  // Primary Website Categories
-  const DEFAULT_CATEGORIES = [
-    {
-      name: 'Fresh Cream Cake',
-      slug: 'fresh-cream-cakes',
-      image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
-      blurb: 'Light sponge layered with fresh whipped dairy cream.',
-    },
-    {
-      name: 'Fruit Cake',
-      slug: 'fruit-cakes',
-      image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
-      blurb: 'Fresh seasonal fruit and berry cakes with smooth light cream.',
-    },
-    {
-      name: 'CheeseCake',
-      slug: 'cheesecakes',
-      image: '/Cakes/DSC_3157.JPG',
-      blurb: 'Creamy baked cheesecakes with blueberry and biscoff toppings.',
-    },
-    {
-      name: 'Premium Cake',
-      slug: 'premium-cakes',
-      image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
-      blurb: 'Rich Belgian chocolate, hazelnut, and special celebration cakes.',
-    },
-    {
-      name: 'Chocolate Truffle',
-      slug: 'chocolate-cakes',
-      image: '/Cakes/DSC_3142.JPG',
-      blurb: '70% Callebaut dark ganache and Belgian chocolate truffle classics.',
-    },
-    {
-      name: 'Red Velvet',
-      slug: 'red-velvet-cakes',
-      image: '/Cakes/DSC_3121.JPG',
-      blurb: 'Soft crimson velvet sponge with whipped cream cheese frosting.',
-    },
-    {
-      name: 'Butterscotch & Nuts',
-      slug: 'butterscotch-cakes',
-      image: '/Cakes/DSC_3105.JPG',
-      blurb: 'Crunchy golden butterscotch praline and roasted cashew cakes.',
-    },
-    {
-      name: 'White & Black Forest',
-      slug: 'forest-cakes',
-      image: '/Cakes/DSC_3167.JPG',
-      blurb: 'Creamy chocolate shavings and juicy red cherry layer cakes.',
-    },
-    {
-      name: 'Birthday Cakes',
-      slug: 'birthday-cakes',
-      image: '/Cakes/DSC_3130.JPG',
-      blurb: 'Colorful rainbow swirls and celebratory cakes baked fresh daily.',
-    },
-    {
-      name: '100% Pure Eggless',
-      slug: 'eggless-cakes',
-      image: '/Cakes/DSC_3133.JPG',
-      blurb: 'Pure vegetarian cakes crafted in our segregated eggless ovens.',
-    },
-    {
-      name: 'Wedding & Tier Cakes',
-      slug: 'wedding-cakes',
-      image: '/Cakes/DSC_3147.JPG',
-      blurb: 'Custom tiered masterpieces and anniversary floral centerpieces.',
-    },
-    {
-      name: 'Fresh Pastries',
-      slug: 'pastries',
-      image: '/Pastries/DSC_3185.JPG',
-      blurb: 'Handcrafted truffle, red velvet, and white forest individual slices.',
-    },
-  ];
-
-  const displayCategories = DEFAULT_CATEGORIES;
+  // Strictly Main Categories in the Homepage Category Carousel (subcategories live inside each category)
+  const displayCategories = MASTER_CATEGORIES;
 
   // Master Curated Product Lists
   const displayBestSellers = bestSellers.length > 0 ? bestSellers : [

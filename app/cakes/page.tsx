@@ -22,33 +22,48 @@ import ProductCard from '@/components/products/ProductCard';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import { useBranch } from '@/context/BranchContext';
 import { isProductAvailableAtBranch } from '@/lib/branchesData';
-import { MASTER_PRODUCTS, MASTER_CATEGORIES, ProductItem, CategoryItem, applyAdminProductOverrides } from '@/lib/productsData';
+import {
+  MASTER_PRODUCTS,
+  MASTER_CATEGORIES,
+  ProductItem,
+  CategoryItem,
+  applyAdminProductOverrides,
+  resolveMainCategoryAndSubcategory,
+  matchesMainCategoryFilter,
+} from '@/lib/productsData';
 
 function CakesCatalogueContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { selectedBranch, branchOnlyMode } = useBranch();
 
-  const initialCategory = searchParams.get('category') || '';
+  const initialRawCategory = searchParams.get('category') || '';
+  const initialRawSubcategory = searchParams.get('subcategory') || '';
   const initialSearch = searchParams.get('search') || '';
   const initialTypeParam = searchParams.get('type') || '';
-  const initialEggless = searchParams.get('eggless') === 'true' || initialCategory === 'eggless-cakes';
+  const { mainSlug: initialMainCategory, subSlug: initialSubcategory } = resolveMainCategoryAndSubcategory(
+    initialRawCategory,
+    initialRawSubcategory
+  );
+  const initialEggless =
+    searchParams.get('eggless') === 'true' || initialSubcategory === 'eggless-cakes';
 
   const resolvedInitialType: 'all' | 'cake' | 'pastry' | 'sweet' =
-    initialCategory === 'pastries' || initialTypeParam === 'pastry'
+    initialMainCategory === 'pastries' || initialTypeParam === 'pastry'
       ? 'pastry'
-      : initialCategory === 'sweets-desserts' || initialTypeParam === 'sweet'
+      : initialMainCategory === 'sweets-desserts' || initialTypeParam === 'sweet'
       ? 'sweet'
       : initialTypeParam === 'all' || Boolean(initialSearch)
       ? 'all'
       : 'cake';
 
-  const [categories, setCategories] = useState<CategoryItem[]>(MASTER_CATEGORIES);
+  const [categories] = useState<CategoryItem[]>(MASTER_CATEGORIES);
   const [allProducts, setAllProducts] = useState<ProductItem[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS));
   const [loading, setLoading] = useState(false);
 
   // Filters state
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialMainCategory);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>(initialSubcategory);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [itemType, setItemType] = useState<'all' | 'cake' | 'pastry' | 'sweet'>(resolvedInitialType);
   const [egglessOnly, setEgglessOnly] = useState<boolean>(initialEggless);
@@ -59,27 +74,34 @@ function CakesCatalogueContent() {
   const [sortOption, setSortOption] = useState<string>('popularity');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
 
-  // Sync category & type if URL param changes
+  // Sync category, subcategory & type if URL param changes
   useEffect(() => {
-    const cat = searchParams.get('category');
-    const typeParam = searchParams.get('type');
+    const rawCat = searchParams.get('category') || '';
+    const rawSub = searchParams.get('subcategory') || '';
+    const typeParam = searchParams.get('type') || '';
     const q = searchParams.get('search');
 
-    if (cat !== null) {
-      setSelectedCategory(cat);
-    }
-    if (cat === 'pastries' || typeParam === 'pastry') {
+    const { mainSlug, subSlug } = resolveMainCategoryAndSubcategory(rawCat, rawSub);
+
+    setSelectedCategory(mainSlug);
+    setSelectedSubcategory(subSlug);
+
+    if (mainSlug === 'pastries' || typeParam === 'pastry') {
       setItemType('pastry');
-    } else if (cat === 'sweets-desserts' || typeParam === 'sweet') {
+    } else if (mainSlug === 'sweets-desserts' || typeParam === 'sweet') {
       setItemType('sweet');
     } else if (typeParam === 'all' || q) {
       setItemType('all');
     } else {
       setItemType('cake');
     }
-    if (cat === 'eggless-cakes' || searchParams.get('eggless') === 'true') {
+
+    if (subSlug === 'eggless-cakes' || searchParams.get('eggless') === 'true') {
       setEgglessOnly(true);
+    } else if (!rawCat && !rawSub) {
+      setEgglessOnly(false);
     }
+
     if (q !== null) setSearchQuery(q);
   }, [searchParams]);
 
@@ -95,23 +117,11 @@ function CakesCatalogueContent() {
     };
   }, [mobileFilterOpen]);
 
-  // Load from API if backend is online, fallback to MASTER_PRODUCTS
+  // Load live products from API if online, fallback to MASTER_PRODUCTS
   useEffect(() => {
     const fetchApiData = async () => {
       try {
-        const [catRes, prodRes] = await Promise.all([
-          api.getCategories(),
-          api.getProducts('limit=50'),
-        ]);
-        if (catRes.success && catRes.categories && catRes.categories.length > 0) {
-          // Prioritize MASTER_CATEGORIES so Fresh Cream Cake, Fruit Cake, CheeseCake, and Premium Cake appear first
-          const masterSlugs = new Set(MASTER_CATEGORIES.map((c) => c.slug));
-          const mergedCats = [
-            ...MASTER_CATEGORIES,
-            ...catRes.categories.filter((c: any) => !masterSlugs.has(c.slug)),
-          ];
-          setCategories(mergedCats);
-        }
+        const prodRes = await api.getProducts('limit=50');
         if (prodRes.success && prodRes.products && prodRes.products.length > 0) {
           const existingSlugs = new Set(prodRes.products.map((p: any) => p.slug));
           const mergedProds = [
@@ -125,7 +135,6 @@ function CakesCatalogueContent() {
         }
       } catch (err) {
         // Safe offline fallback
-        setCategories(MASTER_CATEGORIES);
         setAllProducts(applyAdminProductOverrides(MASTER_PRODUCTS));
       }
     };
@@ -139,96 +148,13 @@ function CakesCatalogueContent() {
     };
   }, []);
 
-  const matchesCategoryFilter = (p: ProductItem, categorySlug: string): boolean => {
-    if (!categorySlug) return true;
-    if (categorySlug === 'pastries') {
-      return p.itemType === 'pastry' || p.category?.slug === 'pastries';
-    }
-    if (categorySlug === 'sweets-desserts') {
-      return p.itemType === 'sweet' || p.category?.slug === 'sweets-desserts';
-    }
-    if (p.itemType === 'pastry' || p.itemType === 'sweet') {
-      return false;
-    }
-    const text = `${p.name} ${p.description} ${(p.availableFlavours || []).join(' ')}`.toLowerCase();
-    switch (categorySlug) {
-      case 'eggless-cakes':
-        return Boolean(p.egglessAvailable);
-      case 'fresh-cream-cakes':
-        return (
-          p.category?.slug === 'fresh-cream-cakes' ||
-          p.category?.slug === 'birthday-cakes' ||
-          text.includes('cream') ||
-          text.includes('black forest') ||
-          text.includes('white forest') ||
-          text.includes('butterscotch')
-        );
-      case 'fruit-cakes':
-      case 'fresh-fruit-cakes':
-        return (
-          p.category?.slug === 'fruit-cakes' ||
-          p.category?.slug === 'fresh-fruit-cakes' ||
-          text.includes('fruit') ||
-          text.includes('mango') ||
-          text.includes('berry') ||
-          text.includes('cherry') ||
-          text.includes('strawberry') ||
-          text.includes('pineapple')
-        );
-      case 'cheesecakes':
-        return (
-          p.category?.slug === 'cheesecakes' ||
-          text.includes('cheesecake') ||
-          text.includes('cream cheese') ||
-          text.includes('mascarpone') ||
-          text.includes('biscoff') ||
-          text.includes('tiramisu')
-        );
-      case 'premium-cakes':
-        return (
-          p.category?.slug === 'premium-cakes' ||
-          p.category?.slug === 'chocolate-cakes' ||
-          p.category?.slug === 'wedding-cakes' ||
-          p.category?.slug === 'designer-cakes' ||
-          p.category?.slug === 'anniversary-cakes' ||
-          p.basePrice >= 799
-        );
-      case 'chocolate-cakes':
-        return (
-          p.category?.slug === 'chocolate-cakes' ||
-          text.includes('truffle') ||
-          text.includes('ganache') ||
-          text.includes('chocolate')
-        );
-      case 'red-velvet-cakes':
-        return p.category?.slug === 'red-velvet-cakes' || text.includes('red velvet');
-      case 'butterscotch-cakes':
-        return (
-          p.category?.slug === 'butterscotch-cakes' ||
-          text.includes('butterscotch') ||
-          text.includes('praline') ||
-          text.includes('caramel')
-        );
-      case 'forest-cakes':
-        return (
-          p.category?.slug === 'forest-cakes' ||
-          text.includes('white forest') ||
-          text.includes('black forest') ||
-          text.includes('cherry')
-        );
-      case 'birthday-cakes':
-        return (
-          p.category?.slug === 'birthday-cakes' ||
-          p.category?.slug === 'kids-cakes' ||
-          p.category?.slug === 'photo-cakes' ||
-          text.includes('birthday') ||
-          text.includes('rainbow')
-        );
-      case 'wedding-cakes':
-        return p.category?.slug === 'wedding-cakes' || p.category?.slug === 'anniversary-cakes';
-      default:
-        return p.category?.slug === categorySlug;
-    }
+  const activeMainCategory = useMemo(
+    () => categories.find((c) => c.slug === selectedCategory) || null,
+    [categories, selectedCategory]
+  );
+
+  const matchesCategoryFilter = (p: ProductItem, categorySlug: string, subSlug = ''): boolean => {
+    return matchesMainCategoryFilter(p, categorySlug, subSlug);
   };
 
   // Filter & Sort Products
@@ -250,9 +176,9 @@ function CakesCatalogueContent() {
       });
     }
 
-    // 2. Category filter
+    // 2. Category & Subcategory filter
     if (selectedCategory) {
-      result = result.filter((p) => matchesCategoryFilter(p, selectedCategory));
+      result = result.filter((p) => matchesCategoryFilter(p, selectedCategory, selectedSubcategory));
     }
 
     // 3. Eggless filter
@@ -311,12 +237,13 @@ function CakesCatalogueContent() {
     });
 
     return result;
-  }, [allProducts, branchOnlyMode, selectedBranch, itemType, selectedCategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
+  }, [allProducts, branchOnlyMode, selectedBranch, itemType, selectedCategory, selectedSubcategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
 
   // Active filters count (for badge and drawer header)
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (selectedCategory) count++;
+    if (selectedSubcategory) count++;
     if (itemType !== 'cake' && itemType !== 'all') count++;
     if (egglessOnly) count++;
     if (searchQuery.trim()) count++;
@@ -324,10 +251,11 @@ function CakesCatalogueContent() {
     if (minRating > 0) count++;
     if (selectedWeight) count++;
     return count;
-  }, [selectedCategory, itemType, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight]);
+  }, [selectedCategory, selectedSubcategory, itemType, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight]);
 
   const clearAllFilters = () => {
     setSelectedCategory('');
+    setSelectedSubcategory('');
     setItemType('cake');
     setSearchQuery('');
     setEgglessOnly(false);
@@ -410,7 +338,7 @@ function CakesCatalogueContent() {
         </p>
       </div>
 
-      {/* 3. Categories Navigation */}
+      {/* 3. Categories & Subcategories Navigation */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider">
@@ -419,28 +347,34 @@ function CakesCatalogueContent() {
           {selectedCategory && (
             <button
               type="button"
-              onClick={() => setSelectedCategory('')}
+              onClick={() => {
+                setSelectedCategory('');
+                setSelectedSubcategory('');
+              }}
               className="text-[11px] text-brand-caramel font-semibold hover:underline"
             >
               View All
             </button>
           )}
         </div>
-        <div className="space-y-1 text-xs max-h-56 overflow-y-auto pr-1 scrollbar-thin">
+        <div className="space-y-1.5 text-xs max-h-80 overflow-y-auto pr-1 scrollbar-thin">
           <button
             type="button"
             onClick={() => {
               setSelectedCategory('');
-              setItemType('all');
+              setSelectedSubcategory('');
+              setItemType('cake');
             }}
             className={`w-full text-left px-3 py-2 rounded-xl font-medium transition-colors flex items-center justify-between ${
-              selectedCategory === ''
+              selectedCategory === '' && itemType === 'cake'
                 ? 'bg-brand-chocolate text-brand-gold font-bold'
                 : 'text-brand-chocolate/80 hover:bg-brand-peach/40'
             }`}
           >
-            <span>All Categories</span>
-            <span className="text-[11px] opacity-75">{allProducts.length}</span>
+            <span>All Cake Categories</span>
+            <span className="text-[11px] opacity-75">
+              {allProducts.filter((p) => p.itemType !== 'pastry' && p.itemType !== 'sweet').length}
+            </span>
           </button>
 
           {categories.map((c) => {
@@ -448,37 +382,69 @@ function CakesCatalogueContent() {
             const isSelected = selectedCategory === c.slug;
 
             return (
-              <button
-                key={c.slug}
-                type="button"
-                onClick={() => {
-                  const nextCat = isSelected ? '' : c.slug;
-                  setSelectedCategory(nextCat);
-                  if (nextCat === 'pastries') setItemType('pastry');
-                  else if (nextCat === 'sweets-desserts') setItemType('sweet');
-                  else setItemType('cake');
-                }}
-                className={`w-full text-left px-3 py-2 rounded-xl font-medium transition-colors flex items-center justify-between ${
-                  isSelected
-                    ? 'bg-brand-chocolate text-brand-gold font-bold shadow-2xs'
-                    : 'text-brand-chocolate/80 hover:bg-brand-peach/40'
-                }`}
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <span className="truncate">{c.name}</span>
-                </div>
-                {count > 0 && (
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                      isSelected
-                        ? 'bg-brand-gold/30 text-brand-gold'
-                        : 'bg-brand-chocolate/10 text-brand-chocolate/70'
-                    }`}
-                  >
-                    {count}
-                  </span>
+              <div key={c.slug} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextCat = isSelected ? '' : c.slug;
+                    setSelectedCategory(nextCat);
+                    setSelectedSubcategory('');
+                    if (nextCat === 'pastries') setItemType('pastry');
+                    else if (nextCat === 'sweets-desserts') setItemType('sweet');
+                    else setItemType('cake');
+                  }}
+                  className={`w-full text-left px-3 py-2 rounded-xl font-medium transition-colors flex items-center justify-between ${
+                    isSelected
+                      ? 'bg-brand-chocolate text-brand-gold font-bold shadow-2xs'
+                      : 'text-brand-chocolate/80 hover:bg-brand-peach/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <span className="truncate">{c.name}</span>
+                  </div>
+                  {count > 0 && (
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                        isSelected
+                          ? 'bg-brand-gold/30 text-brand-gold'
+                          : 'bg-brand-chocolate/10 text-brand-chocolate/70'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+
+                {isSelected && c.subcategories && c.subcategories.length > 0 && (
+                  <div className="pl-3 space-y-1 border-l-2 border-brand-caramel/30 ml-2.5 py-0.5">
+                    {c.subcategories.map((sub) => {
+                      const subCount = allProducts.filter((p) =>
+                        matchesCategoryFilter(p, c.slug, sub.slug)
+                      ).length;
+                      const isSubSelected = selectedSubcategory === sub.slug;
+                      return (
+                        <button
+                          key={sub.slug}
+                          type="button"
+                          onClick={() =>
+                            setSelectedSubcategory(isSubSelected ? '' : sub.slug)
+                          }
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-between ${
+                            isSubSelected
+                              ? 'bg-brand-caramel text-white shadow-2xs'
+                              : 'text-brand-chocolate/75 hover:bg-brand-peach/40 hover:text-brand-chocolate'
+                          }`}
+                        >
+                          <span className="truncate">{sub.name}</span>
+                          <span className={`text-[10px] ${isSubSelected ? 'text-white/90' : 'text-brand-chocolate/50'}`}>
+                            {subCount}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
-              </button>
+              </div>
             );
           })}
         </div>
@@ -691,6 +657,7 @@ function CakesCatalogueContent() {
             onClick={() => {
               setItemType('cake');
               setSelectedCategory('');
+              setSelectedSubcategory('');
               setEgglessOnly(false);
               setPricePreset('all');
               setMaxPrice(4000);
@@ -709,6 +676,7 @@ function CakesCatalogueContent() {
             onClick={() => {
               setItemType('all');
               setSelectedCategory('');
+              setSelectedSubcategory('');
               setEgglessOnly(false);
               setPricePreset('all');
               setMaxPrice(4000);
@@ -727,6 +695,7 @@ function CakesCatalogueContent() {
             onClick={() => {
               setItemType('pastry');
               setSelectedCategory('pastries');
+              setSelectedSubcategory('');
             }}
             className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
               itemType === 'pastry' || selectedCategory === 'pastries'
@@ -742,6 +711,7 @@ function CakesCatalogueContent() {
             onClick={() => {
               setItemType('sweet');
               setSelectedCategory('sweets-desserts');
+              setSelectedSubcategory('');
             }}
             className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
               itemType === 'sweet' || selectedCategory === 'sweets-desserts'
@@ -752,35 +722,24 @@ function CakesCatalogueContent() {
             Sweets & Desserts
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setItemType('cake');
-              setSelectedCategory('birthday-cakes');
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
-              selectedCategory === 'birthday-cakes'
-                ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
-                : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
-            }`}
-          >
-            Birthday Cakes
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setItemType('cake');
-              setSelectedCategory('chocolate-cakes');
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
-              selectedCategory === 'chocolate-cakes'
-                ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
-                : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
-            }`}
-          >
-            Belgian Truffle
-          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.slug}
+              type="button"
+              onClick={() => {
+                setItemType('cake');
+                setSelectedCategory(cat.slug);
+                setSelectedSubcategory('');
+              }}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
+                selectedCategory === cat.slug
+                  ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                  : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
 
           <button
             type="button"
@@ -842,7 +801,30 @@ function CakesCatalogueContent() {
           {selectedCategory && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-chocolate text-brand-gold font-bold">
               <span>{categories.find((c) => c.slug === selectedCategory)?.name || selectedCategory}</span>
-              <button type="button" onClick={() => setSelectedCategory('')} className="hover:text-white">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('');
+                  setSelectedSubcategory('');
+                }}
+                className="hover:text-white"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+
+          {selectedSubcategory && activeMainCategory && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-caramel text-white font-bold">
+              <span>
+                {activeMainCategory.subcategories.find((s) => s.slug === selectedSubcategory)?.name ||
+                  selectedSubcategory}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedSubcategory('')}
+                className="hover:text-brand-cream"
+              >
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -945,6 +927,75 @@ function CakesCatalogueContent() {
 
         {/* PRODUCTS MAIN CONTENT AREA */}
         <main className="lg:col-span-3 space-y-6">
+          {/* Subcategories Panel inside Selected Main Category */}
+          {activeMainCategory && activeMainCategory.subcategories.length > 0 && (
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-brand-chocolate/10 shadow-cake-soft space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] uppercase tracking-widest font-bold text-brand-caramel block">
+                    {activeMainCategory.name}
+                  </span>
+                  <p className="text-xs sm:text-sm text-brand-chocolate/80 font-medium">
+                    {activeMainCategory.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('');
+                    setSelectedSubcategory('');
+                  }}
+                  className="text-xs font-bold text-brand-caramel hover:underline shrink-0"
+                >
+                  All Main Categories
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubcategory('')}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                    selectedSubcategory === ''
+                      ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                      : 'bg-brand-cream/50 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/50'
+                  }`}
+                >
+                  All {activeMainCategory.name}
+                </button>
+                {activeMainCategory.subcategories.map((sub) => {
+                  const subCount = allProducts.filter((p) =>
+                    matchesCategoryFilter(p, activeMainCategory.slug, sub.slug)
+                  ).length;
+                  const active = selectedSubcategory === sub.slug;
+                  return (
+                    <button
+                      key={sub.slug}
+                      type="button"
+                      onClick={() => setSelectedSubcategory(active ? '' : sub.slug)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-1.5 cursor-pointer ${
+                        active
+                          ? 'bg-brand-caramel text-white border-brand-caramel shadow-xs'
+                          : 'bg-white text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
+                      }`}
+                    >
+                      <span>{sub.name}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                          active
+                            ? 'bg-white/25 text-white'
+                            : 'bg-brand-chocolate/10 text-brand-chocolate/70'
+                        }`}
+                      >
+                        {subCount}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Result Count and Quick Stats */}
           <div className="flex items-center justify-between text-xs font-semibold text-brand-chocolate/75 px-1">
             <span>
