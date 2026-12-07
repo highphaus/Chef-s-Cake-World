@@ -2,34 +2,17 @@
 
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
-  Sparkles,
   ArrowRight,
-  ShieldCheck,
   Clock,
-  HeartHandshake,
-  Store,
-  Star,
-  CheckCircle2,
-  Cake,
-  Award,
   Phone,
   MapPin,
-  Truck,
   Navigation,
   ChevronLeft,
   ChevronRight,
-  Flame,
-  Feather,
-  Crown,
-  Layers,
-  Zap,
-  Check,
-  ShoppingBag,
-  Eye,
-  BadgePercent,
+  Star,
   ExternalLink,
-  CakeSlice
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { isProductAvailableAtBranch } from '@/lib/branchesData';
@@ -198,7 +181,6 @@ const customerReviews = [
 
 export default function HomePage() {
   const { branches, selectedBranch, branchOnlyMode } = useBranch();
-  const [categories, setCategories] = useState<any[]>([]);
   const [bestSellers, setBestSellers] = useState<any[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType !== 'pastry').slice(0, 12));
   const [catalogRevision, setCatalogRevision] = useState(0);
 
@@ -206,13 +188,7 @@ export default function HomePage() {
   useEffect(() => {
     const fetchHomeData = async () => {
       try {
-        const [catRes, prodRes] = await Promise.all([
-          api.getCategories().catch(() => ({ categories: [] })),
-          api.getProducts('limit=24').catch(() => ({ products: [] })),
-        ]);
-        if (catRes.categories && catRes.categories.length > 0) {
-          setCategories(catRes.categories);
-        }
+        const prodRes = await api.getProducts('limit=24').catch(() => ({ products: [] }));
         if (prodRes.products && prodRes.products.length > 0) {
           setBestSellers(applyAdminProductOverrides(prodRes.products));
         }
@@ -279,18 +255,25 @@ export default function HomePage() {
     });
   };
 
+  const isCarouselVisible = (el: HTMLDivElement | null): boolean => {
+    if (!el || typeof window === 'undefined') return false;
+    const rect = el.getBoundingClientRect();
+    return rect.bottom >= 0 && rect.top <= window.innerHeight;
+  };
+
   useEffect(() => {
     if (isBranchesPaused) return;
 
     const timer = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      if (branchesScrollRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } = branchesScrollRef.current;
+      const el = branchesScrollRef.current;
+      if (el && isCarouselVisible(el)) {
+        const { scrollLeft, scrollWidth, clientWidth } = el;
         const step = clientWidth < 640 ? clientWidth * 0.85 : 340;
         if (scrollLeft + clientWidth >= scrollWidth - 15) {
-          branchesScrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+          el.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
-          branchesScrollRef.current.scrollBy({ left: step, behavior: 'smooth' });
+          el.scrollBy({ left: step, behavior: 'smooth' });
         }
       }
     }, 5000);
@@ -317,14 +300,15 @@ export default function HomePage() {
 
     const timer = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      if (categoryScrollRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } = categoryScrollRef.current;
+      const el = categoryScrollRef.current;
+      if (el && isCarouselVisible(el)) {
+        const { scrollLeft, scrollWidth, clientWidth } = el;
         if (scrollWidth <= clientWidth + 5) return;
         const step = clientWidth < 640 ? clientWidth * 0.7 : 180;
         if (scrollLeft + clientWidth >= scrollWidth - 15) {
-          categoryScrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+          el.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
-          categoryScrollRef.current.scrollBy({ left: step, behavior: 'smooth' });
+          el.scrollBy({ left: step, behavior: 'smooth' });
         }
       }
     }, 3800);
@@ -351,13 +335,14 @@ export default function HomePage() {
 
     const timer = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      if (reviewsScrollRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } = reviewsScrollRef.current;
+      const el = reviewsScrollRef.current;
+      if (el && isCarouselVisible(el)) {
+        const { scrollLeft, scrollWidth, clientWidth } = el;
         const step = clientWidth < 640 ? clientWidth * 0.85 : 360;
         if (scrollLeft + clientWidth >= scrollWidth - 15) {
-          reviewsScrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+          el.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
-          reviewsScrollRef.current.scrollBy({ left: step, behavior: 'smooth' });
+          el.scrollBy({ left: step, behavior: 'smooth' });
         }
       }
     }, 5500);
@@ -759,12 +744,14 @@ export default function HomePage() {
               >
                 {/* Pure, Clean Cake Photography Frame */}
                 <div className="relative aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-lg transition-all duration-500 border border-amber-900/10">
-                  <img
+                  <Image
                     src={cat.image}
                     alt={cat.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block"
+                    fill
+                    sizes="(max-width: 640px) 132px, 168px"
+                    quality={80}
                     loading="lazy"
-                    decoding="async"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                   />
                 </div>
 
@@ -1097,27 +1084,19 @@ export default function HomePage() {
                 className="w-[265px] xs:w-[285px] sm:w-[305px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
               >
                 {/* Branch Boutique Image Portion */}
-                <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-brand-chocolate/5 mb-3 group/img">
-                  {b.imageZoomOut && (
-                    <img
-                      src={b.image || '/story/ccstory23.jpg'}
-                      alt=""
-                      aria-hidden="true"
-                      className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45 pointer-events-none"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  <img
+                <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br from-brand-peach/50 via-brand-cream to-brand-chocolate/10 mb-3 group/img">
+                  <Image
                     src={b.image || '/story/ccstory23.jpg'}
                     alt={`${b.name} Boutique`}
-                    className={`relative z-[1] w-full h-full transition-transform duration-500 ease-out ${
+                    fill
+                    sizes="(max-width: 640px) 290px, 315px"
+                    quality={80}
+                    loading="lazy"
+                    className={`relative z-[1] transition-transform duration-500 ease-out ${
                       b.imageZoomOut
                         ? 'object-contain group-hover/img:scale-[1.03]'
                         : 'object-cover group-hover/img:scale-105'
                     }`}
-                    loading="lazy"
-                    decoding="async"
                   />
                   <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
                   <span className="absolute top-2 left-2 z-[3] text-[9px] font-bold px-2 py-0.5 rounded-full bg-brand-chocolate/95 text-brand-gold shadow-xs">

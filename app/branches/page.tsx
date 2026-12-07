@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { MapPin, Phone, Mail, Clock, CheckCircle2, Navigation, Sparkles, Store } from 'lucide-react';
 import { BranchItem } from '@/lib/branchesData';
 import { useBranch } from '@/context/BranchContext';
@@ -94,27 +95,19 @@ export default function BranchesPage() {
 
                 <div className="space-y-4">
                   {/* Branch Boutique Photo */}
-                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-brand-chocolate/5">
-                    {branch.imageZoomOut && (
-                      <img
-                        src={branch.image || '/story/ccstory23.jpg'}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45 pointer-events-none"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                    <img
+                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-gradient-to-br from-brand-peach/50 via-brand-cream to-brand-chocolate/10">
+                    <Image
                       src={branch.image || '/story/ccstory23.jpg'}
                       alt={branch.name}
-                      className={`relative z-[1] w-full h-full transition-transform duration-500 ${
+                      fill
+                      sizes="(max-width: 768px) 92vw, (max-width: 1024px) 45vw, 380px"
+                      quality={80}
+                      loading="lazy"
+                      className={`relative z-[1] transition-transform duration-500 ${
                         branch.imageZoomOut
                           ? 'object-contain hover:scale-[1.03]'
                           : 'object-cover hover:scale-105'
                       }`}
-                      loading="lazy"
-                      decoding="async"
                     />
                     <span className="absolute top-2.5 left-2.5 z-[2] px-2.5 py-1 rounded-full bg-brand-chocolate/90 text-brand-gold font-bold text-[10px] shadow-xs">
                       {branch.branchCode}

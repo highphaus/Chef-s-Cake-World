@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { MapPin, Mail, Instagram, Facebook, Youtube, ShieldCheck, Phone } from 'lucide-react';
 
 export default function Footer() {
@@ -28,14 +29,18 @@ export default function Footer() {
               title="Chef's Cake World"
               aria-label="Chef's Cake World"
             >
-              <img
+              <Image
                 src="/logo/chefcake.png"
                 alt="Chef's Cake World Logo"
+                width={48}
+                height={48}
                 className="h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 object-contain shrink-0 select-none drop-shadow-sm"
               />
-              <img
+              <Image
                 src="/logo/chefs-cake-world-white.png"
                 alt="Chef's CAKE WORLD"
+                width={195}
+                height={34}
                 className="h-[24px] xs:h-[26px] sm:h-[30px] md:h-[34px] w-auto object-contain block select-none drop-shadow-sm"
               />
             </Link>

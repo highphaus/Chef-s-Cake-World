@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ShoppingBag, Heart, Check } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
@@ -33,7 +34,7 @@ interface ProductCardProps {
   };
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+function ProductCard({ product }: ProductCardProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const { openProductModal } = useProductQuickView();
@@ -134,18 +135,34 @@ export default function ProductCard({ product }: ProductCardProps) {
         <Link
           href={productHref}
           onClick={handleOpenPopup}
-          className="block w-full h-full"
+          className="block w-full h-full relative"
           aria-label={`View ${product.name}`}
         >
-          <img
-            src={product.images?.[0] || '/Cakes/DSC_3142.JPG'}
-            alt={product.name}
-            className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block ${
+          {(() => {
+            const imgSrc = product.images?.[0] || '/Cakes/DSC_3142.JPG';
+            const cls = `w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block ${
               isOutAtStore ? 'opacity-65' : ''
-            }`}
-            loading="lazy"
-            decoding="async"
-          />
+            }`;
+            return imgSrc.startsWith('/') ? (
+              <Image
+                src={imgSrc}
+                alt={product.name}
+                fill
+                sizes="(max-width: 640px) 195px, (max-width: 1024px) 225px, 250px"
+                quality={80}
+                loading="lazy"
+                className={cls}
+              />
+            ) : (
+              <img
+                src={imgSrc}
+                alt={product.name}
+                className={cls}
+                loading="lazy"
+                decoding="async"
+              />
+            );
+          })()}
           {isOutAtStore && (
             <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-red-600/95 text-white text-[9px] font-bold uppercase tracking-wider shadow-xs">
               Out of Stock
@@ -225,3 +242,5 @@ export default function ProductCard({ product }: ProductCardProps) {
     </div>
   );
 }
+
+export default React.memo(ProductCard);

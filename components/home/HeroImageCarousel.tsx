@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
 interface Slide {
@@ -73,15 +74,15 @@ export default function HeroImageCarousel() {
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   }, []);
 
-  // Continuous auto-scrolling (resets cleanly whenever current slide changes)
+  // Continuous auto-scrolling without resetting interval listeners on every tick
   useEffect(() => {
     const timer = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      setCurrent((prev) => (prev + 1) % slides.length);
+      nextSlide();
     }, SLIDE_DURATION);
 
     return () => clearInterval(timer);
-  }, [current]);
+  }, [nextSlide]);
 
   // Native mobile touch swipe support (horizontal swipe changes slides while keeping vertical scroll smooth)
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -154,9 +155,12 @@ export default function HeroImageCarousel() {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
     >
-      {/* 1. Full-Screen Background Images */}
+      {/* 1. Full-Screen Background Images (Render active + next slide only; prioritize Slide 1 for LCP) */}
       {slides.map((s, idx) => {
         const isActive = idx === current;
+        const isNext = idx === (current + 1) % slides.length;
+        const shouldMount = idx === 0 || isActive || isNext;
+        if (!shouldMount) return null;
         return (
           <div
             key={s.id}
@@ -164,13 +168,16 @@ export default function HeroImageCarousel() {
               isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
             }`}
           >
-            <img
+            <Image
               src={s.image}
               alt={s.title}
+              fill
+              sizes="100vw"
+              quality={idx === 0 ? 82 : 75}
+              priority={idx === 0}
+              fetchPriority={idx === 0 ? 'high' : 'auto'}
               draggable={false}
-              className="w-full h-full object-cover object-center select-none"
-              loading="eager"
-              decoding="async"
+              className="object-cover object-center select-none"
             />
           </div>
         );

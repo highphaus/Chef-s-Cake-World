@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import {
   CakeSlice,
@@ -25,11 +27,12 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useBranch } from '@/context/BranchContext';
-import CartDrawer from '@/components/cart/CartDrawer';
+
+const CartDrawer = dynamic(() => import('@/components/cart/CartDrawer'), { ssr: false });
 
 export default function Header() {
   const pathname = usePathname();
-  const { cart, itemCount, setIsCartOpen } = useCart();
+  const { cart, itemCount, isCartOpen, setIsCartOpen } = useCart();
   const { user, isAdmin, logout } = useAuth();
   const { wishlistCount } = useWishlist();
   const { selectedBranch, branchOnlyMode, openPopup } = useBranch();
@@ -231,14 +234,18 @@ export default function Header() {
                   title="Chef's Cake World"
                   aria-label="Chef's Cake World"
                 >
-                  <img
+                  <Image
                     src="/logo/chefcake.png"
                     alt="Chef's Cake World Logo"
+                    width={36}
+                    height={36}
                     className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0 select-none drop-shadow-xs"
                   />
-                  <img
+                  <Image
                     src="/logo/chefs-cake-world-white.png"
                     alt="Chef's CAKE WORLD"
+                    width={160}
+                    height={24}
                     className="h-5 sm:h-6 w-auto object-contain block select-none drop-shadow-xs"
                   />
                 </Link>
@@ -312,14 +319,20 @@ export default function Header() {
                     title="Chef's Cake World"
                     aria-label="Chef's Cake World"
                   >
-                    <img
+                    <Image
                       src="/logo/chefcake.png"
                       alt="Chef's Cake World Logo"
+                      width={40}
+                      height={40}
+                      priority
                       className="h-7 w-7 xs:h-8 xs:w-8 sm:h-10 sm:w-10 object-contain shrink-0 select-none drop-shadow-xs"
                     />
-                    <img
+                    <Image
                       src="/logo/chefs-cake-world-white.png"
                       alt="Chef's CAKE WORLD"
+                      width={195}
+                      height={28}
+                      priority
                       className="h-[19px] xs:h-[22px] sm:h-[26px] md:h-[28px] max-w-[115px] xs:max-w-[160px] sm:max-w-[195px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
                     />
                   </Link>
@@ -645,8 +658,8 @@ export default function Header() {
         <div className="h-14 xs:h-16 sm:h-[72px] lg:h-20 w-full" aria-hidden="true" />
       )}
 
-      {/* Cart Drawer */}
-      <CartDrawer />
+      {/* Cart Drawer (Loaded on-demand when cart opens) */}
+      {isCartOpen && <CartDrawer />}
     </>
   );
 }

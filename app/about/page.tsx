@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Cake, Award, ShieldCheck, Heart, Sparkles, MapPin, Store } from 'lucide-react';
 
 export default function AboutPage() {
@@ -22,10 +23,13 @@ export default function AboutPage() {
       {/* Narrative Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 items-center">
         <div className="aspect-[4/3] rounded-2xl sm:rounded-3xl overflow-hidden bg-brand-chocolate/10 shadow-xl border-4 border-white relative">
-          <img
+          <Image
             src="/Cakes/DSC_3167.JPG"
             alt="Chef baking fresh cakes in kitchen"
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 768px) 100vw, 500px"
+            priority
+            className="object-cover"
           />
         </div>
 

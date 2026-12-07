@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   X,
   Trash2,
@@ -185,10 +186,13 @@ export default function CartDrawer() {
                     >
                       {/* Product Thumbnail */}
                       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-brand-cream/60 relative shrink-0">
-                        <img
+                        <Image
                           src={item.productImage || '/Cakes/DSC_3142.JPG'}
                           alt={item.productName}
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="80px"
+                          quality={75}
+                          className="object-cover"
                         />
                       </div>
 
@@ -348,8 +352,8 @@ export default function CartDrawer() {
                         key={addon.id}
                         className="w-[130px] xs:w-[140px] shrink-0 p-2 rounded-xl border border-brand-chocolate/10 bg-white shadow-2xs flex flex-col justify-between"
                       >
-                        <div className="aspect-square w-full rounded-lg overflow-hidden bg-brand-cream/40 mb-1.5">
-                          <img src={addon.image} alt={addon.name} className="w-full h-full object-cover" />
+                        <div className="aspect-square w-full rounded-lg overflow-hidden bg-brand-cream/40 mb-1.5 relative">
+                          <Image src={addon.image} alt={addon.name} fill sizes="140px" quality={75} className="object-cover" />
                         </div>
                         <div className="space-y-0.5">
                           <p className="text-[10.5px] font-semibold text-brand-chocolate leading-tight line-clamp-2">
