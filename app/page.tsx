@@ -39,7 +39,6 @@ import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import { useBranch } from '@/context/BranchContext';
 import HeroImageCarousel from '@/components/home/HeroImageCarousel';
-import FourPillars from '@/components/common/FourPillars';
 
 function GoogleLogo({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -812,12 +811,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          SECTION 3: THE FOUR PILLARS OF DISTINCTION (Culinary Integrity)
-          Placed under the Category section
-      ────────────────────────────────────────────────────────────── */}
-      <FourPillars />
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 4: THE SIGNATURE EDIT (Interactive Master Showcase)
