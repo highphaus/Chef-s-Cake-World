@@ -915,7 +915,7 @@ export default function HomePage() {
         {/* Centered Explore More Cakes Button */}
         <div className="mt-7 sm:mt-8 flex justify-center">
           <Link
-            href="/cakes"
+            href="/cakes?type=cake"
             className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md group"
           >
             <span>Explore More</span>

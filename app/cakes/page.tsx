@@ -31,7 +31,17 @@ function CakesCatalogueContent() {
 
   const initialCategory = searchParams.get('category') || '';
   const initialSearch = searchParams.get('search') || '';
+  const initialTypeParam = searchParams.get('type') || '';
   const initialEggless = searchParams.get('eggless') === 'true' || initialCategory === 'eggless-cakes';
+
+  const resolvedInitialType: 'all' | 'cake' | 'pastry' | 'sweet' =
+    initialCategory === 'pastries' || initialTypeParam === 'pastry'
+      ? 'pastry'
+      : initialCategory === 'sweets-desserts' || initialTypeParam === 'sweet'
+      ? 'sweet'
+      : initialTypeParam === 'all' || Boolean(initialSearch)
+      ? 'all'
+      : 'cake';
 
   const [categories, setCategories] = useState<CategoryItem[]>(MASTER_CATEGORIES);
   const [allProducts, setAllProducts] = useState<ProductItem[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS));
@@ -40,7 +50,7 @@ function CakesCatalogueContent() {
   // Filters state
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
-  const [itemType, setItemType] = useState<'all' | 'cake' | 'pastry' | 'sweet'>('all');
+  const [itemType, setItemType] = useState<'all' | 'cake' | 'pastry' | 'sweet'>(resolvedInitialType);
   const [egglessOnly, setEgglessOnly] = useState<boolean>(initialEggless);
   const [pricePreset, setPricePreset] = useState<string>('all');
   const [maxPrice, setMaxPrice] = useState<number>(4000);
@@ -49,16 +59,27 @@ function CakesCatalogueContent() {
   const [sortOption, setSortOption] = useState<string>('popularity');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
 
-  // Sync category if URL param changes
+  // Sync category & type if URL param changes
   useEffect(() => {
     const cat = searchParams.get('category');
+    const typeParam = searchParams.get('type');
+    const q = searchParams.get('search');
+
     if (cat !== null) {
       setSelectedCategory(cat);
-      if (cat === 'pastries') setItemType('pastry');
-      else if (cat === 'sweets-desserts') setItemType('sweet');
-      else if (cat === 'eggless-cakes') setEgglessOnly(true);
     }
-    const q = searchParams.get('search');
+    if (cat === 'pastries' || typeParam === 'pastry') {
+      setItemType('pastry');
+    } else if (cat === 'sweets-desserts' || typeParam === 'sweet') {
+      setItemType('sweet');
+    } else if (typeParam === 'all' || q) {
+      setItemType('all');
+    } else {
+      setItemType('cake');
+    }
+    if (cat === 'eggless-cakes' || searchParams.get('eggless') === 'true') {
+      setEgglessOnly(true);
+    }
     if (q !== null) setSearchQuery(q);
   }, [searchParams]);
 
@@ -120,6 +141,15 @@ function CakesCatalogueContent() {
 
   const matchesCategoryFilter = (p: ProductItem, categorySlug: string): boolean => {
     if (!categorySlug) return true;
+    if (categorySlug === 'pastries') {
+      return p.itemType === 'pastry' || p.category?.slug === 'pastries';
+    }
+    if (categorySlug === 'sweets-desserts') {
+      return p.itemType === 'sweet' || p.category?.slug === 'sweets-desserts';
+    }
+    if (p.itemType === 'pastry' || p.itemType === 'sweet') {
+      return false;
+    }
     const text = `${p.name} ${p.description} ${(p.availableFlavours || []).join(' ')}`.toLowerCase();
     switch (categorySlug) {
       case 'eggless-cakes':
@@ -165,12 +195,10 @@ function CakesCatalogueContent() {
         );
       case 'chocolate-cakes':
         return (
-          p.itemType !== 'pastry' &&
-          p.itemType !== 'sweet' &&
-          (p.category?.slug === 'chocolate-cakes' ||
-            text.includes('truffle') ||
-            text.includes('ganache') ||
-            text.includes('chocolate'))
+          p.category?.slug === 'chocolate-cakes' ||
+          text.includes('truffle') ||
+          text.includes('ganache') ||
+          text.includes('chocolate')
         );
       case 'red-velvet-cakes':
         return p.category?.slug === 'red-velvet-cakes' || text.includes('red velvet');
@@ -289,7 +317,7 @@ function CakesCatalogueContent() {
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (selectedCategory) count++;
-    if (itemType !== 'all') count++;
+    if (itemType !== 'cake' && itemType !== 'all') count++;
     if (egglessOnly) count++;
     if (searchQuery.trim()) count++;
     if (pricePreset !== 'all' || maxPrice < 4000) count++;
@@ -300,7 +328,7 @@ function CakesCatalogueContent() {
 
   const clearAllFilters = () => {
     setSelectedCategory('');
-    setItemType('all');
+    setItemType('cake');
     setSearchQuery('');
     setEgglessOnly(false);
     setPricePreset('all');
@@ -346,7 +374,9 @@ function CakesCatalogueContent() {
                 setItemType(type.id as any);
                 if (type.id === 'pastry') setSelectedCategory('pastries');
                 else if (type.id === 'sweet') setSelectedCategory('sweets-desserts');
-                else if (type.id === 'cake' && ['pastries', 'sweets-desserts'].includes(selectedCategory)) setSelectedCategory('');
+                else if ((type.id === 'cake' || type.id === 'all') && ['pastries', 'sweets-desserts'].includes(selectedCategory)) {
+                  setSelectedCategory('');
+                }
               }}
               className={`px-3 py-2 rounded-xl text-xs font-bold text-left transition-all border flex items-center justify-center text-center ${
                 itemType === type.id
@@ -426,7 +456,7 @@ function CakesCatalogueContent() {
                   setSelectedCategory(nextCat);
                   if (nextCat === 'pastries') setItemType('pastry');
                   else if (nextCat === 'sweets-desserts') setItemType('sweet');
-                  else setItemType('all');
+                  else setItemType('cake');
                 }}
                 className={`w-full text-left px-3 py-2 rounded-xl font-medium transition-colors flex items-center justify-between ${
                   isSelected
@@ -656,6 +686,24 @@ function CakesCatalogueContent() {
           className="pt-2 border-t border-brand-chocolate/10 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-scrollbar"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
+          <button
+            type="button"
+            onClick={() => {
+              setItemType('cake');
+              setSelectedCategory('');
+              setEgglessOnly(false);
+              setPricePreset('all');
+              setMaxPrice(4000);
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
+              itemType === 'cake' && !selectedCategory && !egglessOnly && pricePreset === 'all'
+                ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
+            }`}
+          >
+            All Cakes
+          </button>
+
           <button
             type="button"
             onClick={() => {
