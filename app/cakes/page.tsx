@@ -163,6 +163,41 @@ function CakesCatalogueContent() {
           p.category?.slug === 'anniversary-cakes' ||
           p.basePrice >= 799
         );
+      case 'chocolate-cakes':
+        return (
+          p.itemType !== 'pastry' &&
+          p.itemType !== 'sweet' &&
+          (p.category?.slug === 'chocolate-cakes' ||
+            text.includes('truffle') ||
+            text.includes('ganache') ||
+            text.includes('chocolate'))
+        );
+      case 'red-velvet-cakes':
+        return p.category?.slug === 'red-velvet-cakes' || text.includes('red velvet');
+      case 'butterscotch-cakes':
+        return (
+          p.category?.slug === 'butterscotch-cakes' ||
+          text.includes('butterscotch') ||
+          text.includes('praline') ||
+          text.includes('caramel')
+        );
+      case 'forest-cakes':
+        return (
+          p.category?.slug === 'forest-cakes' ||
+          text.includes('white forest') ||
+          text.includes('black forest') ||
+          text.includes('cherry')
+        );
+      case 'birthday-cakes':
+        return (
+          p.category?.slug === 'birthday-cakes' ||
+          p.category?.slug === 'kids-cakes' ||
+          p.category?.slug === 'photo-cakes' ||
+          text.includes('birthday') ||
+          text.includes('rainbow')
+        );
+      case 'wedding-cakes':
+        return p.category?.slug === 'wedding-cakes' || p.category?.slug === 'anniversary-cakes';
       default:
         return p.category?.slug === categorySlug;
     }
@@ -387,9 +422,11 @@ function CakesCatalogueContent() {
                 key={c.slug}
                 type="button"
                 onClick={() => {
-                  setSelectedCategory(isSelected ? '' : c.slug);
-                  if (c.slug === 'pastries') setItemType('pastry');
-                  else if (c.slug === 'sweets-desserts') setItemType('sweet');
+                  const nextCat = isSelected ? '' : c.slug;
+                  setSelectedCategory(nextCat);
+                  if (nextCat === 'pastries') setItemType('pastry');
+                  else if (nextCat === 'sweets-desserts') setItemType('sweet');
+                  else setItemType('all');
                 }}
                 className={`w-full text-left px-3 py-2 rounded-xl font-medium transition-colors flex items-center justify-between ${
                   isSelected

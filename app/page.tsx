@@ -392,6 +392,54 @@ export default function HomePage() {
       image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
       blurb: 'Rich Belgian chocolate, hazelnut, and special celebration cakes.',
     },
+    {
+      name: 'Chocolate Truffle',
+      slug: 'chocolate-cakes',
+      image: '/Cakes/DSC_3142.JPG',
+      blurb: '70% Callebaut dark ganache and Belgian chocolate truffle classics.',
+    },
+    {
+      name: 'Red Velvet',
+      slug: 'red-velvet-cakes',
+      image: '/Cakes/DSC_3121.JPG',
+      blurb: 'Soft crimson velvet sponge with whipped cream cheese frosting.',
+    },
+    {
+      name: 'Butterscotch & Nuts',
+      slug: 'butterscotch-cakes',
+      image: '/Cakes/DSC_3105.JPG',
+      blurb: 'Crunchy golden butterscotch praline and roasted cashew cakes.',
+    },
+    {
+      name: 'White & Black Forest',
+      slug: 'forest-cakes',
+      image: '/Cakes/DSC_3167.JPG',
+      blurb: 'Creamy chocolate shavings and juicy red cherry layer cakes.',
+    },
+    {
+      name: 'Birthday Cakes',
+      slug: 'birthday-cakes',
+      image: '/Cakes/DSC_3130.JPG',
+      blurb: 'Colorful rainbow swirls and celebratory cakes baked fresh daily.',
+    },
+    {
+      name: '100% Pure Eggless',
+      slug: 'eggless-cakes',
+      image: '/Cakes/DSC_3133.JPG',
+      blurb: 'Pure vegetarian cakes crafted in our segregated eggless ovens.',
+    },
+    {
+      name: 'Wedding & Tier Cakes',
+      slug: 'wedding-cakes',
+      image: '/Cakes/DSC_3147.JPG',
+      blurb: 'Custom tiered masterpieces and anniversary floral centerpieces.',
+    },
+    {
+      name: 'Fresh Pastries',
+      slug: 'pastries',
+      image: '/Pastries/DSC_3185.JPG',
+      blurb: 'Handcrafted truffle, red velvet, and white forest individual slices.',
+    },
   ];
 
   const displayCategories = DEFAULT_CATEGORIES;
