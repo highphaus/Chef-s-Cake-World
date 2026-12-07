@@ -64,67 +64,51 @@ export default function Header() {
   const userRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Scroll detection: stays transparent with white items while inside hero section on '/',
-  // turns into footer color (#320500) strictly after scrolling past #hero-section,
-  // and turns back to transparent when scrolling back into #hero-section.
+  // Scroll detection via IntersectionObserver (zero forced reflows on initial paint/scroll)
   useEffect(() => {
     const isHomePage = pathname === '/' || pathname === '';
+    if (!isHomePage) {
+      setIsScrolled(true);
+      return;
+    }
 
-    const checkHeroScroll = () => {
-      if (!isHomePage) {
-        setIsScrolled(true);
-        return;
-      }
-      const heroEl = document.getElementById('hero-section');
-      const headerHeight = headerRef.current?.offsetHeight || 72;
-      if (heroEl) {
-        const rect = heroEl.getBoundingClientRect();
-        if (rect.height > 100) {
-          setIsScrolled(rect.bottom <= headerHeight + 4);
-          return;
-        }
-      }
-      const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      setIsScrolled(scrollTop > Math.max((window.innerHeight || 720) - headerHeight, 480));
-    };
+    setIsScrolled(window.scrollY > 480);
 
     let observer: IntersectionObserver | null = null;
-    let cancelled = false;
     let rafId = 0;
 
     const attachHeroObserver = () => {
-      if (cancelled || !isHomePage) return;
       const heroEl = document.getElementById('hero-section');
       if (!heroEl) {
         rafId = requestAnimationFrame(attachHeroObserver);
         return;
       }
-      checkHeroScroll();
       if (typeof IntersectionObserver !== 'undefined') {
-        const headerHeight = headerRef.current?.offsetHeight || 72;
         observer = new IntersectionObserver(
-          () => checkHeroScroll(),
-          { rootMargin: `-${headerHeight}px 0px 0px 0px`, threshold: [0, 0.01, 0.05, 0.1] }
+          (entries) => {
+            if (entries[0]) {
+              setIsScrolled(!entries[0].isIntersecting);
+            }
+          },
+          { rootMargin: '-72px 0px 0px 0px', threshold: 0.01 }
         );
         observer.observe(heroEl);
       }
     };
 
-    checkHeroScroll();
-    rafId = requestAnimationFrame(attachHeroObserver);
+    const onScrollFallback = () => {
+      if (!observer) {
+        setIsScrolled(window.scrollY > 480);
+      }
+    };
 
-    // Listen on document with capture=true so scroll events on body/sub-containers are always caught
-    document.addEventListener('scroll', checkHeroScroll, { capture: true, passive: true });
-    window.addEventListener('scroll', checkHeroScroll, { passive: true });
-    window.addEventListener('resize', checkHeroScroll, { passive: true });
+    rafId = requestAnimationFrame(attachHeroObserver);
+    window.addEventListener('scroll', onScrollFallback, { passive: true });
 
     return () => {
-      cancelled = true;
-      cancelAnimationFrame(rafId);
-      document.removeEventListener('scroll', checkHeroScroll, { capture: true });
-      window.removeEventListener('scroll', checkHeroScroll);
-      window.removeEventListener('resize', checkHeroScroll);
+      if (rafId) cancelAnimationFrame(rafId);
       if (observer) observer.disconnect();
+      window.removeEventListener('scroll', onScrollFallback);
     };
   }, [pathname]);
 

@@ -59,18 +59,26 @@ const slides: Slide[] = [
 
 export default function HeroImageCarousel() {
   const [current, setCurrent] = useState(0);
+  const [preloadNext, setPreloadNext] = useState(false);
   const pointerStartXRef = useRef<number | null>(null);
   const pointerEndXRef = useRef<number | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchEndRef = useRef<{ x: number; y: number } | null>(null);
 
-  const SLIDE_DURATION = 4500;
+  const SLIDE_DURATION = 6500;
+
+  useEffect(() => {
+    const t = setTimeout(() => setPreloadNext(true), 2200);
+    return () => clearTimeout(t);
+  }, []);
 
   const nextSlide = useCallback(() => {
+    setPreloadNext(true);
     setCurrent((prev) => (prev + 1) % slides.length);
   }, []);
 
   const prevSlide = useCallback(() => {
+    setPreloadNext(true);
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   }, []);
 
@@ -155,10 +163,10 @@ export default function HeroImageCarousel() {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
     >
-      {/* 1. Full-Screen Background Images (Render active + next slide only; prioritize Slide 1 for LCP) */}
+      {/* 1. Full-Screen Background Images (Defer non-LCP slides until after initial paint) */}
       {slides.map((s, idx) => {
         const isActive = idx === current;
-        const isNext = idx === (current + 1) % slides.length;
+        const isNext = preloadNext && idx === (current + 1) % slides.length;
         const shouldMount = idx === 0 || isActive || isNext;
         if (!shouldMount) return null;
         return (
@@ -172,8 +180,8 @@ export default function HeroImageCarousel() {
               src={s.image}
               alt={s.title}
               fill
-              sizes="100vw"
-              quality={idx === 0 ? 82 : 75}
+              sizes="(max-width: 640px) 100vw, 100vw"
+              quality={idx === 0 ? 78 : 72}
               priority={idx === 0}
               fetchPriority={idx === 0 ? 'high' : 'auto'}
               draggable={false}

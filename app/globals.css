@@ -379,4 +379,9 @@ textarea {
   }
 }
 
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 440px;
+}
+
 

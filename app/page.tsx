@@ -184,23 +184,26 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState<any[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType !== 'pastry').slice(0, 12));
   const [catalogRevision, setCatalogRevision] = useState(0);
 
-  // Fetch initial live products from API
+  // Fetch live updates after initial paint / idle without blocking hydration
   useEffect(() => {
+    let cancelled = false;
     const fetchHomeData = async () => {
       try {
         const prodRes = await api.getProducts('limit=24').catch(() => ({ products: [] }));
-        if (prodRes.products && prodRes.products.length > 0) {
+        if (!cancelled && prodRes.products && prodRes.products.length > 0) {
           setBestSellers(applyAdminProductOverrides(prodRes.products));
         }
-      } catch (err) {
+      } catch {
         // Fallback remains active
       }
     };
-    fetchHomeData();
+    const idleTimer = setTimeout(fetchHomeData, 1200);
     const onCatalogUpdate = () => setCatalogRevision((r) => r + 1);
     window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
     window.addEventListener('ccw:store-inventory-updated', onCatalogUpdate);
     return () => {
+      cancelled = true;
+      clearTimeout(idleTimer);
       window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
       window.removeEventListener('ccw:store-inventory-updated', onCatalogUpdate);
     };
@@ -840,7 +843,7 @@ export default function HomePage() {
           SECTION 6: CLIENT TESTIMONIALS (Google Reviews Integration)
           Brought immediately after the product cards
       ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 below-fold-section">
         <div className="mb-5 sm:mb-8 pb-4 border-b border-brand-chocolate/10 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -958,7 +961,7 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION 6: ARTISAN PASTRIES & GOURMET SLICES
       ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 below-fold-section">
         <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10">
           <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
             Single Slices &amp; Celebration Packs
@@ -1024,7 +1027,7 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION 9: OUR KERALA PATISSERIES (Boutique Network)
       ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 below-fold-section">
         <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
@@ -1148,7 +1151,7 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION 7: DELIVERY PINCODE CONCIERGE
       ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 below-fold-section">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center bg-white rounded-3xl p-4 xs:p-5 sm:p-10 border border-brand-chocolate/10 shadow-xs">
           <div className="lg:col-span-6 space-y-2.5 sm:space-y-3">
             <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
@@ -1172,7 +1175,7 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION 9: BRAND PROMISE
       ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 below-fold-section">
         <div className="rounded-3xl bg-white border border-brand-chocolate/10 p-5 xs:p-7 sm:p-12 lg:p-16 text-center space-y-3.5 sm:space-y-4 max-w-3xl mx-auto shadow-xs">
           <span className="text-[10px] xs:text-[11px] uppercase font-bold text-brand-caramel tracking-[0.2em] block">
             Our Promise
