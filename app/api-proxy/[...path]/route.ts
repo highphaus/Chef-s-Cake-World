@@ -11,6 +11,8 @@ const getBackendBaseUrl = (): string => {
   return '';
 };
 
+let offlineUntil = 0;
+
 async function handleProxy(
   req: NextRequest,
   context: { params: { path?: string[] } | Promise<{ path?: string[] }> }
@@ -18,8 +20,17 @@ async function handleProxy(
   const backendBase = getBackendBaseUrl();
   if (!backendBase) {
     return NextResponse.json(
-      { success: false, message: 'Backend API is not configured' },
-      { status: 503 }
+      { success: false, offline: true, message: 'Backend API is not configured' },
+      { status: 200 }
+    );
+  }
+
+  const isMutation = req.method !== 'GET' && req.method !== 'HEAD';
+
+  if (!isMutation && Date.now() < offlineUntil) {
+    return NextResponse.json(
+      { success: false, offline: true, message: 'Backend service unavailable' },
+      { status: 200 }
     );
   }
 
@@ -38,8 +49,7 @@ async function handleProxy(
   if (guestId) headers['x-guest-id'] = guestId;
 
   const controller = new AbortController();
-  const isMutation = req.method !== 'GET' && req.method !== 'HEAD';
-  const timeoutMs = isMutation ? 8000 : 2500;
+  const timeoutMs = isMutation ? 6000 : 1200;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -51,12 +61,14 @@ async function handleProxy(
       signal: controller.signal,
     });
 
+    offlineUntil = 0;
     const data = await response.json().catch(() => ({}));
     return NextResponse.json(data, { status: response.status });
   } catch {
+    offlineUntil = Date.now() + 10000;
     return NextResponse.json(
       { success: false, offline: true, message: 'Backend service unavailable' },
-      { status: 503 }
+      { status: 200 }
     );
   } finally {
     clearTimeout(timeoutId);

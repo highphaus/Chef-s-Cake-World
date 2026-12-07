@@ -63,10 +63,17 @@ const shouldBlockNetworkRequest = (url: string): boolean => {
   }
 };
 
+let clientOfflineUntil = 0;
+
 export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const baseUrl = resolveApiBaseUrl();
   if (!endpoint.startsWith('http') && !baseUrl) {
     throw new Error('Backend API URL is not configured');
+  }
+
+  const isMutation = Boolean(options.method && options.method.toUpperCase() !== 'GET');
+  if (!isMutation && typeof window !== 'undefined' && Date.now() < clientOfflineUntil) {
+    throw new Error('Backend service unavailable');
   }
 
   const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}${endpoint}`;
@@ -95,7 +102,6 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const controller = new AbortController();
-  const isMutation = options.method && options.method.toUpperCase() !== 'GET';
   const timeoutMs = isMutation ? 8000 : 3000;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -112,10 +118,16 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
 
     const data = await response.json().catch(() => ({}));
 
+    if (data && data.offline) {
+      clientOfflineUntil = Date.now() + 10000;
+      throw new Error(data.message || 'Backend service unavailable');
+    }
+
     if (!response.ok) {
       throw new Error(data.message || `Request failed with status ${response.status}`);
     }
 
+    clientOfflineUntil = 0;
     return data as T;
   } finally {
     clearTimeout(timeoutId);
