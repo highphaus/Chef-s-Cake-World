@@ -72,7 +72,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const isMutation = Boolean(options.method && options.method.toUpperCase() !== 'GET');
-  if (!isMutation && typeof window !== 'undefined' && Date.now() < clientOfflineUntil) {
+  if (typeof window !== 'undefined' && Date.now() < clientOfflineUntil) {
     throw new Error('Backend service unavailable');
   }
 
@@ -102,7 +102,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const controller = new AbortController();
-  const timeoutMs = isMutation ? 8000 : 3000;
+  const timeoutMs = isMutation ? 3500 : 1200;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -119,7 +119,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
     const data = await response.json().catch(() => ({}));
 
     if (data && data.offline) {
-      clientOfflineUntil = Date.now() + 10000;
+      clientOfflineUntil = Date.now() + 45000;
       throw new Error(data.message || 'Backend service unavailable');
     }
 

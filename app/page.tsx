@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -14,9 +14,13 @@ import {
   Star,
   ExternalLink,
 } from 'lucide-react';
-import { api } from '@/lib/api';
 import { isProductAvailableAtBranch } from '@/lib/branchesData';
-import { MASTER_PRODUCTS, MASTER_CATEGORIES, applyAdminProductOverrides } from '@/lib/productsData';
+import {
+  MASTER_PRODUCTS,
+  MASTER_CATEGORIES,
+  HOMEPAGE_DISPLAY_CATEGORIES,
+  applyAdminProductOverrides,
+} from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
@@ -179,504 +183,118 @@ const customerReviews = [
   },
 ];
 
+// Shared horizontal carousel scroll controller (avoids snap-back conflicts and dead overflow-free arrows)
+function useCarouselTrack(desktopStep: number, depsKey: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  const targetLeftRef = useRef<number | null>(null);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setCanLeft(el.scrollLeft > 4);
+    setCanRight(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    update();
+    const rafId = requestAnimationFrame(update);
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(rafId);
+      el.removeEventListener('scroll', update);
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
+  }, [update, depsKey]);
+
+  const scroll = useCallback(
+    (direction: 'left' | 'right') => {
+      const el = ref.current;
+      if (!el) return;
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      if (maxScroll <= 0) return;
+      const base = targetLeftRef.current !== null ? targetLeftRef.current : el.scrollLeft;
+      const step = el.clientWidth < 640 ? Math.max(200, Math.round(el.clientWidth * 0.78)) : desktopStep;
+      const target =
+        direction === 'left'
+          ? Math.max(0, base - step)
+          : Math.min(maxScroll, base + step);
+      targetLeftRef.current = target;
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => {
+        targetLeftRef.current = null;
+      }, 500);
+      el.scrollTo({ left: target, behavior: 'smooth' });
+    },
+    [desktopStep]
+  );
+
+  return { ref, canLeft, canRight, hasOverflow: canLeft || canRight, scroll };
+}
+
 export default function HomePage() {
   const { branches, selectedBranch, branchOnlyMode } = useBranch();
-  const [bestSellers, setBestSellers] = useState<any[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType !== 'pastry').slice(0, 12));
   const [catalogRevision, setCatalogRevision] = useState(0);
 
-  // Fetch live updates after initial paint / idle without blocking hydration
   useEffect(() => {
-    let cancelled = false;
-    const fetchHomeData = async () => {
-      try {
-        const prodRes = await api.getProducts('limit=24').catch(() => ({ products: [] }));
-        if (!cancelled && prodRes.products && prodRes.products.length > 0) {
-          setBestSellers(applyAdminProductOverrides(prodRes.products));
-        }
-      } catch {
-        // Fallback remains active
-      }
-    };
-    const idleTimer = setTimeout(fetchHomeData, 1200);
     const onCatalogUpdate = () => setCatalogRevision((r) => r + 1);
     window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
     window.addEventListener('ccw:store-inventory-updated', onCatalogUpdate);
     return () => {
-      cancelled = true;
-      clearTimeout(idleTimer);
       window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
       window.removeEventListener('ccw:store-inventory-updated', onCatalogUpdate);
     };
   }, []);
 
-  // Product Showcase Scroll Track
-  const productScrollRef = useRef<HTMLDivElement>(null);
-  const scrollProducts = (dir: 'left' | 'right') => {
-    if (!productScrollRef.current) return;
-    const clientWidth = productScrollRef.current.clientWidth;
-    const scrollAmount = clientWidth < 640 ? clientWidth * 0.85 : 460;
-    productScrollRef.current.scrollBy({
-      left: dir === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
-  // Dedicated Pastries Scroll Track
-  const pastriesScrollRef = useRef<HTMLDivElement>(null);
-  const scrollPastries = (dir: 'left' | 'right') => {
-    if (!pastriesScrollRef.current) return;
-    const clientWidth = pastriesScrollRef.current.clientWidth;
-    const scrollAmount = clientWidth < 640 ? clientWidth * 0.85 : 460;
-    pastriesScrollRef.current.scrollBy({
-      left: dir === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
   // Dedicated Pastry Items from Master Products (scoped to nearest branch if active)
   const dedicatedPastries = useMemo(() => {
     void catalogRevision;
-    const base = applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType === 'pastry');
-    const source = base.length > 0 ? base : pastriesAndSweets;
+    const source = applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType === 'pastry');
     if (branchOnlyMode && selectedBranch) {
       return source.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
     }
     return source;
   }, [branchOnlyMode, selectedBranch, catalogRevision]);
 
-  // Branches Carousel Movement & Navigation
-  const branchesScrollRef = useRef<HTMLDivElement>(null);
-  const [isBranchesPaused, setIsBranchesPaused] = useState(false);
+  const branchesCarousel = useCarouselTrack(340, branchOnlyMode ? selectedBranch?.branchCode : branches.length);
+  const categoryCarousel = useCarouselTrack(360, HOMEPAGE_DISPLAY_CATEGORIES.length);
+  const reviewsCarousel = useCarouselTrack(390, customerReviews.length);
 
-  const scrollBranches = (direction: 'left' | 'right') => {
-    if (!branchesScrollRef.current) return;
-    const clientWidth = branchesScrollRef.current.clientWidth;
-    const scrollAmount = clientWidth < 640 ? clientWidth * 0.85 : 340;
-    branchesScrollRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
+  // Excel Categories in the Homepage Category Carousel
+  const displayCategories = HOMEPAGE_DISPLAY_CATEGORIES;
+  const [selectedHomeCategory, setSelectedHomeCategory] = useState<string>('all');
 
-  const isCarouselVisible = (el: HTMLDivElement | null): boolean => {
-    if (!el || typeof window === 'undefined') return false;
-    const rect = el.getBoundingClientRect();
-    return rect.bottom >= 0 && rect.top <= window.innerHeight;
-  };
-
-  useEffect(() => {
-    if (isBranchesPaused) return;
-
-    const timer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      const el = branchesScrollRef.current;
-      if (el && isCarouselVisible(el)) {
-        const { scrollLeft, scrollWidth, clientWidth } = el;
-        const step = clientWidth < 640 ? clientWidth * 0.85 : 340;
-        if (scrollLeft + clientWidth >= scrollWidth - 15) {
-          el.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          el.scrollBy({ left: step, behavior: 'smooth' });
-        }
-      }
-    }, 5000);
-
-    return () => clearInterval(timer);
-  }, [isBranchesPaused]);
-
-  // Category Carousel Auto-Scroll & Navigation
-  const categoryScrollRef = useRef<HTMLDivElement>(null);
-  const [isCategoriesPaused, setIsCategoriesPaused] = useState(false);
-
-  const scrollCategory = (direction: 'left' | 'right') => {
-    if (!categoryScrollRef.current) return;
-    const clientWidth = categoryScrollRef.current.clientWidth;
-    const scrollAmount = clientWidth < 640 ? clientWidth * 0.7 : 180;
-    categoryScrollRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
-  useEffect(() => {
-    if (isCategoriesPaused) return;
-
-    const timer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      const el = categoryScrollRef.current;
-      if (el && isCarouselVisible(el)) {
-        const { scrollLeft, scrollWidth, clientWidth } = el;
-        if (scrollWidth <= clientWidth + 5) return;
-        const step = clientWidth < 640 ? clientWidth * 0.7 : 180;
-        if (scrollLeft + clientWidth >= scrollWidth - 15) {
-          el.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          el.scrollBy({ left: step, behavior: 'smooth' });
-        }
-      }
-    }, 3800);
-
-    return () => clearInterval(timer);
-  }, [isCategoriesPaused]);
-
-  // Reviews Carousel Movement & Navigation
-  const reviewsScrollRef = useRef<HTMLDivElement>(null);
-  const [isReviewsPaused, setIsReviewsPaused] = useState(false);
-
-  const scrollReviews = (direction: 'left' | 'right') => {
-    if (!reviewsScrollRef.current) return;
-    const clientWidth = reviewsScrollRef.current.clientWidth;
-    const scrollAmount = clientWidth < 640 ? clientWidth * 0.85 : 360;
-    reviewsScrollRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
-  useEffect(() => {
-    if (isReviewsPaused) return;
-
-    const timer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      const el = reviewsScrollRef.current;
-      if (el && isCarouselVisible(el)) {
-        const { scrollLeft, scrollWidth, clientWidth } = el;
-        const step = clientWidth < 640 ? clientWidth * 0.85 : 360;
-        if (scrollLeft + clientWidth >= scrollWidth - 15) {
-          el.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          el.scrollBy({ left: step, behavior: 'smooth' });
-        }
-      }
-    }, 5500);
-
-    return () => clearInterval(timer);
-  }, [isReviewsPaused]);
-
-  // Strictly Main Categories in the Homepage Category Carousel (subcategories live inside each category)
-  const displayCategories = MASTER_CATEGORIES;
-
-  // Master Curated Product Lists
-  const displayBestSellers = bestSellers.length > 0 ? bestSellers : [
-    {
-      _id: 'sample-1',
-      name: 'Royal Belgian Chocolate Truffle Cake',
-      slug: 'royal-belgian-chocolate-truffle-cake',
-      description: 'Layers of moist dark chocolate sponge draped in silky 70% Callebaut Belgian ganache.',
-      basePrice: 699,
-      images: ['/Cakes/DSC_3142.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Belgian Truffle'],
-      averageRating: 4.9,
-      reviewCount: 142,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'sample-2',
-      name: 'Fresh Red Velvet Cream Cheese Luxe',
-      slug: 'fresh-red-velvet-cream-cheese-luxe',
-      description: 'Velvety crimson sponge layered with whipped Philadelphia cream cheese frosting.',
-      basePrice: 749,
-      images: ['/Cakes/DSC_3121.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Classic Cream Cheese'],
-      averageRating: 4.85,
-      reviewCount: 98,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'sample-3',
-      name: 'Lotus Biscoff Speculoos Dream Cake',
-      slug: 'lotus-biscoff-speculoos-dream-cake',
-      description: 'Caramelized cinnamon sponge, creamy Biscoff mousse, and crunchy biscuit crumble.',
-      basePrice: 799,
-      images: ['/Cakes/DSC_3157.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Lotus Speculoos'],
-      averageRating: 4.95,
-      reviewCount: 76,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'sample-4',
-      name: 'Exotic Fresh Seasonal Fruit Ambrosia',
-      slug: 'exotic-fresh-seasonal-fruit-ambrosia',
-      description: 'Light vanilla sponge crowned with fresh kiwi, strawberries, blueberries, and mangoes.',
-      basePrice: 699,
-      images: ['/Cakes/DSC_3111.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Fresh Vanilla Fruit'],
-      averageRating: 4.8,
-      reviewCount: 64,
-      isBestSeller: false,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'sample-5',
-      name: 'Decadent Dark Truffle & Roasted Hazelnut',
-      slug: 'decadent-dark-truffle-roasted-hazelnut',
-      description: 'Pure 70% single-origin Callebaut couverture with mirror drip and roasted hazelnuts.',
-      basePrice: 749,
-      images: ['/Cakes/DSC_3124.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Roasted Hazelnut Dark'],
-      averageRating: 4.94,
-      reviewCount: 310,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'sample-6',
-      name: 'Grand Tiered Golden Wedding Masterpiece',
-      slug: 'grand-tiered-golden-wedding-masterpiece',
-      description: 'Three-tiered royal wedding cake adorned with edible 24K gold leaf and sugar peonies.',
-      basePrice: 3499,
-      images: ['/Cakes/DSC_3167.JPG'],
-      availableWeights: ['3 kg', '4 kg', '5 kg'],
-      availableFlavours: ['Belgian Truffle & Vanilla'],
-      averageRating: 5.0,
-      reviewCount: 31,
-      isBestSeller: false,
-      egglessAvailable: true,
+  // All Excel Cakes (scoped to nearest branch if active)
+  const allExcelCakes = useMemo(() => {
+    void catalogRevision;
+    const base = applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType !== 'pastry');
+    if (branchOnlyMode && selectedBranch) {
+      return base.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
     }
-  ];
-
-  const chocolateCakes = [
-    {
-      _id: 'choc-1',
-      name: 'Decadent Dark Truffle & Roasted Hazelnut',
-      slug: 'decadent-dark-truffle-roasted-hazelnut',
-      description: 'Pure 70% single-origin Callebaut couverture with mirror drip and roasted hazelnuts.',
-      basePrice: 749,
-      images: ['/Cakes/DSC_3124.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Roasted Hazelnut Dark'],
-      averageRating: 4.94,
-      reviewCount: 310,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'choc-2',
-      name: 'Royal Belgian Chocolate Truffle Cake',
-      slug: 'royal-belgian-chocolate-truffle-cake',
-      description: 'Three tiers of moist chocolate sponge smothered in silky Callebaut ganache and curls.',
-      basePrice: 699,
-      images: ['/Cakes/DSC_3142.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Belgian Truffle'],
-      averageRating: 4.96,
-      reviewCount: 142,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'choc-3',
-      name: 'Triple Chocolate Mousse Drip Cake',
-      slug: 'triple-chocolate-mousse-drip-cake',
-      description: 'Dark, milk, and white Belgian chocolate mousse layers over a crunchy cocoa base.',
-      basePrice: 799,
-      images: ['/Cakes/DSC_3176.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Triple Mousse'],
-      averageRating: 4.91,
-      reviewCount: 86,
-      isBestSeller: false,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'choc-4',
-      name: 'Ferrero Rocher Hazelnut Praline Luxe',
-      slug: 'ferrero-rocher-hazelnut-praline-luxe',
-      description: 'Nutella mousse, crushed wafer crunch, whole Ferrero rochers, and dark ganache drip.',
-      basePrice: 899,
-      images: ['/Cakes/DSC_3105.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Ferrero Nutella'],
-      averageRating: 4.98,
-      reviewCount: 124,
-      isBestSeller: true,
-      egglessAvailable: true,
-    }
-  ];
-
-  const birthdayCakes = [
-    {
-      _id: 'bday-1',
-      name: 'Golden Butterscotch Caramel Crunch',
-      slug: 'golden-butterscotch-caramel-crunch',
-      description: 'Moist vanilla sponge with crunchy butterscotch praline and rich caramel drizzle.',
-      basePrice: 649,
-      images: ['/Cakes/DSC_3138.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Butterscotch Praline'],
-      averageRating: 4.85,
-      reviewCount: 79,
-      isBestSeller: false,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'bday-2',
-      name: 'Fresh Red Velvet Birthday Special',
-      slug: 'fresh-red-velvet-cream-cheese-luxe',
-      description: 'Crimson cocoa sponge draped in whipped Philadelphia cream cheese with celebratory plaque.',
-      basePrice: 749,
-      images: ['/Cakes/DSC_3121.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Cream Cheese'],
-      averageRating: 4.9,
-      reviewCount: 110,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'bday-3',
-      name: 'Classic Black Forest Cherry Royale',
-      slug: 'classic-black-forest-cherry-royale',
-      description: 'Layers of chocolate sponge, tart Morello cherries, and fresh dairy cream rosettes.',
-      basePrice: 599,
-      images: ['/Cakes/DSC_3107.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Cherry Royale'],
-      averageRating: 4.88,
-      reviewCount: 88,
-      isBestSeller: false,
-      egglessAvailable: true,
-    }
-  ];
-
-  const egglessCakes = [
-    {
-      _id: 'egg-1',
-      name: 'Signature Pure Eggless Red Velvet',
-      slug: 'fresh-red-velvet-cream-cheese-luxe',
-      description: '100% vegetarian formulation with cloud-like moistness and light cream cheese frosting.',
-      basePrice: 749,
-      images: ['/Cakes/DSC_3121.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Vegetarian Velvet'],
-      averageRating: 4.93,
-      reviewCount: 220,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'egg-2',
-      name: 'Pure Eggless Belgian Chocolate Truffle',
-      slug: 'royal-belgian-chocolate-truffle-cake',
-      description: 'Pure Callebaut 70% dark chocolate mousse on vegetarian chocolate sponge.',
-      basePrice: 699,
-      images: ['/Cakes/DSC_3176.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Eggless Belgian Truffle'],
-      averageRating: 4.96,
-      reviewCount: 310,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'egg-3',
-      name: 'Pure Eggless Mango Alphonso Ambrosia',
-      slug: 'exotic-fresh-seasonal-fruit-ambrosia',
-      description: 'Ratnagiri Alphonso mango compote layered with light vanilla cream and white chocolate.',
-      basePrice: 749,
-      images: ['/Cakes/DSC_3111.JPG'],
-      availableWeights: ['0.5 kg', '1 kg', '2 kg'],
-      availableFlavours: ['Alphonso Mango'],
-      averageRating: 4.9,
-      reviewCount: 74,
-      isBestSeller: false,
-      egglessAvailable: true,
-    }
-  ];
-
-  const weddingCakes = [
-    {
-      _id: 'wed-1',
-      name: 'Grand Tiered Golden Wedding Masterpiece',
-      slug: 'grand-tiered-golden-wedding-masterpiece',
-      description: 'Three-tiered royal wedding cake adorned with edible 24K gold leaf and sugar peonies.',
-      basePrice: 3499,
-      images: ['/Cakes/DSC_3167.JPG'],
-      availableWeights: ['3 kg', '4 kg', '5 kg'],
-      availableFlavours: ['Belgian Truffle & Vanilla'],
-      averageRating: 5.0,
-      reviewCount: 31,
-      isBestSeller: false,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'wed-2',
-      name: 'Sculpted Ivory & 24K Edible Gold Tier',
-      slug: 'grand-tiered-golden-wedding-masterpiece',
-      description: 'Two-tier ivory fondant cake accented with 24K gold foil and delicate sugar pearls.',
-      basePrice: 2499,
-      images: ['/Cakes/DSC_3147.JPG'],
-      availableWeights: ['2 kg', '3 kg'],
-      availableFlavours: ['Red Velvet Truffle'],
-      averageRating: 4.95,
-      reviewCount: 48,
-      isBestSeller: false,
-      egglessAvailable: true,
-    }
-  ];
-
-  const pastriesAndSweets = [
-    {
-      _id: 'pastry-1',
-      name: 'Belgian Chocolate Truffle Pastry',
-      slug: 'signature-belgian-chocolate-truffle-pastry',
-      description: 'Moist dark chocolate sponge layered with smooth Belgian chocolate cream and rich cocoa glaze.',
-      basePrice: 129,
-      images: ['/Pastries/DSC_3185.JPG'],
-      availableWeights: ['1 Slice', 'Box of 2', 'Box of 4'],
-      availableFlavours: ['Belgian Dark Truffle'],
-      averageRating: 4.95,
-      reviewCount: 182,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'pastry-2',
-      name: 'Red Velvet Cream Cheese Pastry',
-      slug: 'red-velvet-cream-cheese-pastry',
-      description: 'Soft red velvet and vanilla sponge layered with fresh whipped cream cheese and marbled glaze.',
-      basePrice: 139,
-      images: ['/Pastries/DSC_3183.JPG'],
-      availableWeights: ['1 Slice', 'Box of 2', 'Box of 4'],
-      availableFlavours: ['Cream Cheese'],
-      averageRating: 4.89,
-      reviewCount: 145,
-      isBestSeller: true,
-      egglessAvailable: true,
-    },
-    {
-      _id: 'sweet-1',
-      name: 'White Forest Cherry Pastry',
-      slug: 'white-forest-cherry-pastry',
-      description: 'Light vanilla sponge layered with whipped dairy cream, white chocolate flakes, and a red cherry on top.',
-      basePrice: 119,
-      images: ['/Pastries/DSC_3168.JPG'],
-      availableWeights: ['1 Slice', 'Box of 2', 'Box of 4'],
-      availableFlavours: ['Classic White Forest'],
-      averageRating: 4.92,
-      reviewCount: 96,
-      isBestSeller: true,
-      egglessAvailable: true,
-    }
-  ];
+    return base;
+  }, [branchOnlyMode, selectedBranch, catalogRevision]);
 
   const activeProducts = useMemo(() => {
     void catalogRevision;
-    const merged = applyAdminProductOverrides(displayBestSellers);
-    if (branchOnlyMode && selectedBranch) {
-      return merged.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
+    if (selectedHomeCategory !== 'all') {
+      return allExcelCakes.filter((p) => p.category?.slug === selectedHomeCategory).slice(0, 3);
     }
-    return merged;
-  }, [displayBestSellers, branchOnlyMode, selectedBranch, catalogRevision]);
+    return allExcelCakes.slice(0, 3);
+  }, [allExcelCakes, selectedHomeCategory, catalogRevision]);
+
+  const handleSelectHomeCategory = (slug: string) => {
+    setSelectedHomeCategory(slug);
+  };
 
   const visibleBranches = useMemo(() => {
     if (branchOnlyMode && selectedBranch) {
@@ -708,42 +326,44 @@ export default function HomePage() {
           </h2>
         </div>
 
-        {/* Editorial Category Auto-Scrolling Carousel Track */}
+        {/* Editorial Category Carousel Track */}
         <div className="relative group/ctrack">
-          {/* Left Arrow Button (tablet/desktop only) */}
-          <button
-            type="button"
-            onClick={() => scrollCategory('left')}
-            aria-label="Previous Category"
-            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+          {/* Left Arrow Button */}
+          {categoryCarousel.hasOverflow && (
+            <button
+              type="button"
+              onClick={() => categoryCarousel.scroll('left')}
+              disabled={!categoryCarousel.canLeft}
+              aria-label="Previous Category"
+              className="flex absolute left-1 sm:-left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          )}
 
           {/* Right Arrow Button */}
-          <button
-            type="button"
-            onClick={() => scrollCategory('right')}
-            aria-label="Next Category"
-            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          {categoryCarousel.hasOverflow && (
+            <button
+              type="button"
+              onClick={() => categoryCarousel.scroll('right')}
+              disabled={!categoryCarousel.canRight}
+              aria-label="Next Category"
+              className="flex absolute right-1 sm:-right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          )}
 
           <div
-            ref={categoryScrollRef}
-            onMouseEnter={() => setIsCategoriesPaused(true)}
-            onMouseLeave={() => setIsCategoriesPaused(false)}
-            onTouchStart={() => setIsCategoriesPaused(true)}
-            onTouchEnd={() => setIsCategoriesPaused(false)}
-            className="flex gap-3.5 sm:gap-5 lg:gap-6 overflow-x-auto scroll-smooth no-scrollbar scrollbar-none snap-x snap-mandatory pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0"
+            ref={categoryCarousel.ref}
+            className="flex gap-3.5 sm:gap-5 lg:gap-6 overflow-x-auto no-scrollbar scrollbar-none pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {displayCategories.map((cat: any) => (
               <Link
                 key={cat.slug}
-                href={`/cakes?category=${cat.slug}`}
-                className="group flex flex-col shrink-0 snap-start w-[112px] xs:w-[120px] mob-lg:w-[128px] sm:w-[140px] md:w-[152px] lg:w-[164px] transition-transform duration-500 hover:-translate-y-1.5 select-none"
+                href={cat.href || `/cakes?category=${cat.slug}`}
+                className="group flex flex-col shrink-0 w-[148px] xs:w-[160px] mob-lg:w-[172px] sm:w-[185px] md:w-[205px] lg:w-[225px] transition-transform duration-500 hover:-translate-y-1.5 select-none"
               >
                 {/* Pure, Clean Cake Photography Frame */}
                 <div className="relative aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-lg transition-all duration-500 border border-amber-900/10">
@@ -751,7 +371,7 @@ export default function HomePage() {
                     src={cat.image}
                     alt={cat.name}
                     fill
-                    sizes="(max-width: 640px) 132px, 168px"
+                    sizes="(max-width: 640px) 175px, (max-width: 1024px) 205px, 225px"
                     quality={80}
                     loading="lazy"
                     className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
@@ -759,12 +379,12 @@ export default function HomePage() {
                 </div>
 
                 {/* All Writings Strictly Under the Picture */}
-                <div className="pt-2 space-y-0.5 text-left">
-                  <h3 className="font-heading font-black text-xs sm:text-sm text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
+                <div className="pt-2.5 space-y-0.5 text-left">
+                  <h3 className="font-heading font-black text-xs sm:text-sm md:text-base text-[#260A05] group-hover:text-[#853205] transition-colors line-clamp-1 leading-snug">
                     {cat.name}
                   </h3>
                   <span className="text-[11px] text-[#853205] font-bold group-hover:text-brand-chocolate inline-flex items-center gap-1 transition-colors">
-                    <span>View Cakes</span>
+                    <span>{cat.slug === 'pastries' ? 'View Pastries' : cat.slug === 'pies' ? 'View Pies' : 'View Cakes'}</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                   </span>
                 </div>
@@ -775,61 +395,71 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 4: THE SIGNATURE EDIT (Interactive Master Showcase)
-          Replaces 6 repetitive carousels with an interactive luxury switcher
+          SECTION 4: CAKES SHOWCASE (Interactive Category Switcher)
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-5 sm:mb-8 pb-3 border-b border-brand-chocolate/10">
-          <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-            Most Ordered
-          </span>
-          <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
-            Customer Favorites
-          </h2>
-        </div>
+        <div className="mb-4 sm:mb-6 pb-3 border-b border-brand-chocolate/10 space-y-3">
+          <div>
+            <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
+              Most Ordered
+            </span>
+            <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
+              {selectedHomeCategory === 'all'
+                ? 'Customer Favorites'
+                : MASTER_CATEGORIES.find((c) => c.slug === selectedHomeCategory)?.name || 'Customer Favorites'}
+            </h2>
+          </div>
 
-        {/* Product Carousel Track: Horizontal mobile cards + tablet/desktop square grid track */}
-        <div className="relative group/ptrack">
-          {/* Left Arrow Button (tablet/desktop only so touch mobile has full unobstructed swipe cards) */}
-          <button
-            type="button"
-            onClick={() => scrollProducts('left')}
-            aria-label="Previous Products"
-            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {/* Right Arrow Button */}
-          <button
-            type="button"
-            onClick={() => scrollProducts('right')}
-            aria-label="Next Products"
-            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
+          {/* Interactive Category Switcher Pills */}
           <div
-            ref={productScrollRef}
-            className="flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar scrollbar-none"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {activeProducts.map((product: any) => (
-              <div
-                key={product._id}
-                className="w-[170px] xs:w-[190px] mob-lg:w-[210px] sm:w-[225px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
+            <button
+              type="button"
+              onClick={() => handleSelectHomeCategory('all')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
+                selectedHomeCategory === 'all'
+                  ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                  : 'bg-white/80 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/50'
+              }`}
+            >
+              Featured Cakes
+            </button>
+            {MASTER_CATEGORIES.map((cat) => (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => handleSelectHomeCategory(cat.slug)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
+                  selectedHomeCategory === cat.slug
+                    ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                    : 'bg-white/80 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/50'
+                }`}
               >
-                <ProductCard product={product} />
-              </div>
+                {cat.name}
+              </button>
             ))}
           </div>
+        </div>
+
+        {/* Strictly up to 3 Compact Featured Product Cards on Homepage */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 max-w-3xl">
+          {activeProducts.map((product: any) => (
+            <div key={product._id} className="min-w-0">
+              <ProductCard product={product} />
+            </div>
+          ))}
         </div>
 
         {/* Centered Explore More Cakes Button */}
         <div className="mt-7 sm:mt-8 flex justify-center">
           <Link
-            href="/cakes?type=cake"
+            href={
+              selectedHomeCategory === 'all'
+                ? '/cakes?type=cake'
+                : `/cakes?category=${selectedHomeCategory}`
+            }
             className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md group"
           >
             <span>Explore More</span>
@@ -874,39 +504,41 @@ export default function HomePage() {
 
         {/* Scrolling Review Cards: Open, breathing layout across mobile, tablet & desktop */}
         <div className="relative group/rtrack">
-          {/* Left Arrow Button (tablet/desktop only) */}
-          <button
-            type="button"
-            onClick={() => scrollReviews('left')}
-            aria-label="Previous Review"
-            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+          {/* Left Arrow Button */}
+          {reviewsCarousel.hasOverflow && (
+            <button
+              type="button"
+              onClick={() => reviewsCarousel.scroll('left')}
+              disabled={!reviewsCarousel.canLeft}
+              aria-label="Previous Review"
+              className="flex absolute left-1 sm:-left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          )}
 
           {/* Right Arrow Button */}
-          <button
-            type="button"
-            onClick={() => scrollReviews('right')}
-            aria-label="Next Review"
-            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          {reviewsCarousel.hasOverflow && (
+            <button
+              type="button"
+              onClick={() => reviewsCarousel.scroll('right')}
+              disabled={!reviewsCarousel.canRight}
+              aria-label="Next Review"
+              className="flex absolute right-1 sm:-right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          )}
 
           <div
-            ref={reviewsScrollRef}
-            onMouseEnter={() => setIsReviewsPaused(true)}
-            onMouseLeave={() => setIsReviewsPaused(false)}
-            onTouchStart={() => setIsReviewsPaused(true)}
-            onTouchEnd={() => setIsReviewsPaused(false)}
-            className="flex gap-4 sm:gap-5 lg:gap-6 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-pl-4 sm:scroll-pl-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            ref={reviewsCarousel.ref}
+            className="flex gap-4 sm:gap-5 lg:gap-6 overflow-x-auto pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {customerReviews.map((rev) => (
               <article
                 key={rev.id}
-                className="w-[82vw] max-w-[330px] sm:w-[340px] lg:w-[365px] sm:max-w-none shrink-0 snap-start p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between gap-4 hover:border-brand-caramel/40 transition-colors"
+                className="w-[82vw] max-w-[330px] sm:w-[340px] lg:w-[365px] sm:max-w-none shrink-0 p-5 sm:p-6 rounded-2xl bg-white border border-brand-chocolate/10 shadow-[0_4px_16px_rgba(42,6,0,0.04)] flex flex-col justify-between gap-4 hover:border-brand-caramel/40 transition-colors"
               >
                 <div className="space-y-3.5">
                   {/* Card Header: Reviewer + Stars */}
@@ -974,42 +606,13 @@ export default function HomePage() {
           </p>
         </div>
 
-        {/* Pastries Product Track */}
-        <div className="relative group/pstrack">
-          {/* Left Arrow Button (tablet/desktop only) */}
-          <button
-            type="button"
-            onClick={() => scrollPastries('left')}
-            aria-label="Previous Pastries"
-            className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {/* Right Arrow Button */}
-          <button
-            type="button"
-            onClick={() => scrollPastries('right')}
-            aria-label="Next Pastries"
-            className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-          <div
-            ref={pastriesScrollRef}
-            className="flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {dedicatedPastries.map((pastry: any) => (
-              <div
-                key={pastry._id}
-                className="w-[170px] xs:w-[190px] mob-lg:w-[210px] sm:w-[225px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
-              >
-                <ProductCard product={pastry} />
-              </div>
-            ))}
-          </div>
+        {/* Strictly up to 3 Compact Pastries Cards on Homepage */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 max-w-3xl">
+          {dedicatedPastries.slice(0, 3).map((pastry: any) => (
+            <div key={pastry._id} className="min-w-0">
+              <ProductCard product={pastry} />
+            </div>
+          ))}
         </div>
 
         {/* Centered Explore More Pastries Button */}
@@ -1048,43 +651,41 @@ export default function HomePage() {
 
         {/* Horizontal Scrolling Track of Shops */}
         <div className="relative group/btrack">
-          {/* Left Arrow Button (tablet/desktop only) */}
-          {visibleBranches.length > 1 && (
+          {/* Left Arrow Button (shown when scrollable) */}
+          {visibleBranches.length > 1 && branchesCarousel.hasOverflow && (
             <button
               type="button"
-              onClick={() => scrollBranches('left')}
+              onClick={() => branchesCarousel.scroll('left')}
+              disabled={!branchesCarousel.canLeft}
               aria-label="Previous Boutique"
-              className="hidden sm:flex absolute -left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+              className="flex absolute left-1 sm:-left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           )}
 
-          {/* Right Arrow Button */}
-          {visibleBranches.length > 1 && (
+          {/* Right Arrow Button (shown when scrollable) */}
+          {visibleBranches.length > 1 && branchesCarousel.hasOverflow && (
             <button
               type="button"
-              onClick={() => scrollBranches('right')}
+              onClick={() => branchesCarousel.scroll('right')}
+              disabled={!branchesCarousel.canRight}
               aria-label="Next Boutique"
-              className="hidden sm:flex absolute -right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold shadow-lg border border-brand-chocolate/20 items-center justify-center transition-colors active:scale-90 cursor-pointer"
+              className="flex absolute right-1 sm:-right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           )}
 
           <div
-            ref={branchesScrollRef}
-            onMouseEnter={() => setIsBranchesPaused(true)}
-            onMouseLeave={() => setIsBranchesPaused(false)}
-            onTouchStart={() => setIsBranchesPaused(true)}
-            onTouchEnd={() => setIsBranchesPaused(false)}
-            className="flex gap-3.5 sm:gap-5 overflow-x-auto scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+            ref={branchesCarousel.ref}
+            className="flex gap-3.5 sm:gap-5 overflow-x-auto pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {visibleBranches.map((b) => (
               <div
                 key={b.branchCode}
-                className="w-[265px] xs:w-[285px] sm:w-[305px] shrink-0 snap-start bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
+                className="w-[265px] xs:w-[285px] sm:w-[305px] shrink-0 bg-white rounded-2xl p-3 sm:p-4 border border-brand-chocolate/10 shadow-[0_2px_12px_rgba(42,6,0,0.03)] hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
               >
                 {/* Branch Boutique Image Portion */}
                 <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br from-brand-peach/50 via-brand-cream to-brand-chocolate/10 mb-3 group/img">

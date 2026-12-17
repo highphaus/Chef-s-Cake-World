@@ -76,30 +76,30 @@ function PastriesCatalogueContent() {
 
     // Filter by tag
     if (selectedTag === 'truffle') {
-      prods = prods.filter((p) =>
-        p.name.toLowerCase().includes('truffle') ||
-        p.name.toLowerCase().includes('chocolate')
-      );
+      prods = prods.filter((p) => {
+        const n = p.name.toLowerCase();
+        return n.includes('chocolate') || n.includes('truffle') || n.includes('dark') || n.includes('nutella') || n.includes('ferrero');
+      });
     } else if (selectedTag === 'cheesecake') {
-      prods = prods.filter((p) =>
-        p.name.toLowerCase().includes('cheesecake') ||
-        p.name.toLowerCase().includes('mascarpone')
-      );
-    } else if (selectedTag === 'red-velvet') {
-      prods = prods.filter((p) =>
-        p.name.toLowerCase().includes('red velvet')
-      );
-    } else if (selectedTag === 'biscoff') {
-      prods = prods.filter((p) =>
-        p.name.toLowerCase().includes('biscoff') ||
-        p.name.toLowerCase().includes('speculoos')
-      );
+      prods = prods.filter((p) => {
+        const n = p.name.toLowerCase();
+        return n.includes('cheese') || n.includes('tiramisu');
+      });
+    } else if (selectedTag === 'nut-praline') {
+      prods = prods.filter((p) => {
+        const n = p.name.toLowerCase();
+        return n.includes('praline') || n.includes('pistachio') || n.includes('hazelnut') || n.includes('almond') || n.includes('mousse') || n.includes('honey');
+      });
     } else if (selectedTag === 'fruit') {
-      prods = prods.filter((p) =>
-        p.name.toLowerCase().includes('mango') ||
-        p.name.toLowerCase().includes('blueberry') ||
-        p.name.toLowerCase().includes('forest')
-      );
+      prods = prods.filter((p) => {
+        const n = p.name.toLowerCase();
+        return n.includes('mango') || n.includes('blueberry') || n.includes('strawberry') || n.includes('fruit') || n.includes('pinacolada') || n.includes('coconut');
+      });
+    } else if (selectedTag === 'classic') {
+      prods = prods.filter((p) => {
+        const n = p.name.toLowerCase();
+        return n.includes('coffee') || n.includes('red velvet') || n.includes('mont blanc');
+      });
     }
 
     // Eggless filter
@@ -135,12 +135,12 @@ function PastriesCatalogueContent() {
   };
 
   const tagPills = [
-    { id: 'all', label: 'All Pastries' },
-    { id: 'truffle', label: 'Belgian Truffle' },
-    { id: 'cheesecake', label: 'Cheesecakes' },
-    { id: 'red-velvet', label: 'Red Velvet' },
-    { id: 'biscoff', label: 'Lotus Biscoff' },
-    { id: 'fruit', label: 'Fruit & Gateau' },
+    { id: 'all', label: 'All French Pastries' },
+    { id: 'truffle', label: 'Chocolate & Nutella' },
+    { id: 'nut-praline', label: 'Nuts, Praline & Mousse' },
+    { id: 'cheesecake', label: 'Cheese & Tiramisu' },
+    { id: 'fruit', label: 'Fresh Fruit & Tropical' },
+    { id: 'classic', label: 'Red Velvet & Coffee' },
   ];
 
   return (
@@ -188,8 +188,8 @@ function PastriesCatalogueContent() {
                 </div>
               </div>
               <div className="text-[11px] text-brand-chocolate/70 bg-brand-peach/50 p-2.5 rounded-xl border border-brand-chocolate/10 flex flex-wrap gap-1.5 justify-between items-center">
-                <span>Portion Options</span>
-                <span className="font-bold text-brand-chocolate">1 Slice &bull; Box of 2 &bull; Box of 4</span>
+                <span>Available Sizes</span>
+                <span className="font-bold text-brand-chocolate">500g &bull; 1 kg</span>
               </div>
             </div>
           </div>
@@ -307,7 +307,7 @@ function PastriesCatalogueContent() {
 
         {/* Product Grid */}
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {filteredProducts.map((pastry) => (
               <ProductCard key={pastry._id} product={pastry} />
             ))}

@@ -18,13 +18,21 @@ import {
   Minus,
   Info,
   Eye,
-  Layers
+  Layers,
+  Cake,
+  CakeSlice
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { findNearestBranchByPincode } from '@/lib/branchesData';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/products/ProductCard';
 import ProductReviewsSection from '@/components/products/ProductReviewsSection';
-import { MASTER_PRODUCTS, findMasterProduct } from '@/lib/productsData';
+import {
+  MASTER_PRODUCTS,
+  findMasterProduct,
+  getPriceForWeight,
+  getServingForWeight,
+} from '@/lib/productsData';
 
 interface ProductDetailPageProps {
   params?: {
@@ -45,15 +53,19 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const initialResolved = cleanSlug ? findMasterProduct(cleanSlug) : MASTER_PRODUCTS[0];
 
   const [product, setProduct] = useState<any>(initialResolved);
-  const [relatedProducts, setRelatedProducts] = useState<any[]>(() =>
-    MASTER_PRODUCTS.filter((p) => p.slug !== initialResolved.slug).slice(0, 4)
-  );
+  const [relatedProducts, setRelatedProducts] = useState<any[]>(() => {
+    const sameCat = MASTER_PRODUCTS.filter(
+      (p) => p.slug !== initialResolved.slug && p.category?.slug === initialResolved.category?.slug
+    );
+    const pool = sameCat.length >= 4 ? sameCat : MASTER_PRODUCTS.filter((p) => p.slug !== initialResolved.slug);
+    return pool.slice(0, 4);
+  });
   const [selectedImage, setSelectedImage] = useState<string>(initialResolved.images?.[0] || '');
   const [loading, setLoading] = useState(false);
 
   // Customization State initialized with the product defaults
   const [selectedWeight, setSelectedWeight] = useState<string>(
-    initialResolved.availableWeights?.[0] || '0.5 kg'
+    initialResolved.availableWeights?.[0] || '500g'
   );
   const [selectedFlavour, setSelectedFlavour] = useState<string>(
     initialResolved.availableFlavours?.[0] || 'Original'
@@ -86,10 +98,14 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     if (matched) {
       setProduct(matched);
       setSelectedImage(matched.images?.[0] || '');
-      setSelectedWeight(matched.availableWeights?.[0] || '0.5 kg');
+      setSelectedWeight(matched.availableWeights?.[0] || '500g');
       setSelectedFlavour(matched.availableFlavours?.[0] || 'Original');
       setIsEggless(matched.egglessAvailable ?? true);
-      setRelatedProducts(MASTER_PRODUCTS.filter((p) => p.slug !== matched.slug).slice(0, 4));
+      const sameCat = MASTER_PRODUCTS.filter(
+        (p) => p.slug !== matched.slug && p.category?.slug === matched.category?.slug
+      );
+      const pool = sameCat.length >= 4 ? sameCat : MASTER_PRODUCTS.filter((p) => p.slug !== matched.slug);
+      setRelatedProducts(pool.slice(0, 4));
     }
 
     // 2. Query live API in background if online, gracefully handling offline/timeout
@@ -114,54 +130,15 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     fetchLiveProduct();
   }, [cleanSlug]);
 
-  // Dynamic price calculation based on chosen weight
+  // Dynamic price calculation based on chosen weight & Excel weightPrices map
   const calculateCurrentPrice = () => {
-    return getPriceForWeight(selectedWeight);
-  };
-
-  const getPriceForWeight = (w: string) => {
-    if (!product) return 0;
-    const base = product.basePrice;
-    const lower = w.toLowerCase();
-    
-    // Pastry and Sweet portion pricing
-    if (lower.includes('1 slice') || lower.includes('1 piece') || lower.includes('1 cup') || lower.includes('1 jar')) return base;
-    if (lower.includes('box of 2') || lower.includes('pack of 2')) return Math.round(base * 1.95);
-    if (lower.includes('box of 4') || lower.includes('pack of 4')) return Math.round(base * 3.8);
-    if (lower.includes('box of 6')) return Math.round(base * 5.5);
-    if (lower.includes('box of 12')) return Math.round(base * 10.5);
-
-    // Cake weight pricing
-    if (lower.includes('0.5')) return base;
-    if (lower.includes('1.5')) return Math.round(base * 2.8);
-    if (lower.includes('1')) return Math.round(base * 1.9);
-    if (lower.includes('2')) return Math.round(base * 3.6);
-    if (lower.includes('3')) return Math.round(base * 5.2);
-    if (lower.includes('4')) return Math.round(base * 6.8);
-    if (lower.includes('5')) return Math.round(base * 8.4);
-    return base;
-  };
-
-  const getServingForWeight = (w: string) => {
-    const lower = w.toLowerCase();
-    if (lower.includes('1 slice') || lower.includes('1 piece') || lower.includes('1 cup') || lower.includes('1 jar')) return 'Individual Treat (Serves 1)';
-    if (lower.includes('box of 2') || lower.includes('pack of 2')) return 'Pair Indulgence (Serves 2)';
-    if (lower.includes('box of 4') || lower.includes('pack of 4')) return 'Dessert Sharing Box (Serves 3 - 4)';
-    if (lower.includes('box of 6')) return 'Celebration Box (Serves 4 - 6)';
-    if (lower.includes('box of 12')) return 'Party Sharing Box (Serves 8 - 12)';
-
-    if (w.includes('0.5')) return 'Serves 4 - 6';
-    if (w.includes('1.5')) return 'Serves 12 - 16';
-    if (w.includes('1')) return 'Serves 8 - 12';
-    if (w.includes('2')) return 'Serves 16 - 22';
-    if (w.includes('3')) return 'Serves 25 - 35';
-    if (w.includes('4')) return 'Serves 35 - 50';
-    return 'Celebration size';
+    return getPriceForWeight(product, selectedWeight);
   };
 
   const handlePincodeCheck = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pincode.trim() || pincode.trim().length !== 6) {
+    const cleanPin = pincode.replace(/\D/g, '').trim();
+    if (!cleanPin || cleanPin.length !== 6) {
       setPincodeError('Please enter a valid 6-digit PIN code');
       return;
     }
@@ -169,11 +146,26 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     setPincodeChecking(true);
     setPincodeResult(null);
 
+    const localMatch = findNearestBranchByPincode(cleanPin);
+    if (localMatch) {
+      setPincodeResult({
+        isServiceable: localMatch.isDirectServiceable,
+        branch: localMatch.branch,
+        deliveryFee: localMatch.deliveryFee,
+        estimatedDeliveryHours: localMatch.estimatedDeliveryHours,
+        message: localMatch.message,
+      });
+    }
+
     try {
-      const res = await api.checkPincode(pincode.trim());
-      setPincodeResult(res);
-    } catch (err: any) {
-      setPincodeError(err.message || 'Error checking pincode');
+      const res = await api.checkPincode(cleanPin);
+      if (res && res.success) {
+        setPincodeResult(res);
+      }
+    } catch {
+      if (!localMatch) {
+        setPincodeError('Could not verify PIN code at the moment.');
+      }
     } finally {
       setPincodeChecking(false);
     }
@@ -188,7 +180,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
         {
           productId: product._id,
           productName: product.name,
-          productImage: selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG',
+          productImage: selectedImage || product.images?.[0] || '',
           productSlug: product.slug || cleanSlug,
           selectedWeight,
           selectedFlavour,
@@ -254,32 +246,94 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
       {/* Main Product Showcase */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-        {/* Left: Gallery (5 cols) */}
+        {/* Left: Gallery (if present) or Clean Product Specification Card (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="aspect-square rounded-3xl overflow-hidden bg-brand-cream/40 border border-brand-chocolate/10 shadow-cake-soft relative group">
-            <img
-              src={selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG'}
-              alt={product.name}
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            {product.isBestSeller && (
-              <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase tracking-wider shadow">
-                Signature
-              </span>
-            )}
-
-            {/* Feature 1: Live Artisan Cake Inscription Plaque */}
-            {customMessage.trim() && showPlaquePreview && (
-              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-[88%] p-3 rounded-2xl bg-gradient-to-r from-[#240400]/95 via-[#380700]/95 to-[#240400]/95 border border-brand-gold/70 shadow-2xl text-center backdrop-blur-xs animate-in fade-in zoom-in-95 duration-200">
-                <span className="text-[8.5px] uppercase tracking-[0.2em] text-brand-gold/75 block font-body">
-                  Artisan Inscription Plaque
+          {(selectedImage || product.images?.[0]) ? (
+            <div className="aspect-square rounded-3xl overflow-hidden bg-brand-cream/40 border border-brand-chocolate/10 shadow-cake-soft relative group">
+              <img
+                src={selectedImage || product.images?.[0]}
+                alt={product.name}
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              {product.isBestSeller && (
+                <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase tracking-wider shadow">
+                  Signature
                 </span>
-                <p className="font-heading italic font-bold text-sm sm:text-base text-brand-gold tracking-wide drop-shadow-sm truncate mt-0.5">
-                  &ldquo;{customMessage.trim()}&rdquo;
-                </p>
+              )}
+
+              {/* Live Artisan Cake Inscription Plaque */}
+              {customMessage.trim() && showPlaquePreview && (
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-[88%] p-3 rounded-2xl bg-gradient-to-r from-[#240400]/95 via-[#380700]/95 to-[#240400]/95 border border-brand-gold/70 shadow-2xl text-center backdrop-blur-xs animate-in fade-in zoom-in-95 duration-200">
+                  <span className="text-[8.5px] uppercase tracking-[0.2em] text-brand-gold/75 block font-body">
+                    Artisan Inscription Plaque
+                  </span>
+                  <p className="font-heading italic font-bold text-sm sm:text-base text-brand-gold tracking-wide drop-shadow-sm truncate mt-0.5">
+                    &ldquo;{customMessage.trim()}&rdquo;
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-3xl bg-gradient-to-br from-[#FAF6F0] via-[#F6ECDF] to-[#EFE0CC] border border-brand-chocolate/15 shadow-cake-soft p-6 sm:p-8 flex flex-col justify-between gap-6 min-h-[280px] sm:min-h-[340px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-3 py-1 rounded-full bg-white/90 border border-brand-chocolate/12 text-xs font-bold uppercase tracking-wider text-brand-caramel">
+                  {product.category?.name || (isPastry ? 'French Pastries' : 'Cake')}
+                </span>
+                {product.eggOptionAvailable === false && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    <span>100% Pure Eggless</span>
+                  </span>
+                )}
               </div>
-            )}
-          </div>
+
+              <div className="space-y-3 text-center py-3">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-white/85 border border-brand-chocolate/12 flex items-center justify-center text-brand-caramel shadow-2xs">
+                  {isPastry ? <CakeSlice className="w-8 h-8" /> : <Cake className="w-8 h-8" />}
+                </div>
+                <div className="space-y-1">
+                  <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-brand-chocolate leading-snug">
+                    {product.name}
+                  </h2>
+                  <p className="text-xs font-semibold text-brand-chocolate/60 uppercase tracking-wider">
+                    Product image not added yet
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-4 border-t border-brand-chocolate/10">
+                {(product.availableWeights && product.availableWeights.length > 0
+                  ? product.availableWeights
+                  : ['500g', '1 kg']
+                ).map((w: string) => (
+                  <div
+                    key={w}
+                    className={`px-3.5 py-2.5 rounded-xl border text-center ${
+                      selectedWeight === w
+                        ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                        : 'bg-white/85 text-brand-chocolate border-brand-chocolate/12'
+                    }`}
+                  >
+                    <span className="block text-[10px] uppercase font-bold opacity-80">{w}</span>
+                    <span className="font-heading text-base font-black">
+                      ₹{getPriceForWeight(product, w)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {!isPastry && customMessage.trim() && showPlaquePreview && (
+                <div className="p-3 rounded-2xl bg-gradient-to-r from-[#240400] via-[#380700] to-[#240400] border border-brand-gold/70 shadow-lg text-center">
+                  <span className="text-[8.5px] uppercase tracking-[0.2em] text-brand-gold/75 block font-body">
+                    Artisan Inscription Plaque
+                  </span>
+                  <p className="font-heading italic font-bold text-sm sm:text-base text-brand-gold tracking-wide truncate mt-0.5">
+                    &ldquo;{customMessage.trim()}&rdquo;
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Plaque Preview Indicator */}
           {customMessage.trim() && (
@@ -430,7 +484,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
                 {product.availableWeights?.map((w: string) => {
                   const isSelected = selectedWeight === w;
-                  const price = getPriceForWeight(w);
+                  const price = getPriceForWeight(product, w);
                   return (
                     <button
                       key={w}

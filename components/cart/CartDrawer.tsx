@@ -185,15 +185,19 @@ export default function CartDrawer() {
                       className="p-2.5 xs:p-3 rounded-2xl border border-brand-chocolate/10 bg-brand-cream/20 flex gap-2.5 xs:gap-3 relative shadow-2xs"
                     >
                       {/* Product Thumbnail */}
-                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-brand-cream/60 relative shrink-0">
-                        <Image
-                          src={item.productImage || '/Cakes/DSC_3142.JPG'}
-                          alt={item.productName}
-                          fill
-                          sizes="80px"
-                          quality={75}
-                          className="object-cover"
-                        />
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#FAF6F0] border border-brand-chocolate/10 relative shrink-0 flex items-center justify-center">
+                        {item.productImage ? (
+                          <Image
+                            src={item.productImage}
+                            alt={item.productName}
+                            fill
+                            sizes="80px"
+                            quality={75}
+                            className="object-cover"
+                          />
+                        ) : (
+                          <CakeSlice className="w-6 h-6 text-brand-caramel/75" />
+                        )}
                       </div>
 
                       {/* Product Details */}

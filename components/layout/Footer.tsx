@@ -121,28 +121,28 @@ export default function Footer() {
             <h3 className="font-heading font-black text-sm sm:text-base lg:text-lg text-amber-300">Cake Menu</h3>
             <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-white font-semibold">
               <li>
-                <Link href="/cakes?category=fresh-cream-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Fresh Cream Cake
+                <Link href="/cakes?category=fresh-cream" className="hover:text-amber-300 transition-colors block py-0.5">
+                  Fresh Cream
                 </Link>
               </li>
               <li>
                 <Link href="/cakes?category=fruit-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Fruit Cake
+                  Fruit Flavoured
                 </Link>
               </li>
               <li>
                 <Link href="/cakes?category=cheesecakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  CheeseCake
+                  French Cheesecake
                 </Link>
               </li>
               <li>
                 <Link href="/cakes?category=premium-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Premium Cake
+                  Premium Cakes
                 </Link>
               </li>
               <li>
                 <Link href="/cakes?category=eggless-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  100% Eggless
+                  Eggless Cakes
                 </Link>
               </li>
             </ul>

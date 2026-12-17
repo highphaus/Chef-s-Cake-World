@@ -49,7 +49,7 @@ async function handleProxy(
   if (guestId) headers['x-guest-id'] = guestId;
 
   const controller = new AbortController();
-  const timeoutMs = isMutation ? 6000 : 1200;
+  const timeoutMs = isMutation ? 2500 : 800;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -65,7 +65,7 @@ async function handleProxy(
     const data = await response.json().catch(() => ({}));
     return NextResponse.json(data, { status: response.status });
   } catch {
-    offlineUntil = Date.now() + 10000;
+    offlineUntil = Date.now() + 30000;
     return NextResponse.json(
       { success: false, offline: true, message: 'Backend service unavailable' },
       { status: 200 }

@@ -67,7 +67,7 @@ const DEFAULT_FORM: ProductFormState = {
   description: '',
   weightsText: '0.5 kg, 1 kg, 2 kg',
   flavoursText: 'Belgian Chocolate, Vanilla',
-  image: '/Cakes/DSC_3142.JPG',
+  image: '',
   egglessAvailable: true,
   eggOptionAvailable: true,
   isBestSeller: false,
@@ -75,6 +75,8 @@ const DEFAULT_FORM: ProductFormState = {
   allShops: true,
   selectedBranches: [],
 };
+
+// Note: default image stays empty unless explicitly set by admin.
 
 export default function AdminProductsPage() {
   const router = useRouter();
@@ -153,7 +155,7 @@ export default function AdminProductsPage() {
       description: product.description || '',
       weightsText: (product.availableWeights || ['0.5 kg', '1 kg', '2 kg']).join(', '),
       flavoursText: (product.availableFlavours || []).join(', '),
-      image: product.images?.[0] || '/Cakes/DSC_3142.JPG',
+      image: product.images?.[0] || '',
       egglessAvailable: Boolean(product.egglessAvailable),
       eggOptionAvailable: product.eggOptionAvailable !== false,
       isBestSeller: Boolean(product.isBestSeller),
@@ -207,7 +209,7 @@ export default function AdminProductsPage() {
         slug: form.categorySlug,
       },
       basePrice: Number(form.basePrice) || 499,
-      images: [form.image.trim() || '/Cakes/DSC_3142.JPG'],
+      images: form.image.trim() ? [form.image.trim()] : [],
       availableWeights: weights.length > 0 ? weights : ['0.5 kg', '1 kg'],
       availableFlavours: flavours,
       egglessAvailable: form.egglessAvailable,
@@ -391,11 +393,17 @@ export default function AdminProductsPage() {
               className="bg-white rounded-2xl p-4 border border-brand-chocolate/10 shadow-cake-soft flex flex-col justify-between gap-3"
             >
               <div className="flex gap-3 items-start">
-                <img
-                  src={product.images?.[0] || '/Cakes/DSC_3142.JPG'}
-                  alt={product.name}
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
-                />
+                {product.images?.[0] ? (
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
+                  />
+                ) : (
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#FAF6F0] border border-brand-chocolate/10 flex items-center justify-center text-brand-caramel shrink-0">
+                    <Cake className="w-7 h-7" />
+                  </div>
+                )}
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-brand-peach text-brand-chocolate truncate">

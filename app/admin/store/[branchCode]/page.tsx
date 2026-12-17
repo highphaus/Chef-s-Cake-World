@@ -635,11 +635,17 @@ export default function StoreAdminPanelPage() {
                 >
                   {/* Item Identity */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <img
-                      src={product.images?.[0] || '/Cakes/DSC_3142.JPG'}
-                      alt={product.name}
-                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
-                    />
+                    {product.images?.[0] ? (
+                      <img
+                        src={product.images[0]}
+                        alt={product.name}
+                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
+                      />
+                    ) : (
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#FAF6F0] border border-brand-chocolate/10 flex items-center justify-center text-brand-caramel shrink-0">
+                        <Store className="w-6 h-6" />
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-brand-cream text-brand-chocolate">

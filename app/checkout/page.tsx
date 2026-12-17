@@ -651,11 +651,17 @@ export default function CheckoutPage() {
             <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
               {cart.items.map((item, idx) => (
                 <div key={idx} className="flex gap-3 text-xs pb-3 border-b border-brand-chocolate/5">
-                  <img
-                    src={item.productImage || '/Cakes/DSC_3142.JPG'}
-                    alt={item.productName}
-                    className="w-12 h-12 rounded-lg object-cover bg-brand-cream/40 flex-shrink-0"
-                  />
+                  {item.productImage ? (
+                    <img
+                      src={item.productImage}
+                      alt={item.productName}
+                      className="w-12 h-12 rounded-lg object-cover bg-brand-cream/40 flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-lg bg-[#FAF6F0] border border-brand-chocolate/10 flex items-center justify-center text-brand-caramel flex-shrink-0">
+                      <ShoppingBag className="w-5 h-5" />
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold text-brand-chocolate truncate">{item.productName}</h4>
                     <p className="text-[11px] text-brand-chocolate/70">

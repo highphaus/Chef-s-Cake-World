@@ -25,33 +25,33 @@ const slides: Slide[] = [
   },
   {
     id: 2,
-    title: 'Birthday Cakes',
+    title: 'Premium Cakes',
     tagline: 'Baked Fresh Daily',
-    description: 'Light, fluffy sponge layers finished with rich chocolate and fresh cream every morning.',
+    description: 'Signature Milk Belgium, Lotus Biscoff, Peanut Butter, and Snickers cakes.',
     image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
-    link: '/cakes?category=birthday-cakes',
+    link: '/cakes?category=premium-cakes',
   },
   {
     id: 3,
-    title: 'Wedding Cakes',
-    tagline: 'Tiered Specials',
-    description: 'Graceful multi-tier cakes made by hand for weddings and family receptions.',
+    title: 'Special Cakes',
+    tagline: 'Tiered & Signature',
+    description: 'Handcrafted Vancho, Gulab Jamun, Tender Coconut, and Ferrero Rocher cakes.',
     image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
-    link: '/cakes?category=wedding-cakes',
+    link: '/cakes?category=special-cakes',
   },
   {
     id: 4,
-    title: 'Anniversary Cakes',
-    tagline: 'Celebrate Together',
-    description: 'Smooth fresh cream cakes with gentle flavors made to share on your special day.',
+    title: 'New Arrivals',
+    tagline: 'Chef Originals',
+    description: 'Try our newest Choco Pistachio Kunafa, Arabian Delight, and Caramel Feuilletine.',
     image: '/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
-    link: '/cakes?category=anniversary-cakes',
+    link: '/cakes?category=new-cakes',
   },
   {
     id: 5,
     title: 'Chocolate Cakes',
     tagline: 'Rich Belgian Cocoa',
-    description: 'Moist chocolate cake topped with silky dark chocolate in every single slice.',
+    description: 'Moist chocolate cake topped with silky dark truffle in every single slice.',
     image: '/hero-cakes/black-forest.jpg',
     link: '/cakes?category=chocolate-cakes',
   },
@@ -163,11 +163,13 @@ export default function HeroImageCarousel() {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
     >
-      {/* 1. Full-Screen Background Images (Defer non-LCP slides until after initial paint) */}
+      {/* 1. Full-Screen Background Images (Mount prev/next adjacent slides immediately; all after warmup) */}
       {slides.map((s, idx) => {
         const isActive = idx === current;
-        const isNext = preloadNext && idx === (current + 1) % slides.length;
-        const shouldMount = idx === 0 || isActive || isNext;
+        const isAdjacent =
+          idx === (current + 1) % slides.length ||
+          idx === (current - 1 + slides.length) % slides.length;
+        const shouldMount = idx === 0 || isActive || isAdjacent || preloadNext;
         if (!shouldMount) return null;
         return (
           <div
@@ -248,9 +250,11 @@ export default function HeroImageCarousel() {
         <ArrowRight className="w-3.5 h-3.5 text-brand-gold stroke-[1.5]" />
       </button>
 
-      {/* 4. Desktop & Tablet Left/Right Navigation Arrows */}
+      {/* 4. Responsive Left/Right Navigation Arrows (Mobile, Tablet & Desktop) */}
       <button
         type="button"
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
         onPointerUp={(e) => e.stopPropagation()}
         onClick={(e) => {
@@ -259,13 +263,15 @@ export default function HeroImageCarousel() {
           prevSlide();
         }}
         aria-label="Previous Slide"
-        className="hidden sm:flex absolute left-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="flex absolute left-3 sm:left-6 top-[36%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronLeft className="w-5 h-5 stroke-[2]" />
+        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
       </button>
 
       <button
         type="button"
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
         onPointerUp={(e) => e.stopPropagation()}
         onClick={(e) => {
@@ -274,9 +280,9 @@ export default function HeroImageCarousel() {
           nextSlide();
         }}
         aria-label="Next Slide"
-        className="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="flex absolute right-3 sm:right-6 top-[36%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronRight className="w-5 h-5 stroke-[2]" />
+        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
       </button>
     </section>
   );

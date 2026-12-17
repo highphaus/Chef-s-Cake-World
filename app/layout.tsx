@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
-import dynamic from 'next/dynamic';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
@@ -9,13 +8,8 @@ import { BranchProvider } from '@/context/BranchContext';
 import { ProductQuickViewProvider } from '@/context/ProductQuickViewContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-
-const WelcomePincodePopup = dynamic(() => import('@/components/common/WelcomePincodePopup'), {
-  ssr: false,
-});
-const ProductQuickViewModal = dynamic(() => import('@/components/products/ProductQuickViewModal'), {
-  ssr: false,
-});
+import WelcomePincodePopup from '@/components/common/WelcomePincodePopup';
+import ProductQuickViewModal from '@/components/products/ProductQuickViewModal';
 
 export const viewport: Viewport = {
   width: 'device-width',

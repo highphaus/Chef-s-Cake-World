@@ -10,6 +10,7 @@ export interface QuickViewProduct {
   description?: string;
   category?: { name: string; slug: string };
   basePrice: number;
+  weightPrices?: Record<string, number>;
   images?: string[];
   availableWeights?: string[];
   availableFlavours?: string[];

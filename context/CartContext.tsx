@@ -208,7 +208,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           _id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           productId: String(itemData.productId),
           productName: itemData.productName || 'Fresh Celebration Cake',
-          productImage: itemData.productImage || '/Cakes/DSC_3142.JPG',
+          productImage: itemData.productImage || '',
           productSlug: itemData.productSlug || 'custom-cake',
           selectedWeight,
           selectedFlavour,
@@ -231,23 +231,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addToCart = async (itemData: any, openDrawer = true) => {
-    try {
-      setLoading(true);
-      const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
-      if (!hasLocalOnlyItems) {
-        const res = await api.addToCart(itemData);
-        if (res.success && res.cart) {
-          applyCartState(res.cart);
-          if (openDrawer) setIsCartOpen(true);
-          return;
-        }
-      }
-      addItemLocally(itemData, openDrawer);
-    } catch {
-      // Fallback seamlessly to local browser cart so users can always add items
-      addItemLocally(itemData, openDrawer);
-    } finally {
-      setLoading(false);
+    const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
+    addItemLocally(itemData, openDrawer);
+    if (!hasLocalOnlyItems) {
+      void api
+        .addToCart(itemData)
+        .then((res) => {
+          if (res?.success && res.cart) {
+            applyCartState(res.cart);
+          }
+        })
+        .catch(() => {
+          // Local cart already updated instantaneously
+        });
     }
   };
 
@@ -269,37 +265,31 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateQuantity = async (itemId: string, qty: number) => {
     if (!itemId) return;
-    if (itemId.startsWith('local_')) {
-      updateQuantityLocally(itemId, qty);
-      return;
-    }
-    try {
-      const res = await api.updateCartItem(itemId, qty);
-      if (res.success && res.cart) {
-        applyCartState(res.cart);
-        return;
-      }
-      updateQuantityLocally(itemId, qty);
-    } catch {
-      updateQuantityLocally(itemId, qty);
+    updateQuantityLocally(itemId, qty);
+    if (!itemId.startsWith('local_')) {
+      void api
+        .updateCartItem(itemId, qty)
+        .then((res) => {
+          if (res?.success && res.cart) applyCartState(res.cart);
+        })
+        .catch(() => {
+          // Already updated locally
+        });
     }
   };
 
   const removeItem = async (itemId: string) => {
     if (!itemId) return;
-    if (itemId.startsWith('local_')) {
-      updateQuantityLocally(itemId, 0);
-      return;
-    }
-    try {
-      const res = await api.removeCartItem(itemId);
-      if (res.success && res.cart) {
-        applyCartState(res.cart);
-        return;
-      }
-      updateQuantityLocally(itemId, 0);
-    } catch {
-      updateQuantityLocally(itemId, 0);
+    updateQuantityLocally(itemId, 0);
+    if (!itemId.startsWith('local_')) {
+      void api
+        .removeCartItem(itemId)
+        .then((res) => {
+          if (res?.success && res.cart) applyCartState(res.cart);
+        })
+        .catch(() => {
+          // Already removed locally
+        });
     }
   };
 

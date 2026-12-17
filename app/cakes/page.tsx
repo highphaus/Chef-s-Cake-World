@@ -73,6 +73,11 @@ function CakesCatalogueContent() {
   const [selectedWeight, setSelectedWeight] = useState<string>('');
   const [sortOption, setSortOption] = useState<string>('popularity');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+  const [visibleCount, setVisibleCount] = useState<number>(24);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [branchOnlyMode, selectedBranch, itemType, selectedCategory, selectedSubcategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
 
   // Sync category, subcategory & type if URL param changes
   useEffect(() => {
@@ -117,23 +122,34 @@ function CakesCatalogueContent() {
     };
   }, [mobileFilterOpen]);
 
-  // Load live products from API if online, fallback to MASTER_PRODUCTS
+  // Load live products from API if online, prioritizing Excel master catalog when legacy DB records lack weightPrices
   useEffect(() => {
     const fetchApiData = async () => {
       try {
-        const prodRes = await api.getProducts('limit=50');
+        const prodRes = await api.getProducts('limit=200');
         if (prodRes.success && prodRes.products && prodRes.products.length > 0) {
-          const existingSlugs = new Set(prodRes.products.map((p: any) => p.slug));
-          const mergedProds = [
-            ...prodRes.products.map((p: any) => ({
+          const syncedApi = prodRes.products
+            .filter((p: any) => Boolean(p.weightPrices))
+            .map((p: any) => ({
               ...p,
-              itemType: p.itemType || (p.category?.slug === 'pastries' ? 'pastry' : p.category?.slug === 'sweets-desserts' ? 'sweet' : 'cake'),
-            })),
-            ...MASTER_PRODUCTS.filter((p) => !existingSlugs.has(p.slug)),
-          ];
-          setAllProducts(applyAdminProductOverrides(mergedProds));
+              itemType:
+                p.itemType ||
+                (p.category?.slug === 'pastries'
+                  ? 'pastry'
+                  : p.category?.slug === 'sweets-desserts'
+                  ? 'sweet'
+                  : 'cake'),
+            }));
+          if (syncedApi.length > 0) {
+            const existingSlugs = new Set(syncedApi.map((p: any) => p.slug));
+            const mergedProds = [
+              ...syncedApi,
+              ...MASTER_PRODUCTS.filter((p) => !existingSlugs.has(p.slug)),
+            ];
+            setAllProducts(applyAdminProductOverrides(mergedProds));
+          }
         }
-      } catch (err) {
+      } catch {
         // Safe offline fallback
         setAllProducts(applyAdminProductOverrides(MASTER_PRODUCTS));
       }
@@ -199,12 +215,12 @@ function CakesCatalogueContent() {
     }
 
     // 5. Price Preset or Slider
-    if (pricePreset === 'under-200') {
-      result = result.filter((p) => p.basePrice <= 200);
-    } else if (pricePreset === '200-699') {
-      result = result.filter((p) => p.basePrice >= 200 && p.basePrice <= 699);
-    } else if (pricePreset === '700-1299') {
-      result = result.filter((p) => p.basePrice >= 700 && p.basePrice <= 1299);
+    if (pricePreset === 'under-500') {
+      result = result.filter((p) => p.basePrice <= 500);
+    } else if (pricePreset === '500-799') {
+      result = result.filter((p) => p.basePrice >= 500 && p.basePrice <= 799);
+    } else if (pricePreset === '800-1299') {
+      result = result.filter((p) => p.basePrice >= 800 && p.basePrice <= 1299);
     } else if (pricePreset === '1300-plus') {
       result = result.filter((p) => p.basePrice >= 1300);
     } else if (maxPrice < 4000) {
@@ -219,7 +235,13 @@ function CakesCatalogueContent() {
     // 7. Weight / Portion filter
     if (selectedWeight) {
       result = result.filter((p) =>
-        p.availableWeights?.some((w) => w.toLowerCase().includes(selectedWeight.toLowerCase()))
+        p.availableWeights?.some((w) => {
+          const lw = w.toLowerCase();
+          if (selectedWeight === '500g') {
+            return lw.includes('500') || lw.includes('0.5');
+          }
+          return lw.includes(selectedWeight.toLowerCase());
+        })
       );
     }
 
@@ -238,6 +260,11 @@ function CakesCatalogueContent() {
 
     return result;
   }, [allProducts, branchOnlyMode, selectedBranch, itemType, selectedCategory, selectedSubcategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
+
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  );
 
   // Active filters count (for badge and drawer header)
   const activeFiltersCount = useMemo(() => {
@@ -272,9 +299,9 @@ function CakesCatalogueContent() {
       setMaxPrice(4000);
     } else {
       setPricePreset(preset);
-      if (preset === 'under-200') setMaxPrice(200);
-      else if (preset === '200-699') setMaxPrice(699);
-      else if (preset === '700-1299') setMaxPrice(1299);
+      if (preset === 'under-500') setMaxPrice(500);
+      else if (preset === '500-799') setMaxPrice(799);
+      else if (preset === '800-1299') setMaxPrice(1299);
       else if (preset === '1300-plus') setMaxPrice(4000);
     }
   };
@@ -291,9 +318,8 @@ function CakesCatalogueContent() {
         <div className="grid grid-cols-2 gap-1.5">
           {[
             { id: 'all', label: 'All Items' },
-            { id: 'cake', label: 'Celebration Cakes' },
-            { id: 'pastry', label: 'Fresh Pastries' },
-            { id: 'sweet', label: 'Sweets & Desserts' },
+            { id: 'cake', label: 'All Cakes & Pies' },
+            { id: 'pastry', label: 'French Pastries' },
           ].map((type) => (
             <button
               key={type.id}
@@ -301,8 +327,7 @@ function CakesCatalogueContent() {
               onClick={() => {
                 setItemType(type.id as any);
                 if (type.id === 'pastry') setSelectedCategory('pastries');
-                else if (type.id === 'sweet') setSelectedCategory('sweets-desserts');
-                else if ((type.id === 'cake' || type.id === 'all') && ['pastries', 'sweets-desserts'].includes(selectedCategory)) {
+                else if (selectedCategory === 'pastries' || selectedCategory === 'sweets-desserts') {
                   setSelectedCategory('');
                 }
               }}
@@ -457,12 +482,12 @@ function CakesCatalogueContent() {
             Price Range
           </span>
           <span className="text-xs font-bold text-brand-caramel">
-            {pricePreset === 'under-200'
-              ? 'Under ₹200'
-              : pricePreset === '200-699'
-              ? '₹200 - ₹699'
-              : pricePreset === '700-1299'
-              ? '₹700 - ₹1,299'
+            {pricePreset === 'under-500'
+              ? 'Under ₹500'
+              : pricePreset === '500-799'
+              ? '₹500 - ₹799'
+              : pricePreset === '800-1299'
+              ? '₹800 - ₹1,299'
               : pricePreset === '1300-plus'
               ? '₹1,300+'
               : `Up to ₹${maxPrice}`}
@@ -472,10 +497,10 @@ function CakesCatalogueContent() {
         {/* Quick Price Pills */}
         <div className="grid grid-cols-2 gap-1.5 text-xs">
           {[
-            { id: 'under-200', label: 'Under ₹200', desc: 'Pastries & Sweets' },
-            { id: '200-699', label: '₹200 - ₹699', desc: 'Mini Treats & Cakes' },
-            { id: '700-1299', label: '₹700 - ₹1,299', desc: 'Signature Cakes' },
-            { id: '1300-plus', label: '₹1,300+', desc: 'Grand Tiers & Gifts' },
+            { id: 'under-500', label: 'Under ₹500', desc: 'Fresh Cream & Fruit' },
+            { id: '500-799', label: '₹500 - ₹799', desc: 'Chocolate, Special & New' },
+            { id: '800-1299', label: '₹800 - ₹1,299', desc: 'Pastries, Pies & 1 kg' },
+            { id: '1300-plus', label: '₹1,300+', desc: 'Cheesecakes & Hammer Cake' },
           ].map((preset) => (
             <button
               key={preset.id}
@@ -549,9 +574,7 @@ function CakesCatalogueContent() {
         </span>
         <div className="flex flex-wrap gap-1.5">
           {[
-            { id: '1 slice', label: '1 Slice / Piece' },
-            { id: 'box', label: 'Box / Pack' },
-            { id: '0.5 kg', label: '0.5 kg' },
+            { id: '500g', label: '500g' },
             { id: '1 kg', label: '1 kg' },
             { id: '2 kg', label: '2 kg+' },
           ].map((w) => (
@@ -703,23 +726,7 @@ function CakesCatalogueContent() {
                 : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
             }`}
           >
-            Artisan Pastries
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setItemType('sweet');
-              setSelectedCategory('sweets-desserts');
-              setSelectedSubcategory('');
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
-              itemType === 'sweet' || selectedCategory === 'sweets-desserts'
-                ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
-                : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
-            }`}
-          >
-            Sweets & Desserts
+            French Pastries
           </button>
 
           {categories.map((cat) => (
@@ -728,7 +735,7 @@ function CakesCatalogueContent() {
               type="button"
               onClick={() => {
                 setItemType('cake');
-                setSelectedCategory(cat.slug);
+                setSelectedCategory(selectedCategory === cat.slug ? '' : cat.slug);
                 setSelectedSubcategory('');
               }}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
@@ -756,14 +763,14 @@ function CakesCatalogueContent() {
 
           <button
             type="button"
-            onClick={() => handlePricePresetClick('under-200')}
+            onClick={() => handlePricePresetClick('under-500')}
             className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
-              pricePreset === 'under-200'
+              pricePreset === 'under-500'
                 ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
                 : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
             }`}
           >
-            Under ₹200
+            Under ₹500
           </button>
 
           <button
@@ -851,13 +858,13 @@ function CakesCatalogueContent() {
           {pricePreset !== 'all' && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-chocolate text-brand-gold font-bold">
               <span>
-                {pricePreset === 'under-200'
-                  ? 'Under ₹200'
-                  : pricePreset === '200-699'
-                  ? '₹200 - ₹699'
-                  : pricePreset === '700-1299'
-                  ? '₹700 - ₹1299'
-                  : '₹1300+'}
+                {pricePreset === 'under-500'
+                  ? 'Under ₹500'
+                  : pricePreset === '500-799'
+                  ? '₹500 - ₹799'
+                  : pricePreset === '800-1299'
+                  ? '₹800 - ₹1,299'
+                  : '₹1,300+'}
               </span>
               <button
                 type="button"
@@ -999,7 +1006,8 @@ function CakesCatalogueContent() {
           {/* Result Count and Quick Stats */}
           <div className="flex items-center justify-between text-xs font-semibold text-brand-chocolate/75 px-1">
             <span>
-              Showing <strong className="text-brand-chocolate font-bold">{filteredProducts.length}</strong> fresh items
+              Showing <strong className="text-brand-chocolate font-bold">{visibleProducts.length}</strong> of{' '}
+              <strong className="text-brand-chocolate font-bold">{filteredProducts.length}</strong> fresh items
             </span>
             <span className="text-[11px] text-brand-chocolate/50 hidden sm:inline">
               Dispatched fresh within 2 hours
@@ -1029,10 +1037,30 @@ function CakesCatalogueContent() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-              {filteredProducts.map((p) => (
-                <ProductCard key={p._id} product={p as any} />
-              ))}
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                {visibleProducts.map((p) => (
+                  <ProductCard key={p._id} product={p as any} />
+                ))}
+              </div>
+              {visibleCount < filteredProducts.length && (
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => Math.min(prev + 24, filteredProducts.length))}
+                    className="px-6 py-2.5 rounded-full bg-brand-chocolate text-brand-gold text-xs sm:text-sm font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-sm active:scale-95"
+                  >
+                    Load More ({Math.min(24, filteredProducts.length - visibleCount)} more)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(filteredProducts.length)}
+                    className="px-5 py-2.5 rounded-full bg-white border border-brand-chocolate/20 text-brand-chocolate text-xs sm:text-sm font-semibold hover:bg-brand-peach/30 transition-all active:scale-95"
+                  >
+                    Show All ({filteredProducts.length})
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </main>

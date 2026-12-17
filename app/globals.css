@@ -206,22 +206,10 @@ h3.product-title,
   }
 }
 
-/* Desktop reveals product actions on card hover; touch devices show them inline */
+/* Always keep product action icons (wishlist & add to cart) visible and clickable */
 .card-actions-responsive {
   opacity: 1;
   pointer-events: auto;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card-actions-responsive {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .group:hover .card-actions-responsive,
-  .group:focus-within .card-actions-responsive {
-    opacity: 1;
-    pointer-events: auto;
-  }
 }
 
 /* Touch-friendly interactive elements */

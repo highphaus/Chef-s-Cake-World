@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShoppingBag, Heart, Check } from 'lucide-react';
+import { ShoppingBag, Heart, Check, Cake, CakeSlice } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
 import { useProductQuickView } from '@/context/ProductQuickViewContext';
 import { useBranch } from '@/context/BranchContext';
 import { getProductStockForBranch } from '@/lib/branchesData';
+import { getPriceForWeight } from '@/lib/productsData';
 
 interface ProductCardProps {
   product: {
@@ -18,6 +19,7 @@ interface ProductCardProps {
     description?: string;
     category?: { name: string; slug: string };
     basePrice: number;
+    weightPrices?: Record<string, number>;
     images?: string[];
     availableWeights?: string[];
     availableFlavours?: string[];
@@ -43,8 +45,8 @@ function ProductCard({ product }: ProductCardProps) {
   const [justAdded, setJustAdded] = useState(false);
 
   const isWished = isInWishlist(product._id);
-  const flavourNote = product.availableFlavours?.[0] || 'Fresh Belgian Chocolate';
-  const defaultWeight = product.availableWeights?.[0] || '0.5 kg';
+  const flavourNote = product.availableFlavours?.[0] || product.name;
+  const defaultWeight = product.availableWeights?.[0] || '500g';
 
   // Resilient slug resolution: use slug, or slugified name, or _id as fallback
   const productSlug =
@@ -61,8 +63,10 @@ function ProductCard({ product }: ProductCardProps) {
   const storeStock = selectedBranch
     ? getProductStockForBranch({ ...product, slug: productSlug }, selectedBranch.branchCode)
     : null;
-  const displayPrice = storeStock?.branchPrice ?? product.basePrice;
+  const displayPrice =
+    storeStock?.branchPrice ?? getPriceForWeight(product, defaultWeight);
   const isOutAtStore = Boolean(storeStock && (!storeStock.isAvailable || storeStock.stockCount <= 0));
+  const primaryImage = product.images?.find((img) => Boolean(img && img.trim())) || '';
 
   const handleOpenPopup = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('button')) {
@@ -81,7 +85,7 @@ function ProductCard({ product }: ProductCardProps) {
       name: product.name,
       slug: productSlug,
       basePrice: product.basePrice,
-      images: product.images && product.images.length > 0 ? product.images : ['/Cakes/DSC_3142.JPG'],
+      images: product.images && product.images.length > 0 ? product.images : [],
       description: product.description,
       availableWeights: product.availableWeights,
       availableFlavours: product.availableFlavours,
@@ -99,7 +103,7 @@ function ProductCard({ product }: ProductCardProps) {
       await addToCart({
         productId: product._id,
         productName: product.name,
-        productImage: product.images?.[0] || '/Cakes/DSC_3142.JPG',
+        productImage: primaryImage,
         productSlug: productSlug,
         selectedWeight: defaultWeight,
         selectedFlavour: flavourNote,
@@ -130,39 +134,52 @@ function ProductCard({ product }: ProductCardProps) {
       }}
       className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
     >
-      {/* 1. Product Image: Consistent Clean Square Format across all screens */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#FAF6F0] shrink-0">
+      {/* 1. Product Image Slot (Compact 4:3 frame; subtle icon placeholder if no photo yet) */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg sm:rounded-xl bg-[#FAF6F0] border border-brand-chocolate/10 shrink-0">
         <Link
           href={productHref}
           onClick={handleOpenPopup}
           className="block w-full h-full relative"
           aria-label={`View ${product.name}`}
         >
-          {(() => {
-            const imgSrc = product.images?.[0] || '/Cakes/DSC_3142.JPG';
-            const cls = `w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block ${
-              isOutAtStore ? 'opacity-65' : ''
-            }`;
-            return imgSrc.startsWith('/') ? (
-              <Image
-                src={imgSrc}
-                alt={product.name}
-                fill
-                sizes="(max-width: 640px) 195px, (max-width: 1024px) 225px, 250px"
-                quality={80}
-                loading="lazy"
-                className={cls}
-              />
-            ) : (
-              <img
-                src={imgSrc}
-                alt={product.name}
-                className={cls}
-                loading="lazy"
-                decoding="async"
-              />
-            );
-          })()}
+          {primaryImage ? (
+            (() => {
+              const cls = `w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block ${
+                isOutAtStore ? 'opacity-65' : ''
+              }`;
+              return primaryImage.startsWith('/') ? (
+                <Image
+                  src={primaryImage}
+                  alt={product.name}
+                  fill
+                  sizes="(max-width: 640px) 160px, (max-width: 1024px) 190px, 210px"
+                  quality={80}
+                  loading="lazy"
+                  className={cls}
+                />
+              ) : (
+                <img
+                  src={primaryImage}
+                  alt={product.name}
+                  className={cls}
+                  loading="lazy"
+                  decoding="async"
+                />
+              );
+            })()
+          ) : (
+            <div
+              className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-[#FAF6F0] to-[#F3E6D6] text-brand-chocolate/35 group-hover:text-brand-caramel/55 transition-colors ${
+                isOutAtStore ? 'opacity-60' : ''
+              }`}
+            >
+              {product.itemType === 'pastry' ? (
+                <CakeSlice className="w-9 h-9 sm:w-10 sm:h-10 stroke-[1.35] group-hover:scale-105 transition-transform duration-300" />
+              ) : (
+                <Cake className="w-9 h-9 sm:w-10 sm:h-10 stroke-[1.35] group-hover:scale-105 transition-transform duration-300" />
+              )}
+            </div>
+          )}
           {isOutAtStore && (
             <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-red-600/95 text-white text-[9px] font-bold uppercase tracking-wider shadow-xs">
               Out of Stock
@@ -171,8 +188,8 @@ function ProductCard({ product }: ProductCardProps) {
         </Link>
       </div>
 
-      {/* 2. Details Under Image (Consistent on mobile, tablet, and desktop) */}
-      <div className="pt-2 sm:pt-2.5 flex flex-col gap-0.5 sm:gap-1 flex-1 min-w-0">
+      {/* 2. Title, Price, Wishlist Toggle & Add to Cart Icon */}
+      <div className="pt-1.5 sm:pt-2 flex flex-col gap-0.5 flex-1 min-w-0">
         {/* Title */}
         <Link
           href={productHref}
@@ -180,7 +197,7 @@ function ProductCard({ product }: ProductCardProps) {
           className="block group/title"
         >
           <h3
-            className="font-heading font-black text-[11.5px] xs:text-xs sm:text-[13px] text-[#260A05] group-hover/title:text-amber-800 transition-colors line-clamp-1 leading-snug tracking-tight uppercase"
+            className="font-heading font-bold text-[11px] sm:text-xs text-[#260A05] group-hover/title:text-amber-800 transition-colors line-clamp-1 leading-snug tracking-tight uppercase"
             title={product.name}
           >
             {product.name}
@@ -191,15 +208,15 @@ function ProductCard({ product }: ProductCardProps) {
         <div className="flex items-center justify-between gap-1 pt-0.5 mt-auto">
           {/* Price */}
           <div className="flex items-baseline gap-0.5 shrink-0">
-            <span className="text-[11px] sm:text-xs font-black text-amber-800 font-heading">₹</span>
-            <span className="font-heading text-xs xs:text-sm sm:text-base font-black text-[#260A05] leading-none">
+            <span className="text-[10px] sm:text-[11px] font-bold text-amber-800 font-heading">₹</span>
+            <span className="font-heading text-xs sm:text-sm font-black text-[#260A05] leading-none">
               {displayPrice}
             </span>
           </div>
 
-          {/* Action Icons: Inline on touchscreens, hover-revealed on desktop */}
+          {/* Action Icons */}
           <div
-            className="card-actions-responsive flex items-center gap-1 sm:gap-1.5 shrink-0 transition-opacity duration-200"
+            className="card-actions-responsive flex items-center gap-1 shrink-0 transition-opacity duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Wishlist Icon */}
@@ -208,13 +225,13 @@ function ProductCard({ product }: ProductCardProps) {
               onClick={handleToggleWishlist}
               aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
               title={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
-              className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 ${
+              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 ${
                 isWished
                   ? 'bg-rose-50 text-rose-600'
                   : 'text-[#260A05]/70 hover:text-rose-600 hover:bg-neutral-100'
               }`}
             >
-              <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isWished ? 'fill-rose-600 stroke-rose-600' : 'stroke-[2]'}`} />
+              <Heart className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${isWished ? 'fill-rose-600 stroke-rose-600' : 'stroke-[2]'}`} />
             </button>
 
             {/* Add to Cart Icon */}
@@ -224,16 +241,16 @@ function ProductCard({ product }: ProductCardProps) {
               disabled={isAdding || isOutAtStore}
               aria-label={`Add ${product.name} to Cart`}
               title={isOutAtStore ? 'Out of stock at selected shop' : justAdded ? 'Added to Cart' : `Add ${product.name} to Cart`}
-              className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed ${
                 justAdded
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'bg-[#260A05] hover:bg-black text-amber-300 hover:text-white shadow-xs'
               }`}
             >
               {justAdded ? (
-                <Check className="w-3.5 h-3.5 stroke-[2.8]" />
+                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.8]" />
               ) : (
-                <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
+                <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2]" />
               )}
             </button>
           </div>

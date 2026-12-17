@@ -17,6 +17,8 @@ import {
   Eye,
   X,
   Store,
+  Cake,
+  CakeSlice,
 } from 'lucide-react';
 import { useProductQuickView } from '@/context/ProductQuickViewContext';
 import { useCart } from '@/context/CartContext';
@@ -59,8 +61,8 @@ export default function ProductQuickViewModal() {
   useEffect(() => {
     if (!product || !isOpen) return;
 
-    setSelectedImage(product.images?.[0] || '/Cakes/DSC_3142.JPG');
-    setSelectedWeight(product.availableWeights?.[0] || '0.5 kg');
+    setSelectedImage(product.images?.[0] || '');
+    setSelectedWeight(product.availableWeights?.[0] || '500g');
     setSelectedFlavour(product.availableFlavours?.[0] || 'Classic');
     setIsEggless(product.egglessAvailable ?? true);
     setCustomMessage('');
@@ -120,13 +122,17 @@ export default function ProductQuickViewModal() {
     ? isProductAvailableAtBranch({ ...product, slug: productSlug }, activeBranch.branchCode)
     : true;
 
-  const unitPrice = getPriceForWeight(effectiveBasePrice, selectedWeight);
+  const unitPrice = getPriceForWeight(product, selectedWeight, storeStock?.branchPrice);
   const totalPrice = unitPrice * quantity;
   const wished = isInWishlist(product._id);
 
-  const relatedItems = applyAdminProductOverrides(MASTER_PRODUCTS)
-    .filter((p) => p._id !== product._id && p.slug !== product.slug)
-    .slice(0, 4);
+  const allMergedCatalog = applyAdminProductOverrides(MASTER_PRODUCTS).filter(
+    (p) => p._id !== product._id && p.slug !== product.slug
+  );
+  const sameCategoryItems = allMergedCatalog.filter(
+    (p) => p.category?.slug === product.category?.slug
+  );
+  const relatedItems = (sameCategoryItems.length >= 4 ? sameCategoryItems : allMergedCatalog).slice(0, 4);
 
   const handlePincodeCheck = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,7 +183,7 @@ export default function ProductQuickViewModal() {
         {
           productId: product._id,
           productName: product.name,
-          productImage: selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG',
+          productImage: selectedImage || product.images?.[0] || '',
           productSlug,
           selectedWeight,
           selectedFlavour,
@@ -246,32 +252,99 @@ export default function ProductQuickViewModal() {
           className="flex-1 overflow-y-auto p-3.5 xs:p-5 sm:p-8 space-y-8"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-            {/* Left Column: Product Photos & Plaque Preview */}
+            {/* Left Column: Product Photos (if present) or Clean Product Specification Card */}
             <div className="lg:col-span-5 space-y-3.5">
-              <div className="aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-brand-chocolate/10 shadow-cake-soft relative group">
-                <img
-                  src={selectedImage || product.images?.[0] || '/Cakes/DSC_3142.JPG'}
-                  alt={product.name}
-                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                />
+              {(selectedImage || product.images?.[0]) ? (
+                <div className="aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-brand-chocolate/10 shadow-cake-soft relative group">
+                  <img
+                    src={selectedImage || product.images?.[0]}
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
 
-                {product.isBestSeller && (
-                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase tracking-wider shadow">
-                    Best Seller
-                  </span>
-                )}
-
-                {!isPastry && customMessage.trim() && showPlaquePreview && (
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[88%] p-2.5 rounded-2xl bg-gradient-to-r from-[#240400]/95 via-[#380700]/95 to-[#240400]/95 border border-brand-gold/70 shadow-2xl text-center backdrop-blur-xs">
-                    <span className="text-[8.5px] uppercase tracking-[0.2em] text-brand-gold/75 block font-body">
-                      Cake Message Preview
+                  {product.isBestSeller && (
+                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase tracking-wider shadow">
+                      Best Seller
                     </span>
-                    <p className="font-heading italic font-bold text-sm text-brand-gold tracking-wide truncate mt-0.5">
-                      &ldquo;{customMessage.trim()}&rdquo;
-                    </p>
+                  )}
+
+                  {!isPastry && customMessage.trim() && showPlaquePreview && (
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[88%] p-2.5 rounded-2xl bg-gradient-to-r from-[#240400]/95 via-[#380700]/95 to-[#240400]/95 border border-brand-gold/70 shadow-2xl text-center backdrop-blur-xs">
+                      <span className="text-[8.5px] uppercase tracking-[0.2em] text-brand-gold/75 block font-body">
+                        Cake Message Preview
+                      </span>
+                      <p className="font-heading italic font-bold text-sm text-brand-gold tracking-wide truncate mt-0.5">
+                        &ldquo;{customMessage.trim()}&rdquo;
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#FAF6F0] via-[#F6ECDF] to-[#EFE0CC] border border-brand-chocolate/15 shadow-cake-soft p-5 sm:p-6 flex flex-col justify-between gap-5 min-h-[250px] sm:min-h-[300px] relative">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-3 py-1 rounded-full bg-white/90 border border-brand-chocolate/12 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-brand-caramel">
+                      {product.category?.name || (isPastry ? 'French Pastries' : 'Cake')}
+                    </span>
+                    {product.eggOptionAvailable === false ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        <span>100% Pure Eggless</span>
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/80 text-brand-chocolate/70 border border-brand-chocolate/10">
+                        {isPastry ? 'Fresh Pastry' : 'Fresh Baked Cake'}
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
+
+                  <div className="space-y-3 text-center py-2">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-white/85 border border-brand-chocolate/12 flex items-center justify-center text-brand-caramel shadow-2xs">
+                      {isPastry ? <CakeSlice className="w-7 h-7" /> : <Cake className="w-7 h-7" />}
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="font-heading text-lg sm:text-xl font-extrabold text-brand-chocolate leading-snug">
+                        {product.name}
+                      </h3>
+                      <p className="text-[11px] font-semibold text-brand-chocolate/60 uppercase tracking-wider">
+                        Product image not added yet
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Quick Price Breakdown Matrix */}
+                  <div className="grid grid-cols-2 gap-2 pt-3 border-t border-brand-chocolate/10">
+                    {(product.availableWeights && product.availableWeights.length > 0
+                      ? product.availableWeights
+                      : ['500g', '1 kg']
+                    ).map((w) => (
+                      <div
+                        key={w}
+                        className={`px-3 py-2 rounded-xl border text-center ${
+                          selectedWeight === w
+                            ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                            : 'bg-white/85 text-brand-chocolate border-brand-chocolate/12'
+                        }`}
+                      >
+                        <span className="block text-[10px] uppercase font-bold opacity-80">{w}</span>
+                        <span className="font-heading text-sm font-black">
+                          ₹{getPriceForWeight(product, w, storeStock?.branchPrice)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {!isPastry && customMessage.trim() && showPlaquePreview && (
+                    <div className="p-2.5 rounded-2xl bg-gradient-to-r from-[#240400] via-[#380700] to-[#240400] border border-brand-gold/70 shadow-lg text-center">
+                      <span className="text-[8.5px] uppercase tracking-[0.2em] text-brand-gold/75 block font-body">
+                        Cake Message Preview
+                      </span>
+                      <p className="font-heading italic font-bold text-sm text-brand-gold tracking-wide truncate mt-0.5">
+                        &ldquo;{customMessage.trim()}&rdquo;
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {!isPastry && customMessage.trim() && (
                 <div className="flex items-center justify-between text-xs px-3 py-2 text-brand-chocolate/80 bg-white rounded-xl border border-brand-chocolate/10">
@@ -425,10 +498,10 @@ export default function ProductQuickViewModal() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {(product.availableWeights && product.availableWeights.length > 0
                       ? product.availableWeights
-                      : ['0.5 kg', '1 kg', '2 kg']
+                      : ['500g', '1 kg']
                     ).map((w) => {
                       const isSelected = selectedWeight === w;
-                      const wPrice = getPriceForWeight(effectiveBasePrice, w);
+                      const wPrice = getPriceForWeight(product, w, storeStock?.branchPrice);
                       return (
                         <button
                           key={w}
@@ -662,7 +735,7 @@ export default function ProductQuickViewModal() {
                       name: product.name,
                       slug: productSlug,
                       basePrice: product.basePrice,
-                      images: product.images?.length ? product.images : ['/Cakes/DSC_3142.JPG'],
+                      images: product.images?.length ? product.images : [],
                       description: product.description,
                       availableWeights: product.availableWeights,
                       availableFlavours: product.availableFlavours,
@@ -706,12 +779,24 @@ export default function ProductQuickViewModal() {
                     onClick={() => openProductModal(item)}
                     className="text-left group bg-white rounded-2xl p-2.5 border border-brand-chocolate/10 hover:shadow-md transition-all cursor-pointer"
                   >
-                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-brand-cream mb-2">
-                      <img
-                        src={item.images?.[0] || '/Cakes/DSC_3142.JPG'}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#FAF6F0] to-[#F3E6D6] border border-brand-chocolate/10 mb-2 flex items-center justify-center">
+                      {item.images?.[0] ? (
+                        <img
+                          src={item.images[0]}
+                          alt={item.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="p-2.5 text-center space-y-1.5">
+                          <span className="block text-[9px] font-bold uppercase tracking-wider text-brand-caramel truncate">
+                            {item.category?.name}
+                          </span>
+                          <Cake className="w-6 h-6 mx-auto text-brand-chocolate/40" />
+                          <span className="block text-[10px] font-semibold text-brand-chocolate/65">
+                            {(item.availableWeights || ['500g', '1 kg']).join(' • ')}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <p className="font-heading text-xs font-bold text-brand-chocolate truncate">
                       {item.name}
