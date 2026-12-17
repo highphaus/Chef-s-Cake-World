@@ -187,14 +187,22 @@ export default function CartDrawer() {
                       {/* Product Thumbnail */}
                       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#FAF6F0] border border-brand-chocolate/10 relative shrink-0 flex items-center justify-center">
                         {item.productImage ? (
-                          <Image
-                            src={item.productImage}
-                            alt={item.productName}
-                            fill
-                            sizes="80px"
-                            quality={75}
-                            className="object-cover"
-                          />
+                          item.productImage.startsWith('/') ? (
+                            <Image
+                              src={item.productImage}
+                              alt={item.productName}
+                              fill
+                              sizes="80px"
+                              quality={75}
+                              className="object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={item.productImage}
+                              alt={item.productName}
+                              className="w-full h-full object-cover"
+                            />
+                          )
                         ) : (
                           <CakeSlice className="w-6 h-6 text-brand-caramel/75" />
                         )}

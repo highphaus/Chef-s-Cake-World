@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Star,
@@ -604,6 +605,14 @@ export default function ProductQuickViewModal() {
                     <span className="text-[10px] text-brand-chocolate/50 block text-right mt-1">
                       {customMessage.length}/35 characters
                     </span>
+                    <Link
+                      href="/custom-cakes"
+                      onClick={closeProductModal}
+                      className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-caramel hover:text-brand-chocolate underline transition-colors"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Need photo upload, multi-tier shape, or custom theme? Customize &amp; Order Cake</span>
+                    </Link>
                   </div>
                 )}
 

@@ -1,6 +1,6 @@
 import type { ProductItem } from './productsData';
 
-type ExcelRow = [category: string, name: string, price500g: number | null, price1kg: number | null];
+type ExcelRow = [category: string, name: string, price500g: number | null, price1kg: number | null, image?: string];
 
 const EXCEL_ROWS: ExcelRow[] = [
   ["Premium Cakes", "Milk Belgium", 625, 1150],
@@ -18,7 +18,7 @@ const EXCEL_ROWS: ExcelRow[] = [
   ["Premium Cakes", "Butterscotch Crunchy", 555, 1010],
   ["Premium Cakes", "Hammer Cake", null, 1370],
   ["Premium Cakes", "Pista Nutty", 600, 1100],
-  ["Premium Cakes", "Choco Pista Nutty", 600, 1100],
+  ["Premium Cakes", "Choco Pista Nutty", 600, 1100, "/Cake image/choco-pista-nutty-cake.webp"],
   ["Premium Cakes", "Rainbow Cake", 675, 1250],
   ["Premium Cakes", "Rich Almond Cake", 570, 1040],
   ["Premium Cakes", "Chocochip", 600, 1000],
@@ -82,7 +82,7 @@ const EXCEL_ROWS: ExcelRow[] = [
   ["Chocolate Cakes", "Chocolate Dutch Truffle", 565, 1030],
   ["Chocolate Cakes", "Choco Malai", 650, 1200],
   ["Chocolate Cakes", "Milk Chocolate Truffle", 570, 1040],
-  ["Fresh Cream", "Black Forest", 370, 640],
+  ["Fresh Cream", "Black Forest", 370, 640, "/Cake image/black-forest-cake.webp"],
   ["Fresh Cream", "White Forest", 385, 670],
   ["Fresh Cream", "Butter Scotch", 405, 710],
   ["Fresh Cream", "Royal Butter Scotch", 435, 770],
@@ -153,7 +153,10 @@ const EXCEL_ROWS: ExcelRow[] = [
   ["Pies", "Choco Banana Pie", null, 1300],
   ["Pies", "Pistachio Pie", null, 1500],
   ["Pies", "Chocochip Pie", null, 1300],
-  ["Pies", "Milkchip Pie", null, 1300]
+  ["Pies", "Milkchip Pie", null, 1300],
+  ["New Cakes", "Glossy Caramel Peanut Crunch Cake", 675, 1250, "/Cake image/glossy-caramel-peanut-crunch-cake.webp"],
+  ["New Cakes", "Glossy Caramel Chocolate Cake", 650, 1200, "/Cake image/glossy-caramel-chocolate-cake.webp"],
+  ["New Cakes", "Glossy Marbled Cake with Floral Garnish", 675, 1250, "/Cake image/glossy-marbled-cake-with-floral-garnish.webp"]
 ];
 
 const CAT_META: Record<string, [slug: string, defaultSub: string, itemType: 'cake' | 'pastry']> = {
@@ -273,7 +276,7 @@ function buildProductDetails(cat: string, name: string, p500: number | null, p1k
 
 const seenSlugs = new Set<string>();
 
-export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map(([cat, name, p500, p1k], i) => {
+export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map(([cat, name, p500, p1k, customImage], i) => {
   const idx = i + 1;
   const [catSlug, , itemType] = CAT_META[cat] || ['premium-cakes', 'premium-cakes', 'cake'];
   const { sub, ingredients, allergens, description } = buildProductDetails(cat, name, p500, p1k);
@@ -311,7 +314,7 @@ export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map(([cat, name, p500, p
     subcategorySlug: sub,
     basePrice: p500 !== null ? p500 : (p1k || 0),
     weightPrices,
-    images: [],
+    images: customImage ? [customImage] : [],
     availableWeights,
     availableFlavours: [flavour],
     egglessAvailable: true,
@@ -319,9 +322,9 @@ export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map(([cat, name, p500, p
     ingredients,
     allergens,
     preparationTimeHours: cat === 'French Pastries' ? 2 : 3,
-    isBestSeller: idx <= 12 || ((cat === 'Premium Cakes' || cat === 'New Cakes') && idx % 3 === 0) || (cat === 'French Pastries' && idx <= 48),
-    isFeatured: idx % 2 === 1,
-    averageRating: idx % 3 === 0 ? 4.8 : idx % 2 === 0 ? 4.9 : 4.85,
+    isBestSeller: Boolean(customImage) || idx <= 12 || ((cat === 'Premium Cakes' || cat === 'New Cakes') && idx % 3 === 0) || (cat === 'French Pastries' && idx <= 48),
+    isFeatured: Boolean(customImage) || idx % 2 === 1,
+    averageRating: customImage ? 4.95 : idx % 3 === 0 ? 4.8 : idx % 2 === 0 ? 4.9 : 4.85,
     reviewCount: 24 + ((idx * 7) % 65),
     itemType,
   };

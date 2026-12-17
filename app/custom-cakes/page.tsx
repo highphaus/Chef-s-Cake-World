@@ -1,20 +1,47 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Cake, Sparkles, Upload, CheckCircle2, AlertCircle, Clock, ShieldCheck, ArrowRight } from 'lucide-react';
+import {
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+  ImagePlus,
+  X,
+  Link2,
+  ShoppingBag,
+} from 'lucide-react';
 import { api } from '@/lib/api';
+import { useCart } from '@/context/CartContext';
+import {
+  CUSTOM_OCCASIONS as occasions,
+  CUSTOM_FLAVOURS as flavours,
+  CUSTOM_SHAPES as shapes,
+  CUSTOM_WEIGHTS as weights,
+  calculateCustomCakeEstimate,
+  compressCakeImageToDataUrl as compressImageToDataUrl,
+} from '@/lib/customCakeConfig';
+
+interface ReferenceImageItem {
+  id: string;
+  src: string;
+  label: string;
+  source: 'upload' | 'preset' | 'url';
+}
 
 export default function CustomCakesPage() {
+  const { addToCart } = useCart();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     customerName: '',
     mobile: '',
     email: '',
-    occasion: 'Birthday',
+    occasion: 'Birthday Celebration',
     flavour: 'Belgian Chocolate Truffle',
-    weight: '2 kg',
-    shape: 'Round',
+    weight: '2 kg (Serves 15-18)',
+    shape: 'Classic Round',
     theme: '',
+    cakeInscription: '',
     isEggless: true,
     cakeDesignDescription: '',
     referenceImageUrl: '',
@@ -24,34 +51,128 @@ export default function CustomCakesPage() {
     preferredBranchId: '',
   });
 
+  const [selectedImages, setSelectedImages] = useState<ReferenceImageItem[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
+  const [imageNotice, setImageNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<any>(null);
   const [error, setError] = useState('');
 
-  const occasions = [
-    'Birthday Celebration',
-    'Wedding Reception',
-    'Anniversary Milestone',
-    'Baby Shower / Gender Reveal',
-    'Engagement / Ring Ceremony',
-    'Kids Fantasy Theme',
-    'Corporate Milestone',
-    'Bespoke Sculpted Art',
-  ];
+  const handleFilesSelected = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setImageNotice('');
+    const remainingSlots = 4 - selectedImages.length;
+    if (remainingSlots <= 0) {
+      setImageNotice('Maximum 4 reference images allowed. Remove one to add another.');
+      return;
+    }
 
-  const flavours = [
-    'Belgian Chocolate Truffle',
-    'Dutch Dark Couverture Ganache',
-    'Fresh Red Velvet Cream Cheese',
-    'Lotus Biscoff Speculoos',
-    'Tahitian Vanilla & Fresh Fruit',
-    'Ferrero Hazelnut Praline',
-    'Kesar Pista Royal Heritage',
-    'Espresso Mocha Caramel',
-  ];
+    const picked = Array.from(files).filter((f) => f.type.startsWith('image/')).slice(0, remainingSlots);
+    if (picked.length === 0) {
+      setImageNotice('Please select a valid PNG, JPG, or WebP image file.');
+      return;
+    }
 
-  const shapes = ['Classic Round', 'Square Tier', 'Romantic Heart', 'Multi-Tier Grand Luxe', 'Sculpted 3D Fondant'];
-  const weights = ['1.5 kg (Serves 10-12)', '2 kg (Serves 15-18)', '3 kg (Serves 25-30)', '4 kg (Serves 35-40)', '5+ kg (Grand Event)'];
+    setUploadingFiles(true);
+    try {
+      const processed: ReferenceImageItem[] = [];
+      for (const file of picked) {
+        if (file.size > 12 * 1024 * 1024) {
+          setImageNotice(`Skipped ${file.name} (exceeds 12 MB limit).`);
+          continue;
+        }
+        const compressed = await compressImageToDataUrl(file);
+        processed.push({
+          id: `up-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          src: compressed,
+          label: file.name,
+          source: 'upload',
+        });
+      }
+      if (processed.length > 0) {
+        setSelectedImages((prev) => [...prev, ...processed].slice(0, 4));
+      }
+    } catch {
+      setImageNotice('Could not process one of the selected images. Try another JPG/PNG.');
+    } finally {
+      setUploadingFiles(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleAddReferenceUrl = () => {
+    const trimmed = formData.referenceImageUrl.trim();
+    if (!trimmed) return;
+    setImageNotice('');
+    if (selectedImages.length >= 4) {
+      setImageNotice('Maximum 4 reference images allowed.');
+      return;
+    }
+    if (selectedImages.some((item) => item.src === trimmed)) {
+      setFormData((prev) => ({ ...prev, referenceImageUrl: '' }));
+      return;
+    }
+    setSelectedImages((prev) => [
+      ...prev,
+      { id: `url-${Date.now()}`, src: trimmed, label: 'Reference Link', source: 'url' },
+    ]);
+    setFormData((prev) => ({ ...prev, referenceImageUrl: '' }));
+  };
+
+  const removeSelectedImage = (id: string) => {
+    setSelectedImages((prev) => prev.filter((item) => item.id !== id));
+    setImageNotice('');
+  };
+
+  const saveLocalCustomRequest = (reqObj: any) => {
+    try {
+      const raw = localStorage.getItem('ccw_custom_cake_requests');
+      const existing = raw ? JSON.parse(raw) : [];
+      const next = [reqObj, ...(Array.isArray(existing) ? existing : [])].slice(0, 20);
+      localStorage.setItem('ccw_custom_cake_requests', JSON.stringify(next));
+    } catch {
+      // Ignore storage quota issues
+    }
+  };
+
+  const estimatedPrice = calculateCustomCakeEstimate(formData.weight, formData.shape, formData.isEggless);
+
+  const handleOrderCustomCakeNow = async () => {
+    setError('');
+    const shortWeight = formData.weight.split(' (')[0] || formData.weight;
+    const primaryImage =
+      selectedImages[0]?.src ||
+      formData.referenceImageUrl.trim() ||
+      '';
+    const messageParts = [
+      formData.cakeInscription.trim(),
+      formData.theme.trim() ? `Theme: ${formData.theme.trim()}` : '',
+      formData.shape,
+      selectedImages.length > 0 ? `${selectedImages.length} design photo(s)` : '',
+    ].filter(Boolean);
+
+    setLoading(true);
+    try {
+      await addToCart(
+        {
+          productId: `custom-cake-${Date.now()}`,
+          productName: `Custom ${formData.occasion} Cake`,
+          productImage: primaryImage,
+          productSlug: 'custom-cake',
+          selectedWeight: shortWeight,
+          selectedFlavour: `${formData.flavour} (${formData.shape})`,
+          isEggless: formData.isEggless,
+          customMessage: messageParts.join(' • ').slice(0, 120),
+          unitPrice: estimatedPrice,
+          quantity: 1,
+        },
+        true
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,29 +190,71 @@ export default function CustomCakesPage() {
       return;
     }
 
+    const imageList = [
+      ...selectedImages.map((img) => img.src),
+      ...(formData.referenceImageUrl.trim() ? [formData.referenceImageUrl.trim()] : []),
+    ].slice(0, 4);
+
+    const composedDescription = formData.cakeInscription.trim()
+      ? `${formData.cakeDesignDescription.trim()}\nCake Inscription / Message: "${formData.cakeInscription.trim()}"`
+      : formData.cakeDesignDescription.trim();
+
     setLoading(true);
 
     try {
       const payload = {
         ...formData,
-        referenceImages: formData.referenceImageUrl ? [formData.referenceImageUrl] : [],
+        cakeDesignDescription: composedDescription,
+        referenceImages: imageList,
       };
       const res = await api.submitCustomCake(payload);
       if (res.success && res.customRequest) {
         setSubmittedRequest(res.customRequest);
+      } else {
+        const fallbackReq = {
+          _id: `local-${Date.now()}`,
+          requestNumber: `CCW-CUST-${Date.now().toString().slice(-6)}`,
+          customerName: formData.customerName,
+          occasion: formData.occasion,
+          flavour: formData.flavour,
+          weight: formData.weight,
+          shape: formData.shape,
+          theme: formData.theme,
+          isEggless: formData.isEggless,
+          cakeDesignDescription: composedDescription,
+          referenceImages: imageList,
+          deliveryDate: formData.deliveryDate,
+          deliveryLocation: formData.deliveryLocation,
+          pincode: formData.pincode,
+          email: formData.email,
+          mobile: formData.mobile,
+          status: 'SUBMITTED',
+        };
+        saveLocalCustomRequest(fallbackReq);
+        setSubmittedRequest(fallbackReq);
       }
     } catch {
-      // Graceful offline fallback so customer inquiry never dead-ends when backend is offline
-      setSubmittedRequest({
+      const fallbackReq = {
+        _id: `local-${Date.now()}`,
         requestNumber: `CCW-CUST-${Date.now().toString().slice(-6)}`,
         customerName: formData.customerName,
         occasion: formData.occasion,
         flavour: formData.flavour,
         weight: formData.weight,
+        shape: formData.shape,
+        theme: formData.theme,
+        isEggless: formData.isEggless,
+        cakeDesignDescription: composedDescription,
+        referenceImages: imageList,
         deliveryDate: formData.deliveryDate,
+        deliveryLocation: formData.deliveryLocation,
+        pincode: formData.pincode,
         email: formData.email,
         mobile: formData.mobile,
-      });
+        status: 'SUBMITTED',
+      };
+      saveLocalCustomRequest(fallbackReq);
+      setSubmittedRequest(fallbackReq);
     } finally {
       setLoading(false);
     }
@@ -184,6 +347,21 @@ export default function CustomCakesPage() {
                 Under Chef Review
               </span>
             </div>
+            {Array.isArray(submittedRequest.referenceImages) && submittedRequest.referenceImages.length > 0 && (
+              <div className="pt-2 border-t border-brand-chocolate/10 space-y-1.5">
+                <span className="font-semibold text-brand-chocolate/70 block">Attached Reference Images ({submittedRequest.referenceImages.length}):</span>
+                <div className="flex flex-wrap gap-2">
+                  {submittedRequest.referenceImages.map((imgSrc: string, i: number) => (
+                    <img
+                      key={i}
+                      src={imgSrc}
+                      alt={`Custom reference ${i + 1}`}
+                      className="w-16 h-16 rounded-lg object-cover border border-brand-chocolate/15 bg-white"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <p className="text-xs text-brand-chocolate/60">
@@ -328,17 +506,38 @@ export default function CustomCakesPage() {
                 <label className="text-xs font-bold text-brand-chocolate block mb-1">
                   Cake Architecture / Shape
                 </label>
-                <select
-                  value={formData.shape}
-                  onChange={(e) => setFormData({ ...formData, shape: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white"
-                >
-                  {shapes.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {shapes.map((s) => {
+                    const active = formData.shape === s;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, shape: s })}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer border ${
+                          active
+                            ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                            : 'bg-brand-cream/60 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/50'
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                  Name / Message on Cake (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Happy Birthday Ananya!"
+                  value={formData.cakeInscription}
+                  onChange={(e) => setFormData({ ...formData, cakeInscription: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
+                />
               </div>
 
               <div>
@@ -359,26 +558,28 @@ export default function CustomCakesPage() {
                   Dietary Preference
                 </label>
                 <div className="flex gap-2 pt-1">
-                  <label className="flex items-center gap-1.5 text-xs text-brand-chocolate cursor-pointer">
-                    <input
-                      type="radio"
-                      name="eggless"
-                      checked={formData.isEggless}
-                      onChange={() => setFormData({ ...formData, isEggless: true })}
-                      className="accent-brand-chocolate"
-                    />
-                    <span>100% Eggless</span>
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs text-brand-chocolate cursor-pointer ml-3">
-                    <input
-                      type="radio"
-                      name="eggless"
-                      checked={!formData.isEggless}
-                      onChange={() => setFormData({ ...formData, isEggless: false })}
-                      className="accent-brand-chocolate"
-                    />
-                    <span>With Egg</span>
-                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, isEggless: true })}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      formData.isEggless
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                        : 'bg-white text-brand-chocolate border-brand-chocolate/20 hover:bg-brand-cream'
+                    }`}
+                  >
+                    100% Eggless
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, isEggless: false })}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      !formData.isEggless
+                        ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                        : 'bg-white text-brand-chocolate border-brand-chocolate/20 hover:bg-brand-cream'
+                    }`}
+                  >
+                    With Egg
+                  </button>
                 </div>
               </div>
             </div>
@@ -398,18 +599,150 @@ export default function CustomCakesPage() {
               />
             </div>
 
-            {/* Reference Image Link */}
-            <div className="mt-4">
-              <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                Reference Image URL (Pinterest / Instagram / Cloudinary link)
-              </label>
-              <input
-                type="url"
-                placeholder="https://... or paste your cake reference link"
-                value={formData.referenceImageUrl}
-                onChange={(e) => setFormData({ ...formData, referenceImageUrl: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
-              />
+            {/* Reference Image Upload & Style Picker */}
+            <div className="mt-6 pt-5 border-t border-brand-chocolate/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label className="text-xs sm:text-sm font-bold text-brand-chocolate flex items-center gap-1.5">
+                    <ImagePlus className="w-4 h-4 text-brand-caramel" />
+                    <span>Add Image ({selectedImages.length}/4)</span>
+                  </label>
+                  <p className="text-[11px] text-brand-chocolate/65 mt-0.5">
+                    Upload cake reference photos from your device or paste an image link (optional).
+                  </p>
+                </div>
+                {selectedImages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedImages([])}
+                    className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
+                  >
+                    Clear All Photos
+                  </button>
+                )}
+              </div>
+
+              {imageNotice && (
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                  {imageNotice}
+                </div>
+              )}
+
+              {/* Upload Dropzone */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  handleFilesSelected(e.dataTransfer.files);
+                }}
+                onClick={() => fileInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                className={`rounded-2xl border-2 border-dashed p-5 sm:p-6 text-center transition-all cursor-pointer ${
+                  isDragging
+                    ? 'border-brand-caramel bg-brand-peach/50'
+                    : 'border-brand-chocolate/20 bg-brand-cream/40 hover:border-brand-caramel hover:bg-brand-peach/25'
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => handleFilesSelected(e.target.files)}
+                />
+                <div className="w-11 h-11 rounded-full bg-white border border-brand-chocolate/15 shadow-xs flex items-center justify-center mx-auto text-brand-caramel mb-2">
+                  <Upload className="w-5 h-5" />
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-brand-chocolate">
+                  {uploadingFiles ? 'Optimizing selected images...' : 'Add Image (Click or Drag & Drop)'}
+                </p>
+                <p className="text-[11px] text-brand-chocolate/60 mt-0.5">
+                  PNG, JPG, or WebP &bull; Up to 4 images
+                </p>
+              </div>
+
+              {/* Selected Reference Images Preview Grid */}
+              {selectedImages.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-chocolate/70 block">
+                    Selected Design References
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {selectedImages.map((img) => (
+                      <div
+                        key={img.id}
+                        className="relative group rounded-xl overflow-hidden border border-brand-chocolate/15 bg-brand-cream aspect-square shadow-xs"
+                      >
+                        <img
+                          src={img.src}
+                          alt={img.label}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-2">
+                          <p className="text-[10px] font-semibold text-white truncate">{img.label}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeSelectedImage(img.id);
+                          }}
+                          aria-label={`Remove ${img.label}`}
+                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Optional External Image URL */}
+              <div>
+                <label className="text-[11px] font-bold text-brand-chocolate/80 block mb-1">
+                  Have a Pinterest / Instagram Image Link? (Optional)
+                </label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Link2 className="w-3.5 h-3.5 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="url"
+                      placeholder="https://... paste reference image link"
+                      value={formData.referenceImageUrl}
+                      onChange={(e) => setFormData({ ...formData, referenceImageUrl: e.target.value })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddReferenceUrl();
+                        }
+                      }}
+                      className="w-full pl-8 pr-3.5 py-2 rounded-xl border border-brand-chocolate/20 text-xs text-brand-chocolate"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddReferenceUrl}
+                    disabled={!formData.referenceImageUrl.trim()}
+                    className="px-4 py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-brand-chocolate font-bold text-xs hover:bg-brand-peach transition-colors disabled:opacity-45 cursor-pointer shrink-0"
+                  >
+                    Add Link
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -464,17 +797,52 @@ export default function CustomCakesPage() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-brand-chocolate/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-brand-chocolate/70">
-              Custom quotations are reviewed by our executive pastry chef and sent to your email &amp; WhatsApp within 3 hours.
-            </p>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full sm:w-auto px-8 py-3.5 min-h-[48px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center"
-            >
-              {loading ? 'Submitting Design Request...' : 'Submit Custom Cake Request'}
-            </button>
+          <div className="pt-5 border-t border-brand-chocolate/10 space-y-4">
+            {/* Live Custom Cake Order Price Estimate */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-brand-peach/50 border border-brand-chocolate/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5 text-xs">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-caramel block">
+                  Instant Custom Cake Estimate
+                </span>
+                <p className="font-bold text-brand-chocolate text-sm">
+                  {formData.occasion} &bull; {formData.weight.split(' (')[0]} &bull; {formData.shape}
+                </p>
+                <p className="text-[11px] text-brand-chocolate/75">
+                  {formData.flavour} &bull; {formData.isEggless ? '100% Eggless' : 'With Egg'}
+                  {selectedImages.length > 0 ? ` • ${selectedImages.length} Photo(s) Attached` : ''}
+                </p>
+              </div>
+              <div className="text-left sm:text-right shrink-0">
+                <span className="text-[11px] text-brand-chocolate/65 block">Estimated Order Price</span>
+                <span className="font-heading text-2xl font-black text-brand-chocolate">
+                  ₹{estimatedPrice}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <p className="text-xs text-brand-chocolate/70 max-w-md">
+                Order directly with instant pricing by adding to your cart, or submit your photos &amp; concept for a bespoke pastry chef quote within 3 hours.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleOrderCustomCakeNow}
+                  disabled={loading}
+                  className="px-6 py-3.5 min-h-[48px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Order Custom Cake (₹{estimatedPrice})</span>
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-6 py-3.5 min-h-[48px] rounded-xl bg-brand-cream border border-brand-chocolate/25 text-brand-chocolate font-bold text-sm hover:bg-brand-peach transition-all disabled:opacity-50 flex items-center justify-center cursor-pointer"
+                >
+                  {loading ? 'Submitting...' : 'Request Chef Quote'}
+                </button>
+              </div>
+            </div>
           </div>
         </form>
       )}

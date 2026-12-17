@@ -134,8 +134,8 @@ function ProductCard({ product }: ProductCardProps) {
       }}
       className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
     >
-      {/* 1. Product Image Slot (Compact 4:3 frame; subtle icon placeholder if no photo yet) */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg sm:rounded-xl bg-[#FAF6F0] border border-brand-chocolate/10 shrink-0">
+      {/* 1. Product Image Slot (Balanced 1:1 square image frame) */}
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#FAF6F0] border border-brand-chocolate/10 shrink-0">
         <Link
           href={productHref}
           onClick={handleOpenPopup}
@@ -152,7 +152,7 @@ function ProductCard({ product }: ProductCardProps) {
                   src={primaryImage}
                   alt={product.name}
                   fill
-                  sizes="(max-width: 640px) 160px, (max-width: 1024px) 190px, 210px"
+                  sizes="(max-width: 640px) 170px, (max-width: 1024px) 210px, 240px"
                   quality={80}
                   loading="lazy"
                   className={cls}
@@ -174,9 +174,9 @@ function ProductCard({ product }: ProductCardProps) {
               }`}
             >
               {product.itemType === 'pastry' ? (
-                <CakeSlice className="w-9 h-9 sm:w-10 sm:h-10 stroke-[1.35] group-hover:scale-105 transition-transform duration-300" />
+                <CakeSlice className="w-10 h-10 sm:w-11 sm:h-11 stroke-[1.35] group-hover:scale-105 transition-transform duration-300" />
               ) : (
-                <Cake className="w-9 h-9 sm:w-10 sm:h-10 stroke-[1.35] group-hover:scale-105 transition-transform duration-300" />
+                <Cake className="w-10 h-10 sm:w-11 sm:h-11 stroke-[1.35] group-hover:scale-105 transition-transform duration-300" />
               )}
             </div>
           )}

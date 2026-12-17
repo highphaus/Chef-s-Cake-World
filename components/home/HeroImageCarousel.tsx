@@ -12,6 +12,7 @@ interface Slide {
   description: string;
   image: string;
   link: string;
+  ctaLabel?: string;
 }
 
 const slides: Slide[] = [
@@ -22,6 +23,7 @@ const slides: Slide[] = [
     description: 'Fresh sponge and pure dairy cream shaped around your theme, colors, and celebration.',
     image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
     link: '/custom-cakes',
+    ctaLabel: 'Order Custom Cake',
   },
   {
     id: 2,
@@ -226,7 +228,7 @@ export default function HeroImageCarousel() {
               onPointerUp={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-2.5 sm:gap-3 px-5 sm:px-6 py-2.5 sm:py-3 min-h-[44px] bg-black/25 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[11px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
             >
-              <span>Explore Cakes</span>
+              <span>{activeSlide.ctaLabel || 'Explore Cakes'}</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>

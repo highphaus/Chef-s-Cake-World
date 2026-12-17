@@ -21,6 +21,10 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
       {
+        source: '/Cake image/:path*',
+        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
+      },
+      {
         source: '/Pastries/:path*',
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },

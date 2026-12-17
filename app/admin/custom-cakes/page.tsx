@@ -82,17 +82,26 @@ export default function AdminCustomCakesPage() {
   ];
 
   const loadRequests = async () => {
+    let localReqs: any[] = [];
+    try {
+      const raw = localStorage.getItem('ccw_custom_cake_requests');
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) localReqs = parsed;
+    } catch {
+      localReqs = [];
+    }
+
     try {
       setLoading(true);
       const res = await fetchApi<{ success: boolean; requests: any[] }>('/custom-cakes');
       if (res.success && res.requests && res.requests.length > 0) {
-        setRequests(res.requests);
+        setRequests([...localReqs, ...res.requests]);
       } else {
-        setRequests(defaultRequests);
+        setRequests([...localReqs, ...defaultRequests]);
       }
     } catch (err) {
       console.error(err);
-      setRequests(defaultRequests);
+      setRequests([...localReqs, ...defaultRequests]);
     } finally {
       setLoading(false);
     }
@@ -225,8 +234,14 @@ export default function AdminCustomCakesPage() {
                       <span className="font-semibold">{req.deliveryDate}</span>
                       <span className="text-[10px] text-brand-chocolate/60 block">{req.pincode} ({req.deliveryLocation})</span>
                     </td>
-                    <td className="p-3 max-w-xs truncate" title={req.cakeDesignDescription}>
-                      {req.cakeDesignDescription}
+                    <td className="p-3 max-w-xs" title={req.cakeDesignDescription}>
+                      <p className="truncate">{req.cakeDesignDescription}</p>
+                      {Array.isArray(req.referenceImages) && req.referenceImages.length > 0 && (
+                        <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-brand-caramel">
+                          <Image className="w-3 h-3" />
+                          {req.referenceImages.length} ref photo{req.referenceImages.length > 1 ? 's' : ''}
+                        </span>
+                      )}
                     </td>
                     <td className="p-3 font-bold text-brand-chocolate">
                       {req.quotationAmount ? `₹${req.quotationAmount}` : '—'}
@@ -269,16 +284,28 @@ export default function AdminCustomCakesPage() {
               <p><strong>Occasion:</strong> {selectedRequest.occasion} &bull; <strong>Shape:</strong> {selectedRequest.shape}</p>
               <p><strong>Specs:</strong> {selectedRequest.flavour} &bull; {selectedRequest.weight}</p>
               <p><strong>Description:</strong> {selectedRequest.cakeDesignDescription}</p>
-              {selectedRequest.referenceImages?.[0] && (
-                <div className="pt-2">
-                  <a
-                    href={selectedRequest.referenceImages[0]}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-brand-caramel font-semibold underline flex items-center gap-1"
-                  >
-                    <span>View Customer Reference Image &rarr;</span>
-                  </a>
+              {Array.isArray(selectedRequest.referenceImages) && selectedRequest.referenceImages.length > 0 && (
+                <div className="pt-2 space-y-1.5">
+                  <span className="font-bold text-brand-chocolate block">
+                    Customer Reference Images ({selectedRequest.referenceImages.length}):
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {selectedRequest.referenceImages.map((imgSrc: string, idx: number) => (
+                      <a
+                        key={idx}
+                        href={imgSrc}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block rounded-lg overflow-hidden border border-brand-chocolate/15 bg-white aspect-square hover:opacity-90"
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={`Reference ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

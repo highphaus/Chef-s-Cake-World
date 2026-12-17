@@ -26,6 +26,7 @@ import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import { useBranch } from '@/context/BranchContext';
 import HeroImageCarousel from '@/components/home/HeroImageCarousel';
+import HomeCustomCakeSection from '@/components/custom-cakes/HomeCustomCakeSection';
 
 function GoogleLogo({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -286,10 +287,12 @@ export default function HomePage() {
 
   const activeProducts = useMemo(() => {
     void catalogRevision;
-    if (selectedHomeCategory !== 'all') {
-      return allExcelCakes.filter((p) => p.category?.slug === selectedHomeCategory).slice(0, 3);
-    }
-    return allExcelCakes.slice(0, 3);
+    const pool =
+      selectedHomeCategory !== 'all'
+        ? allExcelCakes.filter((p) => p.category?.slug === selectedHomeCategory)
+        : allExcelCakes;
+    const withPhotosFirst = [...pool].sort((a, b) => (b.images?.length ? 1 : 0) - (a.images?.length ? 1 : 0));
+    return withPhotosFirst.slice(0, 3);
   }, [allExcelCakes, selectedHomeCategory, catalogRevision]);
 
   const handleSelectHomeCategory = (slug: string) => {
@@ -467,6 +470,11 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          SECTION 5: INTERACTIVE CUSTOMIZE CAKE ORDERING STUDIO
+      ────────────────────────────────────────────────────────────── */}
+      <HomeCustomCakeSection />
 
 
       {/* ─────────────────────────────────────────────────────────────
