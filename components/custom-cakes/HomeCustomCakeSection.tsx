@@ -2,24 +2,23 @@
 
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ImagePlus, ShoppingBag, Check, ArrowRight, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import {
-  CUSTOM_OCCASIONS,
-  CUSTOM_FLAVOURS,
-  CUSTOM_WEIGHTS,
+  CUSTOM_INSPIRATION_PRESETS,
   calculateCustomCakeEstimate,
   compressCakeImageToDataUrl,
 } from '@/lib/customCakeConfig';
 
-/** Minimal wide homepage custom cake ordering card with empty user-only Add Image upload. */
+/** Minimal wide homepage custom cake ordering card with free-text inputs and optional Add Image upload. */
 export default function HomeCustomCakeSection() {
   const { addToCart } = useCart();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [occasion, setOccasion] = useState(CUSTOM_OCCASIONS[0]);
-  const [flavour, setFlavour] = useState(CUSTOM_FLAVOURS[0]);
-  const [weight, setWeight] = useState(CUSTOM_WEIGHTS[1]);
+  const [occasion, setOccasion] = useState('');
+  const [flavour, setFlavour] = useState('');
+  const [weight, setWeight] = useState('');
   const [isEggless, setIsEggless] = useState(true);
   const [cakeMessage, setCakeMessage] = useState('');
   const [uploadedPhoto, setUploadedPhoto] = useState<{ src: string; label: string } | null>(null);
@@ -28,8 +27,20 @@ export default function HomeCustomCakeSection() {
   const [adding, setAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
-  const shortWeight = weight.split(' (')[0] || weight;
-  const estimatedPrice = calculateCustomCakeEstimate(weight, 'Classic Round', isEggless);
+  const cleanOccasion = occasion.trim() || 'Celebration';
+  const cleanFlavour = flavour.trim() || 'Custom Flavour';
+  const cleanWeight = weight.trim() || '2 kg';
+  const shortWeight = cleanWeight.split(' (')[0] || cleanWeight;
+  const estimatedPrice = calculateCustomCakeEstimate(cleanWeight, 'Classic Round', isEggless);
+
+  const handleSelectPresetImage = (preset: { src: string; label: string }) => {
+    setUploadError('');
+    if (uploadedPhoto?.src === preset.src) {
+      setUploadedPhoto(null);
+      return;
+    }
+    setUploadedPhoto({ src: preset.src, label: preset.label });
+  };
 
   const handleFilePick = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -71,11 +82,11 @@ export default function HomeCustomCakeSection() {
       await addToCart(
         {
           productId: `custom-cake-${Date.now()}`,
-          productName: `Custom ${occasion} Cake`,
+          productName: `Custom ${cleanOccasion} Cake`,
           productImage: uploadedPhoto?.src || '',
           productSlug: 'custom-cake',
           selectedWeight: shortWeight,
-          selectedFlavour: flavour,
+          selectedFlavour: cleanFlavour,
           isEggless,
           customMessage: noteParts.join(' • ').slice(0, 120),
           unitPrice: estimatedPrice,
@@ -177,57 +188,39 @@ export default function HomeCustomCakeSection() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
               <div>
-                <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Occasion</label>
-                <select
+                <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Occasion *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Birthday, Wedding"
                   value={occasion}
                   onChange={(e) => setOccasion(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-semibold text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
-                >
-                  {CUSTOM_OCCASIONS.map((occ) => (
-                    <option key={occ} value={occ}>
-                      {occ}
-                    </option>
-                  ))}
-                </select>
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-medium text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
+                />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Flavour</label>
-                <select
+                <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Flavour *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Belgian Chocolate, Red Velvet"
                   value={flavour}
                   onChange={(e) => setFlavour(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-semibold text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
-                >
-                  {CUSTOM_FLAVOURS.map((fl) => (
-                    <option key={fl} value={fl}>
-                      {fl}
-                    </option>
-                  ))}
-                </select>
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-medium text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
+                />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Weight</label>
-                <div className="flex flex-wrap gap-1.5">
-                  {CUSTOM_WEIGHTS.slice(0, 4).map((w) => {
-                    const label = w.split(' (')[0];
-                    const active = weight === w;
-                    return (
-                      <button
-                        key={w}
-                        type="button"
-                        onClick={() => setWeight(w)}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate'
-                            : 'bg-brand-cream/60 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/50'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Weight *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 1 kg, 2 kg, 500 g"
+                  value={weight}
+                  onChange={(e) => setWeight(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-medium text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
+                />
               </div>
             </div>
 
@@ -270,6 +263,58 @@ export default function HomeCustomCakeSection() {
                   onChange={(e) => setCakeMessage(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
                 />
+              </div>
+            </div>
+
+            {/* Choose Cake Image to Customize */}
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="text-[11px] font-bold text-brand-chocolate/75 block">
+                  Choose Cake Image (Optional)
+                </label>
+                {uploadedPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => setUploadedPhoto(null)}
+                    className="text-[11px] font-bold text-[#853205] hover:underline cursor-pointer"
+                  >
+                    Clear Selection
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                {CUSTOM_INSPIRATION_PRESETS.map((preset) => {
+                  const isSelected = uploadedPhoto?.src === preset.src;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => handleSelectPresetImage(preset)}
+                      title={preset.label}
+                      className={`group/preset relative aspect-square rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-brand-chocolate ring-2 ring-brand-chocolate shadow-sm'
+                          : 'border-brand-chocolate/15 hover:border-brand-caramel opacity-90 hover:opacity-100'
+                      }`}
+                    >
+                      <Image
+                        src={preset.src}
+                        alt={preset.label}
+                        fill
+                        sizes="72px"
+                        quality={75}
+                        loading="lazy"
+                        className="object-cover group-hover/preset:scale-105 transition-transform duration-300"
+                      />
+                      {isSelected && (
+                        <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-brand-chocolate text-brand-gold flex items-center justify-center shadow-xs">
+                          <Check className="w-2.5 h-2.5" />
+                        </span>
+                      )}
+                      <span className="sr-only">{preset.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>

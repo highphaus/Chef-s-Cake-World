@@ -132,10 +132,10 @@ function ProductCard({ product }: ProductCardProps) {
           openProductModal(product);
         }
       }}
-      className="group relative flex flex-col h-full bg-transparent select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
+      className="group relative flex flex-col h-full bg-white rounded-md border border-brand-chocolate/12 shadow-[0_2px_10px_rgba(42,6,0,0.04)] hover:shadow-md p-2 sm:p-2.5 select-none transition-all duration-300 hover:-translate-y-1 cursor-pointer"
     >
-      {/* 1. Product Image Slot (Balanced 1:1 square image frame) */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#FAF6F0] border border-brand-chocolate/10 shrink-0">
+      {/* 1. Product Image Slot (Crisp 4:5 Rectangular Frame) */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#FAF6F0] border border-brand-chocolate/8 shrink-0">
         <Link
           href={productHref}
           onClick={handleOpenPopup}

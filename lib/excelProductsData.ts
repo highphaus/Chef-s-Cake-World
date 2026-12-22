@@ -18,7 +18,7 @@ const EXCEL_ROWS: ExcelRow[] = [
   ["Premium Cakes", "Butterscotch Crunchy", 555, 1010],
   ["Premium Cakes", "Hammer Cake", null, 1370],
   ["Premium Cakes", "Pista Nutty", 600, 1100],
-  ["Premium Cakes", "Choco Pista Nutty", 600, 1100, "/Cake image/choco-pista-nutty-cake.webp"],
+  ["Premium Cakes", "Choco Pista Nutty", 600, 1100, "/Cakes/6.jpg"],
   ["Premium Cakes", "Rainbow Cake", 675, 1250],
   ["Premium Cakes", "Rich Almond Cake", 570, 1040],
   ["Premium Cakes", "Chocochip", 600, 1000],
@@ -154,9 +154,9 @@ const EXCEL_ROWS: ExcelRow[] = [
   ["Pies", "Pistachio Pie", null, 1500],
   ["Pies", "Chocochip Pie", null, 1300],
   ["Pies", "Milkchip Pie", null, 1300],
-  ["New Cakes", "Glossy Caramel Peanut Crunch Cake", 675, 1250, "/Cake image/glossy-caramel-peanut-crunch-cake.webp"],
-  ["New Cakes", "Glossy Caramel Chocolate Cake", 650, 1200, "/Cake image/glossy-caramel-chocolate-cake.webp"],
-  ["New Cakes", "Glossy Marbled Cake with Floral Garnish", 675, 1250, "/Cake image/glossy-marbled-cake-with-floral-garnish.webp"]
+  ["New Cakes", "Glossy Caramel Peanut Crunch Cake", 675, 1250, "/Cakes/4.jpg"],
+  ["New Cakes", "Glossy Caramel Chocolate Cake", 650, 1200, "/Cakes/7.jpg"],
+  ["New Cakes", "Glossy Marbled Cake with Floral Garnish", 675, 1250, "/Cakes/3.jpg"]
 ];
 
 const CAT_META: Record<string, [slug: string, defaultSub: string, itemType: 'cake' | 'pastry']> = {

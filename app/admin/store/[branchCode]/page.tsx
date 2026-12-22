@@ -298,7 +298,7 @@ export default function StoreAdminPanelPage() {
         slug: newItemCategory,
       },
       basePrice: price,
-      images: [newItemType === 'pastry' ? '/Pastries/DSC_3185.JPG' : '/Cakes/DSC_3142.JPG'],
+      images: [newItemType === 'pastry' ? '/Pastries/DSC_3185.JPG' : '/Cakes/black forest.jpg'],
       availableWeights: newItemType === 'pastry' ? ['1 Slice', 'Box of 2', 'Box of 4'] : ['0.5 kg', '1 kg', '2 kg'],
       availableFlavours: ['Signature Flavor'],
       egglessAvailable: true,

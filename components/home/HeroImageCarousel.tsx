@@ -21,7 +21,7 @@ const slides: Slide[] = [
     title: 'Custom Cakes',
     tagline: 'Made to Order',
     description: 'Fresh sponge and pure dairy cream shaped around your theme, colors, and celebration.',
-    image: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+    image: '/Cakes/black forest.jpg',
     link: '/custom-cakes',
     ctaLabel: 'Order Custom Cake',
   },
@@ -30,7 +30,7 @@ const slides: Slide[] = [
     title: 'Premium Cakes',
     tagline: 'Baked Fresh Daily',
     description: 'Signature Milk Belgium, Lotus Biscoff, Peanut Butter, and Snickers cakes.',
-    image: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
+    image: '/Cakes/6.jpg',
     link: '/cakes?category=premium-cakes',
   },
   {
@@ -38,7 +38,7 @@ const slides: Slide[] = [
     title: 'Special Cakes',
     tagline: 'Tiered & Signature',
     description: 'Handcrafted Vancho, Gulab Jamun, Tender Coconut, and Ferrero Rocher cakes.',
-    image: '/hero section/c3704644895e682030e64e6b28158764.jpg',
+    image: '/Cakes/10.jpg',
     link: '/cakes?category=special-cakes',
   },
   {
@@ -46,7 +46,7 @@ const slides: Slide[] = [
     title: 'New Arrivals',
     tagline: 'Chef Originals',
     description: 'Try our newest Choco Pistachio Kunafa, Arabian Delight, and Caramel Feuilletine.',
-    image: '/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+    image: '/Cakes/Italian fudge.jpg',
     link: '/cakes?category=new-cakes',
   },
   {
@@ -54,7 +54,7 @@ const slides: Slide[] = [
     title: 'Chocolate Cakes',
     tagline: 'Rich Belgian Cocoa',
     description: 'Moist chocolate cake topped with silky dark truffle in every single slice.',
-    image: '/hero-cakes/black-forest.jpg',
+    image: '/Cakes/8.jpg',
     link: '/cakes?category=chocolate-cakes',
   },
 ];

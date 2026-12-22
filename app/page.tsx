@@ -274,6 +274,11 @@ export default function HomePage() {
   // Excel Categories in the Homepage Category Carousel
   const displayCategories = HOMEPAGE_DISPLAY_CATEGORIES;
   const [selectedHomeCategory, setSelectedHomeCategory] = useState<string>('all');
+  const [randomSeed, setRandomSeed] = useState<number | null>(null);
+
+  useEffect(() => {
+    setRandomSeed(Math.floor(Math.random() * 1_000_000) + 1);
+  }, []);
 
   // All Excel Cakes (scoped to nearest branch if active)
   const allExcelCakes = useMemo(() => {
@@ -291,12 +296,25 @@ export default function HomePage() {
       selectedHomeCategory !== 'all'
         ? allExcelCakes.filter((p) => p.category?.slug === selectedHomeCategory)
         : allExcelCakes;
-    const withPhotosFirst = [...pool].sort((a, b) => (b.images?.length ? 1 : 0) - (a.images?.length ? 1 : 0));
-    return withPhotosFirst.slice(0, 3);
-  }, [allExcelCakes, selectedHomeCategory, catalogRevision]);
+
+    if (randomSeed === null) {
+      return pool.slice(0, 3);
+    }
+
+    // Seeded Fisher-Yates shuffle across every cake in pool (hydrates cleanly with zero mismatch)
+    const shuffled = [...pool];
+    let s = randomSeed;
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled.slice(0, 3);
+  }, [allExcelCakes, selectedHomeCategory, randomSeed, catalogRevision]);
 
   const handleSelectHomeCategory = (slug: string) => {
     setSelectedHomeCategory(slug);
+    setRandomSeed(Math.floor(Math.random() * 1_000_000) + 1);
   };
 
   const visibleBranches = useMemo(() => {
@@ -398,18 +416,18 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 4: CAKES SHOWCASE (Interactive Category Switcher)
+          SECTION 4: CAKES SHOWCASE (Random Cakes Across Categories)
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-4 sm:mb-6 pb-3 border-b border-brand-chocolate/10 space-y-3">
           <div>
             <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-              Most Ordered
+              Fresh From Our Ovens
             </span>
             <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
               {selectedHomeCategory === 'all'
-                ? 'Customer Favorites'
-                : MASTER_CATEGORIES.find((c) => c.slug === selectedHomeCategory)?.name || 'Customer Favorites'}
+                ? 'Explore Our Cakes'
+                : MASTER_CATEGORIES.find((c) => c.slug === selectedHomeCategory)?.name || 'Explore Our Cakes'}
             </h2>
           </div>
 
@@ -427,7 +445,7 @@ export default function HomePage() {
                   : 'bg-white/80 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/50'
               }`}
             >
-              Featured Cakes
+              All
             </button>
             {MASTER_CATEGORIES.map((cat) => (
               <button
@@ -446,7 +464,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Strictly up to 3 Compact Featured Product Cards on Homepage */}
+        {/* Up to 3 Random Cake Cards on Homepage */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 max-w-3xl">
           {activeProducts.map((product: any) => (
             <div key={product._id} className="min-w-0">
@@ -494,7 +512,7 @@ export default function HomePage() {
               </span>
             </div>
             <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
-              What Kerala Celebrants Say
+              What Our Customers Say
             </h2>
           </div>
 
@@ -636,7 +654,7 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 9: OUR KERALA PATISSERIES (Boutique Network)
+          SECTION 9: OUR PATISSERIES (Boutique Network)
       ────────────────────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 below-fold-section">
         <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10 flex items-end justify-between gap-3">
@@ -647,7 +665,7 @@ export default function HomePage() {
             <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
               {branchOnlyMode && selectedBranch
                 ? selectedBranch.name
-                : `Visit Our ${branches.length} Kerala Cake Shops`}
+                : `Visit Our ${branches.length} Signature Cake Shops`}
             </h2>
           </div>
           <span className="text-xs text-brand-chocolate/65 font-body hidden sm:inline shrink-0">
@@ -698,7 +716,7 @@ export default function HomePage() {
                 {/* Branch Boutique Image Portion */}
                 <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br from-brand-peach/50 via-brand-cream to-brand-chocolate/10 mb-3 group/img">
                   <Image
-                    src={b.image || '/story/ccstory23.jpg'}
+                    src={b.image || '/Branches/Ambalathinkara.webp'}
                     alt={`${b.name} Boutique`}
                     fill
                     sizes="(max-width: 640px) 290px, 315px"
@@ -790,11 +808,10 @@ export default function HomePage() {
             Our Promise
           </span>
           <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate leading-snug">
-            &ldquo;Special occasions deserve freshly baked cakes, never stored in a freezer for days.&rdquo;
+            Freshly Baked to Order, Crafted for Every Celebration
           </h2>
           <p className="text-xs sm:text-sm text-brand-chocolate/75 leading-relaxed font-body pt-1">
-            At Chef&apos;s Cake World, we combine proven baking craft with Kerala&apos;s warm celebrations.
-            Every cake is baked fresh to order with real Belgian chocolate, fresh farm dairy, and zero shortcuts.
+            At Chef&apos;s Cake World, we pair artisan pastry craft with real Belgian chocolate and fresh farm dairy &mdash; baked fresh each day and never stored frozen.
           </p>
           <div className="pt-3">
             <Link

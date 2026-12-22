@@ -69,7 +69,7 @@ const normalizeApiBranch = (raw: any): BranchItem => {
     mapQuery: raw.mapQuery || matchedStatic?.mapQuery || `${raw.name || ''} ${raw.city || ''}`,
     mapUrl: raw.mapUrl || matchedStatic?.mapUrl,
     landmark: raw.landmark || matchedStatic?.landmark || raw.address || '',
-    image: raw.image || matchedStatic?.image || '/story/ccstory23.jpg',
+    image: raw.image || matchedStatic?.image || '/Branches/Ambalathinkara.webp',
     imageZoomOut: raw.imageZoomOut ?? matchedStatic?.imageZoomOut ?? false,
     defaultDeliveryFee:
       Array.isArray(raw.deliveryZones) && raw.deliveryZones[0]?.deliveryFee
@@ -244,7 +244,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         pickupAvailable: true,
         mapQuery: `Chef's Cake World ${shortName}`,
         landmark: branchInput.landmark?.trim() || shortName,
-        image: branchInput.image?.trim() || '/story/ccstory23.jpg',
+        image: branchInput.image?.trim() || '/Branches/Ambalathinkara.webp',
         defaultDeliveryFee: branchInput.defaultDeliveryFee ?? 40,
       };
 

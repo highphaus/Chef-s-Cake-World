@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Upload,
   CheckCircle2,
@@ -10,14 +11,12 @@ import {
   X,
   Link2,
   ShoppingBag,
+  Check,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
 import {
-  CUSTOM_OCCASIONS as occasions,
-  CUSTOM_FLAVOURS as flavours,
-  CUSTOM_SHAPES as shapes,
-  CUSTOM_WEIGHTS as weights,
+  CUSTOM_INSPIRATION_PRESETS,
   calculateCustomCakeEstimate,
   compressCakeImageToDataUrl as compressImageToDataUrl,
 } from '@/lib/customCakeConfig';
@@ -36,10 +35,10 @@ export default function CustomCakesPage() {
     customerName: '',
     mobile: '',
     email: '',
-    occasion: 'Birthday Celebration',
-    flavour: 'Belgian Chocolate Truffle',
-    weight: '2 kg (Serves 15-18)',
-    shape: 'Classic Round',
+    occasion: '',
+    flavour: '',
+    weight: '',
+    shape: '',
     theme: '',
     cakeInscription: '',
     isEggless: true,
@@ -125,6 +124,23 @@ export default function CustomCakesPage() {
     setImageNotice('');
   };
 
+  const handleTogglePresetImage = (preset: { id: string; label: string; src: string }) => {
+    setImageNotice('');
+    const existing = selectedImages.find((item) => item.src === preset.src);
+    if (existing) {
+      setSelectedImages((prev) => prev.filter((item) => item.src !== preset.src));
+      return;
+    }
+    if (selectedImages.length >= 4) {
+      setImageNotice('Maximum 4 reference images allowed. Remove one to choose another.');
+      return;
+    }
+    setSelectedImages((prev) => [
+      ...prev,
+      { id: preset.id, src: preset.src, label: preset.label, source: 'preset' },
+    ]);
+  };
+
   const saveLocalCustomRequest = (reqObj: any) => {
     try {
       const raw = localStorage.getItem('ccw_custom_cake_requests');
@@ -136,11 +152,19 @@ export default function CustomCakesPage() {
     }
   };
 
-  const estimatedPrice = calculateCustomCakeEstimate(formData.weight, formData.shape, formData.isEggless);
+  const cleanOccasion = formData.occasion.trim() || 'Celebration';
+  const cleanFlavour = formData.flavour.trim() || 'Custom Flavour';
+  const cleanWeight = formData.weight.trim() || '2 kg';
+  const cleanShape = formData.shape.trim() || 'Classic Round';
+  const estimatedPrice = calculateCustomCakeEstimate(cleanWeight, cleanShape, formData.isEggless);
 
   const handleOrderCustomCakeNow = async () => {
     setError('');
-    const shortWeight = formData.weight.split(' (')[0] || formData.weight;
+    if (!formData.occasion.trim() || !formData.flavour.trim() || !formData.weight.trim()) {
+      setError('Please enter Occasion, Primary Cake Flavour, and Weight before ordering.');
+      return;
+    }
+    const shortWeight = cleanWeight.split(' (')[0] || cleanWeight;
     const primaryImage =
       selectedImages[0]?.src ||
       formData.referenceImageUrl.trim() ||
@@ -148,7 +172,7 @@ export default function CustomCakesPage() {
     const messageParts = [
       formData.cakeInscription.trim(),
       formData.theme.trim() ? `Theme: ${formData.theme.trim()}` : '',
-      formData.shape,
+      cleanShape,
       selectedImages.length > 0 ? `${selectedImages.length} design photo(s)` : '',
     ].filter(Boolean);
 
@@ -157,11 +181,11 @@ export default function CustomCakesPage() {
       await addToCart(
         {
           productId: `custom-cake-${Date.now()}`,
-          productName: `Custom ${formData.occasion} Cake`,
+          productName: `Custom ${cleanOccasion} Cake`,
           productImage: primaryImage,
           productSlug: 'custom-cake',
           selectedWeight: shortWeight,
-          selectedFlavour: `${formData.flavour} (${formData.shape})`,
+          selectedFlavour: `${cleanFlavour} (${cleanShape})`,
           isEggless: formData.isEggless,
           customMessage: messageParts.join(' • ').slice(0, 120),
           unitPrice: estimatedPrice,
@@ -179,12 +203,13 @@ export default function CustomCakesPage() {
     setError('');
 
     if (
-      !formData.customerName ||
-      !formData.mobile ||
-      !formData.email ||
-      !formData.cakeDesignDescription ||
+      !formData.customerName.trim() ||
+      !formData.mobile.trim() ||
+      !formData.email.trim() ||
+      !formData.occasion.trim() ||
+      !formData.cakeDesignDescription.trim() ||
       !formData.deliveryDate ||
-      !formData.pincode
+      !formData.pincode.trim()
     ) {
       setError('Please complete all essential fields indicated with an asterisk (*).');
       return;
@@ -201,9 +226,33 @@ export default function CustomCakesPage() {
 
     setLoading(true);
 
+    const buildFallbackRequest = () => ({
+      _id: `local-${Date.now()}`,
+      requestNumber: `CCW-CUST-${Date.now().toString().slice(-6)}`,
+      customerName: formData.customerName.trim(),
+      occasion: cleanOccasion,
+      flavour: cleanFlavour,
+      weight: cleanWeight,
+      shape: cleanShape,
+      theme: formData.theme.trim(),
+      isEggless: formData.isEggless,
+      cakeDesignDescription: composedDescription,
+      referenceImages: imageList,
+      deliveryDate: formData.deliveryDate,
+      deliveryLocation: formData.deliveryLocation.trim(),
+      pincode: formData.pincode.trim(),
+      email: formData.email.trim(),
+      mobile: formData.mobile.trim(),
+      status: 'SUBMITTED',
+    });
+
     try {
       const payload = {
         ...formData,
+        occasion: cleanOccasion,
+        flavour: cleanFlavour,
+        weight: cleanWeight,
+        shape: cleanShape,
         cakeDesignDescription: composedDescription,
         referenceImages: imageList,
       };
@@ -211,48 +260,12 @@ export default function CustomCakesPage() {
       if (res.success && res.customRequest) {
         setSubmittedRequest(res.customRequest);
       } else {
-        const fallbackReq = {
-          _id: `local-${Date.now()}`,
-          requestNumber: `CCW-CUST-${Date.now().toString().slice(-6)}`,
-          customerName: formData.customerName,
-          occasion: formData.occasion,
-          flavour: formData.flavour,
-          weight: formData.weight,
-          shape: formData.shape,
-          theme: formData.theme,
-          isEggless: formData.isEggless,
-          cakeDesignDescription: composedDescription,
-          referenceImages: imageList,
-          deliveryDate: formData.deliveryDate,
-          deliveryLocation: formData.deliveryLocation,
-          pincode: formData.pincode,
-          email: formData.email,
-          mobile: formData.mobile,
-          status: 'SUBMITTED',
-        };
+        const fallbackReq = buildFallbackRequest();
         saveLocalCustomRequest(fallbackReq);
         setSubmittedRequest(fallbackReq);
       }
     } catch {
-      const fallbackReq = {
-        _id: `local-${Date.now()}`,
-        requestNumber: `CCW-CUST-${Date.now().toString().slice(-6)}`,
-        customerName: formData.customerName,
-        occasion: formData.occasion,
-        flavour: formData.flavour,
-        weight: formData.weight,
-        shape: formData.shape,
-        theme: formData.theme,
-        isEggless: formData.isEggless,
-        cakeDesignDescription: composedDescription,
-        referenceImages: imageList,
-        deliveryDate: formData.deliveryDate,
-        deliveryLocation: formData.deliveryLocation,
-        pincode: formData.pincode,
-        email: formData.email,
-        mobile: formData.mobile,
-        status: 'SUBMITTED',
-      };
+      const fallbackReq = buildFallbackRequest();
       saveLocalCustomRequest(fallbackReq);
       setSubmittedRequest(fallbackReq);
     } finally {
@@ -455,76 +468,55 @@ export default function CustomCakesPage() {
                 <label className="text-xs font-bold text-brand-chocolate block mb-1">
                   Occasion *
                 </label>
-                <select
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Birthday, Wedding, Anniversary"
                   value={formData.occasion}
                   onChange={(e) => setFormData({ ...formData, occasion: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white"
-                >
-                  {occasions.map((occ) => (
-                    <option key={occ} value={occ}>
-                      {occ}
-                    </option>
-                  ))}
-                </select>
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
+                />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                  Primary Cake Flavour
+                  Primary Cake Flavour *
                 </label>
-                <select
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Belgian Chocolate, Red Velvet"
                   value={formData.flavour}
                   onChange={(e) => setFormData({ ...formData, flavour: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white"
-                >
-                  {flavours.map((fl) => (
-                    <option key={fl} value={fl}>
-                      {fl}
-                    </option>
-                  ))}
-                </select>
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
+                />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                  Estimated Weight / Guest Count
+                  Estimated Weight *
                 </label>
-                <select
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 1 kg, 2 kg, 500 g"
                   value={formData.weight}
                   onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white"
-                >
-                  {weights.map((w) => (
-                    <option key={w} value={w}>
-                      {w}
-                    </option>
-                  ))}
-                </select>
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
+                />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-brand-chocolate block mb-1">
                   Cake Architecture / Shape
                 </label>
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  {shapes.map((s) => {
-                    const active = formData.shape === s;
-                    return (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => setFormData({ ...formData, shape: s })}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer border ${
-                          active
-                            ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
-                            : 'bg-brand-cream/60 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/50'
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    );
-                  })}
-                </div>
+                <input
+                  type="text"
+                  placeholder="e.g. Round, Heart, Multi-Tier"
+                  value={formData.shape}
+                  onChange={(e) => setFormData({ ...formData, shape: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
+                />
               </div>
 
               <div>
@@ -674,6 +666,55 @@ export default function CustomCakesPage() {
                 </p>
               </div>
 
+              {/* Choose Cake Design Preset Section */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-chocolate/75 block">
+                    Or Choose a Cake Image
+                  </span>
+                  <span className="text-[11px] text-brand-chocolate/55">
+                    Tap to select up to 4
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+                  {CUSTOM_INSPIRATION_PRESETS.map((preset) => {
+                    const isSelected = selectedImages.some((img) => img.src === preset.src);
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => handleTogglePresetImage(preset)}
+                        className={`group flex flex-col text-left rounded-xl overflow-hidden border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-brand-chocolate ring-2 ring-brand-chocolate bg-brand-peach/30 shadow-xs'
+                            : 'border-brand-chocolate/15 bg-white hover:border-brand-caramel'
+                        }`}
+                      >
+                        <div className="relative aspect-square w-full overflow-hidden bg-brand-cream">
+                          <Image
+                            src={preset.src}
+                            alt={preset.label}
+                            fill
+                            sizes="96px"
+                            quality={75}
+                            loading="lazy"
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          {isSelected && (
+                            <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-brand-chocolate text-brand-gold flex items-center justify-center shadow-xs">
+                              <Check className="w-3 h-3" />
+                            </span>
+                          )}
+                        </div>
+                        <span className="px-1.5 py-1 text-[10px] font-bold text-brand-chocolate truncate w-full">
+                          {preset.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Selected Reference Images Preview Grid */}
               {selectedImages.length > 0 && (
                 <div className="space-y-2">
@@ -805,10 +846,10 @@ export default function CustomCakesPage() {
                   Instant Custom Cake Estimate
                 </span>
                 <p className="font-bold text-brand-chocolate text-sm">
-                  {formData.occasion} &bull; {formData.weight.split(' (')[0]} &bull; {formData.shape}
+                  {cleanOccasion} &bull; {cleanWeight.split(' (')[0]} &bull; {cleanShape}
                 </p>
                 <p className="text-[11px] text-brand-chocolate/75">
-                  {formData.flavour} &bull; {formData.isEggless ? '100% Eggless' : 'With Egg'}
+                  {cleanFlavour} &bull; {formData.isEggless ? '100% Eggless' : 'With Egg'}
                   {selectedImages.length > 0 ? ` • ${selectedImages.length} Photo(s) Attached` : ''}
                 </p>
               </div>

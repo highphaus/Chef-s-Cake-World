@@ -21,10 +21,6 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
       {
-        source: '/Cake image/:path*',
-        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
-      },
-      {
         source: '/Pastries/:path*',
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
@@ -33,23 +29,7 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
       {
-        source: '/hero section/:path*',
-        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
-      },
-      {
-        source: '/hero-cakes/:path*',
-        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
-      },
-      {
         source: '/logo/:path*',
-        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
-      },
-      {
-        source: '/story/:path*',
-        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
-      },
-      {
-        source: '/scroll-cake/:path*',
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
       {

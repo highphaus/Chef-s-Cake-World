@@ -20,7 +20,7 @@ import { useBranch } from '@/context/BranchContext';
 import { BranchItem } from '@/lib/branchesData';
 
 const SHOP_IMAGE_PRESETS = [
-  { label: 'Default Kitchen', path: '/story/ccstory23.jpg' },
+  { label: 'Default Kitchen', path: '/Branches/Ambalathinkara.webp' },
   { label: 'Ambalathinkara', path: '/Branches/Ambalathinkara.webp' },
   { label: 'Kumarapuram', path: '/Branches/Kumarapuram.jpg' },
   { label: 'Ulloor', path: '/Branches/Ulloor.webp' },
@@ -57,7 +57,7 @@ const EMPTY_FORM: ShopFormState = {
   openingHours: '09:00 AM - 10:30 PM',
   defaultDeliveryFee: '40',
   serviceablePincodesText: '',
-  image: '/story/ccstory23.jpg',
+  image: '/Branches/Ambalathinkara.webp',
   imageZoomOut: false,
 };
 
@@ -104,7 +104,7 @@ export default function AdminBranchesPage() {
       openingHours: branch.openingHours || '09:00 AM - 10:30 PM',
       defaultDeliveryFee: String(branch.defaultDeliveryFee ?? 40),
       serviceablePincodesText: (branch.serviceablePincodes || []).join(', '),
-      image: branch.image || '/story/ccstory23.jpg',
+      image: branch.image || '/Branches/Ambalathinkara.webp',
       imageZoomOut: Boolean(branch.imageZoomOut),
     });
     setModalOpen(true);
@@ -136,7 +136,7 @@ export default function AdminBranchesPage() {
       openingHours: form.openingHours.trim() || '09:00 AM - 10:30 PM',
       defaultDeliveryFee: Number(form.defaultDeliveryFee) || 40,
       serviceablePincodes: parsedPins,
-      image: form.image.trim() || '/story/ccstory23.jpg',
+      image: form.image.trim() || '/Branches/Ambalathinkara.webp',
       imageZoomOut: form.imageZoomOut,
     };
 
@@ -273,7 +273,7 @@ export default function AdminBranchesPage() {
               <div className="flex items-start gap-3">
                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-brand-cream border border-brand-chocolate/10 shrink-0">
                   <img
-                    src={branch.image || '/story/ccstory23.jpg'}
+                    src={branch.image || '/Branches/Ambalathinkara.webp'}
                     alt={branch.shortName}
                     className={`w-full h-full ${branch.imageZoomOut ? 'object-contain bg-brand-chocolate/10' : 'object-cover'}`}
                   />

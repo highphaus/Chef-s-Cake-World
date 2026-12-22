@@ -1,26 +1,24 @@
 /**
  * Chef's Cake World - Real Cake Photography Portfolio
- * Uploaded by the user into public/Cakes/
+ * Uploaded into public/Cakes/
  */
 
 export const USER_CAKE_IMAGES = [
-  '/Cakes/DSC_3142.JPG',
-  '/Cakes/DSC_3176.JPG',
-  '/Cakes/DSC_3121.JPG',
-  '/Cakes/DSC_3124.JPG',
-  '/Cakes/DSC_3157.JPG',
-  '/Cakes/DSC_3163.JPG',
-  '/Cakes/DSC_3105.JPG',
-  '/Cakes/DSC_3138.JPG',
-  '/Cakes/DSC_3107.JPG',
-  '/Cakes/DSC_3167.JPG',
-  '/Cakes/DSC_3111.JPG',
-  '/Cakes/DSC_3115.JPG',
-  '/Cakes/DSC_3130.JPG',
-  '/Cakes/DSC_3133.JPG',
-  '/Cakes/DSC_3147.JPG',
-  '/Cakes/DSC_3151.JPG',
+  '/Cakes/black forest.jpg',
+  '/Cakes/Red-velvet.webp',
+  '/Cakes/mango-fruit.webp',
+  '/Cakes/Vancho.webp',
+  '/Cakes/Mexican coffee.jpg',
+  '/Cakes/Italian fudge.jpg',
+  '/Cakes/3.jpg',
+  '/Cakes/4.jpg',
+  '/Cakes/6.jpg',
+  '/Cakes/7.jpg',
+  '/Cakes/8.jpg',
+  '/Cakes/9.jpg',
+  '/Cakes/10.jpg',
+  '/Cakes/11.jpg',
+  '/Cakes/12.jpg',
 ] as const;
 
-export const DEFAULT_CAKE_IMAGE = '/Cakes/DSC_3142.JPG';
-
+export const DEFAULT_CAKE_IMAGE = '/Cakes/black forest.jpg';

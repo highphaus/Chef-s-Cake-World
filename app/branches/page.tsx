@@ -97,7 +97,7 @@ export default function BranchesPage() {
                   {/* Branch Boutique Photo */}
                   <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-gradient-to-br from-brand-peach/50 via-brand-cream to-brand-chocolate/10">
                     <Image
-                      src={branch.image || '/story/ccstory23.jpg'}
+                      src={branch.image || '/Branches/Ambalathinkara.webp'}
                       alt={branch.name}
                       fill
                       sizes="(max-width: 768px) 92vw, (max-width: 1024px) 45vw, 380px"

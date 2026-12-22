@@ -60,41 +60,71 @@ export const CUSTOM_SHAPE_SURCHARGE: Record<string, number> = {
 
 export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
   {
-    id: 'preset-vanilla-buttercream',
-    label: 'Vanilla Rosette Cream',
-    src: '/hero section/e2d1f099b04a18a0449fd8992bf96653.jpg',
+    id: 'preset-black-forest',
+    label: 'Black Forest Gateau',
+    src: '/Cakes/black forest.jpg',
   },
   {
-    id: 'preset-luxury-tier',
-    label: 'Celebration Drip Tier',
-    src: '/hero section/389b2411a02123d77893478f9f904dee.jpg',
+    id: 'preset-chocolate-truffle',
+    label: 'Chocolate Truffle',
+    src: '/Cakes/8.jpg',
   },
   {
-    id: 'preset-floral-bespoke',
-    label: 'Bespoke Floral Theme',
-    src: '/hero section/c3704644895e682030e64e6b28158764.jpg',
+    id: 'preset-red-velvet',
+    label: 'Red Velvet Luxe',
+    src: '/Cakes/Red-velvet.webp',
   },
   {
-    id: 'preset-chef-signature',
-    label: 'Chef Signature Layer',
-    src: '/hero section/b365bc8b7168a4c58653c26aef2dfdaf.jpg',
+    id: 'preset-choco-pista',
+    label: 'Choco Pista Nutty',
+    src: '/Cakes/6.jpg',
   },
   {
-    id: 'preset-caramel-peanut',
-    label: 'Caramel Peanut Crunch',
-    src: '/Cake image/glossy-caramel-peanut-crunch-cake.webp',
+    id: 'preset-italian-fudge',
+    label: 'Italian Fudge',
+    src: '/Cakes/Italian fudge.jpg',
   },
   {
-    id: 'preset-caramel-choc',
-    label: 'Glossy Caramel Choco',
-    src: '/Cake image/glossy-caramel-chocolate-cake.webp',
+    id: 'preset-mexican-coffee',
+    label: 'Mexican Coffee',
+    src: '/Cakes/Mexican coffee.jpg',
+  },
+  {
+    id: 'preset-vancho',
+    label: 'Vancho Fantasy',
+    src: '/Cakes/Vancho.webp',
+  },
+  {
+    id: 'preset-mango-fruit',
+    label: 'Mango Fruit',
+    src: '/Cakes/mango-fruit.webp',
   },
 ];
 
 export function calculateCustomCakeEstimate(weight: string, shape: string, isEggless: boolean): number {
+  const normalizedWeight = weight.trim().toLowerCase();
+  let weightPrice = CUSTOM_WEIGHT_ESTIMATES[weight];
+
+  if (weightPrice == null && normalizedWeight) {
+    const match = normalizedWeight.match(/(\d+(?:\.\d+)?)\s*(kg|g|gram|grams)?/);
+    if (match) {
+      let kg = parseFloat(match[1]);
+      if (match[2] && match[2].startsWith('g')) {
+        kg = kg / 1000;
+      }
+      if (Number.isFinite(kg) && kg > 0) {
+        weightPrice = Math.max(600, Math.round(kg * 1200));
+      }
+    }
+  }
+
+  const shapeKey = Object.keys(CUSTOM_SHAPE_SURCHARGE).find(
+    (k) => k.toLowerCase() === shape.trim().toLowerCase()
+  );
+
   return (
-    (CUSTOM_WEIGHT_ESTIMATES[weight] ?? 2400) +
-    (CUSTOM_SHAPE_SURCHARGE[shape] ?? 0) +
+    (weightPrice ?? 2400) +
+    (shapeKey ? CUSTOM_SHAPE_SURCHARGE[shapeKey] : 0) +
     (isEggless ? 100 : 0)
   );
 }

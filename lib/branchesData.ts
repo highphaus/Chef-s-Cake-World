@@ -52,7 +52,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Mannanthala Thiruvananthapuram",
     landmark: 'Mannanthala Main Junction, MC Road',
-    image: '/hero section/389b2411a02123d77893478f9f904dee.jpg'
+    image: '/Branches/Mananthala.jpeg'
   },
   {
     branchCode: 'CCW-KL-08',
@@ -116,7 +116,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Alamcode Attingal",
     landmark: 'Alamcode Junction, NH66 Main Road',
-    image: '/hero section/c3704644895e682030e64e6b28158764.jpg'
+    image: '/Cakes/Vancho.webp'
   },
   {
     branchCode: 'CCW-KL-03',

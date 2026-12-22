@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "predev": "node -e \"const fs=require('fs'),net=require('net');const clean=()=>{if(fs.existsSync('.next'))for(const f of fs.readdirSync('.next'))if(f!=='cache')fs.rmSync('.next/'+f,{recursive:true,force:true})};const s=net.createConnection(3000,'127.0.0.1');let d=false;const end=(ok)=>{if(d)return;d=true;s.destroy();if(ok){console.error('[predev] Port 3000 already has a running Next.js server. Stop it (Ctrl+C) before starting npm run dev to avoid corrupting .next.');process.exit(1);}clean();};s.setTimeout(250,()=>end(false));s.on('connect',()=>end(true));s.on('error',()=>end(false));\"",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
