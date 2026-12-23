@@ -17,8 +17,11 @@ export const USER_CAKE_IMAGES = [
   '/Cakes/8.jpg',
   '/Cakes/9.jpg',
   '/Cakes/10.jpg',
+  '/Cakes/10.jpg.jpeg',
   '/Cakes/11.jpg',
+  '/Cakes/11.jpg.jpeg',
   '/Cakes/12.jpg',
+  '/Cakes/9.jpg.jpeg',
 ] as const;
 
 export const DEFAULT_CAKE_IMAGE = '/Cakes/black forest.jpg';

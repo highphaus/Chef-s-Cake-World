@@ -134,6 +134,21 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     label: 'Milky Nut White Truffle',
     src: '/Cakes/12.jpg',
   },
+  {
+    id: 'preset-rainbow-slice',
+    label: 'Rainbow Layer Slice',
+    src: '/Cakes/9.jpg.jpeg',
+  },
+  {
+    id: 'preset-chocolate-ganache-slice',
+    label: 'Dark Chocolate Ganache Slice',
+    src: '/Cakes/10.jpg.jpeg',
+  },
+  {
+    id: 'preset-strawberry-swirl',
+    label: 'Strawberry Swirl Mirror',
+    src: '/Cakes/11.jpg.jpeg',
+  },
 ];
 
 export function calculateCustomCakeEstimate(weight: string, shape: string, isEggless: boolean): number {
