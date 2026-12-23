@@ -214,13 +214,13 @@ export default function HeroImageCarousel() {
       })}
 
       {/* Clean Left & Bottom Editorial Scrim (Ensures readable white copy on both mobile and desktop) */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t sm:bg-gradient-to-r from-black/80 via-black/35 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-t sm:bg-gradient-to-r from-black/75 via-black/30 to-transparent pointer-events-none" />
 
-      {/* 2. Left-Aligned Editorial Typography Stage */}
-      <div className="relative z-20 h-full max-w-7xl mx-auto px-5 pb-16 sm:pb-0 sm:pl-20 sm:pr-20 lg:pl-24 lg:pr-16 flex flex-col justify-end sm:justify-center items-start pointer-events-none">
+      {/* 2. Left-Aligned Editorial Typography Stage (Always pinned left on all viewport widths) */}
+      <div className="relative z-20 h-full w-full px-5 pb-16 sm:pb-0 sm:pl-20 md:pl-24 lg:pl-28 sm:pr-8 flex flex-col justify-end sm:justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
-          className="max-w-lg text-left space-y-2.5 sm:space-y-4 pointer-events-auto"
+          className="w-full max-w-[340px] sm:max-w-[360px] md:max-w-[400px] lg:max-w-[440px] text-left space-y-2.5 sm:space-y-4 pointer-events-auto"
         >
           {/* Editorial Index & Eyebrow */}
           <div className="flex items-center gap-2.5 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] sm:tracking-[0.28em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
@@ -229,12 +229,12 @@ export default function HeroImageCarousel() {
           </div>
 
           {/* Editorial Display Headline */}
-          <h1 className="font-heading text-[clamp(1.75rem,4.5vw,3.25rem)] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
+          <h1 className="font-heading text-[clamp(1.65rem,3.6vw,3rem)] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
             {activeSlide.title}
           </h1>
 
           {/* Concise Editorial Copy */}
-          <p className="text-[13px] sm:text-[15px] text-white/90 leading-[1.55] font-normal max-w-[34ch] sm:max-w-[36ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
+          <p className="text-[13px] sm:text-[15px] text-white/90 leading-[1.55] font-normal max-w-[32ch] sm:max-w-[34ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
             {activeSlide.description}
           </p>
 
