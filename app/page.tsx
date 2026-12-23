@@ -297,19 +297,26 @@ export default function HomePage() {
         ? allExcelCakes.filter((p) => p.category?.slug === selectedHomeCategory)
         : allExcelCakes;
 
+    const withImages = pool.filter((p) => p.images && p.images.length > 0);
+    const withoutImages = pool.filter((p) => !p.images || p.images.length === 0);
+
     if (randomSeed === null) {
-      return pool.slice(0, 3);
+      return [...withImages, ...withoutImages];
     }
 
-    // Seeded Fisher-Yates shuffle across every cake in pool (hydrates cleanly with zero mismatch)
-    const shuffled = [...pool];
-    let s = randomSeed;
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      const j = s % (i + 1);
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled.slice(0, 3);
+    const shuffle = <T,>(items: T[], seedOffset: number) => {
+      const arr = [...items];
+      let s = randomSeed + seedOffset;
+      for (let i = arr.length - 1; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const j = s % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+
+    // Show every cake in the pool in random order, keeping photographed cakes at the top
+    return [...shuffle(withImages, 0), ...shuffle(withoutImages, 97)];
   }, [allExcelCakes, selectedHomeCategory, randomSeed, catalogRevision]);
 
   const handleSelectHomeCategory = (slug: string) => {
@@ -464,8 +471,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Up to 3 Random Cake Cards on Homepage */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 max-w-3xl">
+        {/* All Cakes Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
           {activeProducts.map((product: any) => (
             <div key={product._id} className="min-w-0">
               <ProductCard product={product} />
