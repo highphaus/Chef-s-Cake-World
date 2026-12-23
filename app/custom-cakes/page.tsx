@@ -676,7 +676,7 @@ export default function CustomCakesPage() {
                     Tap to select up to 4
                   </span>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+                <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-2.5">
                   {CUSTOM_INSPIRATION_PRESETS.map((preset) => {
                     const isSelected = selectedImages.some((img) => img.src === preset.src);
                     return (

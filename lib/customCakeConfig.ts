@@ -66,7 +66,7 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
   },
   {
     id: 'preset-chocolate-truffle',
-    label: 'Chocolate Truffle',
+    label: 'Belgian Chocolate Flake',
     src: '/Cakes/8.jpg',
   },
   {
@@ -98,6 +98,41 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     id: 'preset-mango-fruit',
     label: 'Mango Fruit',
     src: '/Cakes/mango-fruit.webp',
+  },
+  {
+    id: 'preset-marbled-floral',
+    label: 'Marbled Floral Garnish',
+    src: '/Cakes/3.jpg',
+  },
+  {
+    id: 'preset-caramel-peanut',
+    label: 'Caramel Peanut Crunch',
+    src: '/Cakes/4.jpg',
+  },
+  {
+    id: 'preset-caramel-chocolate',
+    label: 'Caramel Chocolate Glaze',
+    src: '/Cakes/7.jpg',
+  },
+  {
+    id: 'preset-rainbow',
+    label: 'Rainbow Layer Cake',
+    src: '/Cakes/9.jpg',
+  },
+  {
+    id: 'preset-hazelnut-mirror',
+    label: 'Hazelnut Mirror Ganache',
+    src: '/Cakes/10.jpg',
+  },
+  {
+    id: 'preset-berry-marble',
+    label: 'Strawberry Marble Glaze',
+    src: '/Cakes/11.jpg',
+  },
+  {
+    id: 'preset-milky-nut',
+    label: 'Milky Nut White Truffle',
+    src: '/Cakes/12.jpg',
   },
 ];
 

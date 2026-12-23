@@ -282,7 +282,7 @@ export default function HomeCustomCakeSection() {
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+              <div className="grid grid-cols-5 sm:grid-cols-8 gap-2">
                 {CUSTOM_INSPIRATION_PRESETS.map((preset) => {
                   const isSelected = uploadedPhoto?.src === preset.src;
                   return (
