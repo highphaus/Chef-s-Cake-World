@@ -79,13 +79,13 @@ export default function ProductCarouselSection({
 
         <div
           ref={scrollRef}
-          className="flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scrollbar-none snap-x snap-mandatory"
+          className="flex gap-3 sm:gap-4 lg:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 no-scrollbar scrollbar-none snap-x snap-mandatory"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {products.map((product: any) => (
             <div
               key={product._id}
-              className="w-[165px] xs:w-[180px] sm:w-[210px] md:w-[225px] lg:w-[230px] shrink-0 snap-start"
+              className="w-[calc((100%-12px)/2)] sm:w-[calc((100%-32px)/3)] lg:w-[calc((100%-60px)/4)] shrink-0 snap-start"
             >
               <ProductCard product={product} />
             </div>

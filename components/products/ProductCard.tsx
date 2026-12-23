@@ -132,7 +132,7 @@ function ProductCard({ product }: ProductCardProps) {
           openProductModal(product);
         }
       }}
-      className="group relative flex flex-col h-full bg-white rounded-md border border-brand-chocolate/12 shadow-[0_2px_10px_rgba(42,6,0,0.04)] hover:shadow-md p-2 sm:p-2.5 select-none transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+      className="group relative flex flex-col h-full bg-white rounded-md border border-brand-chocolate/12 shadow-[0_2px_10px_rgba(42,6,0,0.04)] hover:shadow-md p-2.5 sm:p-3 select-none transition-all duration-300 hover:-translate-y-1 cursor-pointer"
     >
       {/* 1. Product Image Slot (Crisp 4:5 Rectangular Frame) */}
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#FAF6F0] border border-brand-chocolate/8 shrink-0">
@@ -152,7 +152,7 @@ function ProductCard({ product }: ProductCardProps) {
                   src={primaryImage}
                   alt={product.name}
                   fill
-                  sizes="(max-width: 640px) 170px, (max-width: 1024px) 210px, 240px"
+                  sizes="(max-width: 640px) 180px, (max-width: 1024px) 240px, 300px"
                   quality={80}
                   loading="lazy"
                   className={cls}
@@ -189,7 +189,7 @@ function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* 2. Title, Price, Wishlist Toggle & Add to Cart Icon */}
-      <div className="pt-1.5 sm:pt-2 flex flex-col gap-0.5 flex-1 min-w-0">
+      <div className="pt-2 sm:pt-2.5 flex flex-col gap-1 flex-1 min-w-0">
         {/* Title */}
         <Link
           href={productHref}
@@ -197,7 +197,7 @@ function ProductCard({ product }: ProductCardProps) {
           className="block group/title"
         >
           <h3
-            className="font-heading font-bold text-[11px] sm:text-xs text-[#260A05] group-hover/title:text-amber-800 transition-colors line-clamp-1 leading-snug tracking-tight uppercase"
+            className="font-heading font-bold text-xs sm:text-[13px] text-[#260A05] group-hover/title:text-amber-800 transition-colors line-clamp-1 leading-snug tracking-tight uppercase"
             title={product.name}
           >
             {product.name}
@@ -205,18 +205,18 @@ function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         {/* Price, Wishlist Icon & Add to Cart Icon */}
-        <div className="flex items-center justify-between gap-1 pt-0.5 mt-auto">
+        <div className="flex items-center justify-between gap-1.5 pt-0.5 mt-auto">
           {/* Price */}
           <div className="flex items-baseline gap-0.5 shrink-0">
-            <span className="text-[10px] sm:text-[11px] font-bold text-amber-800 font-heading">₹</span>
-            <span className="font-heading text-xs sm:text-sm font-black text-[#260A05] leading-none">
+            <span className="text-[11px] sm:text-xs font-bold text-amber-800 font-heading">₹</span>
+            <span className="font-heading text-sm sm:text-base font-black text-[#260A05] leading-none">
               {displayPrice}
             </span>
           </div>
 
           {/* Action Icons */}
           <div
-            className="card-actions-responsive flex items-center gap-1 shrink-0 transition-opacity duration-200"
+            className="card-actions-responsive flex items-center gap-1.5 shrink-0 transition-opacity duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Wishlist Icon */}
@@ -225,13 +225,13 @@ function ProductCard({ product }: ProductCardProps) {
               onClick={handleToggleWishlist}
               aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
               title={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
-              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 ${
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 ${
                 isWished
                   ? 'bg-rose-50 text-rose-600'
                   : 'text-[#260A05]/70 hover:text-rose-600 hover:bg-neutral-100'
               }`}
             >
-              <Heart className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${isWished ? 'fill-rose-600 stroke-rose-600' : 'stroke-[2]'}`} />
+              <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isWished ? 'fill-rose-600 stroke-rose-600' : 'stroke-[2]'}`} />
             </button>
 
             {/* Add to Cart Icon */}
@@ -241,16 +241,16 @@ function ProductCard({ product }: ProductCardProps) {
               disabled={isAdding || isOutAtStore}
               aria-label={`Add ${product.name} to Cart`}
               title={isOutAtStore ? 'Out of stock at selected shop' : justAdded ? 'Added to Cart' : `Add ${product.name} to Cart`}
-              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed ${
                 justAdded
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'bg-[#260A05] hover:bg-black text-amber-300 hover:text-white shadow-xs'
               }`}
             >
               {justAdded ? (
-                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.8]" />
+                <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.8]" />
               ) : (
-                <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2]" />
+                <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
               )}
             </button>
           </div>
