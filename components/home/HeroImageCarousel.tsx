@@ -23,7 +23,7 @@ const slides: Slide[] = [
     tagline: 'Baked Fresh Daily',
     description: 'Velvety Red Velvet, mango mirror glaze, dark chocolate truffle, and signature layered cakes.',
     desktopImage: '/Hero/desktoplaptop/01.png',
-    mobileImage: '/Cakes/black forest.jpg',
+    mobileImage: '/Hero/Mobiles/01M - Copy.png',
     link: '/cakes?type=cake',
     ctaLabel: 'Explore Cakes',
   },
@@ -33,7 +33,7 @@ const slides: Slide[] = [
     tagline: 'Made to Order',
     description: 'Marbled berry swirl, white truffle almond, and nutty caramel creations crafted for every occasion.',
     desktopImage: '/Hero/desktoplaptop/02.png',
-    mobileImage: '/Cakes/11.jpg.jpeg',
+    mobileImage: '/Hero/Mobiles/02M - Copy.png',
     link: '/custom-cakes',
     ctaLabel: 'Order Custom Cake',
   },
@@ -43,7 +43,7 @@ const slides: Slide[] = [
     tagline: 'Heritage Recipe',
     description: 'Warm, deeply spiced fruit & nut celebration cakes soaked and baked with care.',
     desktopImage: '/Hero/desktoplaptop/03.png',
-    mobileImage: '/Cakes/6.jpg',
+    mobileImage: '/Hero/Mobiles/03M - Copy.png',
     link: '/cakes?category=special-cakes',
   },
   {
@@ -52,7 +52,7 @@ const slides: Slide[] = [
     tagline: 'Chef Originals',
     description: 'Vibrant pistachio mirror glaze, multi-layer rainbow sponge, and chef specialty recipes.',
     desktopImage: '/Hero/desktoplaptop/04.png',
-    mobileImage: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',
+    mobileImage: '/Hero/Mobiles/04m - Copy.png',
     link: '/cakes?category=premium-cakes',
   },
   {
@@ -61,7 +61,7 @@ const slides: Slide[] = [
     tagline: 'Freshly Sliced Daily',
     description: 'Belgian chocolate truffle, Black Forest, White Forest, and fruit-layered single slices.',
     desktopImage: '/Hero/desktoplaptop/05.png',
-    mobileImage: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.44 PM.jpeg',
+    mobileImage: '/Hero/Mobiles/05m - Copy.png',
     link: '/pastries',
     ctaLabel: 'Explore Pastries',
   },
@@ -213,11 +213,11 @@ export default function HeroImageCarousel() {
         );
       })}
 
-      {/* Clean Left & Bottom Editorial Scrim (Ensures readable white copy on both mobile and desktop) */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t sm:bg-gradient-to-r from-black/75 via-black/30 to-transparent pointer-events-none" />
+      {/* Clean Top (Mobile) & Left (Desktop) Editorial Scrim */}
+      <div className="absolute inset-0 z-10 bg-gradient-to-b sm:bg-gradient-to-r from-black/75 via-black/30 to-transparent pointer-events-none" />
 
-      {/* 2. Left-Aligned Editorial Typography Stage (Always pinned left on all viewport widths) */}
-      <div className="relative z-20 h-full w-full px-5 pb-16 sm:pb-0 sm:pl-20 md:pl-24 lg:pl-28 sm:pr-8 flex flex-col justify-end sm:justify-center items-start pointer-events-none">
+      {/* 2. Left-Aligned Editorial Typography Stage (Top-left on mobile, mid-left on desktop) */}
+      <div className="relative z-20 h-full w-full px-5 pt-10 pb-16 sm:py-0 sm:pl-20 md:pl-24 lg:pl-28 sm:pr-8 flex flex-col justify-start sm:justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
           className="w-full max-w-[340px] sm:max-w-[360px] md:max-w-[400px] lg:max-w-[440px] text-left space-y-2.5 sm:space-y-4 pointer-events-auto"
@@ -283,7 +283,7 @@ export default function HeroImageCarousel() {
           prevSlide();
         }}
         aria-label="Previous Slide"
-        className="flex absolute left-3 sm:left-6 top-[36%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="flex absolute left-3 sm:left-6 top-[45%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
         <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
       </button>
@@ -300,7 +300,7 @@ export default function HeroImageCarousel() {
           nextSlide();
         }}
         aria-label="Next Slide"
-        className="flex absolute right-3 sm:right-6 top-[36%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="flex absolute right-3 sm:right-6 top-[45%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
         <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
       </button>
