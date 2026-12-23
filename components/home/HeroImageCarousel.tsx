@@ -213,11 +213,11 @@ export default function HeroImageCarousel() {
         );
       })}
 
-      {/* Clean Bottom (Mobile/Portrait) & Left (Desktop) Editorial Scrim */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t md:bg-gradient-to-r from-black/85 via-black/45 to-transparent pointer-events-none" />
+      {/* Subtle bottom vignette on mobile for arrows; left-side editorial scrim on desktop */}
+      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/35 via-transparent to-transparent md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent pointer-events-none" />
 
-      {/* 2. Left-Aligned Editorial Typography Stage (Bottom-left on mobile, mid-left on desktop) */}
-      <div className="relative z-20 h-full w-full px-4 xs:px-5 pt-6 pb-[76px] md:py-0 md:pl-20 lg:pl-24 md:pr-8 flex flex-col justify-end md:justify-center items-start pointer-events-none">
+      {/* 2. Left-Aligned Editorial Typography Stage (Desktop/laptop only; hidden on mobile so photos shine cleanly) */}
+      <div className="relative z-20 hidden md:flex h-full w-full py-0 md:pl-20 lg:pl-24 md:pr-8 flex-col justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
           className="w-full max-w-[270px] xs:max-w-[295px] sm:max-w-[340px] md:max-w-[390px] lg:max-w-[430px] text-left space-y-2 sm:space-y-3 md:space-y-4 pointer-events-auto"
