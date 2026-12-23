@@ -65,14 +65,39 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     src: '/Cakes/black forest.jpg',
   },
   {
-    id: 'preset-chocolate-truffle',
-    label: 'Belgian Chocolate Flake',
-    src: '/Cakes/8.jpg',
+    id: 'preset-white-forest',
+    label: 'White Forest Cherry',
+    src: '/Cakes/White Forest.jpeg',
   },
   {
-    id: 'preset-red-velvet',
-    label: 'Red Velvet Luxe',
-    src: '/Cakes/Red-velvet.webp',
+    id: 'preset-belgian-milk',
+    label: 'Belgian Chocolate Flake',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.44 PM.jpeg',
+  },
+  {
+    id: 'preset-pista-glaze',
+    label: 'Pistachio Nutty Glaze',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',
+  },
+  {
+    id: 'preset-mango-glaze',
+    label: 'Fresh Mango Glaze',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.43 PM (3).jpeg',
+  },
+  {
+    id: 'preset-cashew-nut',
+    label: 'Nutty Bubble Crunch',
+    src: '/Cakes/Nutty Bubble.jpeg',
+  },
+  {
+    id: 'preset-white-truffle',
+    label: 'White Truffle Almond',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM.jpeg',
+  },
+  {
+    id: 'preset-vancho',
+    label: 'Vancho Fantasy',
+    src: '/Cakes/Vancho.webp',
   },
   {
     id: 'preset-choco-pista',
@@ -82,22 +107,12 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
   {
     id: 'preset-italian-fudge',
     label: 'Italian Fudge',
-    src: '/Cakes/Italian fudge.jpg',
+    src: '/Cakes/Italian fudge.jpeg',
   },
   {
     id: 'preset-mexican-coffee',
     label: 'Mexican Coffee',
     src: '/Cakes/Mexican coffee.jpg',
-  },
-  {
-    id: 'preset-vancho',
-    label: 'Vancho Fantasy',
-    src: '/Cakes/Vancho.webp',
-  },
-  {
-    id: 'preset-mango-fruit',
-    label: 'Mango Fruit',
-    src: '/Cakes/mango-fruit.webp',
   },
   {
     id: 'preset-marbled-floral',
@@ -108,31 +123,6 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     id: 'preset-caramel-peanut',
     label: 'Caramel Peanut Crunch',
     src: '/Cakes/4.jpg',
-  },
-  {
-    id: 'preset-caramel-chocolate',
-    label: 'Caramel Chocolate Glaze',
-    src: '/Cakes/7.jpg',
-  },
-  {
-    id: 'preset-rainbow',
-    label: 'Rainbow Layer Cake',
-    src: '/Cakes/9.jpg',
-  },
-  {
-    id: 'preset-hazelnut-mirror',
-    label: 'Hazelnut Mirror Ganache',
-    src: '/Cakes/10.jpg',
-  },
-  {
-    id: 'preset-berry-marble',
-    label: 'Strawberry Marble Glaze',
-    src: '/Cakes/11.jpg',
-  },
-  {
-    id: 'preset-milky-nut',
-    label: 'Milky Nut White Truffle',
-    src: '/Cakes/12.jpg',
   },
   {
     id: 'preset-rainbow-slice',
@@ -148,6 +138,16 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     id: 'preset-strawberry-swirl',
     label: 'Strawberry Swirl Mirror',
     src: '/Cakes/11.jpg.jpeg',
+  },
+  {
+    id: 'preset-milky-nut',
+    label: 'Milky Nut White Truffle',
+    src: '/Cakes/12.jpg',
+  },
+  {
+    id: 'preset-butterscotch-cashew',
+    label: 'Caramel Butterscotch Cashew',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 8.05.34 PM.jpeg',
   },
 ];
 

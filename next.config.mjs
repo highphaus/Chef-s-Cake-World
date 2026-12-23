@@ -17,6 +17,10 @@ const nextConfig = {
     ];
     return [
       {
+        source: '/Hero/:path*',
+        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
+      },
+      {
         source: '/Cakes/:path*',
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },

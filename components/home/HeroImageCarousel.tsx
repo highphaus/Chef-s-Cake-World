@@ -10,7 +10,8 @@ interface Slide {
   title: string;
   tagline: string;
   description: string;
-  image: string;
+  desktopImage: string;
+  mobileImage: string;
   link: string;
   ctaLabel?: string;
 }
@@ -18,44 +19,51 @@ interface Slide {
 const slides: Slide[] = [
   {
     id: 1,
-    title: 'Custom Cakes',
+    title: 'Signature Celebration Cakes',
+    tagline: 'Baked Fresh Daily',
+    description: 'Velvety Red Velvet, mango mirror glaze, dark chocolate truffle, and signature layered cakes.',
+    desktopImage: '/Hero/desktoplaptop/01.png',
+    mobileImage: '/Cakes/black forest.jpg',
+    link: '/cakes?type=cake',
+    ctaLabel: 'Explore Cakes',
+  },
+  {
+    id: 2,
+    title: 'Custom & Designer Cakes',
     tagline: 'Made to Order',
-    description: 'Fresh sponge and pure dairy cream shaped around your theme, colors, and celebration.',
-    image: '/Cakes/black forest.jpg',
+    description: 'Marbled berry swirl, white truffle almond, and nutty caramel creations crafted for every occasion.',
+    desktopImage: '/Hero/desktoplaptop/02.png',
+    mobileImage: '/Cakes/11.jpg.jpeg',
     link: '/custom-cakes',
     ctaLabel: 'Order Custom Cake',
   },
   {
-    id: 2,
-    title: 'Premium Cakes',
-    tagline: 'Baked Fresh Daily',
-    description: 'Signature Milk Belgium, Lotus Biscoff, Peanut Butter, and Snickers cakes.',
-    image: '/Cakes/6.jpg',
-    link: '/cakes?category=premium-cakes',
-  },
-  {
     id: 3,
-    title: 'Special Cakes',
-    tagline: 'Tiered & Signature',
-    description: 'Handcrafted Vancho, Gulab Jamun, Tender Coconut, and Ferrero Rocher cakes.',
-    image: '/Cakes/10.jpg',
+    title: 'Rich Plum & Fruit Classics',
+    tagline: 'Heritage Recipe',
+    description: 'Warm, deeply spiced fruit & nut celebration cakes soaked and baked with care.',
+    desktopImage: '/Hero/desktoplaptop/03.png',
+    mobileImage: '/Cakes/6.jpg',
     link: '/cakes?category=special-cakes',
   },
   {
     id: 4,
-    title: 'New Arrivals',
+    title: 'Pistachio & Gourmet Specials',
     tagline: 'Chef Originals',
-    description: 'Try our newest Choco Pistachio Kunafa, Arabian Delight, and Caramel Feuilletine.',
-    image: '/Cakes/Italian fudge.jpg',
-    link: '/cakes?category=new-cakes',
+    description: 'Vibrant pistachio mirror glaze, multi-layer rainbow sponge, and chef specialty recipes.',
+    desktopImage: '/Hero/desktoplaptop/04.png',
+    mobileImage: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',
+    link: '/cakes?category=premium-cakes',
   },
   {
     id: 5,
-    title: 'Chocolate Cakes',
-    tagline: 'Rich Belgian Cocoa',
-    description: 'Moist chocolate cake topped with silky dark truffle in every single slice.',
-    image: '/Cakes/8.jpg',
-    link: '/cakes?category=chocolate-cakes',
+    title: 'Artisan Slices & Pastries',
+    tagline: 'Freshly Sliced Daily',
+    description: 'Belgian chocolate truffle, Black Forest, White Forest, and fruit-layered single slices.',
+    desktopImage: '/Hero/desktoplaptop/05.png',
+    mobileImage: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.44 PM.jpeg',
+    link: '/pastries',
+    ctaLabel: 'Explore Pastries',
   },
 ];
 
@@ -181,15 +189,25 @@ export default function HeroImageCarousel() {
             }`}
           >
             <Image
-              src={s.image}
+              src={s.desktopImage}
               alt={s.title}
               fill
-              sizes="(max-width: 640px) 100vw, 100vw"
-              quality={idx === 0 ? 78 : 72}
+              sizes="(min-width: 640px) 100vw, 1px"
+              quality={idx === 0 ? 85 : 80}
               priority={idx === 0}
               fetchPriority={idx === 0 ? 'high' : 'auto'}
               draggable={false}
-              className="object-cover object-center select-none"
+              className="hidden sm:block object-cover object-center select-none"
+            />
+            <Image
+              src={s.mobileImage}
+              alt={s.title}
+              fill
+              sizes="(max-width: 639px) 100vw, 1px"
+              quality={idx === 0 ? 78 : 72}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              draggable={false}
+              className="block sm:hidden object-cover object-center select-none"
             />
           </div>
         );

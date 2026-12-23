@@ -5,23 +5,23 @@
 
 export const USER_CAKE_IMAGES = [
   '/Cakes/black forest.jpg',
-  '/Cakes/Red-velvet.webp',
-  '/Cakes/mango-fruit.webp',
   '/Cakes/Vancho.webp',
   '/Cakes/Mexican coffee.jpg',
-  '/Cakes/Italian fudge.jpg',
+  '/Cakes/Italian fudge.jpeg',
   '/Cakes/3.jpg',
   '/Cakes/4.jpg',
   '/Cakes/6.jpg',
-  '/Cakes/7.jpg',
-  '/Cakes/8.jpg',
-  '/Cakes/9.jpg',
-  '/Cakes/10.jpg',
+  '/Cakes/9.jpg.jpeg',
   '/Cakes/10.jpg.jpeg',
-  '/Cakes/11.jpg',
   '/Cakes/11.jpg.jpeg',
   '/Cakes/12.jpg',
-  '/Cakes/9.jpg.jpeg',
+  '/Cakes/White Forest.jpeg',
+  '/Cakes/Nutty Bubble.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 4.25.43 PM (3).jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 4.25.44 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 8.05.34 PM.jpeg',
 ] as const;
 
 export const DEFAULT_CAKE_IMAGE = '/Cakes/black forest.jpg';

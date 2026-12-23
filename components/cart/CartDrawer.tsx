@@ -34,7 +34,7 @@ const CELEBRATION_ADDONS = [
     id: 'addon-macarons',
     name: 'Artisan French Macarons Box (4 pcs)',
     price: 199,
-    image: '/Cakes/9.jpg',
+    image: '/Cakes/9.jpg.jpeg',
     tag: 'Chef Favorite',
   },
   {
@@ -48,7 +48,7 @@ const CELEBRATION_ADDONS = [
     id: 'addon-card',
     name: 'Handcrafted Calligraphy Greeting Card',
     price: 49,
-    image: '/Cakes/11.jpg',
+    image: '/Cakes/11.jpg.jpeg',
     tag: 'Bespoke Note',
   },
 ];
