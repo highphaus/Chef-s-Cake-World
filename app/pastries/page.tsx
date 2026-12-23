@@ -34,6 +34,7 @@ function PastriesCatalogueContent() {
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [egglessOnly, setEgglessOnly] = useState<boolean>(false);
   const [sortOption, setSortOption] = useState<string>('popularity');
+  const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
   const [catalogVersion, setCatalogVersion] = useState(0);
 
   React.useEffect(() => {
@@ -200,47 +201,35 @@ function PastriesCatalogueContent() {
           2. FILTER & SORT CONTROLS BAR
       ────────────────────────────────────────────────────────────── */}
       <section className="sticky top-16 sm:top-20 lg:top-[88px] xl:top-24 z-30 bg-brand-cream/95 backdrop-blur-md border-b border-brand-chocolate/10 py-3.5 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            {/* Tag Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-              {tagPills.map((tab) => {
-                const isActive = selectedTag === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedTag(tab.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-brand-chocolate text-brand-gold shadow-xs'
-                        : 'bg-white/80 hover:bg-white text-brand-chocolate/80 hover:text-brand-chocolate border border-brand-chocolate/10'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Open / Close Filter Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                filtersOpen
+                  ? 'bg-brand-cream text-brand-chocolate border-brand-chocolate/25 hover:bg-brand-peach/50'
+                  : 'bg-brand-chocolate text-brand-gold border-brand-chocolate hover:bg-brand-caramel hover:border-brand-caramel hover:text-white'
+              }`}
+            >
+              {filtersOpen ? (
+                <>
+                  <X className="w-3.5 h-3.5" />
+                  <span>Close Filters</span>
+                </>
+              ) : (
+                <>
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Open Filters</span>
+                </>
+              )}
+            </button>
 
             {/* Search & Sort Controls */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-              {/* Eggless Toggle Pill */}
-              <button
-                type="button"
-                onClick={() => setEgglessOnly(!egglessOnly)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
-                  egglessOnly
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'bg-white/80 hover:bg-white text-brand-chocolate/80 border border-brand-chocolate/10'
-                }`}
-              >
-                <span className={`w-2 h-2 rounded-full ${egglessOnly ? 'bg-white' : 'bg-emerald-600'}`} />
-                <span>Pure Eggless</span>
-              </button>
-
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 justify-end">
               {/* Search Box */}
-              <div className="relative flex-1 min-w-[130px] md:w-56">
+              <div className="relative flex-1 min-w-[130px] max-w-xs md:w-56">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-brand-chocolate/50 pointer-events-none" />
                 <input
                   type="text"
@@ -278,6 +267,45 @@ function PastriesCatalogueContent() {
               </div>
             </div>
           </div>
+
+          {filtersOpen && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-brand-chocolate/10">
+              {/* Tag Pills */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+                {tagPills.map((tab) => {
+                  const isActive = selectedTag === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSelectedTag(tab.id)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-brand-chocolate text-brand-gold shadow-xs'
+                          : 'bg-white/80 hover:bg-white text-brand-chocolate/80 hover:text-brand-chocolate border border-brand-chocolate/10'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Eggless Toggle Pill */}
+              <button
+                type="button"
+                onClick={() => setEgglessOnly(!egglessOnly)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                  egglessOnly
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-white/80 hover:bg-white text-brand-chocolate/80 border border-brand-chocolate/10'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${egglessOnly ? 'bg-white' : 'bg-emerald-600'}`} />
+                <span>Pure Eggless</span>
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

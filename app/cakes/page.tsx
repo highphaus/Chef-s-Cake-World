@@ -73,6 +73,7 @@ function CakesCatalogueContent() {
   const [selectedWeight, setSelectedWeight] = useState<string>('');
   const [sortOption, setSortOption] = useState<string>('popularity');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+  const [desktopFilterOpen, setDesktopFilterOpen] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(64);
 
   useEffect(() => {
@@ -645,20 +646,48 @@ function CakesCatalogueContent() {
             )}
           </div>
 
-          {/* Quick Actions (Mobile Filter Drawer Trigger + Sort Dropdown) */}
+          {/* Quick Actions (Mobile & Desktop Filter Toggle + Sort Dropdown) */}
           <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
-            {/* Mobile Filter Trigger Button */}
+            {/* Mobile Filter Drawer Open/Close Button */}
             <button
               type="button"
-              onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs shadow-sm hover:bg-brand-caramel transition-all shrink-0 active:scale-95"
+              onClick={() => setMobileFilterOpen((prev) => !prev)}
+              className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs shadow-sm hover:bg-brand-caramel transition-all shrink-0 active:scale-95 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Filters</span>
+              {mobileFilterOpen ? <X className="w-3.5 h-3.5" /> : <SlidersHorizontal className="w-3.5 h-3.5" />}
+              <span>{mobileFilterOpen ? 'Close Filters' : 'Open Filters'}</span>
               {activeFiltersCount > 0 && (
                 <span className="w-4 h-4 rounded-full bg-brand-gold text-brand-chocolate text-[10px] font-black flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
+              )}
+            </button>
+
+            {/* Desktop Sidebar Filter Open/Close Button */}
+            <button
+              type="button"
+              onClick={() => setDesktopFilterOpen((prev) => !prev)}
+              className={`hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs shadow-sm transition-all shrink-0 active:scale-95 cursor-pointer border ${
+                desktopFilterOpen
+                  ? 'bg-brand-cream text-brand-chocolate border-brand-chocolate/25 hover:bg-brand-peach/50'
+                  : 'bg-brand-chocolate text-brand-gold border-brand-chocolate hover:bg-brand-caramel hover:border-brand-caramel hover:text-white'
+              }`}
+            >
+              {desktopFilterOpen ? (
+                <>
+                  <X className="w-3.5 h-3.5" />
+                  <span>Close Filters</span>
+                </>
+              ) : (
+                <>
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Open Filters</span>
+                  {activeFiltersCount > 0 && (
+                    <span className="w-4 h-4 rounded-full bg-brand-gold text-brand-chocolate text-[10px] font-black flex items-center justify-center">
+                      {activeFiltersCount}
+                    </span>
+                  )}
+                </>
               )}
             </button>
 
@@ -918,32 +947,45 @@ function CakesCatalogueContent() {
         </div>
       )}
 
-      {/* Main Layout: Desktop Sidebar Filter + Products Grid */}
+      {/* Main Layout: Collapsible Desktop Sidebar Filter + Full-Width Products Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-        {/* DESKTOP SIDEBAR FILTER (Visible on >= lg) */}
-        <aside className="hidden lg:block lg:col-span-1 bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft sticky top-28">
-          <div className="flex items-center justify-between pb-4 border-b border-brand-chocolate/10 mb-6">
-            <div className="flex items-center gap-2 text-brand-chocolate font-bold text-sm">
-              <Filter className="w-4 h-4 text-brand-caramel" />
-              <span>Filters</span>
+        {/* DESKTOP SIDEBAR FILTER (Visible on >= lg only when opened) */}
+        {desktopFilterOpen && (
+          <aside className="hidden lg:block lg:col-span-1 bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft sticky top-28">
+            <div className="flex items-center justify-between pb-4 border-b border-brand-chocolate/10 mb-6">
+              <div className="flex items-center gap-2 text-brand-chocolate font-bold text-sm">
+                <Filter className="w-4 h-4 text-brand-caramel" />
+                <span>Filters</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {activeFiltersCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="text-[11px] text-brand-caramel hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setDesktopFilterOpen(false)}
+                  className="p-1.5 rounded-lg text-brand-chocolate/70 hover:text-brand-chocolate hover:bg-brand-cream transition-colors cursor-pointer"
+                  aria-label="Close filters"
+                  title="Close filters"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            {activeFiltersCount > 0 && (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="text-[11px] text-brand-caramel hover:underline font-bold flex items-center gap-1"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
 
-          <FilterControls />
-        </aside>
+            <FilterControls />
+          </aside>
+        )}
 
         {/* PRODUCTS MAIN CONTENT AREA */}
-        <main className="lg:col-span-3 space-y-6">
+        <main className={`${desktopFilterOpen ? 'lg:col-span-3' : 'lg:col-span-4'} space-y-6`}>
           {/* Subcategories Panel inside Selected Main Category */}
           {activeMainCategory && activeMainCategory.subcategories.length > 0 && (
             <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-brand-chocolate/10 shadow-cake-soft space-y-3">
@@ -1048,7 +1090,7 @@ function CakesCatalogueContent() {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+              <div className={`grid grid-cols-2 sm:grid-cols-3 ${desktopFilterOpen ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3 sm:gap-4 lg:gap-5`}>
                 {visibleProducts.map((p) => (
                   <ProductCard key={p._id} product={p as any} />
                 ))}
