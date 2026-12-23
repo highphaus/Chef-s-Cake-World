@@ -113,11 +113,18 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       try {
         const res = await api.getProductBySlug(cleanSlug);
         if (res && res.success && res.product) {
-          setProduct(res.product);
-          if (res.product.images?.[0]) setSelectedImage(res.product.images[0]);
-          if (res.product.availableWeights?.[0]) setSelectedWeight(res.product.availableWeights[0]);
-          if (res.product.availableFlavours?.[0]) setSelectedFlavour(res.product.availableFlavours[0]);
-          if (res.product.egglessAvailable !== undefined) setIsEggless(res.product.egglessAvailable);
+          const mergedProduct = {
+            ...res.product,
+            images:
+              Array.isArray(res.product.images) && res.product.images.length > 0
+                ? res.product.images
+                : matched?.images || [],
+          };
+          setProduct(mergedProduct);
+          if (mergedProduct.images?.[0]) setSelectedImage(mergedProduct.images[0]);
+          if (mergedProduct.availableWeights?.[0]) setSelectedWeight(mergedProduct.availableWeights[0]);
+          if (mergedProduct.availableFlavours?.[0]) setSelectedFlavour(mergedProduct.availableFlavours[0]);
+          if (mergedProduct.egglessAvailable !== undefined) setIsEggless(mergedProduct.egglessAvailable);
           if (res.relatedProducts && res.relatedProducts.length > 0) {
             setRelatedProducts(res.relatedProducts);
           }

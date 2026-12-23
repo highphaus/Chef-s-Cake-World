@@ -73,10 +73,10 @@ function CakesCatalogueContent() {
   const [selectedWeight, setSelectedWeight] = useState<string>('');
   const [sortOption, setSortOption] = useState<string>('popularity');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
-  const [visibleCount, setVisibleCount] = useState<number>(24);
+  const [visibleCount, setVisibleCount] = useState<number>(48);
 
   useEffect(() => {
-    setVisibleCount(24);
+    setVisibleCount(48);
   }, [branchOnlyMode, selectedBranch, itemType, selectedCategory, selectedSubcategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
 
   // Sync category, subcategory & type if URL param changes
@@ -130,16 +130,23 @@ function CakesCatalogueContent() {
         if (prodRes.success && prodRes.products && prodRes.products.length > 0) {
           const syncedApi = prodRes.products
             .filter((p: any) => Boolean(p.weightPrices))
-            .map((p: any) => ({
-              ...p,
-              itemType:
-                p.itemType ||
-                (p.category?.slug === 'pastries'
-                  ? 'pastry'
-                  : p.category?.slug === 'sweets-desserts'
-                  ? 'sweet'
-                  : 'cake'),
-            }));
+            .map((p: any) => {
+              const masterMatch = MASTER_PRODUCTS.find((m) => m.slug === p.slug);
+              return {
+                ...p,
+                images:
+                  Array.isArray(p.images) && p.images.length > 0
+                    ? p.images
+                    : masterMatch?.images || [],
+                itemType:
+                  p.itemType ||
+                  (p.category?.slug === 'pastries'
+                    ? 'pastry'
+                    : p.category?.slug === 'sweets-desserts'
+                    ? 'sweet'
+                    : 'cake'),
+              };
+            });
           if (syncedApi.length > 0) {
             const existingSlugs = new Set(syncedApi.map((p: any) => p.slug));
             const mergedProds = [
@@ -250,6 +257,9 @@ function CakesCatalogueContent() {
       if (sortOption === 'price-asc') return a.basePrice - b.basePrice;
       if (sortOption === 'price-desc') return b.basePrice - a.basePrice;
       if (sortOption === 'popularity') {
+        const hasImgA = a.images?.length ? 1 : 0;
+        const hasImgB = b.images?.length ? 1 : 0;
+        if (hasImgB !== hasImgA) return hasImgB - hasImgA;
         const ratingA = (a.averageRating || 4.5) * 100 + (a.reviewCount || 0);
         const ratingB = (b.averageRating || 4.5) * 100 + (b.reviewCount || 0);
         return ratingB - ratingA;
