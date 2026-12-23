@@ -162,7 +162,7 @@ export default function HeroImageCarousel() {
     <section
       id="hero-section"
       style={{ touchAction: 'pan-y' }}
-      className="relative w-full h-[84dvh] min-h-[520px] max-h-[760px] sm:h-screen sm:h-[100dvh] sm:min-h-[580px] sm:max-h-none overflow-hidden bg-[#1A0502] text-white select-none cursor-grab active:cursor-grabbing"
+      className="relative w-full h-[82dvh] min-h-[500px] max-h-[700px] md:h-[92dvh] lg:h-[100dvh] md:min-h-[560px] md:max-h-none overflow-hidden bg-[#1A0502] text-white select-none cursor-grab active:cursor-grabbing"
       aria-label="Chef's Cake World Hero Carousel"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
@@ -192,59 +192,59 @@ export default function HeroImageCarousel() {
               src={s.desktopImage}
               alt={s.title}
               fill
-              sizes="(min-width: 640px) 100vw, 1px"
+              sizes="(min-width: 768px) 100vw, 1px"
               quality={idx === 0 ? 85 : 80}
               priority={idx === 0}
               fetchPriority={idx === 0 ? 'high' : 'auto'}
               draggable={false}
-              className="hidden sm:block object-cover object-center select-none"
+              className="hidden md:block object-cover object-center select-none"
             />
             <Image
               src={s.mobileImage}
               alt={s.title}
               fill
-              sizes="(max-width: 639px) 100vw, 1px"
+              sizes="(max-width: 767px) 100vw, 1px"
               quality={idx === 0 ? 78 : 72}
               loading={idx === 0 ? 'eager' : 'lazy'}
               draggable={false}
-              className="block sm:hidden object-cover object-center select-none"
+              className="block md:hidden object-cover object-center select-none"
             />
           </div>
         );
       })}
 
-      {/* Clean Top (Mobile) & Left (Desktop) Editorial Scrim */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-b sm:bg-gradient-to-r from-black/75 via-black/30 to-transparent pointer-events-none" />
+      {/* Clean Top (Mobile/Portrait) & Left (Desktop) Editorial Scrim */}
+      <div className="absolute inset-0 z-10 bg-gradient-to-b md:bg-gradient-to-r from-black/75 via-black/30 to-transparent pointer-events-none" />
 
-      {/* 2. Left-Aligned Editorial Typography Stage (Top-left on mobile, mid-left on desktop) */}
-      <div className="relative z-20 h-full w-full px-5 pt-10 pb-16 sm:py-0 sm:pl-20 md:pl-24 lg:pl-28 sm:pr-8 flex flex-col justify-start sm:justify-center items-start pointer-events-none">
+      {/* 2. Left-Aligned Editorial Typography Stage */}
+      <div className="relative z-20 h-full w-full px-4 xs:px-5 pt-7 sm:pt-10 pb-16 md:py-0 md:pl-20 lg:pl-24 md:pr-8 flex flex-col justify-start md:justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
-          className="w-full max-w-[340px] sm:max-w-[360px] md:max-w-[400px] lg:max-w-[440px] text-left space-y-2.5 sm:space-y-4 pointer-events-auto"
+          className="w-full max-w-[270px] xs:max-w-[295px] sm:max-w-[340px] md:max-w-[390px] lg:max-w-[430px] text-left space-y-2 sm:space-y-3 md:space-y-4 pointer-events-auto"
         >
           {/* Editorial Index & Eyebrow */}
-          <div className="flex items-center gap-2.5 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] sm:tracking-[0.28em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+          <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.26em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
             <span className="tabular-nums">0{current + 1} / 0{slides.length}</span>
             <span>{activeSlide.tagline}</span>
           </div>
 
           {/* Editorial Display Headline */}
-          <h1 className="font-heading text-[clamp(1.65rem,3.6vw,3rem)] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
+          <h1 className="font-heading text-[clamp(1.45rem,5.8vw,2.25rem)] md:text-[clamp(1.9rem,3.4vw,3rem)] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
             {activeSlide.title}
           </h1>
 
           {/* Concise Editorial Copy */}
-          <p className="text-[13px] sm:text-[15px] text-white/90 leading-[1.55] font-normal max-w-[32ch] sm:max-w-[34ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
+          <p className="text-xs sm:text-[13.5px] md:text-[15px] text-white/90 leading-[1.5] font-normal max-w-[28ch] sm:max-w-[32ch] md:max-w-[34ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
             {activeSlide.description}
           </p>
 
           {/* Hairline Editorial CTA */}
-          <div className="pt-1.5 sm:pt-2">
+          <div className="pt-1 sm:pt-1.5 md:pt-2">
             <Link
               href={activeSlide.link}
               onPointerDown={(e) => e.stopPropagation()}
               onPointerUp={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-2.5 sm:gap-3 px-5 sm:px-6 py-2.5 sm:py-3 min-h-[44px] bg-black/25 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[11px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
+              className="inline-flex items-center gap-2 sm:gap-2.5 px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 min-h-[40px] sm:min-h-[44px] bg-black/25 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
             >
               <span>{activeSlide.ctaLabel || 'Explore Cakes'}</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
@@ -253,24 +253,61 @@ export default function HeroImageCarousel() {
         </div>
       </div>
 
-      {/* 3. Mobile Swipe + Arrow Hint (shown on phones in place of circular buttons) */}
-      <button
-        type="button"
-        onTouchStart={(e) => e.stopPropagation()}
-        onTouchEnd={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          nextSlide();
-        }}
-        aria-label="Swipe for next slide"
-        className="sm:hidden absolute bottom-5 right-5 z-30 inline-flex items-center gap-1.5 text-xs font-normal text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] py-1 px-1 cursor-pointer active:scale-95 transition-transform"
-      >
-        <span>Swipe</span>
-        <ArrowRight className="w-3.5 h-3.5 text-brand-gold stroke-[1.5]" />
-      </button>
+      {/* 3. Mobile Bottom Bar: Left-Aligned Prev/Next Arrows & Right Swipe Hint */}
+      <div className="md:hidden absolute bottom-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+        <div className="flex items-center gap-2 pointer-events-auto">
+          <button
+            type="button"
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              prevSlide();
+            }}
+            aria-label="Previous Slide"
+            className="flex w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+          >
+            <ChevronLeft className="w-4 h-4 stroke-[2]" />
+          </button>
+          <button
+            type="button"
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              nextSlide();
+            }}
+            aria-label="Next Slide"
+            className="flex w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+          >
+            <ChevronRight className="w-4 h-4 stroke-[2]" />
+          </button>
+        </div>
 
-      {/* 4. Responsive Left/Right Navigation Arrows (Mobile, Tablet & Desktop) */}
+        <button
+          type="button"
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            nextSlide();
+          }}
+          aria-label="Swipe for next slide"
+          className="pointer-events-auto inline-flex items-center gap-1.5 text-xs font-normal text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] py-1 px-1 cursor-pointer active:scale-95 transition-transform"
+        >
+          <span>Swipe</span>
+          <ArrowRight className="w-3.5 h-3.5 text-brand-gold stroke-[1.5]" />
+        </button>
+      </div>
+
+      {/* 4. Desktop/Laptop Side Navigation Arrows */}
       <button
         type="button"
         onTouchStart={(e) => e.stopPropagation()}
@@ -283,9 +320,9 @@ export default function HeroImageCarousel() {
           prevSlide();
         }}
         aria-label="Previous Slide"
-        className="flex absolute left-3 sm:left-6 top-[45%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="hidden md:flex absolute left-5 lg:left-6 top-1/2 -translate-y-1/2 z-40 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
+        <ChevronLeft className="w-5 h-5 stroke-[2]" />
       </button>
 
       <button
@@ -300,9 +337,9 @@ export default function HeroImageCarousel() {
           nextSlide();
         }}
         aria-label="Next Slide"
-        className="flex absolute right-3 sm:right-6 top-[45%] sm:top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="hidden md:flex absolute right-5 lg:right-6 top-1/2 -translate-y-1/2 z-40 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
+        <ChevronRight className="w-5 h-5 stroke-[2]" />
       </button>
     </section>
   );
