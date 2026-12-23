@@ -73,10 +73,10 @@ function CakesCatalogueContent() {
   const [selectedWeight, setSelectedWeight] = useState<string>('');
   const [sortOption, setSortOption] = useState<string>('popularity');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
-  const [visibleCount, setVisibleCount] = useState<number>(48);
+  const [visibleCount, setVisibleCount] = useState<number>(64);
 
   useEffect(() => {
-    setVisibleCount(48);
+    setVisibleCount(64);
   }, [branchOnlyMode, selectedBranch, itemType, selectedCategory, selectedSubcategory, egglessOnly, searchQuery, pricePreset, maxPrice, minRating, selectedWeight, sortOption]);
 
   // Sync category, subcategory & type if URL param changes

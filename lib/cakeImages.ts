@@ -22,6 +22,12 @@ export const USER_CAKE_IMAGES = [
   '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM.jpeg',
   '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',
   '/Cakes/WhatsApp Image 2026-12-23 at 8.05.34 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 8.57.43 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 9.01.25 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 9.12.19 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 9.18.19 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 9.22.21 PM.jpeg',
+  '/Cakes/WhatsApp Image 2026-12-23 at 9.29.50 PM.jpeg',
 ] as const;
 
 export const DEFAULT_CAKE_IMAGE = '/Cakes/black forest.jpg';

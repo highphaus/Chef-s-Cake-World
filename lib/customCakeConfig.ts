@@ -149,6 +149,36 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     label: 'Caramel Butterscotch Cashew',
     src: '/Cakes/WhatsApp Image 2026-12-23 at 8.05.34 PM.jpeg',
   },
+  {
+    id: 'preset-choco-butterscotch-crunch',
+    label: 'Choco Butterscotch Crunch',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 8.57.43 PM.jpeg',
+  },
+  {
+    id: 'preset-dark-chocochip',
+    label: 'Dark Chocochip Ganache',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 9.01.25 PM.jpeg',
+  },
+  {
+    id: 'preset-milk-chocochip',
+    label: 'Milk Chocolate Truffle',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 9.12.19 PM.jpeg',
+  },
+  {
+    id: 'preset-golden-pineapple',
+    label: 'Golden Pineapple Drip',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 9.18.19 PM.jpeg',
+  },
+  {
+    id: 'preset-ferrero-rocher',
+    label: 'Ferrero Rocher Praline',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 9.22.21 PM.jpeg',
+  },
+  {
+    id: 'preset-raffaello-coconut',
+    label: 'Raffaello Coconut Cream',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 9.29.50 PM.jpeg',
+  },
 ];
 
 export function calculateCustomCakeEstimate(weight: string, shape: string, isEggless: boolean): number {
