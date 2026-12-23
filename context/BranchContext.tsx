@@ -69,7 +69,9 @@ const normalizeApiBranch = (raw: any): BranchItem => {
     mapQuery: raw.mapQuery || matchedStatic?.mapQuery || `${raw.name || ''} ${raw.city || ''}`,
     mapUrl: raw.mapUrl || matchedStatic?.mapUrl,
     landmark: raw.landmark || matchedStatic?.landmark || raw.address || '',
-    image: raw.image || matchedStatic?.image || '/Branches/Ambalathinkara.webp',
+    image: matchedStatic?.image?.startsWith('/Branches/')
+      ? matchedStatic.image
+      : raw.image || matchedStatic?.image || '/Branches/Ambalathinkara.png',
     imageZoomOut: raw.imageZoomOut ?? matchedStatic?.imageZoomOut ?? false,
     defaultDeliveryFee:
       Array.isArray(raw.deliveryZones) && raw.deliveryZones[0]?.deliveryFee
@@ -104,10 +106,12 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const apiBranches = res.branches
           .map(normalizeApiBranch)
           .filter((b) => !retiredCodes.has(b.branchCode.toUpperCase()));
-        const apiCodes = new Set(apiBranches.map((b) => b.branchCode.toUpperCase()));
+        const apiMap = new Map(apiBranches.map((b) => [b.branchCode.toUpperCase(), b]));
+        const orderedOfficial = OFFICIAL_BRANCHES.map((b) => apiMap.get(b.branchCode.toUpperCase()) || b);
+        const officialCodes = new Set(OFFICIAL_BRANCHES.map((b) => b.branchCode.toUpperCase()));
         baseList = [
-          ...apiBranches,
-          ...OFFICIAL_BRANCHES.filter((b) => !apiCodes.has(b.branchCode.toUpperCase())),
+          ...orderedOfficial,
+          ...apiBranches.filter((b) => !officialCodes.has(b.branchCode.toUpperCase())),
         ];
       }
     } catch {
@@ -244,7 +248,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         pickupAvailable: true,
         mapQuery: `Chef's Cake World ${shortName}`,
         landmark: branchInput.landmark?.trim() || shortName,
-        image: branchInput.image?.trim() || '/Branches/Ambalathinkara.webp',
+        image: branchInput.image?.trim() || '/Branches/Ambalathinkara.png',
         defaultDeliveryFee: branchInput.defaultDeliveryFee ?? 40,
       };
 

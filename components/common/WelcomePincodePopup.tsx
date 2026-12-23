@@ -191,7 +191,7 @@ export default function WelcomePincodePopup() {
 
                 <div className="flex gap-3 items-center">
                   <img
-                    src={matchedResult.branch.image || '/Branches/Ambalathinkara.webp'}
+                    src={matchedResult.branch.image || '/Branches/Ambalathinkara.png'}
                     alt={matchedResult.branch.name}
                     className={`w-16 h-16 rounded-xl shrink-0 border border-brand-chocolate/10 ${
                       matchedResult.branch.imageZoomOut ? 'object-contain bg-brand-chocolate/10' : 'object-cover'

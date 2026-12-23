@@ -235,7 +235,7 @@ export default function ContactPage() {
                   <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-brand-chocolate/5 mb-1">
                     {b.imageZoomOut && (
                       <img
-                        src={b.image || '/Branches/Ambalathinkara.webp'}
+                        src={b.image || '/Branches/Ambalathinkara.png'}
                         alt=""
                         aria-hidden="true"
                         className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45 pointer-events-none"
@@ -243,7 +243,7 @@ export default function ContactPage() {
                       />
                     )}
                     <img
-                      src={b.image || '/Branches/Ambalathinkara.webp'}
+                      src={b.image || '/Branches/Ambalathinkara.png'}
                       alt={b.name}
                       className={`relative z-[1] w-full h-full transition-transform duration-500 ease-out ${
                         b.imageZoomOut

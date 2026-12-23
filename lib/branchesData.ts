@@ -35,8 +35,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     mapQuery: "Chef's Cake World Vetturoad Kaniyapuram",
     mapUrl: 'https://maps.app.goo.gl/kZZ4BkUdYE1kBwKn6',
     landmark: 'Vetturoad Junction, NH Bypass, Kaniyapuram',
-    image: '/Branches/Vettu%20road.webp',
-    imageZoomOut: true
+    image: '/Branches/Vetturoad.png'
   },
   {
     branchCode: 'CCW-KL-01',
@@ -52,7 +51,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Mannanthala Thiruvananthapuram",
     landmark: 'Mannanthala Main Junction, MC Road',
-    image: '/Branches/Mananthala.jpeg'
+    image: '/Branches/Mannanthala.png'
   },
   {
     branchCode: 'CCW-KL-08',
@@ -84,7 +83,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Ambalathinkara Kazhakootam",
     landmark: 'Near Ambalathinkara Main Road, Kazhakootam',
-    image: '/Branches/Ambalathinkara.webp'
+    image: '/Branches/Ambalathinkara.png'
   },
   {
     branchCode: 'CCW-KL-04',
@@ -100,7 +99,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Ulloor Thiruvananthapuram",
     landmark: 'Near Ulloor Signal Junction',
-    image: '/Branches/Ulloor.webp'
+    image: '/Branches/Ulloor.png'
   },
   {
     branchCode: 'CCW-KL-07',
@@ -132,7 +131,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Kumarapuram Thiruvananthapuram",
     landmark: 'Near Medical College, Kumarapuram Road',
-    image: '/Branches/Kumarapuram.jpg'
+    image: '/Branches/kumarapuram.png'
   },
   {
     branchCode: 'CCW-KL-05',
@@ -148,7 +147,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Vattappara Thiruvananthapuram",
     landmark: 'Vattappara Main Junction',
-    image: '/Branches/Vattapaara.webp'
+    image: '/Branches/Vattapaara.png'
   }
 ];
 

@@ -12,9 +12,11 @@ import {
   Link2,
   ShoppingBag,
   Check,
+  ArrowRight,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
+import CustomCakeGalleryModal from '@/components/custom-cakes/CustomCakeGalleryModal';
 import {
   CUSTOM_INSPIRATION_PRESETS,
   calculateCustomCakeEstimate,
@@ -51,6 +53,7 @@ export default function CustomCakesPage() {
   });
 
   const [selectedImages, setSelectedImages] = useState<ReferenceImageItem[]>([]);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [imageNotice, setImageNotice] = useState('');
@@ -668,16 +671,21 @@ export default function CustomCakesPage() {
 
               {/* Choose Cake Design Preset Section */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-brand-chocolate/75 block">
                     Or Choose a Cake Image
                   </span>
-                  <span className="text-[11px] text-brand-chocolate/55">
-                    Tap to select up to 4
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setGalleryOpen(true)}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#853205] hover:text-brand-chocolate cursor-pointer"
+                  >
+                    <span>Explore More ({CUSTOM_INSPIRATION_PRESETS.length})</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-2.5">
-                  {CUSTOM_INSPIRATION_PRESETS.map((preset) => {
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+                  {CUSTOM_INSPIRATION_PRESETS.slice(0, 8).map((preset) => {
                     const isSelected = selectedImages.some((img) => img.src === preset.src);
                     return (
                       <button
@@ -887,6 +895,15 @@ export default function CustomCakesPage() {
           </div>
         </form>
       )}
+
+      <CustomCakeGalleryModal
+        isOpen={galleryOpen}
+        onClose={() => setGalleryOpen(false)}
+        selectedSrcs={selectedImages.map((img) => img.src)}
+        onSelectPreset={handleTogglePresetImage}
+        multiSelect
+        maxSelection={4}
+      />
     </div>
   );
 }

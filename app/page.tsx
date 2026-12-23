@@ -765,7 +765,7 @@ export default function HomePage() {
                 {/* Branch Boutique Image Portion */}
                 <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br from-brand-peach/50 via-brand-cream to-brand-chocolate/10 mb-3 group/img">
                   <Image
-                    src={b.image || '/Branches/Ambalathinkara.webp'}
+                    src={b.image || '/Branches/Ambalathinkara.png'}
                     alt={`${b.name} Boutique`}
                     fill
                     sizes="(max-width: 640px) 290px, 315px"

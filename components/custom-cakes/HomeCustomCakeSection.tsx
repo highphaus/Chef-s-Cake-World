@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ImagePlus, ShoppingBag, Check, ArrowRight, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import CustomCakeGalleryModal from '@/components/custom-cakes/CustomCakeGalleryModal';
 import {
   CUSTOM_INSPIRATION_PRESETS,
   calculateCustomCakeEstimate,
@@ -22,6 +23,7 @@ export default function HomeCustomCakeSection() {
   const [isEggless, setIsEggless] = useState(true);
   const [cakeMessage, setCakeMessage] = useState('');
   const [uploadedPhoto, setUploadedPhoto] = useState<{ src: string; label: string } | null>(null);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [adding, setAdding] = useState(false);
@@ -268,22 +270,32 @@ export default function HomeCustomCakeSection() {
 
             {/* Choose Cake Image to Customize */}
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="text-[11px] font-bold text-brand-chocolate/75 block">
                   Choose Cake Image (Optional)
                 </label>
-                {uploadedPhoto && (
+                <div className="flex items-center gap-3">
+                  {uploadedPhoto && (
+                    <button
+                      type="button"
+                      onClick={() => setUploadedPhoto(null)}
+                      className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
+                    >
+                      Clear Selection
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setUploadedPhoto(null)}
-                    className="text-[11px] font-bold text-[#853205] hover:underline cursor-pointer"
+                    onClick={() => setGalleryOpen(true)}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#853205] hover:text-brand-chocolate cursor-pointer"
                   >
-                    Clear Selection
+                    <span>Explore More ({CUSTOM_INSPIRATION_PRESETS.length})</span>
+                    <ArrowRight className="w-3 h-3" />
                   </button>
-                )}
+                </div>
               </div>
-              <div className="grid grid-cols-5 sm:grid-cols-8 gap-2">
-                {CUSTOM_INSPIRATION_PRESETS.map((preset) => {
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                {CUSTOM_INSPIRATION_PRESETS.slice(0, 8).map((preset) => {
                   const isSelected = uploadedPhoto?.src === preset.src;
                   return (
                     <button
@@ -349,6 +361,13 @@ export default function HomeCustomCakeSection() {
           </div>
         </div>
       </form>
+
+      <CustomCakeGalleryModal
+        isOpen={galleryOpen}
+        onClose={() => setGalleryOpen(false)}
+        selectedSrcs={uploadedPhoto ? [uploadedPhoto.src] : []}
+        onSelectPreset={handleSelectPresetImage}
+      />
     </section>
   );
 }

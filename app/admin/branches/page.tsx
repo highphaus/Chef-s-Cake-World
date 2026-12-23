@@ -20,12 +20,13 @@ import { useBranch } from '@/context/BranchContext';
 import { BranchItem } from '@/lib/branchesData';
 
 const SHOP_IMAGE_PRESETS = [
-  { label: 'Default Kitchen', path: '/Branches/Ambalathinkara.webp' },
-  { label: 'Ambalathinkara', path: '/Branches/Ambalathinkara.webp' },
-  { label: 'Kumarapuram', path: '/Branches/Kumarapuram.jpg' },
-  { label: 'Ulloor', path: '/Branches/Ulloor.webp' },
-  { label: 'Vattappara', path: '/Branches/Vattapaara.webp' },
-  { label: 'Vetturoad', path: '/Branches/Vettu%20road.webp' },
+  { label: 'Default Kitchen', path: '/Branches/Ambalathinkara.png' },
+  { label: 'Ambalathinkara', path: '/Branches/Ambalathinkara.png' },
+  { label: 'Mannanthala', path: '/Branches/Mannanthala.png' },
+  { label: 'Kumarapuram', path: '/Branches/kumarapuram.png' },
+  { label: 'Ulloor', path: '/Branches/Ulloor.png' },
+  { label: 'Vattappara', path: '/Branches/Vattapaara.png' },
+  { label: 'Vetturoad', path: '/Branches/Vetturoad.png' },
   { label: 'Keezhthonnakkal', path: '/Branches/Keezhthonnakkal.webp' },
 ];
 
@@ -57,7 +58,7 @@ const EMPTY_FORM: ShopFormState = {
   openingHours: '09:00 AM - 10:30 PM',
   defaultDeliveryFee: '40',
   serviceablePincodesText: '',
-  image: '/Branches/Ambalathinkara.webp',
+  image: '/Branches/Ambalathinkara.png',
   imageZoomOut: false,
 };
 
@@ -104,7 +105,7 @@ export default function AdminBranchesPage() {
       openingHours: branch.openingHours || '09:00 AM - 10:30 PM',
       defaultDeliveryFee: String(branch.defaultDeliveryFee ?? 40),
       serviceablePincodesText: (branch.serviceablePincodes || []).join(', '),
-      image: branch.image || '/Branches/Ambalathinkara.webp',
+      image: branch.image || '/Branches/Ambalathinkara.png',
       imageZoomOut: Boolean(branch.imageZoomOut),
     });
     setModalOpen(true);
@@ -136,7 +137,7 @@ export default function AdminBranchesPage() {
       openingHours: form.openingHours.trim() || '09:00 AM - 10:30 PM',
       defaultDeliveryFee: Number(form.defaultDeliveryFee) || 40,
       serviceablePincodes: parsedPins,
-      image: form.image.trim() || '/Branches/Ambalathinkara.webp',
+      image: form.image.trim() || '/Branches/Ambalathinkara.png',
       imageZoomOut: form.imageZoomOut,
     };
 
@@ -273,7 +274,7 @@ export default function AdminBranchesPage() {
               <div className="flex items-start gap-3">
                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-brand-cream border border-brand-chocolate/10 shrink-0">
                   <img
-                    src={branch.image || '/Branches/Ambalathinkara.webp'}
+                    src={branch.image || '/Branches/Ambalathinkara.png'}
                     alt={branch.shortName}
                     className={`w-full h-full ${branch.imageZoomOut ? 'object-contain bg-brand-chocolate/10' : 'object-cover'}`}
                   />
