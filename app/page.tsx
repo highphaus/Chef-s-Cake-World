@@ -240,7 +240,13 @@ function useCarouselTrack(desktopStep: number, depsKey: unknown) {
     [desktopStep]
   );
 
-  return { ref, canLeft, canRight, hasOverflow: canLeft || canRight, scroll };
+  const resetScroll = useCallback(() => {
+    targetLeftRef.current = null;
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    ref.current?.scrollTo({ left: 0, behavior: 'smooth' });
+  }, []);
+
+  return { ref, canLeft, canRight, hasOverflow: canLeft || canRight, scroll, resetScroll };
 }
 
 export default function HomePage() {
@@ -319,9 +325,12 @@ export default function HomePage() {
     return [...shuffle(withImages, 0), ...shuffle(withoutImages, 97)];
   }, [allExcelCakes, selectedHomeCategory, randomSeed, catalogRevision]);
 
+  const cakesCarousel = useCarouselTrack(460, `${selectedHomeCategory}-${activeProducts.length}`);
+
   const handleSelectHomeCategory = (slug: string) => {
     setSelectedHomeCategory(slug);
     setRandomSeed(Math.floor(Math.random() * 1_000_000) + 1);
+    cakesCarousel.resetScroll();
   };
 
   const visibleBranches = useMemo(() => {
@@ -471,13 +480,46 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* All Cakes Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-          {activeProducts.map((product: any) => (
-            <div key={product._id} className="min-w-0">
-              <ProductCard product={product} />
-            </div>
-          ))}
+        {/* Horizontal Scrolling All Cakes Carousel with Arrow Buttons */}
+        <div className="relative group/ptrack">
+          {cakesCarousel.hasOverflow && (
+            <button
+              type="button"
+              onClick={() => cakesCarousel.scroll('left')}
+              disabled={!cakesCarousel.canLeft}
+              aria-label="Previous Cakes"
+              className="flex absolute left-1 sm:-left-3 lg:-left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          )}
+
+          {cakesCarousel.hasOverflow && (
+            <button
+              type="button"
+              onClick={() => cakesCarousel.scroll('right')}
+              disabled={!cakesCarousel.canRight}
+              aria-label="Next Cakes"
+              className="flex absolute right-1 sm:-right-3 lg:-right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-brand-chocolate hover:bg-brand-chocolate hover:text-brand-gold disabled:opacity-35 disabled:cursor-not-allowed shadow-lg border border-brand-chocolate/20 items-center justify-center transition-all active:scale-90 cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          )}
+
+          <div
+            ref={cakesCarousel.ref}
+            className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto no-scrollbar scrollbar-none pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {activeProducts.map((product: any) => (
+              <div
+                key={product._id}
+                className="w-[165px] xs:w-[180px] sm:w-[210px] md:w-[225px] lg:w-[230px] shrink-0"
+              >
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Centered Explore More Cakes Button */}
@@ -639,8 +681,8 @@ export default function HomePage() {
           </p>
         </div>
 
-        {/* Strictly up to 3 Compact Pastries Cards on Homepage */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 max-w-3xl">
+        {/* Strictly up to 3 Compact Pastries Cards on Homepage (Unified Card Width) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
           {dedicatedPastries.slice(0, 3).map((pastry: any) => (
             <div key={pastry._id} className="min-w-0">
               <ProductCard product={pastry} />

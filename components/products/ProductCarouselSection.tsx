@@ -85,7 +85,7 @@ export default function ProductCarouselSection({
           {products.map((product: any) => (
             <div
               key={product._id}
-              className="w-[170px] xs:w-[190px] mob-lg:w-[210px] sm:w-[225px] md:w-[240px] lg:w-[250px] shrink-0 snap-start"
+              className="w-[165px] xs:w-[180px] sm:w-[210px] md:w-[225px] lg:w-[230px] shrink-0 snap-start"
             >
               <ProductCard product={product} />
             </div>
