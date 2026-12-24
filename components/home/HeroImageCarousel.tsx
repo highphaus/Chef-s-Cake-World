@@ -226,40 +226,40 @@ export default function HeroImageCarousel() {
       })}
 
       {/* Bottom gradient scrim on mobile for crisp text legibility; left-side editorial scrim on desktop */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent pointer-events-none" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent pointer-events-none" />
 
       {/* 2. Left-Aligned Editorial Typography Stage (Bottom-left on mobile, vertically centered left on desktop) */}
-      <div className="relative z-20 flex h-full w-full justify-end pb-7 pt-20 pl-4 pr-10 md:py-0 md:pl-20 lg:pl-24 md:pr-8 flex-col md:justify-center items-start pointer-events-none">
+      <div className="relative z-20 flex h-full w-full justify-end pb-8 pt-20 pl-5 pr-6 md:py-0 md:pl-20 lg:pl-24 md:pr-8 flex-col md:justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
-          className="w-full max-w-[300px] sm:max-w-[350px] md:max-w-[390px] lg:max-w-[430px] text-left space-y-1.5 sm:space-y-3 md:space-y-4 pointer-events-auto"
+          className="w-full max-w-[340px] sm:max-w-[400px] md:max-w-[390px] lg:max-w-[430px] text-left space-y-2 sm:space-y-3 md:space-y-4 pointer-events-auto"
         >
           {/* Editorial Index & Eyebrow */}
-          <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.26em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+          <div className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-[13px] md:text-[11px] uppercase tracking-[0.18em] sm:tracking-[0.22em] md:tracking-[0.26em] font-semibold md:font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]">
             <span className="tabular-nums">0{current + 1} / 0{slides.length}</span>
             <span>{activeSlide.tagline}</span>
           </div>
 
           {/* Editorial Display Headline */}
-          <h1 className="font-rounded text-[clamp(1.35rem,5.4vw,2rem)] md:text-[clamp(1.95rem,3.6vw,3.1rem)] font-semibold text-white tracking-[-0.015em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.55)]">
+          <h1 className="font-rounded text-[clamp(1.85rem,7.6vw,2.55rem)] md:text-[clamp(1.95rem,3.6vw,3.1rem)] font-semibold text-white tracking-[-0.015em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.65)]">
             {activeSlide.title}
           </h1>
 
           {/* Concise Editorial Copy */}
-          <p className="text-[11.5px] sm:text-[13.5px] md:text-[15px] text-white/90 leading-[1.45] font-normal max-w-[32ch] md:max-w-[34ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.65)] line-clamp-2 sm:line-clamp-none">
+          <p className="text-sm sm:text-[15px] md:text-[15px] text-white/95 md:text-white/90 leading-[1.5] font-normal max-w-[36ch] md:max-w-[34ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] line-clamp-3 sm:line-clamp-none">
             {activeSlide.description}
           </p>
 
           {/* Hairline Editorial CTA */}
-          <div className="pt-1 sm:pt-1.5 md:pt-2">
+          <div className="pt-1.5 sm:pt-2">
             <Link
               href={activeSlide.link}
               onPointerDown={(e) => e.stopPropagation()}
               onPointerUp={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-2 sm:gap-2.5 px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 min-h-[38px] sm:min-h-[44px] bg-black/35 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
+              className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-2.5 md:py-3 min-h-[44px] bg-black/40 md:bg-black/35 backdrop-blur-[2px] border border-white/80 md:border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-xs md:text-[11px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
             >
               <span>{activeSlide.ctaLabel || 'Explore Cakes'}</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 md:w-3.5 md:h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         </div>

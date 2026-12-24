@@ -1,23 +1,31 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { MessageCircle, X, Sparkles, ChefHat } from 'lucide-react';
+import { useBranch } from '@/context/BranchContext';
 
 export default function WhatsAppConcierge() {
   const pathname = usePathname();
+  const { selectedBranch } = useBranch();
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
 
-  // Default greeting based on page
+  const branchDigits = String(selectedBranch?.rawPhone || selectedBranch?.phone || '9847960677')
+    .replace(/\D/g, '')
+    .slice(-10);
+  const waPhone = branchDigits.length === 10 ? `91${branchDigits}` : '919847960677';
+
+  // Default greeting based on page & matched branch
   const getWhatsAppUrl = () => {
-    let message = "Hello Chef's Cake World! I need help choosing a cake for my upcoming event.";
+    const branchLabel = selectedBranch ? ` (${selectedBranch.shortName} branch)` : '';
+    let message = `Hello Chef's Cake World${branchLabel}! I need help choosing a cake for my upcoming event.`;
     if (pathname.includes('/cakes/')) {
-      message = "Hello Chef's Cake World! I am looking at your cakes and need advice on size and custom options.";
+      message = `Hello Chef's Cake World${branchLabel}! I am looking at your cakes and need advice on size and custom options.`;
     } else if (pathname.includes('/custom-cakes')) {
-      message = "Hello Chef's Cake World! I want to order a custom birthday or wedding cake.";
+      message = `Hello Chef's Cake World${branchLabel}! I want to order a custom birthday or wedding cake.`;
     }
-    return `https://wa.me/919847960677?text=${encodeURIComponent(message)}`;
+    return `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
   };
 
   if (!isVisible) return null;
@@ -36,7 +44,7 @@ export default function WhatsAppConcierge() {
                 <p className="text-xs font-bold text-brand-chocolate font-heading">Cake Help Desk</p>
                 <p className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Online &bull; Kerala Shops
+                  {selectedBranch ? `Connected • ${selectedBranch.shortName}` : 'Online • Kerala Shops'}
                 </p>
               </div>
             </div>

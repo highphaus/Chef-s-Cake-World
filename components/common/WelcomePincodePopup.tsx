@@ -19,7 +19,7 @@ import { NearestBranchResult } from '@/lib/branchesData';
 const QUICK_PINCODES = [
   { pin: '695102', label: 'Alamcode' },
   { pin: '695582', label: 'Ambalathinkara' },
-  { pin: '695011', label: 'Kumarapuram' },
+  { pin: '695011', label: 'Ulloor' },
   { pin: '695301', label: 'Vetturoad' },
 ];
 
@@ -84,10 +84,10 @@ export default function WelcomePincodePopup() {
             </div>
             <div>
               <h2 id="pincode-popup-title" className="font-heading text-base sm:text-lg font-bold leading-tight">
-                Find Your Nearest Shop
+                Enter Your PIN Code
               </h2>
               <p className="text-[11px] text-white/75">
-                Enter your PIN code for local stock &amp; fast delivery
+                We&apos;ll find your nearest branch &amp; send orders there
               </p>
             </div>
           </div>
@@ -218,19 +218,19 @@ export default function WelcomePincodePopup() {
                   </div>
                   <div className="bg-white rounded-xl p-2 border border-brand-chocolate/10">
                     <span className="text-brand-chocolate/60 flex items-center gap-1 text-[10px]">
-                      <Phone className="w-3 h-3 text-brand-caramel" /> Call
+                      <Phone className="w-3 h-3 text-brand-caramel" /> Branch WhatsApp / Call
                     </span>
                     <strong className="text-brand-chocolate font-bold block mt-0.5 truncate">
-                      {matchedResult.branch.shortName}
+                      {matchedResult.branch.phone}
                     </strong>
                   </div>
                 </div>
               </div>
 
-              {/* Prompt user whether to browse ONLY items for this nearest branch */}
+              {/* Confirm locking orders to this nearest branch */}
               <div className="space-y-2.5">
                 <p className="text-xs sm:text-sm font-semibold text-brand-chocolate text-center">
-                  Do you want to shop and browse only items available at <span className="text-brand-caramel font-bold">{matchedResult.branch.shortName}</span>?
+                  All your cake orders will go exclusively to <span className="text-brand-caramel font-bold">{matchedResult.branch.name}</span>.
                 </p>
 
                 <button
@@ -238,7 +238,7 @@ export default function WelcomePincodePopup() {
                   onClick={() => confirmBranchChoice(true, matchedResult)}
                   className="w-full py-3 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white font-bold text-xs sm:text-sm transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Yes, Browse {matchedResult.branch.shortName} Only</span>
+                  <span>Continue &amp; Order from {matchedResult.branch.shortName}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -247,7 +247,7 @@ export default function WelcomePincodePopup() {
                   onClick={() => confirmBranchChoice(false, matchedResult)}
                   className="w-full py-2.5 rounded-xl bg-white hover:bg-brand-peach/40 text-brand-chocolate font-bold text-xs border border-brand-chocolate/20 transition-colors cursor-pointer"
                 >
-                  No, Show All Shops (Keep PIN for Delivery)
+                  Show Full Menu (Orders Still Go to {matchedResult.branch.shortName})
                 </button>
               </div>
 

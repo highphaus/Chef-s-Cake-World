@@ -45,38 +45,42 @@ const normalizeApiBranch = (raw: any): BranchItem => {
   const shortFromName = String(raw.name || '')
     .replace(/^Chef's Cake World[\s,\-]+/i, '')
     .trim();
-  const phoneStr = String(raw.phone || '+91 98479 60677');
-  const rawDigits = phoneStr.replace(/\D/g, '').slice(-10) || '9847960677';
   const matchedStatic = OFFICIAL_BRANCHES.find(
     (b) => b.branchCode.toUpperCase() === String(raw.branchCode || '').toUpperCase()
   );
+  const phoneStr = String(matchedStatic?.phone || raw.phone || '+91 98479 60677');
+  const rawDigits = matchedStatic?.rawPhone || phoneStr.replace(/\D/g, '').slice(-10) || '9847960677';
 
   return {
     _id: raw._id,
-    branchCode: String(raw.branchCode || matchedStatic?.branchCode || '').toUpperCase(),
-    name: raw.name || matchedStatic?.name || "Chef's Cake World",
-    shortName: raw.shortName || matchedStatic?.shortName || shortFromName || raw.city || 'Branch',
-    address: raw.address || matchedStatic?.address || '',
+    branchCode: String(matchedStatic?.branchCode || raw.branchCode || '').toUpperCase(),
+    name: matchedStatic?.name || raw.name || "Chef's Cake World",
+    shortName: matchedStatic?.shortName || raw.shortName || shortFromName || raw.city || 'Branch',
+    address: matchedStatic?.address || raw.address || '',
     phone: phoneStr,
     rawPhone: rawDigits,
-    email: raw.email || matchedStatic?.email || 'orders@chefscakeworld.com',
-    openingHours: raw.openingHours || matchedStatic?.openingHours || '09:00 AM - 10:30 PM',
-    serviceablePincodes: Array.isArray(raw.serviceablePincodes) && raw.serviceablePincodes.length > 0
-      ? raw.serviceablePincodes
-      : matchedStatic?.serviceablePincodes || [raw.pincode].filter(Boolean),
-    city: raw.city || matchedStatic?.city || 'Kerala',
+    email: matchedStatic?.email || raw.email || 'orders@chefscakeworld.com',
+    openingHours: matchedStatic?.openingHours || raw.openingHours || '09:00 AM - 10:30 PM',
+    serviceablePincodes:
+      matchedStatic?.serviceablePincodes && matchedStatic.serviceablePincodes.length > 0
+        ? matchedStatic.serviceablePincodes
+        : Array.isArray(raw.serviceablePincodes) && raw.serviceablePincodes.length > 0
+        ? raw.serviceablePincodes
+        : [raw.pincode].filter(Boolean),
+    city: matchedStatic?.city || raw.city || 'Kerala',
     pickupAvailable: raw.pickupAvailable !== undefined ? Boolean(raw.pickupAvailable) : true,
-    mapQuery: raw.mapQuery || matchedStatic?.mapQuery || `${raw.name || ''} ${raw.city || ''}`,
-    mapUrl: raw.mapUrl || matchedStatic?.mapUrl,
-    landmark: raw.landmark || matchedStatic?.landmark || raw.address || '',
+    mapQuery: matchedStatic?.mapQuery || raw.mapQuery || `${raw.name || ''} ${raw.city || ''}`,
+    mapUrl: matchedStatic?.mapUrl || raw.mapUrl,
+    landmark: matchedStatic?.landmark || raw.landmark || raw.address || '',
     image: matchedStatic?.image?.startsWith('/Branches/')
       ? matchedStatic.image
       : raw.image || matchedStatic?.image || '/Branches/Ambalathinkara.png',
     imageZoomOut: raw.imageZoomOut ?? matchedStatic?.imageZoomOut ?? false,
     defaultDeliveryFee:
-      Array.isArray(raw.deliveryZones) && raw.deliveryZones[0]?.deliveryFee
+      matchedStatic?.defaultDeliveryFee ??
+      (Array.isArray(raw.deliveryZones) && raw.deliveryZones[0]?.deliveryFee
         ? raw.deliveryZones[0].deliveryFee
-        : matchedStatic?.defaultDeliveryFee,
+        : undefined),
   };
 };
 
@@ -102,10 +106,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       const res = await api.getBranches();
       if (res?.success && Array.isArray(res.branches) && res.branches.length > 0) {
-        const retiredCodes = new Set(['CCW-KL-01', 'CCW-KL-08']);
-        const apiBranches = res.branches
-          .map(normalizeApiBranch)
-          .filter((b) => !retiredCodes.has(b.branchCode.toUpperCase()));
+        const apiBranches = res.branches.map(normalizeApiBranch);
         const apiMap = new Map(apiBranches.map((b) => [b.branchCode.toUpperCase(), b]));
         const orderedOfficial = OFFICIAL_BRANCHES.map((b) => apiMap.get(b.branchCode.toUpperCase()) || b);
         const officialCodes = new Set(OFFICIAL_BRANCHES.map((b) => b.branchCode.toUpperCase()));
@@ -127,19 +128,36 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setBranches(localEffective);
     refreshBranches();
 
+    let hasMatchedPincode = false;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: StoredBranchPref = JSON.parse(raw);
         if (parsed.pincode) {
           const matched = findNearestBranchByPincode(parsed.pincode, localEffective);
-          setPincode(parsed.pincode);
-          setBranchResult(matched);
-          setBranchOnlyModeState(Boolean(parsed.branchOnlyMode && matched));
+          if (matched) {
+            hasMatchedPincode = true;
+            setPincode(parsed.pincode);
+            setBranchResult(matched);
+            setBranchOnlyModeState(Boolean(parsed.branchOnlyMode));
+          }
         }
       }
     } catch {
       // Ignore corrupted stored preference
+    }
+
+    // Show PIN code popup automatically when user enters the website without a saved nearest branch
+    const isAdminRoute = window.location.pathname.startsWith('/admin');
+    const dismissedThisSession = (() => {
+      try {
+        return sessionStorage.getItem('ccw_pincode_dismissed') === '1';
+      } catch {
+        return false;
+      }
+    })();
+    if (!hasMatchedPincode && !isAdminRoute && !dismissedThisSession) {
+      setIsPopupOpen(true);
     }
 
     const handleBranchUpdate = () => {
@@ -163,12 +181,21 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const closePopup = useCallback(() => {
     setIsPopupOpen(false);
+    try {
+      sessionStorage.setItem('ccw_pincode_dismissed', '1');
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
+    const nextBranchOnly = branchResult ? true : branchOnlyMode;
+    if (branchResult && !branchOnlyMode) {
+      setBranchOnlyModeState(true);
+    }
     persistPref({
-      pincode,
-      branchOnlyMode,
+      pincode: branchResult ? pincode : '',
+      branchOnlyMode: nextBranchOnly,
       promptDismissed: true,
     });
-  }, [pincode, branchOnlyMode, persistPref]);
+  }, [pincode, branchResult, branchOnlyMode, persistPref]);
 
   const applyPincode = useCallback(
     (rawPin: string): NearestBranchResult | null => {
@@ -177,9 +204,15 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!matched) return null;
       setPincode(cleanPin);
       setBranchResult(matched);
+      setBranchOnlyModeState(true);
+      persistPref({
+        pincode: cleanPin,
+        branchOnlyMode: true,
+        promptDismissed: true,
+      });
       return matched;
     },
-    [branches]
+    [branches, persistPref]
   );
 
   const confirmBranchChoice = useCallback(

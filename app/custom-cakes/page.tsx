@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   Upload,
   CheckCircle2,
@@ -11,14 +10,12 @@ import {
   X,
   Link2,
   ShoppingBag,
-  Check,
-  ArrowRight,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
-import CustomCakeGalleryModal from '@/components/custom-cakes/CustomCakeGalleryModal';
+import { useBranch } from '@/context/BranchContext';
+import { findNearestBranchByPincode } from '@/lib/branchesData';
 import {
-  CUSTOM_INSPIRATION_PRESETS,
   calculateCustomCakeEstimate,
   compressCakeImageToDataUrl as compressImageToDataUrl,
 } from '@/lib/customCakeConfig';
@@ -27,11 +24,12 @@ interface ReferenceImageItem {
   id: string;
   src: string;
   label: string;
-  source: 'upload' | 'preset' | 'url';
+  source: 'upload' | 'url';
 }
 
 export default function CustomCakesPage() {
   const { addToCart } = useCart();
+  const { branches: contextBranches, pincode: savedPincode, selectedBranch } = useBranch();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     customerName: '',
@@ -53,13 +51,21 @@ export default function CustomCakesPage() {
   });
 
   const [selectedImages, setSelectedImages] = useState<ReferenceImageItem[]>([]);
-  const [galleryOpen, setGalleryOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [imageNotice, setImageNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<any>(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!savedPincode && !selectedBranch) return;
+    setFormData((prev) => ({
+      ...prev,
+      pincode: prev.pincode || savedPincode || '',
+      preferredBranchId: selectedBranch?._id || selectedBranch?.branchCode || prev.preferredBranchId,
+    }));
+  }, [savedPincode, selectedBranch]);
 
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -125,23 +131,6 @@ export default function CustomCakesPage() {
   const removeSelectedImage = (id: string) => {
     setSelectedImages((prev) => prev.filter((item) => item.id !== id));
     setImageNotice('');
-  };
-
-  const handleTogglePresetImage = (preset: { id: string; label: string; src: string }) => {
-    setImageNotice('');
-    const existing = selectedImages.find((item) => item.src === preset.src);
-    if (existing) {
-      setSelectedImages((prev) => prev.filter((item) => item.src !== preset.src));
-      return;
-    }
-    if (selectedImages.length >= 4) {
-      setImageNotice('Maximum 4 reference images allowed. Remove one to choose another.');
-      return;
-    }
-    setSelectedImages((prev) => [
-      ...prev,
-      { id: preset.id, src: preset.src, label: preset.label, source: 'preset' },
-    ]);
   };
 
   const saveLocalCustomRequest = (reqObj: any) => {
@@ -229,6 +218,13 @@ export default function CustomCakesPage() {
 
     setLoading(true);
 
+    const matchedCustomBranch =
+      (formData.pincode.trim().length === 6
+        ? findNearestBranchByPincode(formData.pincode.trim(), contextBranches)?.branch
+        : null) ||
+      selectedBranch ||
+      contextBranches[0];
+
     const buildFallbackRequest = () => ({
       _id: `local-${Date.now()}`,
       requestNumber: `CCW-CUST-${Date.now().toString().slice(-6)}`,
@@ -246,12 +242,16 @@ export default function CustomCakesPage() {
       pincode: formData.pincode.trim(),
       email: formData.email.trim(),
       mobile: formData.mobile.trim(),
+      assignedBranchName: matchedCustomBranch?.name || "Chef's Cake World",
+      assignedBranchPhone: matchedCustomBranch?.phone || '+91 98479 60677',
       status: 'SUBMITTED',
     });
 
     try {
       const payload = {
         ...formData,
+        preferredBranchId:
+          matchedCustomBranch?._id || matchedCustomBranch?.branchCode || formData.preferredBranchId,
         occasion: cleanOccasion,
         flavour: cleanFlavour,
         weight: cleanWeight,
@@ -261,7 +261,11 @@ export default function CustomCakesPage() {
       };
       const res = await api.submitCustomCake(payload);
       if (res.success && res.customRequest) {
-        setSubmittedRequest(res.customRequest);
+        setSubmittedRequest({
+          ...res.customRequest,
+          assignedBranchName: matchedCustomBranch?.name || "Chef's Cake World",
+          assignedBranchPhone: matchedCustomBranch?.phone || '+91 98479 60677',
+        });
       } else {
         const fallbackReq = buildFallbackRequest();
         saveLocalCustomRequest(fallbackReq);
@@ -357,6 +361,12 @@ export default function CustomCakesPage() {
               <span className="font-semibold text-brand-chocolate/70">Required Delivery Date:</span>
               <span className="font-bold">{submittedRequest.deliveryDate}</span>
             </div>
+            {submittedRequest.assignedBranchName && (
+              <div className="flex justify-between">
+                <span className="font-semibold text-brand-chocolate/70">Assigned Branch:</span>
+                <span className="font-bold text-emerald-700">{submittedRequest.assignedBranchName}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="font-semibold text-brand-chocolate/70">Status:</span>
               <span className="px-2 py-0.5 rounded bg-brand-peach text-brand-chocolate font-bold uppercase text-[10px] border border-brand-chocolate/15">
@@ -669,60 +679,6 @@ export default function CustomCakesPage() {
                 </p>
               </div>
 
-              {/* Choose Cake Design Preset Section */}
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-chocolate/75 block">
-                    Or Choose a Cake Image
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setGalleryOpen(true)}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#853205] hover:text-brand-chocolate cursor-pointer"
-                  >
-                    <span>Explore More ({CUSTOM_INSPIRATION_PRESETS.length})</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
-                  {CUSTOM_INSPIRATION_PRESETS.slice(0, 8).map((preset) => {
-                    const isSelected = selectedImages.some((img) => img.src === preset.src);
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => handleTogglePresetImage(preset)}
-                        className={`group flex flex-col text-left rounded-xl overflow-hidden border transition-all cursor-pointer ${
-                          isSelected
-                            ? 'border-brand-chocolate ring-2 ring-brand-chocolate bg-brand-peach/30 shadow-xs'
-                            : 'border-brand-chocolate/15 bg-white hover:border-brand-caramel'
-                        }`}
-                      >
-                        <div className="relative aspect-square w-full overflow-hidden bg-brand-cream">
-                          <Image
-                            src={preset.src}
-                            alt={preset.label}
-                            fill
-                            sizes="96px"
-                            quality={75}
-                            loading="lazy"
-                            className="object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                          {isSelected && (
-                            <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-brand-chocolate text-brand-gold flex items-center justify-center shadow-xs">
-                              <Check className="w-3 h-3" />
-                            </span>
-                          )}
-                        </div>
-                        <span className="px-1.5 py-1 text-[10px] font-bold text-brand-chocolate truncate w-full">
-                          {preset.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Selected Reference Images Preview Grid */}
               {selectedImages.length > 0 && (
                 <div className="space-y-2">
@@ -895,15 +851,6 @@ export default function CustomCakesPage() {
           </div>
         </form>
       )}
-
-      <CustomCakeGalleryModal
-        isOpen={galleryOpen}
-        onClose={() => setGalleryOpen(false)}
-        selectedSrcs={selectedImages.map((img) => img.src)}
-        onSelectPreset={handleTogglePresetImage}
-        multiSelect
-        maxSelection={4}
-      />
     </div>
   );
 }

@@ -50,11 +50,11 @@ const siteUrl = (
 
 export const metadata: Metadata = {
   title: {
-    default: "Chef's Cake World | Freshly Baked Celebration Cakes & Pastries",
+    default: "Chef's Cake World | Freshly Baked Celebration & Custom Cakes",
     template: "%s | Chef's Cake World",
   },
   description:
-    "Chef's Cake World delivers freshly baked birthday cakes, signature Belgian chocolate cakes, custom wedding cakes, and 100% eggless cakes across Kerala (Alamcode, Kazhakootam, Trivandrum).",
+    "Chef's Cake World delivers freshly baked birthday cakes, signature Belgian chocolate cakes, custom wedding cakes, festive plum cakes, and 100% eggless cakes across Kerala (Alamcode, Kazhakootam, Trivandrum).",
   keywords: [
     'cake shop Kerala',
     'bakery Alamcode',
@@ -79,21 +79,14 @@ export const metadata: Metadata = {
     apple: [{ url: '/logo/chefcake.png', sizes: '256x256', type: 'image/png' }],
   },
   openGraph: {
-    title: "Chef's Cake World | Freshly Baked Celebration Cakes & Pastries",
+    title: "Chef's Cake World | Freshly Baked Celebration & Custom Cakes",
     description:
-      "Freshly baked birthday cakes, Belgian chocolate cakes, custom wedding tiers, and 100% eggless cakes across Alamcode, Kazhakootam & Trivandrum.",
+      "Freshly baked birthday cakes, Belgian chocolate cakes, custom wedding tiers, festive plum cakes, and 100% eggless cakes across Alamcode, Kazhakootam & Trivandrum.",
     url: '/',
     siteName: "Chef's Cake World",
     locale: 'en_IN',
     type: 'website',
     images: [
-      {
-        url: '/logo/og-preview.jpg',
-        width: 1200,
-        height: 630,
-        alt: "Chef's Cake World — Freshly Baked Celebration Cakes & Pastries",
-        type: 'image/jpeg',
-      },
       {
         url: '/logo/chefcake.png',
         width: 256,
@@ -104,11 +97,11 @@ export const metadata: Metadata = {
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: "Chef's Cake World | Freshly Baked Celebration Cakes & Pastries",
+    card: 'summary',
+    title: "Chef's Cake World | Freshly Baked Celebration & Custom Cakes",
     description:
-      "Order freshly baked celebration cakes, Belgian chocolate cakes, custom wedding cakes & French pastries across Kerala.",
-    images: ['/logo/og-preview.jpg'],
+      "Order freshly baked celebration cakes, Belgian chocolate cakes, custom wedding cakes & 100% eggless cakes across Kerala.",
+    images: ['/logo/chefcake.png'],
   },
 };
 

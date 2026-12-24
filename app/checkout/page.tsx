@@ -33,7 +33,14 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { cart, clearCart, deliveryDate: contextDeliveryDate, deliverySlot: contextDeliverySlot } = useCart();
   const { user } = useAuth();
-  const { branches: contextBranches, pincode: savedPincode, selectedBranch: contextBranch, branchResult } = useBranch();
+  const {
+    branches: contextBranches,
+    pincode: savedPincode,
+    selectedBranch: contextBranch,
+    branchResult,
+    openPopup,
+    applyPincode,
+  } = useBranch();
 
   const [customerDetails, setCustomerDetails] = useState({
     name: user?.name || '',
@@ -91,6 +98,7 @@ export default function CheckoutPage() {
 
   // Fetch branches with local live admin branches fallback (preserving phone numbers for WhatsApp routing)
   useEffect(() => {
+    const preferredBranch = contextBranch || contextBranches[0];
     const fallbackBranches = contextBranches.map((b) => ({
       _id: b._id || b.branchCode,
       branchCode: b.branchCode,
@@ -112,29 +120,48 @@ export default function CheckoutPage() {
               (lb) => lb.branchCode === b.branchCode || lb.name === b.name
             );
             return {
-              ...localMeta,
               ...b,
-              phone: b.phone || localMeta?.phone || '+91 98479 60677',
-              rawPhone: b.rawPhone || localMeta?.rawPhone || '9847960677',
+              ...localMeta,
+              _id: b._id || localMeta?._id || localMeta?.branchCode || b.branchCode,
+              phone: localMeta?.phone || b.phone || '+91 98479 60677',
+              rawPhone: localMeta?.rawPhone || b.rawPhone || '9847960677',
             };
           });
           setBranches(enriched);
-          setSelectedBranchId((prev) => prev || enriched[0]._id || enriched[0].branchCode);
+          const matchedFromContext = contextBranch
+            ? enriched.find(
+                (b: any) =>
+                  b.branchCode === contextBranch.branchCode ||
+                  b._id === contextBranch._id
+              )
+            : null;
+          setSelectedBranchId((prev) =>
+            matchedFromContext?._id ||
+            matchedFromContext?.branchCode ||
+            prev ||
+            enriched[0]._id ||
+            enriched[0].branchCode
+          );
           return;
         }
       } catch (err) {
         // Fallback already seeded from contextBranches
       }
       if (fallbackBranches.length > 0) {
-        setSelectedBranchId((prev) => prev || fallbackBranches[0]._id);
+        setSelectedBranchId((prev) =>
+          (contextBranch?._id || contextBranch?.branchCode) ||
+          prev ||
+          preferredBranch?._id ||
+          fallbackBranches[0]._id
+        );
       }
     };
     fetchBranches();
-  }, [contextBranches]);
+  }, [contextBranches, contextBranch]);
 
   // Check pincode when pincode changes and reaches 6 digits
   useEffect(() => {
-    if (address.pincode.length === 6 && deliveryType === 'DELIVERY') {
+    if (address.pincode.length === 6) {
       const checkPin = async () => {
         setPincodeLoading(true);
         setPincodeResolution(null);
@@ -151,16 +178,28 @@ export default function CheckoutPage() {
               name: localMatch.branch.name,
               address: localMatch.branch.address,
               phone: localMatch.branch.phone,
+              rawPhone: localMatch.branch.rawPhone,
+              city: localMatch.branch.city,
             },
           });
           setSelectedBranchId(localMatch.branch._id || localMatch.branch.branchCode);
+          if (address.pincode !== savedPincode) {
+            applyPincode(address.pincode);
+          }
         }
 
         try {
           const res = await api.checkPincode(address.pincode);
           if (res.isServiceable && res.branch) {
-            setPincodeResolution(res);
-            setSelectedBranchId(res.branch.id);
+            if (!localMatch) {
+              setPincodeResolution(res);
+              setSelectedBranchId(res.branch.id);
+            } else if (res.branch.id) {
+              setPincodeResolution((prev: any) =>
+                prev ? { ...prev, branch: { ...prev.branch, id: res.branch.id } } : prev
+              );
+              setSelectedBranchId(res.branch.id);
+            }
             if (res.deliverySlots && res.deliverySlots.length > 0 && res.deliverySlots[0]?.label) {
               setDeliverySlot(res.deliverySlots[0].label);
             }
@@ -173,20 +212,20 @@ export default function CheckoutPage() {
       };
       checkPin();
     }
-  }, [address.pincode, deliveryType, contextBranches]);
+  }, [address.pincode, contextBranches, savedPincode, applyPincode]);
 
   useEffect(() => {
-    if (savedPincode && !address.pincode) {
+    if (savedPincode) {
       setAddress((prev) => ({
         ...prev,
         pincode: savedPincode,
         city: contextBranch?.city || prev.city,
       }));
     }
-  }, [savedPincode, contextBranch, address.pincode]);
+  }, [savedPincode, contextBranch]);
 
   useEffect(() => {
-    if (contextBranch && branches.length > 0 && !selectedBranchId) {
+    if (contextBranch && branches.length > 0) {
       const matched = branches.find(
         (b) =>
           b.branchCode === contextBranch.branchCode ||
@@ -196,40 +235,48 @@ export default function CheckoutPage() {
         setSelectedBranchId(matched._id);
       }
     }
-  }, [contextBranch, branches, selectedBranchId]);
+  }, [contextBranch, branches]);
 
   const deliveryFee = 0;
 
   const finalTotal = Math.max(0, cart.subtotal - cart.discount);
 
-  // Resolve active fulfillment branch & WhatsApp number dynamically by pincode (Delivery) or chosen shop (Pickup)
+  // Resolve active fulfillment branch & WhatsApp number strictly from matched pincode branch
   const selectedPickupBranch =
-    branches.find((b) => b._id === selectedBranchId || b.branchCode === selectedBranchId) ||
     contextBranch ||
+    branches.find((b) => b._id === selectedBranchId || b.branchCode === selectedBranchId) ||
     contextBranches[0];
 
   const resolvedOrderBranch =
     deliveryType === 'PICKUP'
       ? {
-          _id: selectedPickupBranch?._id || selectedPickupBranch?.branchCode || 'CCW-KL-01',
-          branchCode: selectedPickupBranch?.branchCode || 'CCW-KL-01',
-          name: selectedPickupBranch?.name || "Chef's Cake World, Alamcode",
-          address: selectedPickupBranch?.address || 'Alamcode Junction, Kerala',
-          phone: selectedPickupBranch?.phone || '+91 98479 60677',
-          rawPhone: selectedPickupBranch?.rawPhone || selectedPickupBranch?.phone || '9847960677',
-          city: selectedPickupBranch?.city || 'Alamcode',
-          pincode: selectedPickupBranch?.pincode || '695102',
+          _id:
+            (contextBranch &&
+              (branches.find((b) => b.branchCode === contextBranch.branchCode)?._id ||
+                contextBranch._id ||
+                contextBranch.branchCode)) ||
+            selectedPickupBranch?._id ||
+            selectedPickupBranch?.branchCode ||
+            'CCW-KL-07',
+          branchCode: contextBranch?.branchCode || selectedPickupBranch?.branchCode || 'CCW-KL-07',
+          name: contextBranch?.name || selectedPickupBranch?.name || "Chef's Cake World, Alamcode",
+          address: contextBranch?.address || selectedPickupBranch?.address || 'Alamcode Junction, Kerala',
+          phone: contextBranch?.phone || selectedPickupBranch?.phone || '+91 98479 60677',
+          rawPhone: contextBranch?.rawPhone || selectedPickupBranch?.rawPhone || selectedPickupBranch?.phone || '9847960677',
+          city: contextBranch?.city || selectedPickupBranch?.city || 'Alamcode',
+          pincode: savedPincode || selectedPickupBranch?.pincode || '695102',
         }
       : {
           _id:
             pincodeResolution?.branch?.id ||
             selectedPickupBranch?._id ||
             selectedPickupBranch?.branchCode ||
-            'CCW-KL-01',
+            'CCW-KL-07',
           branchCode:
             pincodeResolution?.branch?.branchCode ||
+            contextBranch?.branchCode ||
             selectedPickupBranch?.branchCode ||
-            'CCW-KL-01',
+            'CCW-KL-07',
           name:
             pincodeResolution?.branch?.name ||
             branchResult?.branch?.name ||
@@ -246,13 +293,18 @@ export default function CheckoutPage() {
             selectedPickupBranch?.phone ||
             '+91 98479 60677',
           rawPhone:
+            pincodeResolution?.branch?.rawPhone ||
             pincodeResolution?.branch?.phone ||
             branchResult?.branch?.rawPhone ||
             selectedPickupBranch?.rawPhone ||
             selectedPickupBranch?.phone ||
             '9847960677',
-          city: selectedPickupBranch?.city || 'Alamcode',
-          pincode: address.pincode.trim() || selectedPickupBranch?.pincode || '695102',
+          city:
+            pincodeResolution?.branch?.city ||
+            contextBranch?.city ||
+            selectedPickupBranch?.city ||
+            'Alamcode',
+          pincode: address.pincode.trim() || savedPincode || selectedPickupBranch?.pincode || '695102',
         };
 
   const whatsappDigits = formatWhatsAppDigits(resolvedOrderBranch.rawPhone || resolvedOrderBranch.phone);
@@ -601,31 +653,65 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {pincodeResolution && (
+                {(pincodeResolution || contextBranch) && (
                   <div className="p-3 rounded-xl bg-brand-peach/60 text-brand-chocolate border border-brand-chocolate/15 text-xs flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-semibold min-w-0">
                       <CheckCircle2 className="w-4 h-4 text-brand-caramel shrink-0" />
-                      <span className="truncate">Assigned Branch: <strong>{pincodeResolution.branch?.name}</strong></span>
+                      <span className="truncate">
+                        Order Assigned Exclusively to: <strong>{resolvedOrderBranch.name}</strong>
+                      </span>
                     </span>
+                    <button
+                      type="button"
+                      onClick={openPopup}
+                      className="text-[11px] font-bold text-brand-caramel hover:underline shrink-0 cursor-pointer"
+                    >
+                      Change PIN
+                    </button>
                   </div>
                 )}
               </div>
             ) : (
               <div className="space-y-3 pt-2">
-                <label className="text-xs font-bold text-brand-chocolate block">
-                  Select Branch for Pickup:
-                </label>
-                <select
-                  value={selectedBranchId}
-                  onChange={(e) => setSelectedBranchId(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white font-medium"
-                >
-                  {branches.map((b) => (
-                    <option key={b._id} value={b._id}>
-                      {b.name} ({b.address})
-                    </option>
-                  ))}
-                </select>
+                {contextBranch && savedPincode ? (
+                  <div className="p-3.5 rounded-xl bg-brand-peach/50 border border-brand-chocolate/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-caramel block">
+                        Pickup Locked to Nearest Branch (PIN {savedPincode})
+                      </span>
+                      <strong className="text-brand-chocolate font-bold block mt-0.5">
+                        {resolvedOrderBranch.name}
+                      </strong>
+                      <span className="text-brand-chocolate/70 text-[11px] block">
+                        {resolvedOrderBranch.address}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openPopup}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-brand-chocolate/20 text-brand-chocolate font-bold text-[11px] hover:bg-brand-cream shrink-0 cursor-pointer"
+                    >
+                      Change PIN
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <label className="text-xs font-bold text-brand-chocolate block">
+                      Select Branch for Pickup:
+                    </label>
+                    <select
+                      value={selectedBranchId}
+                      onChange={(e) => setSelectedBranchId(e.target.value)}
+                      className="w-full p-3 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white font-medium"
+                    >
+                      {branches.map((b) => (
+                        <option key={b._id} value={b._id}>
+                          {b.name} ({b.address})
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
               </div>
             )}
           </div>
