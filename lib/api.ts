@@ -102,7 +102,8 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const controller = new AbortController();
-  const timeoutMs = isMutation ? 3500 : 1200;
+  const isOtpCall = endpoint.toLowerCase().includes('otp');
+  const timeoutMs = isOtpCall ? 15000 : isMutation ? 5000 : 1200;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -136,6 +137,16 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
 
 export const api = {
   // Auth
+  sendOtp: (payload: { email?: string; emailOrPhone?: string; name?: string; purpose: 'signup' | 'login' }) =>
+    fetchApi<{ success: boolean; message: string; email?: string; maskedEmail?: string; expiresInSeconds?: number }>(
+      '/auth/send-otp',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+  verifyOtp: (payload: { email?: string; emailOrPhone?: string; otp: string; purpose: 'signup' | 'login' }) =>
+    fetchApi<{ success: boolean; message: string; verificationToken?: string; token?: string; user?: any }>(
+      '/auth/verify-otp',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
   register: (payload: any) => fetchApi<{ success: boolean; token: string; user: any }>('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: any) => fetchApi<{ success: boolean; token: string; user: any }>('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   getMe: () => fetchApi<{ success: boolean; user: any }>('/auth/me'),

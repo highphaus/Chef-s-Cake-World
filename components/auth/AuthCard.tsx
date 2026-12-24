@@ -12,6 +12,8 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
+  KeyRound,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -22,16 +24,29 @@ interface AuthCardProps {
 /** Unified single-screen authentication card supporting both Sign In and Sign Up. */
 export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
   const router = useRouter();
-  const { login, register, user, isAdmin, isStoreManager } = useAuth();
+  const {
+    login,
+    sendOtp,
+    verifySignupOtp,
+    verifyOtpLogin,
+    register,
+    user,
+    isAdmin,
+    isStoreManager,
+  } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Sign In state
+  // Sign In state (Email OTP by default)
+  const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('otp');
   const [loginIdentifier, setLoginIdentifier] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [loginOtpSent, setLoginOtpSent] = useState(false);
+  const [loginOtpCode, setLoginOtpCode] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
 
   // Sign Up state
@@ -41,11 +56,21 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(true);
+  const [signupOtpSent, setSignupOtpSent] = useState(false);
+  const [signupOtpCode, setSignupOtpCode] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   useEffect(() => {
     setActiveTab(initialTab);
     setError('');
+    setStatusMessage('');
   }, [initialTab]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (user) {
@@ -62,24 +87,59 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
   const switchTab = (tab: 'login' | 'signup') => {
     setActiveTab(tab);
     setError('');
+    setStatusMessage('');
     setShowPassword(false);
+  };
+
+  const navigateByRole = (signedIn: { role?: string; branchCode?: string }) => {
+    if (signedIn.role === 'BRANCH_MANAGER' && signedIn.branchCode) {
+      router.push(`/admin/store/${signedIn.branchCode}`);
+    } else if (signedIn.role === 'SUPER_ADMIN' || signedIn.role === 'ADMIN') {
+      router.push('/admin');
+    } else {
+      router.push('/account');
+    }
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setStatusMessage('');
     setLoading(true);
     try {
-      const signedIn = await login(loginIdentifier, loginPassword);
-      if (signedIn.role === 'BRANCH_MANAGER' && signedIn.branchCode) {
-        router.push(`/admin/store/${signedIn.branchCode}`);
-      } else if (signedIn.role === 'SUPER_ADMIN' || signedIn.role === 'ADMIN') {
-        router.push('/admin');
+      if (loginMethod === 'password') {
+        const signedIn = await login(loginIdentifier, loginPassword);
+        navigateByRole(signedIn);
+        return;
+      }
+
+      if (!loginOtpSent) {
+        const res = await sendOtp({ emailOrPhone: loginIdentifier, purpose: 'login' });
+        setLoginOtpSent(true);
+        setResendCooldown(30);
+        setStatusMessage(res.message || 'OTP sent to your registered email.');
       } else {
-        router.push('/account');
+        const signedIn = await verifyOtpLogin(loginIdentifier, loginOtpCode);
+        navigateByRole(signedIn);
       }
     } catch (err: any) {
-      setError(err.message || 'Invalid login details. Please check your email/phone and password.');
+      setError(err.message || 'Invalid login details. Please check your details and try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendLoginOtp = async () => {
+    if (resendCooldown > 0 || loading) return;
+    setError('');
+    setStatusMessage('');
+    setLoading(true);
+    try {
+      const res = await sendOtp({ emailOrPhone: loginIdentifier, purpose: 'login' });
+      setResendCooldown(30);
+      setStatusMessage(res.message || 'A new OTP was sent to your email.');
+    } catch (err: any) {
+      setError(err.message || 'Could not resend OTP.');
     } finally {
       setLoading(false);
     }
@@ -88,6 +148,7 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
   const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setStatusMessage('');
 
     if (password.length < 6) {
       setError('Password must be at least 6 characters long.');
@@ -104,10 +165,34 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
 
     setLoading(true);
     try {
-      await register(name, email, phone, password);
-      router.push('/account');
+      if (!signupOtpSent) {
+        const res = await sendOtp({ email, name, purpose: 'signup' });
+        setSignupOtpSent(true);
+        setResendCooldown(30);
+        setStatusMessage(res.message || 'Verification OTP sent to your email.');
+      } else {
+        const verificationToken = await verifySignupOtp(email, signupOtpCode);
+        await register(name, email, phone, password, verificationToken);
+        router.push('/account');
+      }
     } catch (err: any) {
-      setError(err.message || 'Could not create account. Email or phone may already be registered.');
+      setError(err.message || 'Could not complete registration. Please check your OTP and try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendSignupOtp = async () => {
+    if (resendCooldown > 0 || loading) return;
+    setError('');
+    setStatusMessage('');
+    setLoading(true);
+    try {
+      const res = await sendOtp({ email, name, purpose: 'signup' });
+      setResendCooldown(30);
+      setStatusMessage(res.message || 'A new verification OTP was sent.');
+    } catch (err: any) {
+      setError(err.message || 'Could not resend OTP.');
     } finally {
       setLoading(false);
     }
@@ -166,8 +251,51 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
           </div>
         )}
 
+        {statusMessage && !error && (
+          <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs flex items-center gap-2 border border-emerald-200 font-medium">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+            <span>{statusMessage}</span>
+          </div>
+        )}
+
         {activeTab === 'login' ? (
           <form onSubmit={handleLoginSubmit} className="space-y-3">
+            {/* Login Method Toggle (Email OTP default, Password option retained) */}
+            <div className="flex items-center gap-1.5 bg-brand-cream/60 p-1 rounded-xl border border-brand-chocolate/10 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginMethod('otp');
+                  setLoginOtpSent(false);
+                  setLoginOtpCode('');
+                  setError('');
+                  setStatusMessage('');
+                }}
+                className={`flex-1 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+                  loginMethod === 'otp'
+                    ? 'bg-white text-brand-chocolate shadow-2xs border border-brand-chocolate/10'
+                    : 'text-brand-chocolate/65 hover:text-brand-chocolate'
+                }`}
+              >
+                Email OTP
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginMethod('password');
+                  setError('');
+                  setStatusMessage('');
+                }}
+                className={`flex-1 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+                  loginMethod === 'password'
+                    ? 'bg-white text-brand-chocolate shadow-2xs border border-brand-chocolate/10'
+                    : 'text-brand-chocolate/65 hover:text-brand-chocolate'
+                }`}
+              >
+                Password
+              </button>
+            </div>
+
             <div>
               <label className="text-xs font-bold text-brand-chocolate block mb-1">
                 Email or Phone Number
@@ -176,56 +304,116 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
                 <input
                   type="text"
                   required
+                  disabled={loginMethod === 'otp' && loginOtpSent}
                   placeholder="Email or phone number"
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
-                  className={inputCls}
+                  className={`${inputCls} disabled:bg-brand-cream/50`}
                 />
                 <Mail className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
-            <div>
-              <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="Enter your password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  className={`${inputCls} pr-9`}
-                />
-                <Lock className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-chocolate/50 hover:text-brand-chocolate cursor-pointer"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
+            {loginMethod === 'password' ? (
+              <>
+                <div>
+                  <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      placeholder="Enter your password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      className={`${inputCls} pr-9`}
+                    />
+                    <Lock className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-chocolate/50 hover:text-brand-chocolate cursor-pointer"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
 
-            <label className="flex items-center gap-2 text-xs text-brand-chocolate/75 cursor-pointer pt-0.5">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="accent-brand-chocolate w-3.5 h-3.5 rounded"
-              />
-              <span>Remember this device</span>
-            </label>
+                <label className="flex items-center gap-2 text-xs text-brand-chocolate/75 cursor-pointer pt-0.5">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="accent-brand-chocolate w-3.5 h-3.5 rounded"
+                  />
+                  <span>Remember this device</span>
+                </label>
+              </>
+            ) : (
+              loginOtpSent && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-brand-chocolate">
+                      Enter 6-Digit Email OTP
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginOtpSent(false);
+                        setLoginOtpCode('');
+                        setStatusMessage('');
+                      }}
+                      className="text-[11px] font-bold text-brand-caramel hover:underline cursor-pointer"
+                    >
+                      Change Email
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      required
+                      placeholder="6-digit code"
+                      value={loginOtpCode}
+                      onChange={(e) => setLoginOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      className={`${inputCls} tracking-[0.25em] font-bold`}
+                    />
+                    <KeyRound className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      disabled={resendCooldown > 0 || loading}
+                      onClick={handleResendLoginOtp}
+                      className="text-[11px] font-bold text-brand-caramel hover:underline disabled:text-brand-chocolate/45 cursor-pointer"
+                    >
+                      {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
+                    </button>
+                  </div>
+                </div>
+              )
+            )}
 
             <button
               type="submit"
               disabled={loading}
               className="w-full py-2.5 min-h-[42px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>{loading ? 'Logging In...' : 'Login'}</span>
+              <span>
+                {loading
+                  ? loginMethod === 'otp' && !loginOtpSent
+                    ? 'Sending OTP...'
+                    : 'Verifying...'
+                  : loginMethod === 'otp'
+                  ? loginOtpSent
+                    ? 'Verify OTP & Login'
+                    : 'Send Login OTP'
+                  : 'Login'}
+              </span>
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
@@ -345,12 +533,65 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
               </span>
             </label>
 
+            {signupOtpSent && (
+              <div className="p-3 rounded-2xl bg-brand-cream/60 border border-brand-chocolate/15 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-brand-chocolate">
+                    Enter 6-Digit Email OTP
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSignupOtpSent(false);
+                      setSignupOtpCode('');
+                      setStatusMessage('');
+                    }}
+                    className="text-[11px] font-bold text-brand-caramel hover:underline cursor-pointer"
+                  >
+                    Edit Details
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    required
+                    placeholder="6-digit OTP"
+                    value={signupOtpCode}
+                    onChange={(e) => setSignupOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className={`${inputCls} tracking-[0.25em] font-bold`}
+                  />
+                  <KeyRound className="w-4 h-4 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={resendCooldown > 0 || loading}
+                    onClick={handleResendSignupOtp}
+                    className="text-[11px] font-bold text-brand-caramel hover:underline disabled:text-brand-chocolate/45 cursor-pointer"
+                  >
+                    {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading}
               className="w-full py-2.5 min-h-[42px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>{loading ? 'Signing Up...' : 'Sign Up'}</span>
+              <span>
+                {loading
+                  ? signupOtpSent
+                    ? 'Verifying & Signing Up...'
+                    : 'Sending OTP...'
+                  : signupOtpSent
+                  ? 'Verify OTP & Sign Up'
+                  : 'Send OTP & Continue'}
+              </span>
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>

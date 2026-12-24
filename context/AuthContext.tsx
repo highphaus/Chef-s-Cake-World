@@ -18,7 +18,10 @@ interface AuthContextType {
   user: UserProfile | null;
   loading: boolean;
   login: (emailOrPhone: string, password: string) => Promise<UserProfile>;
-  register: (name: string, email: string, phone: string, password: string) => Promise<void>;
+  sendOtp: (payload: { email?: string; emailOrPhone?: string; name?: string; purpose: 'signup' | 'login' }) => Promise<{ maskedEmail?: string; message: string }>;
+  verifySignupOtp: (email: string, otp: string) => Promise<string>;
+  verifyOtpLogin: (emailOrPhone: string, otp: string) => Promise<UserProfile>;
+  register: (name: string, email: string, phone: string, password: string, otpVerificationToken?: string) => Promise<void>;
   logout: () => void;
   isAdmin: boolean;
   isMainAdmin: boolean;
@@ -161,9 +164,52 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return fallbackUser;
   };
 
-  const register = async (name: string, email: string, phone: string, password: string) => {
+  const sendOtp = async (payload: {
+    email?: string;
+    emailOrPhone?: string;
+    name?: string;
+    purpose: 'signup' | 'login';
+  }) => {
+    const res = await api.sendOtp(payload);
+    return { maskedEmail: res.maskedEmail, message: res.message };
+  };
+
+  const verifySignupOtp = async (email: string, otp: string): Promise<string> => {
+    const res = await api.verifyOtp({ email, otp, purpose: 'signup' });
+    if (!res.success || !res.verificationToken) {
+      throw new Error(res.message || 'OTP verification failed.');
+    }
+    return res.verificationToken;
+  };
+
+  const verifyOtpLogin = async (emailOrPhone: string, otp: string): Promise<UserProfile> => {
+    const res = await api.verifyOtp({ emailOrPhone, otp, purpose: 'login' });
+    if (!res.success || !res.token || !res.user) {
+      throw new Error(res.message || 'OTP verification failed.');
+    }
+    const assignedAdmin = findAssignedAdminByIdentifier(res.user.email || emailOrPhone);
+    const matchedBranch = res.user.branchCode
+      ? undefined
+      : resolveStoreForIdentifier(res.user.email || emailOrPhone);
+    const enrichedUser: UserProfile = {
+      ...res.user,
+      branchCode: assignedAdmin?.branchCode || res.user.branchCode || matchedBranch?.branchCode,
+    };
+    localStorage.setItem('ccw_auth_token', res.token);
+    localStorage.setItem('ccw_auth_user', JSON.stringify(enrichedUser));
+    setUser(enrichedUser);
+    return enrichedUser;
+  };
+
+  const register = async (
+    name: string,
+    email: string,
+    phone: string,
+    password: string,
+    otpVerificationToken?: string
+  ) => {
     try {
-      const res = await api.register({ name, email, phone, password });
+      const res = await api.register({ name, email, phone, password, otpVerificationToken });
       if (res.success && res.token) {
         localStorage.setItem('ccw_auth_token', res.token);
         localStorage.setItem('ccw_auth_user', JSON.stringify(res.user));
@@ -171,7 +217,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
     } catch (err: any) {
-      // If backend offline, create local customer profile
+      const msg = String(err?.message || '');
+      const isOfflineFallback =
+        !otpVerificationToken &&
+        (msg.includes('Backend service unavailable') ||
+          msg.includes('Backend API URL is not configured') ||
+          msg.includes('Skipping local network request'));
+      if (!isOfflineFallback) {
+        throw err;
+      }
+
+      // If backend offline without OTP flow, create local customer profile
       const newUser: UserProfile = {
         id: `usr_${Date.now()}`,
         name: name.trim() || 'New Customer',
@@ -199,7 +255,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isAdmin = isMainAdmin || isStoreManager;
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, isMainAdmin, isStoreManager }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        sendOtp,
+        verifySignupOtp,
+        verifyOtpLogin,
+        register,
+        logout,
+        isAdmin,
+        isMainAdmin,
+        isStoreManager,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

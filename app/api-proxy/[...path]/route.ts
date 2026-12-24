@@ -49,7 +49,8 @@ async function handleProxy(
   if (guestId) headers['x-guest-id'] = guestId;
 
   const controller = new AbortController();
-  const timeoutMs = isMutation ? 2500 : 800;
+  const isOtpPath = targetPath.toLowerCase().includes('otp');
+  const timeoutMs = isOtpPath ? 15000 : isMutation ? 5000 : 1200;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
