@@ -21,6 +21,7 @@ import { BranchItem } from '@/lib/branchesData';
 
 const SHOP_IMAGE_PRESETS = [
   { label: 'Default Kitchen', path: '/Branches/Ambalathinkara.png' },
+  { label: 'Alamcode', path: '/Branches/Alamcode.png' },
   { label: 'Ambalathinkara', path: '/Branches/Ambalathinkara.png' },
   { label: 'Mannanthala', path: '/Branches/Mannanthala.png' },
   { label: 'Kumarapuram', path: '/Branches/kumarapuram.png' },

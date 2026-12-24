@@ -1032,7 +1032,10 @@ export default function StoreAdminPanelPage() {
                       {p.label}
                     </option>
                   ))}
-                  <option value="/Hero/Mobiles/03M (1).png">Rich Plum Cake</option>
+                  <option value="/Cakes/Plum cake/Rich Plum.png">Rich Plum Cake</option>
+                  <option value="/Cakes/Plum cake/Exotic plum cake.png">Exotic Plum Cake</option>
+                  <option value="/Cakes/Plum cake/Jealousy.png">Plum Jealousy Cake</option>
+                  <option value="/Cakes/Plum cake/Plum cake.png">Classic Plum Cake</option>
                   <option value="/Hero/Mobiles/06m.png">Custom Theme Cakes</option>
                   <option value="/Hero/Mobiles/07m.png">Christmas Plum Collection</option>
                   <option value="/Cakes/Mango.jpeg">Fresh Mango Cake</option>

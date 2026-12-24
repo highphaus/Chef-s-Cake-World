@@ -14,7 +14,7 @@ export default function ContactPage() {
     name: '',
     phone: '',
     email: '',
-    branch: 'Attingal',
+    branch: 'Alamcode',
     message: '',
   });
 
@@ -98,7 +98,7 @@ export default function ContactPage() {
               <MapPin className="w-5 h-5 text-brand-caramel shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-brand-chocolate block">Central Location:</span>
-                <p className="font-medium text-brand-chocolate">Near KSRTC Bus Stand, Main Road, Attingal, Kerala 695101</p>
+                <p className="font-medium text-brand-chocolate">Alamcode Junction, NH66, Thiruvananthapuram, Kerala 695102</p>
               </div>
             </div>
           </div>

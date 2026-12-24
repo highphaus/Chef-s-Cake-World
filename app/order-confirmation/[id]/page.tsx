@@ -210,16 +210,8 @@ export default function OrderConfirmationPage() {
                 <span>-₹{order.discount}</span>
               </div>
             )}
-            <div className="flex justify-between">
-              <span>Delivery Fee:</span>
-              <span className="font-bold">{order.deliveryFee === 0 ? 'FREE' : `₹${order.deliveryFee}`}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Bakery GST (5%):</span>
-              <span className="font-bold">₹{order.tax}</span>
-            </div>
             <div className="flex justify-between text-sm font-bold text-brand-chocolate pt-2 border-t border-brand-chocolate/10">
-              <span>Total Paid / Payable:</span>
+              <span>Total Payable:</span>
               <span className="font-heading text-lg font-extrabold text-brand-chocolate">₹{order.totalAmount}</span>
             </div>
           </div>

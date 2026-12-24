@@ -425,10 +425,6 @@ export default function CartDrawer() {
                         <span>-₹{cart.discount}</span>
                       </div>
                     )}
-                    <div className="flex justify-between">
-                      <span>Bakery GST (5%)</span>
-                      <span>₹{cart.tax}</span>
-                    </div>
                   </div>
                 </div>
               </>

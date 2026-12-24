@@ -66,10 +66,10 @@ const calculateCouponDiscount = (subtotal: number, couponCode?: string, fallback
 
 const buildCartState = (items: CartItem[], couponCode?: string, fallbackDiscount = 0) => {
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  const tax = Math.round(subtotal * 0.05);
+  const tax = 0;
   const deliveryFee = 0;
   const discount = calculateCouponDiscount(subtotal, couponCode, fallbackDiscount);
-  const totalAmount = Math.max(0, subtotal - discount + deliveryFee + tax);
+  const totalAmount = Math.max(0, subtotal - discount);
   return {
     items,
     subtotal,
@@ -176,7 +176,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (res.success && res.cart) {
         const hasRemoteItems = Array.isArray(res.cart.items) && res.cart.items.length > 0;
         if (hasRemoteItems) {
-          applyCartState(res.cart);
+          applyCartState(buildCartState(res.cart.items, res.cart.couponCode, res.cart.discount || 0));
         }
       }
     } catch {

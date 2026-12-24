@@ -107,22 +107,13 @@ export default function PincodeCheckerModal({ onBranchFound, className = '' }: P
           </div>
 
           {/* Metric cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
             <div className="p-3 rounded-xl bg-white border border-brand-chocolate/10 shadow-xs">
               <span className="text-brand-caramel font-semibold flex items-center gap-1 block">
                 <Clock className="w-3.5 h-3.5" /> Estimated Delivery
               </span>
               <span className="font-bold text-sm text-brand-chocolate block mt-0.5">
                 {result.estimatedDeliveryHours} Hours Doorstep
-              </span>
-            </div>
-
-            <div className="p-3 rounded-xl bg-white border border-brand-chocolate/10 shadow-xs">
-              <span className="text-brand-caramel font-semibold flex items-center gap-1 block">
-                <Truck className="w-3.5 h-3.5" /> Delivery Fee
-              </span>
-              <span className="font-bold text-sm text-brand-chocolate block mt-0.5">
-                ₹{result.deliveryFee} Express
               </span>
             </div>
 

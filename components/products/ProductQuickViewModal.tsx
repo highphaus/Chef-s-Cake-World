@@ -475,9 +475,6 @@ export default function ProductQuickViewModal() {
                   <span className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-chocolate tracking-tight">
                     ₹{unitPrice}
                   </span>
-                  <span className="text-xs text-brand-chocolate/60">
-                    (Includes 5% GST &bull; Delivery shown at PIN check)
-                  </span>
                 </div>
               </div>
 
@@ -689,7 +686,7 @@ export default function ProductQuickViewModal() {
                           </span>
                         </p>
                         <p className="text-[11px] text-brand-chocolate/75">
-                          Delivery Fee: <strong>₹{pinCheckResult.deliveryFee}</strong> &bull; Est. Delivery:{' '}
+                          Est. Delivery:{' '}
                           <strong>{pinCheckResult.estimatedDeliveryHours || 2} Hours</strong>
                           {storeStock && availableAtMatchedBranch && (
                             <>

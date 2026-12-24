@@ -88,7 +88,7 @@ export default function AdminDashboardPage() {
   };
 
   const defaultBranchPerformance = [
-    { name: 'Attingal Central Kitchen (NH-66)', revenue: 98400, orderCount: 58 },
+    { name: 'Alamcode Central Kitchen (NH-66)', revenue: 98400, orderCount: 58 },
     { name: 'Kazhakootam Cyber Kitchen (Technopark)', revenue: 89250, orderCount: 52 },
     { name: 'Ulloor Celebration Hub (Kesavadasapuram)', revenue: 61000, orderCount: 38 },
   ];
@@ -98,7 +98,7 @@ export default function AdminDashboardPage() {
       _id: 'ord-mock-1',
       orderNumber: 'CCW-8821',
       customer: { name: 'Dr. Ananya Nair', phone: '+91 98471 22334' },
-      branch: { branchName: 'Attingal Central Kitchen' },
+      branch: { branchName: 'Alamcode Central Kitchen' },
       deliveryDate: '2026-03-24',
       deliverySlot: '11:00 AM - 01:00 PM',
       totalAmount: 1450,
@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
       _id: 'ord-mock-4',
       orderNumber: 'CCW-8818',
       customer: { name: 'Rahul Varma', phone: '+91 98950 11223' },
-      branch: { branchName: 'Attingal Central Kitchen' },
+      branch: { branchName: 'Alamcode Central Kitchen' },
       deliveryDate: '2026-03-23',
       deliverySlot: '02:00 PM - 04:00 PM',
       totalAmount: 1600,

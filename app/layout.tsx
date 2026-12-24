@@ -54,10 +54,10 @@ export const metadata: Metadata = {
     template: "%s | Chef's Cake World",
   },
   description:
-    "Chef's Cake World delivers freshly baked birthday cakes, signature Belgian chocolate cakes, custom wedding cakes, French pastries, and 100% eggless cakes across Kerala (Attingal, Kazhakootam, Trivandrum).",
+    "Chef's Cake World delivers freshly baked birthday cakes, signature Belgian chocolate cakes, custom wedding cakes, and 100% eggless cakes across Kerala (Alamcode, Kazhakootam, Trivandrum).",
   keywords: [
     'cake shop Kerala',
-    'bakery Attingal',
+    'bakery Alamcode',
     'cake delivery Kazhakootam',
     'custom cakes Trivandrum',
     'birthday cake Kerala',
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Chef's Cake World | Freshly Baked Celebration Cakes & Pastries",
     description:
-      "Freshly baked birthday cakes, Belgian chocolate cakes, custom wedding tiers, French pastries, and 100% eggless cakes across Attingal, Kazhakootam & Trivandrum.",
+      "Freshly baked birthday cakes, Belgian chocolate cakes, custom wedding tiers, and 100% eggless cakes across Alamcode, Kazhakootam & Trivandrum.",
     url: '/',
     siteName: "Chef's Cake World",
     locale: 'en_IN',

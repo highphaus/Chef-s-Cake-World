@@ -467,9 +467,6 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 <span className="text-2xl sm:text-3xl font-black text-amber-900 mr-0.5">₹</span>
                 {unitPrice}
               </span>
-              <span className="text-xs text-brand-chocolate/60 font-body">
-                (Inclusive of 5% bakery GST &bull; Excludes delivery)
-              </span>
             </div>
           </div>
 
@@ -661,7 +658,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                       {pincodeResult.message}
                     </p>
                     <p className="text-[11px] text-brand-chocolate/80">
-                      Standard Delivery Fee: <strong>₹{pincodeResult.deliveryFee}</strong> &bull; Prep Time: <strong>{pincodeResult.estimatedDeliveryHours} Hours</strong>
+                      Prep Time: <strong>{pincodeResult.estimatedDeliveryHours} Hours</strong>
                     </p>
                   </div>
                 ) : (

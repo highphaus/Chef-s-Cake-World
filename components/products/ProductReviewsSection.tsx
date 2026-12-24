@@ -38,8 +38,8 @@ function buildDefaultReviews(productName: string): ProductReviewItem[] {
       userName: 'Priya Nair',
       rating: 5,
       title: 'Fresh, soft, and delicious!',
-      comment: `Ordered ${productName} for my family party in Attingal. The sponge was super soft and the cream tasted really fresh. Delivered right on time in neat cooled packaging.`,
-      location: 'Attingal',
+      comment: `Ordered ${productName} for my family party in Alamcode. The sponge was super soft and the cream tasted really fresh. Delivered right on time in neat cooled packaging.`,
+      location: 'Alamcode',
       createdAt: new Date(Date.now() - 4 * 86400000).toISOString(),
       verified: true,
     },
@@ -101,7 +101,7 @@ export default function ProductReviewsSection({
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
-  const [location, setLocation] = useState('Attingal');
+  const [location, setLocation] = useState('Alamcode');
   const [submitting, setSubmitting] = useState(false);
   const [formMessage, setFormMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -432,10 +432,11 @@ export default function ProductReviewsSection({
                 onChange={(e) => setLocation(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
               >
-                <option value="Attingal">Attingal</option>
+                <option value="Alamcode">Alamcode</option>
                 <option value="Ambalathinkara">Ambalathinkara</option>
-                <option value="Keezhthonnakkal">Keezhthonnakkal</option>
+                <option value="Chanthavila">Chanthavila</option>
                 <option value="Kumarapuram">Kumarapuram</option>
+                <option value="Mannanthala">Mannanthala</option>
                 <option value="Ulloor">Ulloor</option>
                 <option value="Vattappara">Vattappara</option>
                 <option value="Vetturoad">Vetturoad</option>

@@ -105,17 +105,17 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     branchCode: 'CCW-KL-07',
     name: "Chef's Cake World, Alamcode",
     shortName: 'Alamcode',
-    address: 'Alamcode Junction, NH66, Attingal, Thiruvananthapuram, Kerala 695102',
+    address: 'Alamcode Junction, NH66, Thiruvananthapuram, Kerala 695102',
     phone: '+91 98479 60677',
     rawPhone: '9847960677',
     email: 'alamcode@chefscakeworld.com',
     openingHours: '09:00 AM - 10:30 PM',
     serviceablePincodes: ['695102', '695101', '695103', '695104', '695105', '695605', '695606', '695601', '695304', '695306', '695308', '695309'],
-    city: 'Alamcode, Attingal',
+    city: 'Alamcode',
     pickupAvailable: true,
-    mapQuery: "Chef's Cake World Alamcode Attingal",
+    mapQuery: "Chef's Cake World Alamcode Thiruvananthapuram",
     landmark: 'Alamcode Junction, NH66 Main Road',
-    image: '/Cakes/Vancho.webp'
+    image: '/Branches/Alamcode.png'
   },
   {
     branchCode: 'CCW-KL-03',
@@ -246,7 +246,7 @@ export function findNearestBranchByPincode(rawPin: string, customBranches?: Bran
   const prefix3 = pin.substring(0, 3);
   const prefix4 = pin.substring(0, 4);
 
-  // Attingal belt (6951xx)
+  // Alamcode belt (6951xx)
   if (prefix4 === '6951') {
     const target = branches.find(b => b.branchCode === 'CCW-KL-07') || branches[0];
     return {

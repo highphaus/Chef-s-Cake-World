@@ -53,7 +53,13 @@ const IMAGE_PRESETS = [
   { label: 'Raffaello Coconut Cream', path: '/Cakes/WhatsApp Image 2026-12-23 at 9.29.50 PM.jpeg' },
   { label: 'Custom Theme Cakes', path: '/Hero/Mobiles/06m.png' },
   { label: 'Christmas Plum Collection', path: '/Hero/Mobiles/07m.png' },
-  { label: 'Rich Plum Cake', path: '/Hero/Mobiles/03M (1).png' },
+  { label: 'Rich Plum Cake', path: '/Cakes/Plum cake/Rich Plum.png' },
+  { label: 'Exotic Plum Cake', path: '/Cakes/Plum cake/Exotic plum cake.png' },
+  { label: 'Plum Jealousy Cake', path: '/Cakes/Plum cake/Jealousy.png' },
+  { label: 'Carrot & Dates Plum Cake', path: '/Cakes/Plum cake/Carrot & Dates.png' },
+  { label: 'Banana Plum Cake', path: '/Cakes/Plum cake/banana.png' },
+  { label: 'Pineapple Plum Cake', path: '/Cakes/Plum cake/Pineapple plum.png' },
+  { label: 'Classic Plum Cake', path: '/Cakes/Plum cake/Plum cake.png' },
 ];
 
 interface ProductFormState {

@@ -17,7 +17,7 @@ import { useBranch } from '@/context/BranchContext';
 import { NearestBranchResult } from '@/lib/branchesData';
 
 const QUICK_PINCODES = [
-  { pin: '695101', label: 'Attingal' },
+  { pin: '695102', label: 'Alamcode' },
   { pin: '695582', label: 'Ambalathinkara' },
   { pin: '695011', label: 'Kumarapuram' },
   { pin: '695301', label: 'Vetturoad' },
@@ -207,21 +207,13 @@ export default function WelcomePincodePopup() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-[11px] pt-1">
+                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
                   <div className="bg-white rounded-xl p-2 border border-brand-chocolate/10">
                     <span className="text-brand-chocolate/60 flex items-center gap-1 text-[10px]">
                       <Clock className="w-3 h-3 text-brand-caramel" /> Delivery
                     </span>
                     <strong className="text-brand-chocolate font-bold block mt-0.5">
                       {matchedResult.estimatedDeliveryHours} Hours
-                    </strong>
-                  </div>
-                  <div className="bg-white rounded-xl p-2 border border-brand-chocolate/10">
-                    <span className="text-brand-chocolate/60 flex items-center gap-1 text-[10px]">
-                      <Truck className="w-3 h-3 text-brand-caramel" /> Fee
-                    </span>
-                    <strong className="text-brand-chocolate font-bold block mt-0.5">
-                      ₹{matchedResult.deliveryFee}
                     </strong>
                   </div>
                   <div className="bg-white rounded-xl p-2 border border-brand-chocolate/10">

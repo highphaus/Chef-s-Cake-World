@@ -59,13 +59,13 @@ const customerReviews = [
     name: 'Pooja Nair',
     initial: 'P',
     color: 'bg-rose-100 text-rose-800 border-rose-200',
-    location: 'Attingal Main Branch',
+    location: 'Alamcode Main Branch',
     badge: 'Local Guide',
     date: '1 week ago',
     cake: 'Royal Belgian Chocolate Truffle',
     rating: 5,
     comment:
-      'The Royal Belgian Chocolate Truffle was the highlight of my parents’ 60th birthday! Rich, smooth, and balanced sweetness with pure cocoa flavor. Delivered right at midnight in Attingal in neat cooled packaging.',
+      'The Royal Belgian Chocolate Truffle was the highlight of my parents’ 60th birthday! Rich, smooth, and balanced sweetness with pure cocoa flavor. Delivered right at midnight in Alamcode in neat cooled packaging.',
   },
   {
     id: 2,
@@ -137,7 +137,7 @@ const customerReviews = [
     name: 'Deepak Varma',
     initial: 'D',
     color: 'bg-teal-100 text-teal-800 border-teal-200',
-    location: 'Attingal, Kerala',
+    location: 'Vetturoad, Kaniyapuram',
     badge: 'Local Guide',
     date: '2 months ago',
     cake: 'Classic Black Forest Cake',
@@ -176,7 +176,7 @@ const customerReviews = [
     name: 'Nisha Binu',
     initial: 'N',
     color: 'bg-orange-100 text-orange-800 border-orange-200',
-    location: 'Attingal Main Road',
+    location: 'Vattappara Main Road',
     badge: 'Verified Buyer',
     date: '3 months ago',
     cake: 'Nutella Ferrero Rocher Drip',
@@ -564,7 +564,7 @@ export default function HomePage() {
           </div>
 
           <a
-            href="https://www.google.com/search?q=Chef's+Cake+World+Attingal+reviews"
+            href="https://www.google.com/search?q=Chef's+Cake+World+Alamcode+reviews"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full bg-white hover:bg-brand-chocolate text-brand-chocolate hover:text-brand-gold border border-brand-chocolate/15 text-xs font-bold transition-all shadow-2xs self-start sm:self-auto shrink-0"

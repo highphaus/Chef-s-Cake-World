@@ -33,7 +33,7 @@ export default function AnnouncementBar() {
             className="flex items-center gap-1.5 hover:text-white transition-colors"
           >
             <MapPin className="w-3 h-3 text-brand-gold" />
-            <span className="font-medium">Branches: Attingal &bull; Kazhakootam</span>
+            <span className="font-medium">Branches: Alamcode &bull; Kazhakootam</span>
           </Link>
 
           <a

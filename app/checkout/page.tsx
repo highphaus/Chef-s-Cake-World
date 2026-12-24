@@ -56,7 +56,7 @@ export default function CheckoutPage() {
     house: '',
     street: '',
     area: '',
-    city: 'Attingal',
+    city: 'Alamcode',
     state: 'Kerala',
     pincode: '',
     landmark: '',
@@ -198,14 +198,9 @@ export default function CheckoutPage() {
     }
   }, [contextBranch, branches, selectedBranchId]);
 
-  const deliveryFee =
-    deliveryType === 'PICKUP'
-      ? 0
-      : pincodeResolution?.isServiceable
-      ? pincodeResolution.deliveryFee
-      : branchResult?.deliveryFee ?? 49;
+  const deliveryFee = 0;
 
-  const finalTotal = Math.max(0, cart.subtotal - cart.discount + deliveryFee + cart.tax);
+  const finalTotal = Math.max(0, cart.subtotal - cart.discount);
 
   // Resolve active fulfillment branch & WhatsApp number dynamically by pincode (Delivery) or chosen shop (Pickup)
   const selectedPickupBranch =
@@ -218,12 +213,12 @@ export default function CheckoutPage() {
       ? {
           _id: selectedPickupBranch?._id || selectedPickupBranch?.branchCode || 'CCW-KL-01',
           branchCode: selectedPickupBranch?.branchCode || 'CCW-KL-01',
-          name: selectedPickupBranch?.name || "Chef's Cake World",
-          address: selectedPickupBranch?.address || 'Attingal, Kerala',
+          name: selectedPickupBranch?.name || "Chef's Cake World, Alamcode",
+          address: selectedPickupBranch?.address || 'Alamcode Junction, Kerala',
           phone: selectedPickupBranch?.phone || '+91 98479 60677',
           rawPhone: selectedPickupBranch?.rawPhone || selectedPickupBranch?.phone || '9847960677',
-          city: selectedPickupBranch?.city || 'Attingal',
-          pincode: selectedPickupBranch?.pincode || '695101',
+          city: selectedPickupBranch?.city || 'Alamcode',
+          pincode: selectedPickupBranch?.pincode || '695102',
         }
       : {
           _id:
@@ -239,12 +234,12 @@ export default function CheckoutPage() {
             pincodeResolution?.branch?.name ||
             branchResult?.branch?.name ||
             selectedPickupBranch?.name ||
-            "Chef's Cake World - Attingal Main",
+            "Chef's Cake World, Alamcode",
           address:
             pincodeResolution?.branch?.address ||
             branchResult?.branch?.address ||
             selectedPickupBranch?.address ||
-            'Attingal, Kerala',
+            'Alamcode, Kerala',
           phone:
             pincodeResolution?.branch?.phone ||
             branchResult?.branch?.phone ||
@@ -256,8 +251,8 @@ export default function CheckoutPage() {
             selectedPickupBranch?.rawPhone ||
             selectedPickupBranch?.phone ||
             '9847960677',
-          city: selectedPickupBranch?.city || 'Attingal',
-          pincode: address.pincode.trim() || selectedPickupBranch?.pincode || '695101',
+          city: selectedPickupBranch?.city || 'Alamcode',
+          pincode: address.pincode.trim() || selectedPickupBranch?.pincode || '695102',
         };
 
   const whatsappDigits = formatWhatsAppDigits(resolvedOrderBranch.rawPhone || resolvedOrderBranch.phone);
@@ -293,9 +288,9 @@ export default function CheckoutPage() {
       house: deliveryType === 'PICKUP' ? 'Store Pickup' : address.house.trim(),
       street: deliveryType === 'PICKUP' ? resolvedOrderBranch.address : address.street.trim(),
       area: address.area.trim() || address.city.trim() || resolvedOrderBranch.city || 'Kerala',
-      city: address.city.trim() || resolvedOrderBranch.city || 'Attingal',
+      city: address.city.trim() || resolvedOrderBranch.city || 'Alamcode',
       state: address.state || 'Kerala',
-      pincode: address.pincode.trim() || resolvedOrderBranch.pincode || '695101',
+      pincode: address.pincode.trim() || resolvedOrderBranch.pincode || '695102',
       landmark: address.landmark.trim(),
       deliveryInstructions: address.deliveryInstructions.trim(),
     };
@@ -334,8 +329,6 @@ export default function CheckoutPage() {
       ``,
       `Subtotal: Rs.${cart.subtotal}`,
       cart.discount > 0 ? `Discount (${cart.couponCode}): -Rs.${cart.discount}` : '',
-      `Delivery Charge: ${deliveryFee === 0 ? 'FREE' : `Rs.${deliveryFee}`}`,
-      `GST (5%): Rs.${cart.tax}`,
       `*Total Payable: Rs.${finalTotal}*`,
       orderNotes.trim() ? `\nNotes: ${orderNotes.trim()}` : '',
     ]
@@ -374,7 +367,7 @@ export default function CheckoutPage() {
             subtotal: cart.subtotal,
             discount: cart.discount,
             deliveryFee,
-            tax: cart.tax,
+            tax: 0,
             totalAmount: finalTotal,
             paymentMethod: 'WHATSAPP',
             paymentStatus: 'CONFIRMED ON WHATSAPP',
@@ -557,7 +550,7 @@ export default function CheckoutPage() {
                       type="text"
                       required
                       maxLength={6}
-                      placeholder="e.g. 695101"
+                      placeholder="e.g. 695102"
                       value={address.pincode}
                       onChange={(e) => setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate"
@@ -587,7 +580,7 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. NH Road, Near Attingal"
+                      placeholder="e.g. NH66 Road, Near Alamcode"
                       value={address.street}
                       onChange={(e) => setAddress({ ...address, street: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -614,7 +607,6 @@ export default function CheckoutPage() {
                       <CheckCircle2 className="w-4 h-4 text-brand-caramel shrink-0" />
                       <span className="truncate">Assigned Branch: <strong>{pincodeResolution.branch?.name}</strong></span>
                     </span>
-                    <span className="font-bold text-brand-chocolate shrink-0">Fee: ₹{pincodeResolution.deliveryFee}</span>
                   </div>
                 )}
               </div>
@@ -776,16 +768,6 @@ export default function CheckoutPage() {
                   <span>-₹{cart.discount}</span>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span>Delivery Charge</span>
-                <span className="font-bold text-brand-chocolate">
-                  {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Bakery GST (5%)</span>
-                <span className="font-bold text-brand-chocolate">₹{cart.tax}</span>
-              </div>
               <div className="flex justify-between items-center text-sm sm:text-base font-bold text-brand-chocolate pt-3 border-t border-brand-chocolate/10">
                 <span>Total Payable</span>
                 <span className="font-heading text-[clamp(1.25rem,3vw,1.5rem)] font-extrabold text-brand-chocolate">₹{finalTotal}</span>

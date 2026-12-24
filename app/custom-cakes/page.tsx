@@ -837,7 +837,7 @@ export default function CustomCakesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Near KSRTC Stand, Attingal"
+                  placeholder="e.g. Near Alamcode Junction, NH66"
                   value={formData.deliveryLocation}
                   onChange={(e) => setFormData({ ...formData, deliveryLocation: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
