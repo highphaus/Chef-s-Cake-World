@@ -29,7 +29,7 @@ const isLocalOrPrivateHost = (hostname: string): boolean => {
  */
 const resolveApiBaseUrl = (): string => {
   if (!RAW_ENV_API_URL) {
-    return process.env.NODE_ENV === 'development' ? '/api-proxy' : RENDER_BACKEND_API_URL;
+    return '/api-proxy';
   }
 
   if (RAW_ENV_API_URL.startsWith('/')) {
@@ -39,11 +39,11 @@ const resolveApiBaseUrl = (): string => {
   try {
     const parsed = new URL(RAW_ENV_API_URL);
     if (isLocalOrPrivateHost(parsed.hostname)) {
-      return process.env.NODE_ENV === 'development' ? '/api-proxy' : RENDER_BACKEND_API_URL;
+      return '/api-proxy';
     }
     return RAW_ENV_API_URL;
   } catch {
-    return RENDER_BACKEND_API_URL;
+    return '/api-proxy';
   }
 };
 
@@ -73,11 +73,14 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const isMutation = Boolean(options.method && options.method.toUpperCase() !== 'GET');
-  if (typeof window !== 'undefined' && Date.now() < clientOfflineUntil) {
+  const isOtpCall = endpoint.toLowerCase().includes('otp');
+  if (typeof window !== 'undefined' && !isOtpCall && !isMutation && Date.now() < clientOfflineUntil) {
     throw new Error('Backend service unavailable');
   }
 
   const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}${endpoint}`;
+  const proxyFallbackUrl =
+    !endpoint.startsWith('http') && !url.startsWith('/api-proxy') ? `/api-proxy${endpoint}` : '';
 
   if (shouldBlockNetworkRequest(url)) {
     throw new Error('Skipping local network request from external origin');
@@ -103,25 +106,41 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const controller = new AbortController();
-  const isOtpCall = endpoint.toLowerCase().includes('otp');
-  const timeoutMs = isOtpCall ? 20000 : isMutation ? 12000 : 8000;
+  const timeoutMs = isOtpCall ? 45000 : isMutation ? 25000 : 12000;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  try {
-    const response = await fetch(url, {
+  const performFetch = async (targetUrl: string) =>
+    fetch(targetUrl, {
       ...options,
       signal: options.signal || controller.signal,
       headers: {
         ...defaultHeaders,
         ...(options.headers as Record<string, string>),
       },
-      credentials: 'omit', // Using explicit Authorization header and localStorage token for cross-origin reliability
+      credentials: 'omit',
     });
+
+  try {
+    let response: Response;
+    try {
+      response = await performFetch(url);
+    } catch (networkErr: any) {
+      // If cross-origin request failed (e.g. Render cold-start 502 without CORS headers), retry via same-origin /api-proxy
+      if (proxyFallbackUrl && networkErr?.name !== 'AbortError') {
+        response = await performFetch(proxyFallbackUrl);
+      } else if (networkErr?.name === 'AbortError') {
+        throw new Error('Request timed out while waking up the server. Please try again.');
+      } else {
+        throw new Error('Unable to reach server. Please check your connection or ensure the backend is deployed.');
+      }
+    }
 
     const data = await response.json().catch(() => ({}));
 
     if (data && data.offline) {
-      clientOfflineUntil = Date.now() + 45000;
+      if (!isOtpCall && !isMutation) {
+        clientOfflineUntil = Date.now() + 30000;
+      }
       throw new Error(data.message || 'Backend service unavailable');
     }
 

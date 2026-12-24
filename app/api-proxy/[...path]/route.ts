@@ -1,13 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const RENDER_BACKEND_API_URL = 'https://chef-s-cake-world-backend.onrender.com/api';
+const LOCAL_BACKEND_API_URL = 'http://127.0.0.1:5000/api';
 
-const getBackendBaseUrl = (): string => {
-  const configured = (process.env.BACKEND_API_URL || '').trim();
-  if (configured) {
-    return configured.replace(/\/+$/, '');
+const getBackendCandidates = (): string[] => {
+  const configured = (process.env.BACKEND_API_URL || '').trim().replace(/\/+$/, '');
+  const list: string[] = [];
+  if (process.env.NODE_ENV === 'development') {
+    list.push(LOCAL_BACKEND_API_URL);
   }
-  return RENDER_BACKEND_API_URL;
+  if (configured && !list.includes(configured)) {
+    list.push(configured);
+  }
+  if (!list.includes(RENDER_BACKEND_API_URL)) {
+    list.push(RENDER_BACKEND_API_URL);
+  }
+  return list;
 };
 
 let offlineUntil = 0;
@@ -16,28 +24,20 @@ async function handleProxy(
   req: NextRequest,
   context: { params: { path?: string[] } | Promise<{ path?: string[] }> }
 ) {
-  const backendBase = getBackendBaseUrl();
-  if (!backendBase) {
-    return NextResponse.json(
-      { success: false, offline: true, message: 'Backend API is not configured' },
-      { status: 200 }
-    );
-  }
-
+  const resolvedParams = await Promise.resolve(context.params);
+  const pathSegments = Array.isArray(resolvedParams?.path) ? resolvedParams.path : [];
+  const targetPath = pathSegments.join('/');
+  const search = req.nextUrl.search || '';
   const isMutation = req.method !== 'GET' && req.method !== 'HEAD';
+  const isOtpPath = targetPath.toLowerCase().includes('otp');
+  const isAuthPath = targetPath.toLowerCase().startsWith('auth');
 
-  if (!isMutation && Date.now() < offlineUntil) {
+  if (!isMutation && !isOtpPath && !isAuthPath && Date.now() < offlineUntil) {
     return NextResponse.json(
       { success: false, offline: true, message: 'Backend service unavailable' },
       { status: 200 }
     );
   }
-
-  const resolvedParams = await Promise.resolve(context.params);
-  const pathSegments = Array.isArray(resolvedParams?.path) ? resolvedParams.path : [];
-  const targetPath = pathSegments.join('/');
-  const search = req.nextUrl.search || '';
-  const targetUrl = `${backendBase}/${targetPath}${search}`;
 
   const headers: Record<string, string> = {};
   const contentType = req.headers.get('content-type');
@@ -47,32 +47,66 @@ async function handleProxy(
   const guestId = req.headers.get('x-guest-id');
   if (guestId) headers['x-guest-id'] = guestId;
 
-  const controller = new AbortController();
-  const isOtpPath = targetPath.toLowerCase().includes('otp');
-  const timeoutMs = isOtpPath ? 20000 : isMutation ? 12000 : 8000;
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const body = isMutation ? await req.text() : undefined;
+  const candidates = getBackendCandidates();
+  const timeoutMs = isOtpPath ? 45000 : isMutation ? 25000 : 12000;
 
-  try {
-    const body = isMutation ? await req.text() : undefined;
-    const response = await fetch(targetUrl, {
-      method: req.method,
-      headers,
-      body: body && body.length > 0 ? body : undefined,
-      signal: controller.signal,
-    });
+  let lastStatus = 503;
+  let lastData: any = null;
 
-    offlineUntil = 0;
-    const data = await response.json().catch(() => ({}));
-    return NextResponse.json(data, { status: response.status });
-  } catch {
-    offlineUntil = Date.now() + 30000;
-    return NextResponse.json(
-      { success: false, offline: true, message: 'Backend service unavailable' },
-      { status: 200 }
-    );
-  } finally {
-    clearTimeout(timeoutId);
+  for (let i = 0; i < candidates.length; i++) {
+    const base = candidates[i];
+    const targetUrl = `${base}/${targetPath}${search}`;
+    const controller = new AbortController();
+    const isLocalCandidate = base === LOCAL_BACKEND_API_URL;
+    const stepTimeout = isLocalCandidate && candidates.length > 1 ? 3000 : timeoutMs;
+    const timeoutId = setTimeout(() => controller.abort(), stepTimeout);
+
+    try {
+      const response = await fetch(targetUrl, {
+        method: req.method,
+        headers,
+        body: body && body.length > 0 ? body : undefined,
+        signal: controller.signal,
+      });
+
+      const data = await response.json().catch(() => ({}));
+      const shouldRetryNext =
+        i < candidates.length - 1 && (response.status === 404 || response.status >= 502);
+
+      if (shouldRetryNext) {
+        lastStatus = response.status;
+        lastData = data;
+        continue;
+      }
+
+      offlineUntil = 0;
+      return NextResponse.json(data, { status: response.status });
+    } catch {
+      // Try next backend candidate (e.g. Render if local 5000 isn't running)
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
+
+  if (isOtpPath || isAuthPath) {
+    const msg =
+      lastStatus === 404
+        ? 'OTP endpoint is not yet live on Render. Push the latest backend commit and configure GOOGLE_SCRIPT_OTP_URL on Render.'
+        : 'Unable to reach authentication server. Please verify the backend server is running and try again.';
+    return NextResponse.json(
+      { success: false, message: (lastData && lastData.message) || msg },
+      { status: lastStatus || 503 }
+    );
+  }
+
+  if (!isMutation) {
+    offlineUntil = Date.now() + 20000;
+  }
+  return NextResponse.json(
+    { success: false, offline: true, message: 'Backend service unavailable' },
+    { status: 200 }
+  );
 }
 
 export async function GET(
