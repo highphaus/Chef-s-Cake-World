@@ -1036,6 +1036,8 @@ export default function StoreAdminPanelPage() {
                   <option value="/Cakes/Plum cake/Exotic plum cake.png">Exotic Plum Cake</option>
                   <option value="/Cakes/Plum cake/Jealousy.png">Plum Jealousy Cake</option>
                   <option value="/Cakes/Plum cake/Plum cake.png">Classic Plum Cake</option>
+                  <option value="/Cakes/Plum cake/Rum.png">Rum Cake</option>
+                  <option value="/Cakes/Plum cake/Rum & Raisins.png">Rum &amp; Raisins Cake</option>
                   <option value="/Hero/Mobiles/06m.png">Custom Theme Cakes</option>
                   <option value="/Hero/Mobiles/07m.png">Christmas Plum Collection</option>
                   <option value="/Cakes/Mango.jpeg">Fresh Mango Cake</option>

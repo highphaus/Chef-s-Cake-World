@@ -132,8 +132,8 @@ const EXCEL_ROWS: ExcelRow[] = [
   ["Plum Cakes", "Exotic Plum", { p400g: 400, p800g: 800, p1kg: 1000, piece: 50 }, null, "/Cakes/Plum cake/Exotic plum cake.png"],
   ["Plum Cakes", "Plum Jealousy", { p400g: 440, p800g: 880, p1kg: 1100, piece: 55 }, null, "/Cakes/Plum cake/Jealousy.png"],
   ["Plum Cakes", "Dates & Carrot", { p400g: 225, p800g: 450, p1kg: 560, piece: 28 }, null, "/Cakes/Plum cake/Carrot & Dates.png"],
-  ["Plum Cakes", "Rum Cake", { p400g: 240, p800g: 480, p1kg: 600, piece: 30 }, null],
-  ["Plum Cakes", "Rum & Raisins", { p400g: 280, p800g: 560, p1kg: 700, piece: 35 }, null],
+  ["Plum Cakes", "Rum Cake", { p400g: 240, p800g: 480, p1kg: 600, piece: 30 }, null, "/Cakes/Plum cake/Rum.png"],
+  ["Plum Cakes", "Rum & Raisins", { p400g: 280, p800g: 560, p1kg: 700, piece: 35 }, null, "/Cakes/Plum cake/Rum & Raisins.png"],
   ["Plum Cakes", "Banana Cake", { p400g: 240, p800g: 480, p1kg: 600, piece: 30 }, null, "/Cakes/Plum cake/banana.png"],
   ["Plum Cakes", "Pineapple Cake", { p400g: 240, p800g: 480, p1kg: 600, piece: 30 }, null, "/Cakes/Plum cake/Pineapple plum.png"],
 

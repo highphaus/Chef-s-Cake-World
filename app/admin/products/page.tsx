@@ -60,6 +60,8 @@ const IMAGE_PRESETS = [
   { label: 'Banana Plum Cake', path: '/Cakes/Plum cake/banana.png' },
   { label: 'Pineapple Plum Cake', path: '/Cakes/Plum cake/Pineapple plum.png' },
   { label: 'Classic Plum Cake', path: '/Cakes/Plum cake/Plum cake.png' },
+  { label: 'Rum Cake', path: '/Cakes/Plum cake/Rum.png' },
+  { label: 'Rum & Raisins Cake', path: '/Cakes/Plum cake/Rum & Raisins.png' },
 ];
 
 interface ProductFormState {
