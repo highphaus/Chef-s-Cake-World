@@ -43,6 +43,7 @@ interface CartContextType {
   removeItem: (itemId: string) => Promise<void>;
   applyCoupon: (code: string) => Promise<{ success: boolean; message: string }>;
   refreshCart: () => Promise<void>;
+  clearCart: () => void;
 }
 
 const LOCAL_CART_KEY = 'ccw_local_cart';
@@ -147,6 +148,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const applyCartState = (nextCart: CartContextType['cart']) => {
     setCart(nextCart);
     saveLocalCart(nextCart);
+  };
+
+  const clearCart = () => {
+    const empty = {
+      items: [],
+      subtotal: 0,
+      discount: 0,
+      deliveryFee: 0,
+      tax: 0,
+      totalAmount: 0,
+    };
+    setCart(empty);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(LOCAL_CART_KEY);
+    }
   };
 
   const refreshCart = async () => {
@@ -340,6 +356,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         removeItem,
         applyCoupon,
         refreshCart,
+        clearCart,
       }}
     >
       {children}

@@ -9,12 +9,11 @@ import {
   AlertCircle,
   Truck,
   Store,
-  CreditCard,
-  Banknote,
+  MessageCircle,
+  Phone,
   ArrowRight,
   ShoppingBag,
   Clock,
-  Sparkles
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -22,15 +21,17 @@ import { useBranch } from '@/context/BranchContext';
 import { findNearestBranchByPincode } from '@/lib/branchesData';
 import { api } from '@/lib/api';
 
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
+function formatWhatsAppDigits(rawPhone?: string): string {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith('91')) return digits;
+  if (digits.length > 10) return `91${digits.slice(-10)}`;
+  return '919847960677';
 }
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, refreshCart, deliveryDate: contextDeliveryDate, deliverySlot: contextDeliverySlot } = useCart();
+  const { cart, clearCart, deliveryDate: contextDeliveryDate, deliverySlot: contextDeliverySlot } = useCart();
   const { user } = useAuth();
   const { branches: contextBranches, pincode: savedPincode, selectedBranch: contextBranch, branchResult } = useBranch();
 
@@ -39,6 +40,15 @@ export default function CheckoutPage() {
     email: user?.email || '',
     phone: user?.phone || '',
   });
+
+  useEffect(() => {
+    if (!user) return;
+    setCustomerDetails((prev) => ({
+      name: prev.name || user.name || '',
+      email: prev.email || user.email || '',
+      phone: prev.phone || user.phone || '',
+    }));
+  }, [user]);
 
   const [deliveryType, setDeliveryType] = useState<'DELIVERY' | 'PICKUP'>('DELIVERY');
 
@@ -65,9 +75,9 @@ export default function CheckoutPage() {
     return d.toISOString().split('T')[0];
   });
   const [deliverySlot, setDeliverySlot] = useState(() => {
-    if (contextDeliverySlot === 'midnight') return '11:30 PM - 12:00 AM (Midnight Surprise)';
-    if (contextDeliverySlot === 'morning') return '09:00 AM - 12:00 PM (Morning Fresh)';
-    if (contextDeliverySlot === 'evening') return '05:00 PM - 08:30 PM (Evening Prime)';
+    if (contextDeliverySlot === 'midnight') return '11:00 PM - 12:00 AM (Midnight Special)';
+    if (contextDeliverySlot === 'morning') return '10:00 AM - 01:00 PM (Morning)';
+    if (contextDeliverySlot === 'evening') return '06:00 PM - 09:00 PM (Evening)';
     return '02:00 PM - 05:00 PM (Afternoon)';
   });
 
@@ -75,30 +85,21 @@ export default function CheckoutPage() {
     if (contextDeliveryDate) setDeliveryDate(contextDeliveryDate);
   }, [contextDeliveryDate]);
   const [orderNotes, setOrderNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'RAZORPAY' | 'COD'>('RAZORPAY');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Load Razorpay script dynamically
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
-
-  // Fetch branches with local live admin branches fallback
+  // Fetch branches with local live admin branches fallback (preserving phone numbers for WhatsApp routing)
   useEffect(() => {
     const fallbackBranches = contextBranches.map((b) => ({
       _id: b._id || b.branchCode,
       branchCode: b.branchCode,
       name: b.name,
+      shortName: b.shortName,
       address: b.address,
+      phone: b.phone,
+      rawPhone: b.rawPhone,
+      city: b.city,
     }));
     setBranches(fallbackBranches);
 
@@ -106,8 +107,19 @@ export default function CheckoutPage() {
       try {
         const res = await api.getBranches();
         if (res.success && res.branches && res.branches.length > 0) {
-          setBranches(res.branches);
-          setSelectedBranchId((prev) => prev || res.branches[0]._id);
+          const enriched = res.branches.map((b: any) => {
+            const localMeta = contextBranches.find(
+              (lb) => lb.branchCode === b.branchCode || lb.name === b.name
+            );
+            return {
+              ...localMeta,
+              ...b,
+              phone: b.phone || localMeta?.phone || '+91 98479 60677',
+              rawPhone: b.rawPhone || localMeta?.rawPhone || '9847960677',
+            };
+          });
+          setBranches(enriched);
+          setSelectedBranchId((prev) => prev || enriched[0]._id || enriched[0].branchCode);
           return;
         }
       } catch (err) {
@@ -131,10 +143,11 @@ export default function CheckoutPage() {
         const localMatch = findNearestBranchByPincode(address.pincode, contextBranches);
         if (localMatch) {
           setPincodeResolution({
-            isServiceable: localMatch.isDirectServiceable,
+            isServiceable: true,
             deliveryFee: localMatch.deliveryFee,
             branch: {
               id: localMatch.branch._id || localMatch.branch.branchCode,
+              branchCode: localMatch.branch.branchCode,
               name: localMatch.branch.name,
               address: localMatch.branch.address,
               phone: localMatch.branch.phone,
@@ -148,16 +161,12 @@ export default function CheckoutPage() {
           if (res.isServiceable && res.branch) {
             setPincodeResolution(res);
             setSelectedBranchId(res.branch.id);
-            if (res.deliverySlots && res.deliverySlots.length > 0) {
+            if (res.deliverySlots && res.deliverySlots.length > 0 && res.deliverySlots[0]?.label) {
               setDeliverySlot(res.deliverySlots[0].label);
             }
-          } else if (!localMatch) {
-            setErrorMessage(res.message || 'Pincode not serviceable for home delivery.');
           }
         } catch {
-          if (!localMatch) {
-            setErrorMessage('Could not validate PIN code. Please choose self-pickup.');
-          }
+          // Local branch matcher already assigned nearest shop cleanly
         } finally {
           setPincodeLoading(false);
         }
@@ -198,22 +207,73 @@ export default function CheckoutPage() {
 
   const finalTotal = Math.max(0, cart.subtotal - cart.discount + deliveryFee + cart.tax);
 
+  // Resolve active fulfillment branch & WhatsApp number dynamically by pincode (Delivery) or chosen shop (Pickup)
+  const selectedPickupBranch =
+    branches.find((b) => b._id === selectedBranchId || b.branchCode === selectedBranchId) ||
+    contextBranch ||
+    contextBranches[0];
+
+  const resolvedOrderBranch =
+    deliveryType === 'PICKUP'
+      ? {
+          _id: selectedPickupBranch?._id || selectedPickupBranch?.branchCode || 'CCW-KL-01',
+          branchCode: selectedPickupBranch?.branchCode || 'CCW-KL-01',
+          name: selectedPickupBranch?.name || "Chef's Cake World",
+          address: selectedPickupBranch?.address || 'Attingal, Kerala',
+          phone: selectedPickupBranch?.phone || '+91 98479 60677',
+          rawPhone: selectedPickupBranch?.rawPhone || selectedPickupBranch?.phone || '9847960677',
+          city: selectedPickupBranch?.city || 'Attingal',
+          pincode: selectedPickupBranch?.pincode || '695101',
+        }
+      : {
+          _id:
+            pincodeResolution?.branch?.id ||
+            selectedPickupBranch?._id ||
+            selectedPickupBranch?.branchCode ||
+            'CCW-KL-01',
+          branchCode:
+            pincodeResolution?.branch?.branchCode ||
+            selectedPickupBranch?.branchCode ||
+            'CCW-KL-01',
+          name:
+            pincodeResolution?.branch?.name ||
+            branchResult?.branch?.name ||
+            selectedPickupBranch?.name ||
+            "Chef's Cake World - Attingal Main",
+          address:
+            pincodeResolution?.branch?.address ||
+            branchResult?.branch?.address ||
+            selectedPickupBranch?.address ||
+            'Attingal, Kerala',
+          phone:
+            pincodeResolution?.branch?.phone ||
+            branchResult?.branch?.phone ||
+            selectedPickupBranch?.phone ||
+            '+91 98479 60677',
+          rawPhone:
+            pincodeResolution?.branch?.phone ||
+            branchResult?.branch?.rawPhone ||
+            selectedPickupBranch?.rawPhone ||
+            selectedPickupBranch?.phone ||
+            '9847960677',
+          city: selectedPickupBranch?.city || 'Attingal',
+          pincode: address.pincode.trim() || selectedPickupBranch?.pincode || '695101',
+        };
+
+  const whatsappDigits = formatWhatsAppDigits(resolvedOrderBranch.rawPhone || resolvedOrderBranch.phone);
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
 
-    if (!customerDetails.name || !customerDetails.email || !customerDetails.phone) {
+    if (!customerDetails.name.trim() || !customerDetails.email.trim() || !customerDetails.phone.trim()) {
       setErrorMessage('Please fill in complete contact details.');
       return;
     }
 
     if (deliveryType === 'DELIVERY') {
-      if (!address.pincode || address.pincode.length !== 6 || !address.house || !address.street) {
+      if (!address.pincode || address.pincode.length !== 6 || !address.house.trim() || !address.street.trim()) {
         setErrorMessage('Please enter complete delivery address and valid 6-digit PIN code.');
-        return;
-      }
-      if (pincodeResolution && !pincodeResolution.isServiceable) {
-        setErrorMessage('The delivery PIN code is outside our serviceable branch zones. Please choose self-pickup.');
         return;
       }
     }
@@ -225,100 +285,145 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
 
+    const generatedOrderNumber = `CCW-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const sanitizedDeliveryAddress = {
+      fullName: customerDetails.name.trim(),
+      phone: customerDetails.phone.trim(),
+      house: deliveryType === 'PICKUP' ? 'Store Pickup' : address.house.trim(),
+      street: deliveryType === 'PICKUP' ? resolvedOrderBranch.address : address.street.trim(),
+      area: address.area.trim() || address.city.trim() || resolvedOrderBranch.city || 'Kerala',
+      city: address.city.trim() || resolvedOrderBranch.city || 'Attingal',
+      state: address.state || 'Kerala',
+      pincode: address.pincode.trim() || resolvedOrderBranch.pincode || '695101',
+      landmark: address.landmark.trim(),
+      deliveryInstructions: address.deliveryInstructions.trim(),
+    };
+
+    const guestId = typeof window !== 'undefined' ? localStorage.getItem('ccw_guest_id') || '' : '';
+
+    const itemLines = cart.items
+      .map((item, idx) => {
+        const eggTag = item.isEggless ? 'Eggless' : 'With Egg';
+        const msgPart = item.customMessage ? ` | Msg: "${item.customMessage}"` : '';
+        return `${idx + 1}. ${item.quantity}x ${item.productName} (${item.selectedWeight}, ${eggTag}, ${item.selectedFlavour})${msgPart} - Rs.${item.totalPrice}`;
+      })
+      .join('\n');
+
+    const addressSummary =
+      deliveryType === 'PICKUP'
+        ? `Self-Pickup at ${resolvedOrderBranch.name}`
+        : `${sanitizedDeliveryAddress.house}, ${sanitizedDeliveryAddress.street}, ${sanitizedDeliveryAddress.area}, ${sanitizedDeliveryAddress.city} - PIN ${sanitizedDeliveryAddress.pincode}`;
+
+    const waMessage = [
+      `*New Cake Order - Chef's Cake World*`,
+      `Order Ref: *${generatedOrderNumber}*`,
+      `Branch: *${resolvedOrderBranch.name}*`,
+      ``,
+      `*Customer Details:*`,
+      `Name: ${customerDetails.name.trim()}`,
+      `Phone: ${customerDetails.phone.trim()}`,
+      `Email: ${customerDetails.email.trim()}`,
+      ``,
+      `*Fulfillment:* ${deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}`,
+      `Date & Slot: ${deliveryDate} | ${deliverySlot}`,
+      `Location: ${addressSummary}`,
+      ``,
+      `*Order Items:*`,
+      itemLines,
+      ``,
+      `Subtotal: Rs.${cart.subtotal}`,
+      cart.discount > 0 ? `Discount (${cart.couponCode}): -Rs.${cart.discount}` : '',
+      `Delivery Charge: ${deliveryFee === 0 ? 'FREE' : `Rs.${deliveryFee}`}`,
+      `GST (5%): Rs.${cart.tax}`,
+      `*Total Payable: Rs.${finalTotal}*`,
+      orderNotes.trim() ? `\nNotes: ${orderNotes.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(waMessage)}`;
+
+    // Open branch WhatsApp immediately within user submit gesture so popup blockers don't block mobile browsers
+    if (typeof window !== 'undefined') {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    const saveOrderLocally = (orderNum: string) => {
+      if (typeof window === 'undefined') return;
+      try {
+        localStorage.setItem(
+          `ccw_order_${orderNum}`,
+          JSON.stringify({
+            orderNumber: orderNum,
+            customer: {
+              name: customerDetails.name.trim(),
+              email: customerDetails.email.trim(),
+              phone: customerDetails.phone.trim(),
+            },
+            branch: {
+              branchName: resolvedOrderBranch.name,
+              phone: resolvedOrderBranch.phone,
+              address: resolvedOrderBranch.address,
+            },
+            items: cart.items,
+            deliveryAddress: sanitizedDeliveryAddress,
+            deliveryType,
+            deliveryDate,
+            deliverySlot,
+            subtotal: cart.subtotal,
+            discount: cart.discount,
+            deliveryFee,
+            tax: cart.tax,
+            totalAmount: finalTotal,
+            paymentMethod: 'WHATSAPP',
+            paymentStatus: 'CONFIRMED ON WHATSAPP',
+            orderStatus: 'Confirmed',
+            orderNotes,
+            whatsappUrl,
+          })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    };
+
     try {
       const payload = {
-        customerName: customerDetails.name,
-        customerEmail: customerDetails.email,
-        customerPhone: customerDetails.phone,
+        orderNumber: generatedOrderNumber,
+        customerName: customerDetails.name.trim(),
+        customerEmail: customerDetails.email.trim(),
+        customerPhone: customerDetails.phone.trim(),
         deliveryType,
-        deliveryAddress: {
-          fullName: customerDetails.name,
-          phone: customerDetails.phone,
-          ...address,
-        },
+        deliveryAddress: sanitizedDeliveryAddress,
         deliveryDate,
         deliverySlot,
-        selectedBranchId,
-        paymentMethod,
+        deliveryFee,
+        selectedBranchId: resolvedOrderBranch._id || resolvedOrderBranch.branchCode,
+        branchInfo: {
+          branchCode: resolvedOrderBranch.branchCode,
+          name: resolvedOrderBranch.name,
+          phone: resolvedOrderBranch.phone,
+          address: resolvedOrderBranch.address,
+          city: resolvedOrderBranch.city,
+        },
+        paymentMethod: 'WHATSAPP',
         items: cart.items,
         couponCode: cart.couponCode || '',
+        discount: cart.discount || 0,
         orderNotes,
+        guestId,
       };
 
-      const res = await api.createOrder(payload);
-
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to place cake order.');
-      }
-
-      // If Cash on Delivery, redirect immediately to order confirmation
-      if (paymentMethod === 'COD') {
-        await refreshCart();
-        router.push(`/order-confirmation/${res.order.orderNumber}`);
-        return;
-      }
-
-      // Online Razorpay Payment flow
-      if (res.razorpay) {
-        const options = {
-          key: res.razorpay.keyId,
-          amount: res.razorpay.amount,
-          currency: res.razorpay.currency,
-          name: "Chef's Cake World",
-          description: `Order #${res.order.orderNumber}`,
-          order_id: res.razorpay.orderId,
-          handler: async (response: any) => {
-            try {
-              // Strictly verify signature on the backend!
-              const verifyRes = await api.verifyPayment({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                orderNumber: res.order.orderNumber,
-              });
-
-              if (verifyRes.success) {
-                await refreshCart();
-                router.push(`/order-confirmation/${res.order.orderNumber}`);
-              } else {
-                setErrorMessage('Payment verification failed. Please contact store support.');
-              }
-            } catch (err: any) {
-              setErrorMessage(err.message || 'Error confirming payment with server.');
-            }
-          },
-          prefill: {
-            name: customerDetails.name,
-            email: customerDetails.email,
-            contact: customerDetails.phone,
-          },
-          theme: {
-            color: '#420600',
-          },
-        };
-
-        if (window.Razorpay) {
-          const rzp = new window.Razorpay(options);
-          rzp.on('payment.failed', (failResponse: any) => {
-            setErrorMessage(`Payment failed: ${failResponse.error?.description || 'Transaction cancelled'}`);
-            setSubmitting(false);
-          });
-          rzp.open();
-        } else {
-          // In test/mock mode if script not blocked, fallback to verify
-          await api.verifyPayment({
-            razorpay_order_id: res.razorpay.orderId,
-            razorpay_payment_id: `mock_pay_${Date.now()}`,
-            razorpay_signature: `mock_sig_${Date.now()}`,
-            orderNumber: res.order.orderNumber,
-          });
-          await refreshCart();
-          router.push(`/order-confirmation/${res.order.orderNumber}`);
-        }
-      }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Error processing checkout.');
-      setSubmitting(false);
+      const res = await api.createOrder(payload).catch(() => null);
+      const finalOrderNum = res?.success && res?.order?.orderNumber ? res.order.orderNumber : generatedOrderNumber;
+      saveOrderLocally(finalOrderNum);
+      clearCart();
+      router.push(`/order-confirmation/${finalOrderNum}`);
+    } catch {
+      saveOrderLocally(generatedOrderNumber);
+      clearCart();
+      router.push(`/order-confirmation/${generatedOrderNumber}`);
     }
   };
 
@@ -452,7 +557,7 @@ export default function CheckoutPage() {
                       type="text"
                       required
                       maxLength={6}
-                      placeholder="e.g. 400050"
+                      placeholder="e.g. 695101"
                       value={address.pincode}
                       onChange={(e) => setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate"
@@ -466,7 +571,7 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Flat 402, Sea Green Apts"
+                      placeholder="e.g. House 14, Rose Villa"
                       value={address.house}
                       onChange={(e) => setAddress({ ...address, house: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -482,7 +587,7 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Hill Road, Near Bandra Station"
+                      placeholder="e.g. NH Road, Near Attingal"
                       value={address.street}
                       onChange={(e) => setAddress({ ...address, street: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -495,7 +600,7 @@ export default function CheckoutPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Bandra West"
+                      placeholder="e.g. Kazhakootam"
                       value={address.area}
                       onChange={(e) => setAddress({ ...address, area: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -586,56 +691,37 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* 4. Payment Options */}
+          {/* 4. Direct Branch WhatsApp Ordering */}
           <div className="bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
-            <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10">
-              4. Payment Method
+            <h2 className="font-heading text-lg sm:text-xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10 flex items-center gap-2">
+              <MessageCircle className="w-5 h-5 text-emerald-600" />
+              <span>4. Direct Branch WhatsApp Order</span>
             </h2>
 
-            <div className="space-y-3">
-              <label className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate bg-brand-peach/20 touch-manipulation min-h-[48px]">
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="RAZORPAY"
-                    checked={paymentMethod === 'RAZORPAY'}
-                    onChange={() => setPaymentMethod('RAZORPAY')}
-                    className="accent-brand-chocolate w-4 h-4 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <span className="font-bold text-xs sm:text-sm text-brand-chocolate block leading-snug">
-                      Razorpay Secure (UPI, GPay, Credit/Debit Cards, NetBanking)
-                    </span>
-                    <span className="text-[10px] xs:text-[11px] text-brand-chocolate/70 block">
-                      Instant verification &bull; Protected by Razorpay 256-bit encryption
-                    </span>
-                  </div>
+            <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider font-extrabold text-emerald-800 block">
+                    {deliveryType === 'PICKUP'
+                      ? 'Selected Pickup Branch WhatsApp'
+                      : address.pincode.length === 6
+                      ? `Nearest Branch for PIN ${address.pincode}`
+                      : 'Default Branch WhatsApp (Enter 6-digit PIN above to auto-match)'}
+                  </span>
+                  <p className="font-heading text-sm sm:text-base font-bold text-brand-chocolate mt-0.5">
+                    {resolvedOrderBranch.name}
+                  </p>
                 </div>
-                <CreditCard className="w-5 h-5 text-brand-caramel flex-shrink-0" />
-              </label>
 
-              <label className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border-2 cursor-pointer transition-all border-brand-chocolate/20 hover:border-brand-chocolate touch-manipulation min-h-[48px]">
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="COD"
-                    checked={paymentMethod === 'COD'}
-                    onChange={() => setPaymentMethod('COD')}
-                    className="accent-brand-chocolate w-4 h-4 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <span className="font-bold text-xs sm:text-sm text-brand-chocolate block">
-                      Cash on Delivery (COD)
-                    </span>
-                    <span className="text-[10px] xs:text-[11px] text-brand-chocolate/70 block">
-                      Pay cash upon delivery at your doorstep
-                    </span>
-                  </div>
-                </div>
-                <Banknote className="w-5 h-5 text-brand-caramel flex-shrink-0" />
-              </label>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow-xs">
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>{resolvedOrderBranch.phone}</span>
+                </span>
+              </div>
+
+              <p className="text-xs text-brand-chocolate/75 leading-relaxed">
+                Your order sends directly to this branch&apos;s official WhatsApp number so their pastry chef confirms baking and coordinates payment &amp; delivery with you directly.
+              </p>
             </div>
           </div>
         </div>
@@ -710,9 +796,10 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-4 min-h-[48px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2 group disabled:opacity-50"
+              className="w-full py-4 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2 group disabled:opacity-50 cursor-pointer"
             >
-              <span>{submitting ? 'Confirming Order...' : `Pay ₹${finalTotal} & Confirm Order`}</span>
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>{submitting ? 'Opening WhatsApp...' : `Order via WhatsApp • ₹${finalTotal}`}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
 

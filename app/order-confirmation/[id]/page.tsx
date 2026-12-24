@@ -16,7 +16,8 @@ import {
   ShoppingBag,
   Store,
   ChevronRight,
-  Check
+  Check,
+  MessageCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -28,9 +29,25 @@ export default function OrderConfirmationPage() {
   useEffect(() => {
     const fetchOrder = async () => {
       if (!id) return;
+      const orderKey = String(id);
+      const readLocalOrder = () => {
+        if (typeof window === 'undefined') return null;
+        try {
+          const raw = localStorage.getItem(`ccw_order_${orderKey}`);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const localCached = readLocalOrder();
+      if (localCached) {
+        setOrder(localCached);
+      }
+
       try {
-        setLoading(true);
-        const res = await api.getOrderById(String(id));
+        if (!localCached) setLoading(true);
+        const res = await api.getOrderById(orderKey);
         if (res.success && res.order) {
           setOrder(res.order);
         }
@@ -237,27 +254,41 @@ export default function OrderConfirmationPage() {
             </div>
 
             <div>
-              <span className="font-bold text-brand-chocolate block">Payment Details:</span>
+              <span className="font-bold text-brand-chocolate block">Order Mode:</span>
               <p className="mt-0.5">
-                Method: <strong>{order.paymentMethod}</strong> &bull; Status: <strong className="text-brand-caramel">{order.paymentStatus}</strong>
+                <strong>{order.paymentMethod === 'WHATSAPP' ? 'Direct Branch WhatsApp Order' : order.paymentMethod}</strong> &bull;{' '}
+                <strong className="text-brand-caramel">{order.paymentStatus}</strong>
               </p>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-brand-chocolate/10 flex flex-col sm:flex-row gap-2.5">
-            <button
-              onClick={() => window.print()}
-              className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-brand-chocolate/20 text-brand-chocolate font-bold text-xs hover:bg-brand-peach/40 flex items-center justify-center gap-1.5"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Print Invoice</span>
-            </button>
-            <Link
-              href="/"
-              className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs hover:bg-brand-caramel hover:text-white text-center flex items-center justify-center"
-            >
-              Back to Store
-            </Link>
+          <div className="pt-4 border-t border-brand-chocolate/10 flex flex-col gap-2.5">
+            {order.whatsappUrl && (
+              <a
+                href={order.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Open Order in Branch WhatsApp</span>
+              </a>
+            )}
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                onClick={() => window.print()}
+                className="flex-1 py-2.5 min-h-[44px] rounded-xl border border-brand-chocolate/20 text-brand-chocolate font-bold text-xs hover:bg-brand-peach/40 flex items-center justify-center gap-1.5"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print Invoice</span>
+              </button>
+              <Link
+                href="/"
+                className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-xs hover:bg-brand-caramel hover:text-white text-center flex items-center justify-center"
+              >
+                Back to Store
+              </Link>
+            </div>
           </div>
         </div>
       </div>
