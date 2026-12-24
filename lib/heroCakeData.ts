@@ -81,7 +81,7 @@ export const HERO_FLAVOURS: HeroCakeFlavour[] = [
     priceNum: 699,
     price: '₹699',
     tag: 'Zesty Lemon Curd & Edible Gold Pearls',
-    image: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.43 PM (3).jpeg',
+    image: '/Cakes/Mango.jpeg',
     innerImage: '/Cakes/12.jpg',
     bg: '#B45309',
     frost: '#FEF08A',

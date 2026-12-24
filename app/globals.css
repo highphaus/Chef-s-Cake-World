@@ -57,7 +57,7 @@ body {
   padding: 0;
   background-color: var(--color-bg-main);
   color: var(--color-text-primary);
-  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body), 'Quicksand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -169,40 +169,47 @@ body {
   object-fit: cover;
 }
 
-/* Heading Font Assignment: Plus Jakarta Sans (MNC Minimal Precision) */
+/* Heading Font Assignment: Comfortaa Bold */
 h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: var(--font-heading), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: var(--font-heading), 'Comfortaa', 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.02em;
   font-weight: 700;
 }
 
-/* Body / UI Font Assignment: Inter */
-body, p, input, select, textarea, table, nav, .font-body {
-  font-family: var(--font-body), 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.01em;
+/* Rounded Custom Display Lettering: Fredoka */
+.font-rounded {
+  font-family: var(--font-rounded), 'Fredoka', 'Comfortaa', 'Quicksand', -apple-system, sans-serif;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 
-/* Product Titles: Plus Jakarta Sans, 600 weight, sharp & modern */
+/* Body / UI Font Assignment: Quicksand */
+body, p, input, select, textarea, table, nav, .font-body {
+  font-family: var(--font-body), 'Quicksand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+/* Product Titles: Quicksand Bold */
 .product-title,
 h1.product-title,
 h2.product-title,
 h3.product-title,
 [data-product-title] {
-  font-family: var(--font-heading), 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.015em;
+  font-family: var(--font-body), 'Quicksand', 'Comfortaa', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
 }
 
-/* Buttons: Plus Jakarta Sans, 600 default weight without !important overrides */
+/* Buttons: Quicksand Bold */
 @layer base {
   button,
   .btn,
   input[type="button"],
   input[type="submit"],
   [role="button"] {
-    font-family: var(--font-heading), 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-family: var(--font-body), 'Quicksand', 'Comfortaa', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.005em;
   }
 }
 

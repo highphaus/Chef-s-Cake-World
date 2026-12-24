@@ -82,7 +82,7 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
   {
     id: 'preset-mango-glaze',
     label: 'Fresh Mango Glaze',
-    src: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.43 PM (3).jpeg',
+    src: '/Cakes/Mango.jpeg',
   },
   {
     id: 'preset-cashew-nut',
@@ -115,14 +115,14 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     src: '/Cakes/Mexican coffee.jpg',
   },
   {
-    id: 'preset-marbled-floral',
-    label: 'Marbled Floral Garnish',
-    src: '/Cakes/3.jpg',
+    id: 'preset-red-velvet-blossom',
+    label: 'Red Velvet Blossom',
+    src: '/Cakes/Red Velvet.jpg',
   },
   {
-    id: 'preset-caramel-peanut',
-    label: 'Caramel Peanut Crunch',
-    src: '/Cakes/4.jpg',
+    id: 'preset-caramel-butterscotch',
+    label: 'Caramel Butterscotch Crunch',
+    src: '/Cakes/WhatsApp Image 2026-12-23 at 8.05.34 PM.jpeg',
   },
   {
     id: 'preset-rainbow-slice',
@@ -178,6 +178,11 @@ export const CUSTOM_INSPIRATION_PRESETS: InspirationPreset[] = [
     id: 'preset-raffaello-coconut',
     label: 'Raffaello Coconut Cream',
     src: '/Cakes/WhatsApp Image 2026-12-23 at 9.29.50 PM.jpeg',
+  },
+  {
+    id: 'preset-custom-theme-kids',
+    label: 'Custom Theme & Kids Tiers',
+    src: '/Hero/Mobiles/06m.png',
   },
 ];
 

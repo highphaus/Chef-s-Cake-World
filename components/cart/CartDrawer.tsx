@@ -27,7 +27,7 @@ const CELEBRATION_ADDONS = [
     id: 'addon-candles',
     name: 'Metallic 24K Gold Number Candles',
     price: 79,
-    image: '/Cakes/4.jpg',
+    image: '/Cakes/White Forest.jpeg',
     tag: 'Celebration Essential',
   },
   {

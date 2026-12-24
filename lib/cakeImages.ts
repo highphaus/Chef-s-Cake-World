@@ -5,11 +5,11 @@
 
 export const USER_CAKE_IMAGES = [
   '/Cakes/black forest.jpg',
+  '/Cakes/Red Velvet.jpg',
+  '/Cakes/Mango.jpeg',
   '/Cakes/Vancho.webp',
   '/Cakes/Mexican coffee.jpg',
   '/Cakes/Italian fudge.jpeg',
-  '/Cakes/3.jpg',
-  '/Cakes/4.jpg',
   '/Cakes/6.jpg',
   '/Cakes/9.jpg.jpeg',
   '/Cakes/10.jpg.jpeg',
@@ -17,7 +17,6 @@ export const USER_CAKE_IMAGES = [
   '/Cakes/12.jpg',
   '/Cakes/White Forest.jpeg',
   '/Cakes/Nutty Bubble.jpeg',
-  '/Cakes/WhatsApp Image 2026-12-23 at 4.25.43 PM (3).jpeg',
   '/Cakes/WhatsApp Image 2026-12-23 at 4.25.44 PM.jpeg',
   '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM.jpeg',
   '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',

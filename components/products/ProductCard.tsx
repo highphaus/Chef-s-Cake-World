@@ -132,19 +132,24 @@ function ProductCard({ product }: ProductCardProps) {
           openProductModal(product);
         }
       }}
-      className="group relative flex flex-col h-full bg-white rounded-md border border-brand-chocolate/12 shadow-[0_2px_10px_rgba(42,6,0,0.04)] hover:shadow-md p-2.5 sm:p-3 select-none transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+      style={{ WebkitTapHighlightColor: 'transparent' }}
+      className="group relative flex flex-col h-full bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none ring-0 shadow-none select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
     >
-      {/* 1. Product Image Slot (Crisp 4:5 Rectangular Frame) */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#FAF6F0] border border-brand-chocolate/8 shrink-0">
+      {/* 1. Product Image Slot (Borderless 4:5 Rectangular Frame) */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-transparent border-0 shadow-none ring-0 shrink-0">
         <Link
           href={productHref}
           onClick={handleOpenPopup}
-          className="block w-full h-full relative"
+          className="block w-full h-full relative border-0 outline-none focus:outline-none focus-visible:outline-none"
           aria-label={`View ${product.name}`}
         >
           {primaryImage ? (
             (() => {
-              const cls = `w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out block ${
+              const imgPos =
+                primaryImage.includes('03M') || primaryImage.includes('05m')
+                  ? 'object-bottom'
+                  : 'object-center';
+              const cls = `w-full h-full object-cover ${imgPos} group-hover:scale-105 transition-transform duration-500 ease-out block ${
                 isOutAtStore ? 'opacity-65' : ''
               }`;
               return primaryImage.startsWith('/') ? (
@@ -197,7 +202,7 @@ function ProductCard({ product }: ProductCardProps) {
           className="block group/title"
         >
           <h3
-            className="font-heading font-bold text-xs sm:text-[13px] text-[#260A05] group-hover/title:text-amber-800 transition-colors line-clamp-1 leading-snug tracking-tight uppercase"
+            className="font-body font-bold text-xs sm:text-[13.5px] text-[#260A05] group-hover/title:text-amber-800 transition-colors line-clamp-1 leading-snug tracking-tight"
             title={product.name}
           >
             {product.name}
@@ -208,8 +213,8 @@ function ProductCard({ product }: ProductCardProps) {
         <div className="flex items-center justify-between gap-1.5 pt-0.5 mt-auto">
           {/* Price */}
           <div className="flex items-baseline gap-0.5 shrink-0">
-            <span className="text-[11px] sm:text-xs font-bold text-amber-800 font-heading">₹</span>
-            <span className="font-heading text-sm sm:text-base font-black text-[#260A05] leading-none">
+            <span className="text-[11px] sm:text-xs font-bold text-amber-800 font-body">₹</span>
+            <span className="font-body text-sm sm:text-base font-bold text-[#260A05] leading-none">
               {displayPrice}
             </span>
           </div>

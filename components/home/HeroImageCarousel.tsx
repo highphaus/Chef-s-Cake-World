@@ -23,17 +23,17 @@ const slides: Slide[] = [
     tagline: 'Baked Fresh Daily',
     description: 'Velvety Red Velvet, mango mirror glaze, dark chocolate truffle, and signature layered cakes.',
     desktopImage: '/Hero/desktoplaptop/01.png',
-    mobileImage: '/Hero/Mobiles/01M - Copy.png',
+    mobileImage: '/Hero/Mobiles/01M (1).png',
     link: '/cakes?type=cake',
     ctaLabel: 'Explore Cakes',
   },
   {
     id: 2,
-    title: 'Custom & Designer Cakes',
+    title: 'Designer & Floral Creations',
     tagline: 'Made to Order',
     description: 'Marbled berry swirl, white truffle almond, and nutty caramel creations crafted for every occasion.',
     desktopImage: '/Hero/desktoplaptop/02.png',
-    mobileImage: '/Hero/Mobiles/02M - Copy.png',
+    mobileImage: '/Hero/Mobiles/02M (1).png',
     link: '/custom-cakes',
     ctaLabel: 'Order Custom Cake',
   },
@@ -43,8 +43,9 @@ const slides: Slide[] = [
     tagline: 'Heritage Recipe',
     description: 'Warm, deeply spiced fruit & nut celebration cakes soaked and baked with care.',
     desktopImage: '/Hero/desktoplaptop/03.png',
-    mobileImage: '/Hero/Mobiles/03M - Copy.png',
-    link: '/cakes?category=special-cakes',
+    mobileImage: '/Hero/Mobiles/03M (1).png',
+    link: '/cakes?category=plum-cakes',
+    ctaLabel: 'Explore Plum Cakes',
   },
   {
     id: 4,
@@ -52,18 +53,39 @@ const slides: Slide[] = [
     tagline: 'Chef Originals',
     description: 'Vibrant pistachio mirror glaze, multi-layer rainbow sponge, and chef specialty recipes.',
     desktopImage: '/Hero/desktoplaptop/04.png',
-    mobileImage: '/Hero/Mobiles/04m - Copy.png',
+    mobileImage: '/Hero/Mobiles/04m (1).png',
     link: '/cakes?category=premium-cakes',
+    ctaLabel: 'Explore Premium Cakes',
   },
   {
     id: 5,
-    title: 'Artisan Slices & Pastries',
-    tagline: 'Freshly Sliced Daily',
-    description: 'Belgian chocolate truffle, Black Forest, White Forest, and fruit-layered single slices.',
+    title: 'Layered Celebration Slices',
+    tagline: 'Crafted Fresh Daily',
+    description: 'Belgian chocolate truffle, Black Forest, Red Velvet, butterscotch, and rainbow layered creations.',
     desktopImage: '/Hero/desktoplaptop/05.png',
-    mobileImage: '/Hero/Mobiles/05m - Copy.png',
-    link: '/pastries',
-    ctaLabel: 'Explore Pastries',
+    mobileImage: '/Hero/Mobiles/05m (1).png',
+    link: '/cakes',
+    ctaLabel: 'Explore Cakes',
+  },
+  {
+    id: 6,
+    title: 'Custom Theme & Kids Cakes',
+    tagline: 'Bespoke Theme Cakes',
+    description: 'Princess, jungle safari, cartoon & multi-tier custom birthday cakes crafted to your photo or idea.',
+    desktopImage: '/Hero/desktoplaptop/06.png',
+    mobileImage: '/Hero/Mobiles/06m.png',
+    link: '/custom-cakes',
+    ctaLabel: 'Customize Your Cake',
+  },
+  {
+    id: 7,
+    title: 'Christmas & New Year Plum Cakes',
+    tagline: 'Festive Collection',
+    description: 'Rich Plum Cake, Exotic Plum, Jealousy Plum, Carrot & Dates, and Pure Ghee Cake packed for gifting.',
+    desktopImage: '/Hero/desktoplaptop/07.png',
+    mobileImage: '/Hero/Mobiles/07m.png',
+    link: '/cakes?category=plum-cakes',
+    ctaLabel: 'Shop Plum Cakes',
   },
 ];
 
@@ -75,7 +97,7 @@ export default function HeroImageCarousel() {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchEndRef = useRef<{ x: number; y: number } | null>(null);
 
-  const SLIDE_DURATION = 6500;
+  const SLIDE_DURATION = 5000;
 
   useEffect(() => {
     const t = setTimeout(() => setPreloadNext(true), 2200);
@@ -213,14 +235,14 @@ export default function HeroImageCarousel() {
         );
       })}
 
-      {/* Subtle bottom vignette on mobile for arrows; left-side editorial scrim on desktop */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/35 via-transparent to-transparent md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent pointer-events-none" />
+      {/* Bottom gradient scrim on mobile for crisp text legibility; left-side editorial scrim on desktop */}
+      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent md:bg-gradient-to-r md:from-black/85 md:via-black/45 md:to-transparent pointer-events-none" />
 
-      {/* 2. Left-Aligned Editorial Typography Stage (Desktop/laptop only; hidden on mobile so photos shine cleanly) */}
-      <div className="relative z-20 hidden md:flex h-full w-full py-0 md:pl-20 lg:pl-24 md:pr-8 flex-col justify-center items-start pointer-events-none">
+      {/* 2. Left-Aligned Editorial Typography Stage (Bottom-left on mobile, vertically centered left on desktop) */}
+      <div className="relative z-20 flex h-full w-full justify-end pb-7 pt-20 pl-4 pr-10 md:py-0 md:pl-20 lg:pl-24 md:pr-8 flex-col md:justify-center items-start pointer-events-none">
         <div
           key={activeSlide.id}
-          className="w-full max-w-[270px] xs:max-w-[295px] sm:max-w-[340px] md:max-w-[390px] lg:max-w-[430px] text-left space-y-2 sm:space-y-3 md:space-y-4 pointer-events-auto"
+          className="w-full max-w-[300px] sm:max-w-[350px] md:max-w-[390px] lg:max-w-[430px] text-left space-y-1.5 sm:space-y-3 md:space-y-4 pointer-events-auto"
         >
           {/* Editorial Index & Eyebrow */}
           <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.26em] font-medium text-brand-gold [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
@@ -229,12 +251,12 @@ export default function HeroImageCarousel() {
           </div>
 
           {/* Editorial Display Headline */}
-          <h1 className="font-heading text-[clamp(1.45rem,5.8vw,2.25rem)] md:text-[clamp(1.9rem,3.4vw,3rem)] font-medium text-white tracking-[-0.025em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
+          <h1 className="font-rounded text-[clamp(1.35rem,5.4vw,2rem)] md:text-[clamp(1.95rem,3.6vw,3.1rem)] font-semibold text-white tracking-[-0.015em] leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.55)]">
             {activeSlide.title}
           </h1>
 
           {/* Concise Editorial Copy */}
-          <p className="text-xs sm:text-[13.5px] md:text-[15px] text-white/90 leading-[1.5] font-normal max-w-[28ch] sm:max-w-[32ch] md:max-w-[34ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
+          <p className="text-[11.5px] sm:text-[13.5px] md:text-[15px] text-white/90 leading-[1.45] font-normal max-w-[32ch] md:max-w-[34ch] [text-shadow:0_1px_12px_rgba(0,0,0,0.65)] line-clamp-2 sm:line-clamp-none">
             {activeSlide.description}
           </p>
 
@@ -244,7 +266,7 @@ export default function HeroImageCarousel() {
               href={activeSlide.link}
               onPointerDown={(e) => e.stopPropagation()}
               onPointerUp={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-2 sm:gap-2.5 px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 min-h-[40px] sm:min-h-[44px] bg-black/25 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
+              className="inline-flex items-center gap-2 sm:gap-2.5 px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 min-h-[38px] sm:min-h-[44px] bg-black/35 backdrop-blur-[2px] border border-white/75 hover:bg-brand-gold hover:border-brand-gold hover:text-brand-chocolate text-white text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.2em] transition-all duration-300 group cursor-pointer"
             >
               <span>{activeSlide.ctaLabel || 'Explore Cakes'}</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[1.75] group-hover:translate-x-1 transition-transform" />
@@ -253,61 +275,7 @@ export default function HeroImageCarousel() {
         </div>
       </div>
 
-      {/* 3. Mobile Bottom Bar: Left-Aligned Prev/Next Arrows & Right Swipe Hint */}
-      <div className="md:hidden absolute bottom-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <button
-            type="button"
-            onTouchStart={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              prevSlide();
-            }}
-            aria-label="Previous Slide"
-            className="flex w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[2]" />
-          </button>
-          <button
-            type="button"
-            onTouchStart={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              nextSlide();
-            }}
-            aria-label="Next Slide"
-            className="flex w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
-          >
-            <ChevronRight className="w-4 h-4 stroke-[2]" />
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onTouchStart={(e) => e.stopPropagation()}
-          onTouchEnd={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            nextSlide();
-          }}
-          aria-label="Swipe for next slide"
-          className="pointer-events-auto inline-flex items-center gap-1.5 text-xs font-normal text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] py-1 px-1 cursor-pointer active:scale-95 transition-transform"
-        >
-          <span>Swipe</span>
-          <ArrowRight className="w-3.5 h-3.5 text-brand-gold stroke-[1.5]" />
-        </button>
-      </div>
-
-      {/* 4. Desktop/Laptop Side Navigation Arrows */}
+      {/* 3. Side Navigation Arrows (Visible on Both Left & Right Sides on Mobile and Desktop) */}
       <button
         type="button"
         onTouchStart={(e) => e.stopPropagation()}
@@ -320,9 +288,9 @@ export default function HeroImageCarousel() {
           prevSlide();
         }}
         aria-label="Previous Slide"
-        className="hidden md:flex absolute left-5 lg:left-6 top-1/2 -translate-y-1/2 z-40 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="flex absolute left-2.5 sm:left-4 md:left-5 lg:left-6 top-[40%] md:top-1/2 -translate-y-1/2 z-40 w-8 h-8 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronLeft className="w-5 h-5 stroke-[2]" />
+        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
       </button>
 
       <button
@@ -337,9 +305,9 @@ export default function HeroImageCarousel() {
           nextSlide();
         }}
         aria-label="Next Slide"
-        className="hidden md:flex absolute right-5 lg:right-6 top-1/2 -translate-y-1/2 z-40 w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
+        className="flex absolute right-2.5 sm:right-4 md:right-5 lg:right-6 top-[40%] md:top-1/2 -translate-y-1/2 z-40 w-8 h-8 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/30 items-center justify-center transition-colors active:scale-90 cursor-pointer shadow-lg hover:border-brand-gold"
       >
-        <ChevronRight className="w-5 h-5 stroke-[2]" />
+        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
       </button>
     </section>
   );

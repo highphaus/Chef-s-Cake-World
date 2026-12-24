@@ -20,6 +20,8 @@ import {
   MASTER_CATEGORIES,
   HOMEPAGE_DISPLAY_CATEGORIES,
   applyAdminProductOverrides,
+  compareProductsDefault,
+  ProductItem,
 } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
@@ -263,16 +265,6 @@ export default function HomePage() {
     };
   }, []);
 
-  // Dedicated Pastry Items from Master Products (scoped to nearest branch if active)
-  const dedicatedPastries = useMemo(() => {
-    void catalogRevision;
-    const source = applyAdminProductOverrides(MASTER_PRODUCTS).filter((p) => p.itemType === 'pastry');
-    if (branchOnlyMode && selectedBranch) {
-      return source.filter((p) => isProductAvailableAtBranch(p, selectedBranch.branchCode));
-    }
-    return source;
-  }, [branchOnlyMode, selectedBranch, catalogRevision]);
-
   const branchesCarousel = useCarouselTrack(340, branchOnlyMode ? selectedBranch?.branchCode : branches.length);
   const categoryCarousel = useCarouselTrack(360, HOMEPAGE_DISPLAY_CATEGORIES.length);
   const reviewsCarousel = useCarouselTrack(390, customerReviews.length);
@@ -280,11 +272,6 @@ export default function HomePage() {
   // Excel Categories in the Homepage Category Carousel
   const displayCategories = HOMEPAGE_DISPLAY_CATEGORIES;
   const [selectedHomeCategory, setSelectedHomeCategory] = useState<string>('all');
-  const [randomSeed, setRandomSeed] = useState<number | null>(null);
-
-  useEffect(() => {
-    setRandomSeed(Math.floor(Math.random() * 1_000_000) + 1);
-  }, []);
 
   // All Excel Cakes (scoped to nearest branch if active)
   const allExcelCakes = useMemo(() => {
@@ -303,33 +290,43 @@ export default function HomePage() {
         ? allExcelCakes.filter((p) => p.category?.slug === selectedHomeCategory)
         : allExcelCakes;
 
-    const withImages = pool.filter((p) => p.images && p.images.length > 0);
-    const withoutImages = pool.filter((p) => !p.images || p.images.length === 0);
+    const sorted = [...pool].sort(compareProductsDefault);
 
-    if (randomSeed === null) {
-      return [...withImages, ...withoutImages];
+    // When showing "All", interleave photographed cakes across categories so every visible group shows variety
+    if (selectedHomeCategory === 'all') {
+      const photographed = sorted.filter((p) => p.images && p.images.length > 0);
+      const unphotographed = sorted.filter((p) => !p.images || p.images.length === 0);
+      const buckets = new Map<string, ProductItem[]>();
+      for (const item of photographed) {
+        const key = item.category?.slug || 'other';
+        const list = buckets.get(key) || [];
+        list.push(item);
+        buckets.set(key, list);
+      }
+      const mixed: ProductItem[] = [];
+      const iterators = Array.from(buckets.values());
+      let added = true;
+      let round = 0;
+      while (added) {
+        added = false;
+        for (const list of iterators) {
+          if (round < list.length) {
+            mixed.push(list[round]);
+            added = true;
+          }
+        }
+        round++;
+      }
+      return [...mixed, ...unphotographed];
     }
 
-    const shuffle = <T,>(items: T[], seedOffset: number) => {
-      const arr = [...items];
-      let s = randomSeed + seedOffset;
-      for (let i = arr.length - 1; i > 0; i--) {
-        s = (s * 1664525 + 1013904223) >>> 0;
-        const j = s % (i + 1);
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    };
-
-    // Show every cake in the pool in random order, keeping photographed cakes at the top
-    return [...shuffle(withImages, 0), ...shuffle(withoutImages, 97)];
-  }, [allExcelCakes, selectedHomeCategory, randomSeed, catalogRevision]);
+    return sorted;
+  }, [allExcelCakes, selectedHomeCategory, catalogRevision]);
 
   const cakesCarousel = useCarouselTrack(618, `${selectedHomeCategory}-${activeProducts.length}`);
 
   const handleSelectHomeCategory = (slug: string) => {
     setSelectedHomeCategory(slug);
-    setRandomSeed(Math.floor(Math.random() * 1_000_000) + 1);
     cakesCarousel.resetScroll();
   };
 
@@ -400,10 +397,11 @@ export default function HomePage() {
               <Link
                 key={cat.slug}
                 href={cat.href || `/cakes?category=${cat.slug}`}
-                className="group flex flex-col shrink-0 w-[148px] xs:w-[160px] mob-lg:w-[172px] sm:w-[185px] md:w-[205px] lg:w-[225px] transition-transform duration-500 hover:-translate-y-1.5 select-none"
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className="group flex flex-col shrink-0 w-[148px] xs:w-[160px] mob-lg:w-[172px] sm:w-[185px] md:w-[205px] lg:w-[225px] bg-transparent border-0 outline-none focus:outline-none transition-transform duration-500 hover:-translate-y-1.5 select-none"
               >
                 {/* Pure, Clean Cake Photography Frame */}
-                <div className="relative aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#FAF6F0] shadow-sm group-hover:shadow-lg transition-all duration-500 border border-amber-900/10">
+                <div className="relative aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden bg-transparent border-0 shadow-none transition-all duration-500">
                   <Image
                     src={cat.image}
                     alt={cat.name}
@@ -411,7 +409,7 @@ export default function HomePage() {
                     sizes="(max-width: 640px) 175px, (max-width: 1024px) 205px, 225px"
                     quality={80}
                     loading="lazy"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    className={`object-cover ${cat.imagePosition || 'object-center'} group-hover:scale-105 transition-transform duration-500 ease-out`}
                   />
                 </div>
 
@@ -662,43 +660,6 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          SECTION 6: ARTISAN PASTRIES & GOURMET SLICES
-      ────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 below-fold-section">
-        <div className="mb-6 sm:mb-8 pb-3 border-b border-brand-chocolate/10">
-          <span className="text-[10px] xs:text-[11px] uppercase font-extrabold text-[#853205] tracking-[0.2em] block mb-1">
-            Single Slices &amp; Celebration Packs
-          </span>
-          <h2 className="font-heading text-[clamp(1.375rem,3vw,2.25rem)] text-brand-chocolate font-extrabold leading-tight">
-            Fresh Pastries &amp; Cake Slices
-          </h2>
-          <p className="text-xs sm:text-sm text-[#573E36] mt-1 font-body">
-            Freshly made single pastry slices prepared daily with rich chocolate, cream cheese, and fresh fruit.
-          </p>
-        </div>
-
-        {/* Strictly up to 3 Compact Pastries Cards on Homepage (Unified Card Width) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {dedicatedPastries.slice(0, 3).map((pastry: any) => (
-            <div key={pastry._id} className="min-w-0">
-              <ProductCard product={pastry} />
-            </div>
-          ))}
-        </div>
-
-        {/* Centered Explore More Pastries Button */}
-        <div className="mt-7 sm:mt-8 flex justify-center">
-          <Link
-            href="/pastries"
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md group"
-          >
-            <span>Explore More</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
         </div>
       </section>
 

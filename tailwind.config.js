@@ -40,9 +40,10 @@ module.exports = {
         }
       },
       fontFamily: {
-        heading: ['var(--font-heading)', 'Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        body: ['var(--font-body)', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        sans: ['var(--font-heading)', 'Plus Jakarta Sans', 'Inter', '-apple-system', 'sans-serif'],
+        heading: ['var(--font-heading)', 'Comfortaa', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        body: ['var(--font-body)', 'Quicksand', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['var(--font-body)', 'Quicksand', 'Comfortaa', '-apple-system', 'sans-serif'],
+        rounded: ['var(--font-rounded)', 'Fredoka', 'Comfortaa', 'Quicksand', 'sans-serif'],
         script: ['Great Vibes', 'Alex Brush', 'Playball', 'Brush Script MT', 'cursive'],
         condensed: ['Oswald', 'Bebas Neue', 'Impact', 'sans-serif-condensed', 'sans-serif'],
       },

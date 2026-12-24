@@ -42,6 +42,7 @@ export interface CategoryItem {
   href?: string;
   description: string;
   image: string;
+  imagePosition?: string;
   icon?: string;
   displayOrder: number;
   badge?: string;
@@ -70,51 +71,41 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     subcategories: [],
   },
   {
-    name: 'New Cakes',
-    slug: 'new-cakes',
-    description: 'Chef-curated new arrivals including Choco Pistachio Kunafa, Arabian Delight & Caramel Feuilletine.',
-    image: '/Cakes/3.jpg',
+    name: 'Fresh Cream',
+    slug: 'fresh-cream',
+    description: 'Classic Black Forest, White Forest, Red Velvet, Butterscotch & Classic Vanilla cream cakes.',
+    image: '/Cakes/black forest.jpg',
     icon: '',
     displayOrder: 3,
-    badge: 'New Menu',
     subcategories: [],
   },
   {
     name: 'Chocolate Cakes',
     slug: 'chocolate-cakes',
     description: 'Decadent Choco Velvet, Dutch Truffle, Swiss Chocolate & Galaxy Chocolate indulgences.',
-    image: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.44 PM.jpeg',
+    image: '/Cakes/10.jpg.jpeg',
     icon: '',
     displayOrder: 4,
     badge: 'Bestseller',
     subcategories: [],
   },
   {
-    name: 'Fresh Cream',
-    slug: 'fresh-cream',
-    description: 'Classic Black Forest, White Forest, Red Velvet, Butterscotch & Classic Vanilla cream cakes.',
-    image: '/Cakes/black forest.jpg',
+    name: 'Fruit Flavoured',
+    slug: 'fruit-cakes',
+    description: 'Refreshing Mango, Pineapple, Kiwi, Litchi, Blueberry, Strawberry & Passion Fruit cakes.',
+    image: '/Cakes/Mango.jpeg',
     icon: '',
     displayOrder: 5,
     subcategories: [],
   },
   {
-    name: 'Fruit Flavoured',
-    slug: 'fruit-cakes',
-    description: 'Refreshing Mango, Pineapple, Kiwi, Litchi, Blueberry, Strawberry & Passion Fruit cakes.',
-    image: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.43 PM (3).jpeg',
+    name: 'New Cakes',
+    slug: 'new-cakes',
+    description: 'Chef-curated new arrivals including Choco Pistachio Kunafa, Arabian Delight & Caramel Feuilletine.',
+    image: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',
     icon: '',
     displayOrder: 6,
-    subcategories: [],
-  },
-  {
-    name: 'Eggless Cakes',
-    slug: 'eggless-cakes',
-    description: '100% Pure Eggless cakes from Black Forest & Truffle to Milk Belgium & Payasam Cake.',
-    image: '/Cakes/White Forest.jpeg',
-    icon: '',
-    displayOrder: 7,
-    badge: '100% Pure Veg',
+    badge: 'New Menu',
     subcategories: [],
   },
   {
@@ -123,34 +114,57 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     description: 'Velvety 1 kg French cheesecakes including Mango, Blueberry, Oreo, Velvet & Dubai Viral Cheese.',
     image: '/Cakes/12.jpg',
     icon: '',
-    displayOrder: 8,
+    displayOrder: 7,
     subcategories: [],
   },
   {
-    name: 'Pies',
-    slug: 'pies',
-    description: 'Golden baked 1 kg pies & flans in Walnut, Pistachio, Dates, Cashewnut & Choco Banana.',
-    image: '/Cakes/Italian fudge.jpeg',
+    name: 'Plum Cakes',
+    slug: 'plum-cakes',
+    description: 'Heritage Plum Cakes, Rich Plum, Rum & Raisins, Dates & Carrot in Piece, 400g, 800g & 1 kg sizes.',
+    image: '/Hero/Mobiles/03M (1).png',
+    imagePosition: 'object-bottom',
+    icon: '',
+    displayOrder: 8,
+    badge: 'Heritage',
+    subcategories: [],
+  },
+  {
+    name: 'Eggless Cakes',
+    slug: 'eggless-cakes',
+    description: '100% Pure Eggless cakes from Black Forest & Truffle to Milk Belgium & Payasam Cake.',
+    image: '/Cakes/White Forest.jpeg',
     icon: '',
     displayOrder: 9,
+    badge: '100% Pure Veg',
     subcategories: [],
   },
 ];
 
-export const HOMEPAGE_DISPLAY_CATEGORIES: CategoryItem[] = [
-  ...MASTER_CATEGORIES,
-  {
-    name: 'French Pastries',
-    slug: 'pastries',
-    href: '/pastries',
-    description: 'Signature French pastries including Nutella Praline, Tiramisu, Hazelnut & Fresh Fruit.',
-    image: '/Pastries/DSC_3185.JPG',
-    icon: '',
-    displayOrder: 10,
-    badge: 'French Kitchen',
-    subcategories: [],
-  },
-];
+export const HOMEPAGE_DISPLAY_CATEGORIES: CategoryItem[] = [...MASTER_CATEGORIES].sort(
+  (a, b) => a.displayOrder - b.displayOrder
+);
+
+export function getCategoryDisplayOrder(slug?: string): number {
+  const clean = (slug || '').toLowerCase();
+  const match = HOMEPAGE_DISPLAY_CATEGORIES.find((c) => c.slug === clean);
+  return match ? match.displayOrder : 99;
+}
+
+export function compareProductsDefault(a: ProductItem, b: ProductItem): number {
+  const hasImgA = a.images && a.images.length > 0 ? 1 : 0;
+  const hasImgB = b.images && b.images.length > 0 ? 1 : 0;
+  if (hasImgB !== hasImgA) return hasImgB - hasImgA;
+
+  const orderA = getCategoryDisplayOrder(a.category?.slug);
+  const orderB = getCategoryDisplayOrder(b.category?.slug);
+  if (orderA !== orderB) return orderA - orderB;
+
+  const bestA = a.isBestSeller ? 1 : 0;
+  const bestB = b.isBestSeller ? 1 : 0;
+  if (bestB !== bestA) return bestB - bestA;
+
+  return a._id.localeCompare(b._id);
+}
 
 const LEGACY_SUBCATEGORY_TO_MAIN: Record<string, { main: string; sub?: string }> = {
   'birthday-cakes': { main: 'special-cakes' },
@@ -177,7 +191,7 @@ const LEGACY_SUBCATEGORY_TO_MAIN: Record<string, { main: string; sub?: string }>
   'cheesecakes': { main: 'cheesecakes' },
   'french-cheesecake': { main: 'cheesecakes' },
   'mousse-cakes': { main: 'special-cakes' },
-  'plum-cakes': { main: 'special-cakes' },
+  'plum-cakes': { main: 'plum-cakes' },
   'fruit-cakes': { main: 'fruit-cakes' },
   'fruit-flavoured': { main: 'fruit-cakes' },
   'fresh-fruit-cakes': { main: 'fruit-cakes' },
@@ -356,7 +370,13 @@ export function getPriceForWeight(
     const exactMatch = productObj.weightPrices[weight];
     const normalizedMatch =
       exactMatch ??
-      (lower.includes('500') || lower.includes('0.5')
+      (lower.includes('piece')
+        ? productObj.weightPrices['1 Piece'] ?? productObj.weightPrices['Piece']
+        : lower.includes('400')
+        ? productObj.weightPrices['400g']
+        : lower.includes('800')
+        ? productObj.weightPrices['800g']
+        : lower.includes('500') || lower.includes('0.5')
         ? productObj.weightPrices['500g'] ?? productObj.weightPrices['0.5 kg']
         : lower === '1 kg' || lower === '1kg'
         ? productObj.weightPrices['1 kg'] ?? productObj.weightPrices['1kg']
@@ -401,6 +421,8 @@ export function getServingForWeight(weight: string): string {
   if (lower.includes('box of 6')) return 'Celebration Box (Serves 4 to 6)';
   if (lower.includes('box of 12')) return 'Party Sharing Box (Serves 8 to 12)';
 
+  if (lower.includes('400')) return '400g (Serves 3 to 4)';
+  if (lower.includes('800')) return '800g (Serves 6 to 8)';
   if (lower.includes('500') || lower.includes('0.5')) return '500g (Serves 4 to 6)';
   if (lower.includes('1.5')) return 'Serves 12 to 16';
   if (lower.includes('1')) return '1 kg (Serves 8 to 12)';

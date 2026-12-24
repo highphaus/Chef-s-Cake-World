@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -18,10 +18,15 @@ import {
   Phone,
   Clock,
   ShieldCheck,
+  ImagePlus,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
 import { api } from '@/lib/api';
+import {
+  CUSTOM_INSPIRATION_PRESETS,
+  compressCakeImageToDataUrl,
+} from '@/lib/customCakeConfig';
 import {
   StoreStockEntry,
   readStoreInventory,
@@ -77,10 +82,14 @@ export default function StoreAdminPanelPage() {
   const [addItemOpen, setAddItemOpen] = useState(false);
   const [newItemName, setNewItemName] = useState('');
   const [newItemPrice, setNewItemPrice] = useState('599');
-  const [newItemCategory, setNewItemCategory] = useState('fresh-cream-cakes');
+  const [newItemCategory, setNewItemCategory] = useState('fresh-cream');
   const [newItemType, setNewItemType] = useState<'cake' | 'pastry' | 'sweet'>('cake');
   const [newItemStock, setNewItemStock] = useState('15');
   const [newItemDesc, setNewItemDesc] = useState('');
+  const [newItemImage, setNewItemImage] = useState('');
+  const itemImageFileRef = useRef<HTMLInputElement>(null);
+  const rowImageFileRef = useRef<HTMLInputElement>(null);
+  const [imageTargetProduct, setImageTargetProduct] = useState<ProductItem | null>(null);
 
   // Auth & store access guard
   useEffect(() => {
@@ -298,7 +307,9 @@ export default function StoreAdminPanelPage() {
         slug: newItemCategory,
       },
       basePrice: price,
-      images: [newItemType === 'pastry' ? '/Pastries/DSC_3185.JPG' : '/Cakes/black forest.jpg'],
+      images: [
+        newItemImage.trim() || '/Cakes/black forest.jpg',
+      ],
       availableWeights: newItemType === 'pastry' ? ['1 Slice', 'Box of 2', 'Box of 4'] : ['0.5 kg', '1 kg', '2 kg'],
       availableFlavours: ['Signature Flavor'],
       egglessAvailable: true,
@@ -335,7 +346,25 @@ export default function StoreAdminPanelPage() {
     setAddItemOpen(false);
     setNewItemName('');
     setNewItemDesc('');
+    setNewItemImage('');
     setFeedback(`Added "${createdItem.name}" to ${activeBranch?.shortName || branchCode} store stock.`);
+  };
+
+  const handleAssignProductImage = async (product: ProductItem, imageUrl: string) => {
+    const clean = imageUrl.trim();
+    if (!clean) return;
+    const override = readAdminProductsOverride();
+    const key = product.slug || product._id;
+    override.updated[key] = {
+      ...(override.updated[key] || {}),
+      images: [clean],
+    };
+    writeAdminProductsOverride(override);
+    if (/^[0-9a-fA-F]{24}$/.test(product._id)) {
+      await api.updateProduct(product._id, { images: [clean] }).catch(() => null);
+    }
+    setCatalogRevision((r) => r + 1);
+    setFeedback(`Updated photo for "${product.name}".`);
   };
 
   const handleSaveStoreSettings = async (e: React.FormEvent) => {
@@ -635,17 +664,29 @@ export default function StoreAdminPanelPage() {
                 >
                   {/* Item Identity */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    {product.images?.[0] ? (
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
-                      />
-                    ) : (
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#FAF6F0] border border-brand-chocolate/10 flex items-center justify-center text-brand-caramel shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageTargetProduct(product);
+                        rowImageFileRef.current?.click();
+                      }}
+                      title="Click to upload or change product image"
+                      className="relative group/img w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-[#FAF6F0] border border-brand-chocolate/10 shrink-0 cursor-pointer flex items-center justify-center text-brand-caramel"
+                    >
+                      {product.images?.[0] ? (
+                        <img
+                          src={product.images[0]}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
                         <Store className="w-6 h-6" />
-                      </div>
-                    )}
+                      )}
+                      <span className="absolute inset-0 bg-black/55 text-white text-[9px] font-bold opacity-0 group-hover/img:opacity-100 flex flex-col items-center justify-center gap-0.5 transition-opacity">
+                        <ImagePlus className="w-3.5 h-3.5 text-brand-gold" />
+                        <span>Image</span>
+                      </span>
+                    </button>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-brand-cream text-brand-chocolate">
@@ -978,6 +1019,67 @@ export default function StoreAdminPanelPage() {
                 />
               </div>
 
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-brand-chocolate block">Product Photo</label>
+                <select
+                  value={newItemImage}
+                  onChange={(e) => setNewItemImage(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-brand-chocolate/20 text-xs text-brand-chocolate bg-white"
+                >
+                  <option value="">Default category image</option>
+                  {CUSTOM_INSPIRATION_PRESETS.map((p) => (
+                    <option key={p.id} value={p.src}>
+                      {p.label}
+                    </option>
+                  ))}
+                  <option value="/Hero/Mobiles/03M (1).png">Rich Plum Cake</option>
+                  <option value="/Hero/Mobiles/06m.png">Custom Theme Cakes</option>
+                  <option value="/Hero/Mobiles/07m.png">Christmas Plum Collection</option>
+                  <option value="/Cakes/Mango.jpeg">Fresh Mango Cake</option>
+                  <option value="/Cakes/Red Velvet.jpg">Red Velvet Cake</option>
+                </select>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={newItemImage}
+                    onChange={(e) => setNewItemImage(e.target.value)}
+                    placeholder="Or paste /Cakes/... path or upload"
+                    className="w-full px-3 py-2 rounded-xl border border-brand-chocolate/20 text-xs text-brand-chocolate"
+                  />
+                  <input
+                    ref={itemImageFileRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const dataUrl = await compressCakeImageToDataUrl(file);
+                        setNewItemImage(dataUrl);
+                      } finally {
+                        if (itemImageFileRef.current) itemImageFileRef.current.value = '';
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => itemImageFileRef.current?.click()}
+                    className="px-3 py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-brand-chocolate hover:bg-brand-peach text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    <ImagePlus className="w-3.5 h-3.5 text-brand-caramel" />
+                    <span>Upload</span>
+                  </button>
+                </div>
+                {newItemImage.trim() && (
+                  <img
+                    src={newItemImage.trim()}
+                    alt="New store item preview"
+                    className="w-14 h-14 rounded-lg object-cover border border-brand-chocolate/15 bg-brand-cream"
+                  />
+                )}
+              </div>
+
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
@@ -997,6 +1099,23 @@ export default function StoreAdminPanelPage() {
           </div>
         </div>
       )}
+
+      {/* Hidden quick image upload input for existing store inventory rows */}
+      <input
+        ref={rowImageFileRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          const target = imageTargetProduct;
+          if (rowImageFileRef.current) rowImageFileRef.current.value = '';
+          if (!file || !target) return;
+          const dataUrl = await compressCakeImageToDataUrl(file);
+          await handleAssignProductImage(target, dataUrl);
+          setImageTargetProduct(null);
+        }}
+      />
     </div>
   );
 }

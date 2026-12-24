@@ -786,9 +786,9 @@ export default function ProductQuickViewModal() {
                     key={item._id}
                     type="button"
                     onClick={() => openProductModal(item)}
-                    className="text-left group bg-white rounded-2xl p-2.5 border border-brand-chocolate/10 hover:shadow-md transition-all cursor-pointer"
+                    className="text-left group bg-transparent p-0 border-0 outline-none focus:outline-none shadow-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
                   >
-                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#FAF6F0] to-[#F3E6D6] border border-brand-chocolate/10 mb-2 flex items-center justify-center">
+                    <div className="aspect-[4/5] w-full rounded-md overflow-hidden bg-transparent border-0 shadow-none mb-2 flex items-center justify-center">
                       {item.images?.[0] ? (
                         <img
                           src={item.images[0]}

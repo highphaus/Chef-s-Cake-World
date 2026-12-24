@@ -18,19 +18,27 @@ export const viewport: Viewport = {
   themeColor: '#420600',
 };
 
-const plusJakartaSans = localFont({
-  src: './fonts/plus-jakarta-sans-latin.woff2',
-  weight: '500 800',
+const comfortaa = localFont({
+  src: './fonts/comfortaa-latin.woff2',
+  weight: '500 700',
   style: 'normal',
   variable: '--font-heading',
   display: 'swap',
 });
 
-const inter = localFont({
-  src: './fonts/inter-latin.woff2',
+const quicksand = localFont({
+  src: './fonts/quicksand-latin.woff2',
   weight: '400 700',
   style: 'normal',
   variable: '--font-body',
+  display: 'swap',
+});
+
+const fredoka = localFont({
+  src: './fonts/fredoka-latin.woff2',
+  weight: '500 700',
+  style: 'normal',
+  variable: '--font-rounded',
   display: 'swap',
 });
 
@@ -110,7 +118,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${inter.variable} font-sans`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${comfortaa.variable} ${quicksand.variable} ${fredoka.variable} font-sans`}
+    >
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-brand-cream text-brand-chocolate antialiased selection:bg-brand-caramel selection:text-white relative">
         <AuthProvider>
           <CartProvider>

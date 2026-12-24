@@ -25,11 +25,13 @@ import { isProductAvailableAtBranch } from '@/lib/branchesData';
 import {
   MASTER_PRODUCTS,
   MASTER_CATEGORIES,
+  HOMEPAGE_DISPLAY_CATEGORIES,
   ProductItem,
   CategoryItem,
   applyAdminProductOverrides,
   resolveMainCategoryAndSubcategory,
   matchesMainCategoryFilter,
+  compareProductsDefault,
 } from '@/lib/productsData';
 
 function CakesCatalogueContent() {
@@ -48,14 +50,7 @@ function CakesCatalogueContent() {
   const initialEggless =
     searchParams.get('eggless') === 'true' || initialSubcategory === 'eggless-cakes';
 
-  const resolvedInitialType: 'all' | 'cake' | 'pastry' | 'sweet' =
-    initialMainCategory === 'pastries' || initialTypeParam === 'pastry'
-      ? 'pastry'
-      : initialMainCategory === 'sweets-desserts' || initialTypeParam === 'sweet'
-      ? 'sweet'
-      : initialTypeParam === 'all' || Boolean(initialSearch)
-      ? 'all'
-      : 'cake';
+  const resolvedInitialType: 'all' | 'cake' | 'pastry' | 'sweet' = 'cake';
 
   const [categories] = useState<CategoryItem[]>(MASTER_CATEGORIES);
   const [allProducts, setAllProducts] = useState<ProductItem[]>(() => applyAdminProductOverrides(MASTER_PRODUCTS));
@@ -89,18 +84,9 @@ function CakesCatalogueContent() {
 
     const { mainSlug, subSlug } = resolveMainCategoryAndSubcategory(rawCat, rawSub);
 
-    setSelectedCategory(mainSlug);
+    setSelectedCategory(mainSlug === 'pastries' ? '' : mainSlug);
     setSelectedSubcategory(subSlug);
-
-    if (mainSlug === 'pastries' || typeParam === 'pastry') {
-      setItemType('pastry');
-    } else if (mainSlug === 'sweets-desserts' || typeParam === 'sweet') {
-      setItemType('sweet');
-    } else if (typeParam === 'all' || q) {
-      setItemType('all');
-    } else {
-      setItemType('cake');
-    }
+    setItemType('cake');
 
     if (subSlug === 'eggless-cakes' || searchParams.get('eggless') === 'true') {
       setEgglessOnly(true);
@@ -255,18 +241,15 @@ function CakesCatalogueContent() {
 
     // 8. Sorting
     result.sort((a, b) => {
-      if (sortOption === 'price-asc') return a.basePrice - b.basePrice;
-      if (sortOption === 'price-desc') return b.basePrice - a.basePrice;
-      if (sortOption === 'popularity') {
-        const hasImgA = a.images?.length ? 1 : 0;
-        const hasImgB = b.images?.length ? 1 : 0;
-        if (hasImgB !== hasImgA) return hasImgB - hasImgA;
-        const ratingA = (a.averageRating || 4.5) * 100 + (a.reviewCount || 0);
-        const ratingB = (b.averageRating || 4.5) * 100 + (b.reviewCount || 0);
-        return ratingB - ratingA;
+      if (sortOption === 'price-asc') return a.basePrice - b.basePrice || compareProductsDefault(a, b);
+      if (sortOption === 'price-desc') return b.basePrice - a.basePrice || compareProductsDefault(a, b);
+      if (sortOption === 'newest') {
+        const isNewA = a.category?.slug === 'new-cakes' ? 1 : 0;
+        const isNewB = b.category?.slug === 'new-cakes' ? 1 : 0;
+        if (isNewB !== isNewA) return isNewB - isNewA;
+        return compareProductsDefault(a, b);
       }
-      // 'newest' or default
-      return (b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0);
+      return compareProductsDefault(a, b);
     });
 
     return result;
@@ -320,41 +303,7 @@ function CakesCatalogueContent() {
   // Reusable Filter Content (Used both in Desktop Sidebar and Mobile Slide-out Drawer)
   const FilterControls = () => (
     <div className="space-y-6">
-      {/* 1. Item Department / Type (Cakes vs Pastries vs Sweets) */}
-      <div className="space-y-2.5">
-        <span className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider flex items-center gap-1.5">
-          <UtensilsCrossed className="w-3.5 h-3.5 text-brand-caramel" />
-          <span>Product Line</span>
-        </span>
-        <div className="grid grid-cols-2 gap-1.5">
-          {[
-            { id: 'all', label: 'All Items' },
-            { id: 'cake', label: 'All Cakes & Pies' },
-            { id: 'pastry', label: 'French Pastries' },
-          ].map((type) => (
-            <button
-              key={type.id}
-              type="button"
-              onClick={() => {
-                setItemType(type.id as any);
-                if (type.id === 'pastry') setSelectedCategory('pastries');
-                else if (selectedCategory === 'pastries' || selectedCategory === 'sweets-desserts') {
-                  setSelectedCategory('');
-                }
-              }}
-              className={`px-3 py-2 rounded-xl text-xs font-bold text-left transition-all border flex items-center justify-center text-center ${
-                itemType === type.id
-                  ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-sm'
-                  : 'bg-brand-cream/50 text-brand-chocolate/80 border-brand-chocolate/10 hover:bg-brand-peach/40'
-              }`}
-            >
-              <span className="truncate">{type.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 2. Dietary Preference (100% Pure Eggless) */}
+      {/* 1. Dietary Preference (100% Pure Eggless) */}
       <div className="p-3.5 rounded-2xl bg-brand-cream/60 border border-brand-chocolate/10 space-y-2">
         <div className="flex items-center justify-between">
           <label htmlFor="eggless-toggle" className="cursor-pointer flex items-center gap-2">
@@ -510,7 +459,7 @@ function CakesCatalogueContent() {
           {[
             { id: 'under-500', label: 'Under ₹500', desc: 'Fresh Cream & Fruit' },
             { id: '500-799', label: '₹500 - ₹799', desc: 'Chocolate, Special & New' },
-            { id: '800-1299', label: '₹800 - ₹1,299', desc: 'Pastries, Pies & 1 kg' },
+            { id: '800-1299', label: '₹800 - ₹1,299', desc: '1 kg Celebration Cakes' },
             { id: '1300-plus', label: '₹1,300+', desc: 'Cheesecakes & Hammer Cake' },
           ].map((preset) => (
             <button
@@ -612,10 +561,10 @@ function CakesCatalogueContent() {
       {/* Header Banner */}
       <div className="mb-5 sm:mb-8">
         <h1 className="font-heading text-[clamp(1.5rem,4vw,2.75rem)] leading-tight text-brand-chocolate tracking-tight">
-          Handcrafted Cakes, Pastries &amp; Sweets
+          Handcrafted Celebration Cakes
         </h1>
         <p className="text-xs sm:text-base text-brand-chocolate/75 mt-1 sm:mt-2 max-w-2xl font-body leading-relaxed">
-          From 70% Callebaut Belgian chocolate truffle cakes to melt-in-mouth individual pastry slices and traditional Indian fusion sweets.
+          From 70% Callebaut Belgian chocolate truffle cakes to velvety cheesecakes, heritage plum cakes, and 100% eggless creations.
         </p>
       </div>
 
@@ -628,7 +577,7 @@ function CakesCatalogueContent() {
           <div className="relative w-full md:w-96">
             <input
               type="text"
-              placeholder="Search cakes, pastries, sweets (e.g. Truffle, Cheesecake, Tiramisu)..."
+              placeholder="Search cakes (e.g. Truffle, Cheesecake, Plum Cake)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-8 py-2 rounded-xl text-xs sm:text-sm border border-brand-chocolate/20 text-brand-chocolate placeholder:text-brand-chocolate/40 focus:ring-2 focus:ring-brand-caramel focus:border-brand-caramel focus:outline-none transition-all"
@@ -752,40 +701,36 @@ function CakesCatalogueContent() {
             All Items
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setItemType('pastry');
-              setSelectedCategory('pastries');
-              setSelectedSubcategory('');
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
-              itemType === 'pastry' || selectedCategory === 'pastries'
-                ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
-                : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
-            }`}
-          >
-            French Pastries
-          </button>
-
-          {categories.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              onClick={() => {
-                setItemType('cake');
-                setSelectedCategory(selectedCategory === cat.slug ? '' : cat.slug);
-                setSelectedSubcategory('');
-              }}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
-                selectedCategory === cat.slug
-                  ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
-                  : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+          {HOMEPAGE_DISPLAY_CATEGORIES.map((cat) => {
+            const isPastryCat = cat.slug === 'pastries';
+            const isActive = isPastryCat
+              ? itemType === 'pastry' || selectedCategory === 'pastries'
+              : selectedCategory === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => {
+                  if (isPastryCat) {
+                    setItemType('pastry');
+                    setSelectedCategory('pastries');
+                    setSelectedSubcategory('');
+                  } else {
+                    setItemType('cake');
+                    setSelectedCategory(selectedCategory === cat.slug ? '' : cat.slug);
+                    setSelectedSubcategory('');
+                  }
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
+                  isActive
+                    ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate shadow-xs'
+                    : 'bg-brand-cream/40 text-brand-chocolate border-brand-chocolate/15 hover:bg-brand-peach/40'
+                }`}
+              >
+                {cat.name}
+              </button>
+            );
+          })}
 
           <button
             type="button"

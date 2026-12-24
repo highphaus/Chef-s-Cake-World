@@ -164,7 +164,7 @@ export default function Header() {
     'CheeseCake',
     'Premium Cake',
     '100% Eggless',
-    'Pastries',
+    'Plum Cake',
   ];
 
   const isHomePage = pathname === '/' || pathname === '';
@@ -172,7 +172,6 @@ export default function Header() {
   const navLinks = [
     { label: 'Home', href: '/', icon: Home },
     { label: 'Cakes', href: '/cakes', icon: Cake },
-    { label: 'Pastries', href: '/pastries', icon: CakeSlice },
     { label: 'Eggless Cakes', href: '/cakes?category=eggless-cakes', isEggless: true },
     { label: 'Customize Cake', href: '/custom-cakes', icon: Sparkles },
     { label: 'Branches', href: '/branches', icon: MapPin },
@@ -241,7 +240,7 @@ export default function Header() {
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder="Search celebration cakes, pastries, flavors..."
+                    placeholder="Search celebration cakes, flavors..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 sm:pl-11 pr-20 sm:pr-24 py-2 sm:py-2.5 rounded-full border border-white/30 text-xs sm:text-sm font-bold text-white bg-white/20 placeholder-white/80 focus:bg-white/25 focus:outline-none focus:ring-2 focus:ring-amber-300"

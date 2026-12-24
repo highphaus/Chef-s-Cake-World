@@ -77,7 +77,7 @@ const showcaseSets: ShowcaseSet[] = [
       title: 'Golden Citrus Bliss',
       tag: 'Citrus Zest',
       price: '₹650',
-      image: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.43 PM (3).jpeg',
+      image: '/Cakes/Mango.jpeg',
       link: '/cakes?search=Lemon',
     },
   },
@@ -88,7 +88,7 @@ const showcaseSets: ShowcaseSet[] = [
       title: 'Grand Tiered Wedding Pavilion',
       tag: 'Bespoke Centerpiece',
       price: 'Custom Order',
-      image: '/Cakes/3.jpg',
+      image: '/Cakes/Red Velvet.jpg',
       link: '/custom-cakes',
     },
     leftCake: {
