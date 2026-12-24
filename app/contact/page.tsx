@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Phone, Mail, MapPin, Clock, CheckCircle2, Navigation, Sparkles, Store } from 'lucide-react';
 import { BranchItem } from '@/lib/branchesData';
 import { useBranch } from '@/context/BranchContext';
@@ -234,23 +235,29 @@ export default function ContactPage() {
                   {/* Branch Photo */}
                   <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-brand-chocolate/5 mb-1">
                     {b.imageZoomOut && (
-                      <img
-                        src={b.image || '/Branches/Ambalathinkara.png'}
+                      <Image
+                        src={b.image || '/Branches/Ambalathinkara.webp'}
                         alt=""
                         aria-hidden="true"
-                        className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45 pointer-events-none"
+                        fill
+                        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 310px"
+                        quality={60}
                         loading="lazy"
+                        className="object-cover blur-md scale-110 opacity-45 pointer-events-none"
                       />
                     )}
-                    <img
-                      src={b.image || '/Branches/Ambalathinkara.png'}
+                    <Image
+                      src={b.image || '/Branches/Ambalathinkara.webp'}
                       alt={b.name}
-                      className={`relative z-[1] w-full h-full transition-transform duration-500 ease-out ${
+                      fill
+                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 310px"
+                      quality={80}
+                      loading="lazy"
+                      className={`relative z-[1] transition-transform duration-500 ease-out ${
                         b.imageZoomOut
                           ? 'object-contain group-hover/card:scale-[1.03]'
                           : 'object-cover group-hover/card:scale-105'
                       }`}
-                      loading="lazy"
                     />
                   </div>
 

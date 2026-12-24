@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
 interface Slide {
@@ -14,68 +14,86 @@ interface Slide {
   mobileImage: string;
   link: string;
   ctaLabel?: string;
+  durationMs?: number;
 }
 
 const slides: Slide[] = [
   {
     id: 1,
-    title: 'Signature Celebration Cakes',
-    tagline: 'Baked Fresh Daily',
-    description: 'Velvety Red Velvet, mango mirror glaze, dark chocolate truffle, and signature layered cakes.',
-    desktopImage: '/Hero/desktoplaptop/01.png',
-    mobileImage: '/Hero/Mobiles/01M (1).png',
-    link: '/cakes?type=cake',
-    ctaLabel: 'Explore Cakes',
-  },
-  {
-    id: 2,
     title: 'Christmas & New Year Plum Cakes',
     tagline: 'Festive Collection',
     description: 'Rich Plum Cake, Exotic Plum, Jealousy Plum, Carrot & Dates, and Pure Ghee Cake packed for gifting.',
-    desktopImage: '/Hero/desktoplaptop/07.png',
-    mobileImage: '/Hero/Mobiles/07m.png',
+    desktopImage: '/Hero/desktoplaptop/07.webp',
+    mobileImage: '/Hero/Mobiles/07m.webp',
     link: '/cakes?category=plum-cakes',
     ctaLabel: 'Shop Plum Cakes',
+    durationMs: 9000,
+  },
+  {
+    id: 2,
+    title: 'Heritage Rich Plum & Spiced Cakes',
+    tagline: 'Aged Fruit & Spice',
+    description: 'Traditional Rum & Raisins, Rum Plum, Exotic Plum, and Heritage Fruit Cakes baked in small batches.',
+    desktopImage: '/Hero/desktoplaptop/03.webp',
+    mobileImage: '/Hero/Mobiles/03M (1).webp',
+    link: '/cakes?category=plum-cakes',
+    ctaLabel: 'Explore Plum Cakes',
+    durationMs: 9000,
   },
   {
     id: 3,
-    title: 'Custom Theme & Kids Cakes',
-    tagline: 'Bespoke Theme Cakes',
-    description: 'Princess, jungle safari, cartoon & multi-tier custom birthday cakes crafted to your photo or idea.',
-    desktopImage: '/Hero/desktoplaptop/06.png',
-    mobileImage: '/Hero/Mobiles/06m.png',
-    link: '/custom-cakes',
-    ctaLabel: 'Customize Your Cake',
+    title: 'Signature Celebration Cakes',
+    tagline: 'Baked Fresh Daily',
+    description: 'Velvety Red Velvet, mango mirror glaze, dark chocolate truffle, and signature layered cakes.',
+    desktopImage: '/Hero/desktoplaptop/01.webp',
+    mobileImage: '/Hero/Mobiles/01M (1).webp',
+    link: '/cakes?type=cake',
+    ctaLabel: 'Explore Cakes',
+    durationMs: 5000,
   },
   {
     id: 4,
-    title: 'Designer & Floral Creations',
-    tagline: 'Made to Order',
-    description: 'Marbled berry swirl, white truffle almond, and nutty caramel creations crafted for every occasion.',
-    desktopImage: '/Hero/desktoplaptop/02.png',
-    mobileImage: '/Hero/Mobiles/02M (1).png',
+    title: 'Custom Theme & Kids Cakes',
+    tagline: 'Bespoke Theme Cakes',
+    description: 'Princess, jungle safari, cartoon & multi-tier custom birthday cakes crafted to your photo or idea.',
+    desktopImage: '/Hero/desktoplaptop/06.webp',
+    mobileImage: '/Hero/Mobiles/06m.webp',
     link: '/custom-cakes',
-    ctaLabel: 'Order Custom Cake',
+    ctaLabel: 'Customize Your Cake',
+    durationMs: 5000,
   },
   {
     id: 5,
-    title: 'Pistachio & Gourmet Specials',
-    tagline: 'Chef Originals',
-    description: 'Vibrant pistachio mirror glaze, multi-layer rainbow sponge, and chef specialty recipes.',
-    desktopImage: '/Hero/desktoplaptop/04.png',
-    mobileImage: '/Hero/Mobiles/04m (1).png',
-    link: '/cakes?category=premium-cakes',
-    ctaLabel: 'Explore Premium Cakes',
+    title: 'Designer & Floral Creations',
+    tagline: 'Made to Order',
+    description: 'Marbled berry swirl, white truffle almond, and nutty caramel creations crafted for every occasion.',
+    desktopImage: '/Hero/desktoplaptop/02.webp',
+    mobileImage: '/Hero/Mobiles/02M (1).webp',
+    link: '/custom-cakes',
+    ctaLabel: 'Order Custom Cake',
+    durationMs: 5000,
   },
   {
     id: 6,
+    title: 'Pistachio & Gourmet Specials',
+    tagline: 'Chef Originals',
+    description: 'Vibrant pistachio mirror glaze, multi-layer rainbow sponge, and chef specialty recipes.',
+    desktopImage: '/Hero/desktoplaptop/04.webp',
+    mobileImage: '/Hero/Mobiles/04m (1).webp',
+    link: '/cakes?category=premium-cakes',
+    ctaLabel: 'Explore Premium Cakes',
+    durationMs: 5000,
+  },
+  {
+    id: 7,
     title: 'Layered Celebration Slices',
     tagline: 'Crafted Fresh Daily',
     description: 'Belgian chocolate truffle, Black Forest, Red Velvet, butterscotch, and rainbow layered creations.',
-    desktopImage: '/Hero/desktoplaptop/05.png',
-    mobileImage: '/Hero/Mobiles/05m (1).png',
+    desktopImage: '/Hero/desktoplaptop/05.webp',
+    mobileImage: '/Hero/Mobiles/05m (1).webp',
     link: '/cakes',
     ctaLabel: 'Explore Cakes',
+    durationMs: 5000,
   },
 ];
 
@@ -87,10 +105,10 @@ export default function HeroImageCarousel() {
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchEndRef = useRef<{ x: number; y: number } | null>(null);
 
-  const SLIDE_DURATION = 5000;
+  const DEFAULT_SLIDE_DURATION = 5000;
 
   useEffect(() => {
-    const t = setTimeout(() => setPreloadNext(true), 2200);
+    const t = setTimeout(() => setPreloadNext(true), 1200);
     return () => clearTimeout(t);
   }, []);
 
@@ -104,15 +122,35 @@ export default function HeroImageCarousel() {
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   }, []);
 
-  // Continuous auto-scrolling without resetting interval listeners on every tick
+  // Per-slide auto-advance giving the two opening Plum Cake slides longer display time before continuing
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      nextSlide();
-    }, SLIDE_DURATION);
+    const activeDuration = slides[current]?.durationMs ?? DEFAULT_SLIDE_DURATION;
+    let timer: ReturnType<typeof setTimeout> | null = null;
 
-    return () => clearInterval(timer);
-  }, [nextSlide]);
+    const scheduleAdvance = () => {
+      if (timer) clearTimeout(timer);
+      if (typeof document !== 'undefined' && document.hidden) return;
+      timer = setTimeout(() => {
+        nextSlide();
+      }, activeDuration);
+    };
+
+    scheduleAdvance();
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (timer) clearTimeout(timer);
+      } else {
+        scheduleAdvance();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [current, nextSlide]);
 
   // Native mobile touch swipe support (horizontal swipe changes slides while keeping vertical scroll smooth)
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -185,14 +223,34 @@ export default function HeroImageCarousel() {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
     >
-      {/* 1. Full-Screen Background Images (Mount prev/next adjacent slides immediately; all after warmup) */}
+      {/* 1. Full-Screen Background Images (Only LCP Slide 0 loads immediately; adjacent slides warm after initial paint) */}
       {slides.map((s, idx) => {
         const isActive = idx === current;
         const isAdjacent =
           idx === (current + 1) % slides.length ||
           idx === (current - 1 + slides.length) % slides.length;
-        const shouldMount = idx === 0 || isActive || isAdjacent || preloadNext;
+        const shouldMount = idx === 0 || isActive || (preloadNext && isAdjacent);
         if (!shouldMount) return null;
+
+        const {
+          props: { srcSet: desktopSrcSet },
+        } = getImageProps({
+          src: s.desktopImage,
+          alt: s.title,
+          fill: true,
+          sizes: '100vw',
+          quality: idx <= 1 ? 84 : 78,
+        });
+        const {
+          props: { style: mobileStyle, ...mobileImgProps },
+        } = getImageProps({
+          src: s.mobileImage,
+          alt: s.title,
+          fill: true,
+          sizes: '100vw',
+          quality: idx <= 1 ? 78 : 72,
+        });
+
         return (
           <div
             key={s.id}
@@ -200,27 +258,19 @@ export default function HeroImageCarousel() {
               isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
             }`}
           >
-            <Image
-              src={s.desktopImage}
-              alt={s.title}
-              fill
-              sizes="(min-width: 768px) 100vw, 1px"
-              quality={idx === 0 ? 85 : 80}
-              priority={idx === 0}
-              fetchPriority={idx === 0 ? 'high' : 'auto'}
-              draggable={false}
-              className="hidden md:block object-cover object-center select-none"
-            />
-            <Image
-              src={s.mobileImage}
-              alt={s.title}
-              fill
-              sizes="(max-width: 767px) 100vw, 1px"
-              quality={idx === 0 ? 78 : 72}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              draggable={false}
-              className="block md:hidden object-cover object-center select-none"
-            />
+            <picture className="block w-full h-full relative">
+              <source media="(min-width: 768px)" srcSet={desktopSrcSet} sizes="100vw" />
+              <img
+                {...mobileImgProps}
+                alt={s.title}
+                loading="eager"
+                decoding={idx === 0 ? 'sync' : 'async'}
+                fetchPriority={idx === 0 ? 'high' : 'low'}
+                draggable={false}
+                style={mobileStyle}
+                className="w-full h-full object-cover object-center select-none"
+              />
+            </picture>
           </div>
         );
       })}

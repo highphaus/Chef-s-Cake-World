@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '@/lib/api';
+import { normalizeLocalAssetPath } from '@/lib/imageUtils';
 
 export interface CartItem {
   productId: string;
@@ -65,13 +66,17 @@ const calculateCouponDiscount = (subtotal: number, couponCode?: string, fallback
 };
 
 const buildCartState = (items: CartItem[], couponCode?: string, fallbackDiscount = 0) => {
-  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const normalizedItems = items.map((item) => ({
+    ...item,
+    productImage: normalizeLocalAssetPath(item.productImage),
+  }));
+  const subtotal = normalizedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const tax = 0;
   const deliveryFee = 0;
   const discount = calculateCouponDiscount(subtotal, couponCode, fallbackDiscount);
   const totalAmount = Math.max(0, subtotal - discount);
   return {
-    items,
+    items: normalizedItems,
     subtotal,
     discount,
     deliveryFee,

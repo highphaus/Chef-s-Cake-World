@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import {
   MapPin,
   Store,
@@ -190,9 +191,12 @@ export default function WelcomePincodePopup() {
                 </div>
 
                 <div className="flex gap-3 items-center">
-                  <img
-                    src={matchedResult.branch.image || '/Branches/Ambalathinkara.png'}
+                  <Image
+                    src={matchedResult.branch.image || '/Branches/Ambalathinkara.webp'}
                     alt={matchedResult.branch.name}
+                    width={64}
+                    height={64}
+                    quality={80}
                     className={`w-16 h-16 rounded-xl shrink-0 border border-brand-chocolate/10 ${
                       matchedResult.branch.imageZoomOut ? 'object-contain bg-brand-chocolate/10' : 'object-cover'
                     }`}

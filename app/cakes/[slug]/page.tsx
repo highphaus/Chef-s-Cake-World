@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import {
   Star,
   ShoppingBag,
@@ -26,13 +28,18 @@ import { api } from '@/lib/api';
 import { findNearestBranchByPincode } from '@/lib/branchesData';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/products/ProductCard';
-import ProductReviewsSection from '@/components/products/ProductReviewsSection';
+import { normalizeLocalAssetPath } from '@/lib/imageUtils';
 import {
   MASTER_PRODUCTS,
   findMasterProduct,
   getPriceForWeight,
   getServingForWeight,
 } from '@/lib/productsData';
+
+const ProductReviewsSection = dynamic(
+  () => import('@/components/products/ProductReviewsSection'),
+  { ssr: false }
+);
 
 interface ProductDetailPageProps {
   params?: {
@@ -211,7 +218,9 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   };
 
   if (loading) {
-    return (
+    const resolvedProductImage = normalizeLocalAssetPath(selectedImage || product?.images?.[0] || '');
+
+  return (
       <div className="py-28 text-center space-y-4">
         <div className="w-12 h-12 border-4 border-brand-caramel border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="font-heading text-lg text-brand-chocolate">Preparing artisan cake details...</p>
@@ -220,7 +229,9 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   }
 
   if (!product) {
-    return (
+    const resolvedProductImage = normalizeLocalAssetPath(selectedImage || product?.images?.[0] || '');
+
+  return (
       <div className="max-w-md mx-auto py-24 text-center px-4 space-y-4">
         <h2 className="font-heading text-2xl text-brand-chocolate">Cake Not Found</h2>
         <p className="text-sm text-brand-chocolate/70">
@@ -240,6 +251,8 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const totalPrice = unitPrice * quantity;
   const isPastry = product.itemType === 'pastry' || product.category?.slug === 'pastries';
 
+  const resolvedProductImage = normalizeLocalAssetPath(selectedImage || product?.images?.[0] || '');
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 sm:space-y-16">
       {/* Breadcrumbs */}
@@ -255,13 +268,27 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
         {/* Left: Gallery (if present) or Clean Product Specification Card (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          {(selectedImage || product.images?.[0]) ? (
+          {resolvedProductImage ? (
             <div className="aspect-square rounded-3xl overflow-hidden bg-brand-cream/40 border border-brand-chocolate/10 shadow-cake-soft relative group">
-              <img
-                src={selectedImage || product.images?.[0]}
-                alt={product.name}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {resolvedProductImage.startsWith('/') ? (
+                <Image
+                  src={resolvedProductImage}
+                  alt={product.name}
+                  fill
+                  priority
+                  fetchPriority="high"
+                  sizes="(max-width: 1024px) 92vw, 480px"
+                  quality={84}
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              ) : (
+                <img
+                  src={resolvedProductImage}
+                  alt={product.name}
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              )}
               {product.isBestSeller && (
                 <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase tracking-wider shadow">
                   Signature
@@ -489,7 +516,9 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 {product.availableWeights?.map((w: string) => {
                   const isSelected = selectedWeight === w;
                   const price = getPriceForWeight(product, w);
-                  return (
+                  const resolvedProductImage = normalizeLocalAssetPath(selectedImage || product?.images?.[0] || '');
+
+  return (
                     <button
                       key={w}
                       type="button"

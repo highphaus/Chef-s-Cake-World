@@ -3,7 +3,7 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   images: {
-    formats: ['image/webp'],
+    formats: ['image/avif', 'image/webp'],
     deviceSizes: [360, 480, 640, 768, 1024, 1280, 1536],
     imageSizes: [64, 96, 128, 192, 256, 384],
     minimumCacheTTL: 31536000,
@@ -25,15 +25,15 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
       {
-        source: '/Pastries/:path*',
-        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
-      },
-      {
         source: '/Branches/:path*',
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
       {
         source: '/logo/:path*',
+        headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
+      },
+      {
+        source: '/favicon.ico',
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],
       },
       {

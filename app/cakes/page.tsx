@@ -22,6 +22,7 @@ import ProductCard from '@/components/products/ProductCard';
 import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import { useBranch } from '@/context/BranchContext';
 import { isProductAvailableAtBranch } from '@/lib/branchesData';
+import { normalizeLocalAssetPath } from '@/lib/imageUtils';
 import {
   MASTER_PRODUCTS,
   MASTER_CATEGORIES,
@@ -121,10 +122,11 @@ function CakesCatalogueContent() {
               const masterMatch = MASTER_PRODUCTS.find((m) => m.slug === p.slug);
               return {
                 ...p,
-                images:
+                images: (
                   Array.isArray(p.images) && p.images.length > 0
                     ? p.images
-                    : masterMatch?.images || [],
+                    : masterMatch?.images || []
+                ).map(normalizeLocalAssetPath),
                 itemType:
                   p.itemType ||
                   (p.category?.slug === 'pastries'

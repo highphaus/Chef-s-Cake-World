@@ -1,3 +1,5 @@
+import { normalizeLocalAssetPath } from './imageUtils';
+
 export interface BranchItem {
   _id?: string;
   branchCode: string;
@@ -35,7 +37,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     mapQuery: "Chef's Cake World Vetturoad Kaniyapuram",
     mapUrl: 'https://maps.app.goo.gl/kZZ4BkUdYE1kBwKn6',
     landmark: 'Vetturoad Junction, NH Bypass, Kaniyapuram',
-    image: '/Branches/Vetturoad.png'
+    image: '/Branches/Vetturoad.webp'
   },
   {
     branchCode: 'CCW-KL-01',
@@ -51,7 +53,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Mannanthala Thiruvananthapuram",
     landmark: 'Mannanthala Main Junction, MC Road',
-    image: '/Branches/Mannanthala.png'
+    image: '/Branches/Mannanthala.webp'
   },
   {
     branchCode: 'CCW-KL-08',
@@ -83,15 +85,15 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Ambalathinkara Kazhakootam",
     landmark: 'Near Ambalathinkara Main Road, Kazhakootam',
-    image: '/Branches/Ambalathinkara.png'
+    image: '/Branches/Ambalathinkara.webp'
   },
   {
     branchCode: 'CCW-KL-04',
     name: "Chef's Cake World, Ulloor",
     shortName: 'Ulloor',
     address: 'Ulloor Junction, Medical College Road, Thiruvananthapuram, Kerala 695011',
-    phone: '+91 81290 06777',
-    rawPhone: '8129006777',
+    phone: '+91 80866 66207',
+    rawPhone: '8086666207',
     email: 'ulloor@chefscakeworld.com',
     openingHours: '09:00 AM - 10:30 PM',
     serviceablePincodes: ['695011', '695016', '695081', '695031', '695005'],
@@ -99,7 +101,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Ulloor Thiruvananthapuram",
     landmark: 'Near Ulloor Signal Junction',
-    image: '/Branches/Ulloor.png'
+    image: '/Branches/Ulloor.webp'
   },
   {
     branchCode: 'CCW-KL-07',
@@ -115,15 +117,15 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Alamcode Thiruvananthapuram",
     landmark: 'Alamcode Junction, NH66 Main Road',
-    image: '/Branches/Alamcode.png'
+    image: '/Branches/Alamcode.webp'
   },
   {
     branchCode: 'CCW-KL-03',
     name: "Chef's Cake World, Kumarapuram",
     shortName: 'Kumarapuram',
     address: 'Kumarapuram, Medical College PO, Thiruvananthapuram, Kerala 695011',
-    phone: '+91 88482 28810',
-    rawPhone: '8848228810',
+    phone: '+91 90722 22655',
+    rawPhone: '9072222655',
     email: 'kumarapuram@chefscakeworld.com',
     openingHours: '09:00 AM - 10:30 PM',
     serviceablePincodes: ['695033', '695037', '695024', '695035', '695001', '695004', '695014', '695030'],
@@ -131,7 +133,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Kumarapuram Thiruvananthapuram",
     landmark: 'Near Medical College, Kumarapuram Road',
-    image: '/Branches/kumarapuram.png'
+    image: '/Branches/kumarapuram.webp'
   },
   {
     branchCode: 'CCW-KL-05',
@@ -147,7 +149,7 @@ export const OFFICIAL_BRANCHES: BranchItem[] = [
     pickupAvailable: true,
     mapQuery: "Chef's Cake World Vattappara Thiruvananthapuram",
     landmark: 'Vattappara Main Junction',
-    image: '/Branches/Vattapaara.png'
+    image: '/Branches/Vattapaara.webp'
   }
 ];
 
@@ -201,11 +203,16 @@ export function applyAdminBranchOverrides(baseBranches: BranchItem[] = OFFICIAL_
   const { added, updated, deletedCodes } = readAdminBranchesOverride();
   const deletedSet = new Set(deletedCodes.map((c) => c.toUpperCase()));
 
+  const normalizeBranchImage = (b: BranchItem): BranchItem => ({
+    ...b,
+    image: normalizeLocalAssetPath(b.image),
+  });
+
   const mergedBase = baseBranches
     .filter((b) => !deletedSet.has(b.branchCode.toUpperCase()) && !(b._id && deletedSet.has(b._id.toUpperCase())))
     .map((b) => {
       const patch = updated[b.branchCode] || (b._id ? updated[b._id] : undefined);
-      return patch ? { ...b, ...patch } : b;
+      return normalizeBranchImage(patch ? { ...b, ...patch } : b);
     });
 
   const existingCodes = new Set(mergedBase.map((b) => b.branchCode.toUpperCase()));
@@ -213,7 +220,7 @@ export function applyAdminBranchOverrides(baseBranches: BranchItem[] = OFFICIAL_
     .filter((b) => !deletedSet.has(b.branchCode.toUpperCase()) && !existingCodes.has(b.branchCode.toUpperCase()))
     .map((b) => {
       const patch = updated[b.branchCode] || (b._id ? updated[b._id] : undefined);
-      return patch ? { ...b, ...patch } : b;
+      return normalizeBranchImage(patch ? { ...b, ...patch } : b);
     });
 
   return [...mergedBase, ...extraAdded];

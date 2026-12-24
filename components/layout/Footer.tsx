@@ -9,9 +9,9 @@ export default function Footer() {
     { name: 'Mannanthala', phone: '+91 97458 31777' },
     { name: 'Chanthavila', phone: '+91 89216 16512' },
     { name: 'Ambalathinkara (Kazhakootam)', phone: '+91 70252 21777' },
-    { name: 'Ulloor', phone: '+91 81290 06777' },
+    { name: 'Ulloor', phone: '+91 80866 66207' },
     { name: 'Alamcode', phone: '+91 98479 60677' },
-    { name: 'Kumarapuram', phone: '+91 88482 28810' },
+    { name: 'Kumarapuram', phone: '+91 90722 22655' },
     { name: 'Vattappara', phone: '+91 97458 41777' },
   ];
 

@@ -308,7 +308,7 @@ export default function StoreAdminPanelPage() {
       },
       basePrice: price,
       images: [
-        newItemImage.trim() || '/Cakes/black forest.jpg',
+        newItemImage.trim() || '/Cakes/black forest.webp',
       ],
       availableWeights: newItemType === 'pastry' ? ['1 Slice', 'Box of 2', 'Box of 4'] : ['0.5 kg', '1 kg', '2 kg'],
       availableFlavours: ['Signature Flavor'],
@@ -1032,16 +1032,16 @@ export default function StoreAdminPanelPage() {
                       {p.label}
                     </option>
                   ))}
-                  <option value="/Cakes/Plum cake/Rich Plum.png">Rich Plum Cake</option>
-                  <option value="/Cakes/Plum cake/Exotic plum cake.png">Exotic Plum Cake</option>
-                  <option value="/Cakes/Plum cake/Jealousy.png">Plum Jealousy Cake</option>
-                  <option value="/Cakes/Plum cake/Plum cake.png">Classic Plum Cake</option>
-                  <option value="/Cakes/Plum cake/Rum.png">Rum Cake</option>
-                  <option value="/Cakes/Plum cake/Rum & Raisins.png">Rum &amp; Raisins Cake</option>
-                  <option value="/Hero/Mobiles/06m.png">Custom Theme Cakes</option>
-                  <option value="/Hero/Mobiles/07m.png">Christmas Plum Collection</option>
-                  <option value="/Cakes/Mango.jpeg">Fresh Mango Cake</option>
-                  <option value="/Cakes/Red Velvet.jpg">Red Velvet Cake</option>
+                  <option value="/Cakes/Plum cake/Rich Plum.webp">Rich Plum Cake</option>
+                  <option value="/Cakes/Plum cake/Exotic plum cake.webp">Exotic Plum Cake</option>
+                  <option value="/Cakes/Plum cake/Jealousy.webp">Plum Jealousy Cake</option>
+                  <option value="/Cakes/Plum cake/Plum cake.webp">Classic Plum Cake</option>
+                  <option value="/Cakes/Plum cake/Rum.webp">Rum Cake</option>
+                  <option value="/Cakes/Plum cake/Rum & Raisins.webp">Rum &amp; Raisins Cake</option>
+                  <option value="/Hero/Mobiles/06m.webp">Custom Theme Cakes</option>
+                  <option value="/Hero/Mobiles/07m.webp">Christmas Plum Collection</option>
+                  <option value="/Cakes/Mango.webp">Fresh Mango Cake</option>
+                  <option value="/Cakes/Red Velvet.webp">Red Velvet Cake</option>
                 </select>
                 <div className="flex gap-1.5">
                   <input

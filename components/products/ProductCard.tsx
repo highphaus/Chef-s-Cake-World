@@ -10,6 +10,7 @@ import { useProductQuickView } from '@/context/ProductQuickViewContext';
 import { useBranch } from '@/context/BranchContext';
 import { getProductStockForBranch } from '@/lib/branchesData';
 import { getPriceForWeight } from '@/lib/productsData';
+import { normalizeLocalAssetPath } from '@/lib/imageUtils';
 
 interface ProductCardProps {
   product: {
@@ -66,7 +67,7 @@ function ProductCard({ product }: ProductCardProps) {
   const displayPrice =
     storeStock?.branchPrice ?? getPriceForWeight(product, defaultWeight);
   const isOutAtStore = Boolean(storeStock && (!storeStock.isAvailable || storeStock.stockCount <= 0));
-  const primaryImage = product.images?.find((img) => Boolean(img && img.trim())) || '';
+  const primaryImage = normalizeLocalAssetPath(product.images?.find((img) => Boolean(img && img.trim())) || '');
 
   const handleOpenPopup = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('button')) {

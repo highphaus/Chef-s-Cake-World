@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import {
   ArrowRight,
   Clock,
@@ -24,11 +25,12 @@ import {
   ProductItem,
 } from '@/lib/productsData';
 import ProductCard from '@/components/products/ProductCard';
-import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
-import ActiveBranchBar from '@/components/common/ActiveBranchBar';
 import { useBranch } from '@/context/BranchContext';
 import HeroImageCarousel from '@/components/home/HeroImageCarousel';
-import HomeCustomCakeSection from '@/components/custom-cakes/HomeCustomCakeSection';
+
+const ActiveBranchBar = dynamic(() => import('@/components/common/ActiveBranchBar'), { ssr: false });
+const HomeCustomCakeSection = dynamic(() => import('@/components/custom-cakes/HomeCustomCakeSection'));
+const PincodeCheckerModal = dynamic(() => import('@/components/common/PincodeCheckerModal'));
 
 function GoogleLogo({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -272,6 +274,20 @@ export default function HomePage() {
   // Excel Categories in the Homepage Category Carousel
   const displayCategories = HOMEPAGE_DISPLAY_CATEGORIES;
   const [selectedHomeCategory, setSelectedHomeCategory] = useState<string>('all');
+  const [carouselExpanded, setCarouselExpanded] = useState(false);
+
+  useEffect(() => {
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof winWithIdle.requestIdleCallback === 'function') {
+      const id = winWithIdle.requestIdleCallback(() => setCarouselExpanded(true), { timeout: 600 });
+      return () => winWithIdle.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(() => setCarouselExpanded(true), 250);
+    return () => clearTimeout(t);
+  }, []);
 
   // All Excel Cakes (scoped to nearest branch if active)
   const allExcelCakes = useMemo(() => {
@@ -292,12 +308,15 @@ export default function HomePage() {
 
     const sorted = [...pool].sort(compareProductsDefault);
 
-    // When showing "All", interleave photographed cakes across categories so every visible group shows variety
+    // When showing "All", show Plum Cakes first, then interleave photographed cakes across remaining categories
     if (selectedHomeCategory === 'all') {
       const photographed = sorted.filter((p) => p.images && p.images.length > 0);
       const unphotographed = sorted.filter((p) => !p.images || p.images.length === 0);
+      const plumFirst = photographed.filter((p) => p.category?.slug === 'plum-cakes');
+      const otherPhotographed = photographed.filter((p) => p.category?.slug !== 'plum-cakes');
+
       const buckets = new Map<string, ProductItem[]>();
-      for (const item of photographed) {
+      for (const item of otherPhotographed) {
         const key = item.category?.slug || 'other';
         const list = buckets.get(key) || [];
         list.push(item);
@@ -317,15 +336,21 @@ export default function HomePage() {
         }
         round++;
       }
-      return [...mixed, ...unphotographed];
+      return [...plumFirst, ...mixed, ...unphotographed];
     }
 
     return sorted;
   }, [allExcelCakes, selectedHomeCategory, catalogRevision]);
 
-  const cakesCarousel = useCarouselTrack(618, `${selectedHomeCategory}-${activeProducts.length}`);
+  const displayedCarouselProducts = useMemo(
+    () => (carouselExpanded ? activeProducts : activeProducts.slice(0, 8)),
+    [activeProducts, carouselExpanded]
+  );
+
+  const cakesCarousel = useCarouselTrack(618, `${selectedHomeCategory}-${displayedCarouselProducts.length}`);
 
   const handleSelectHomeCategory = (slug: string) => {
+    setCarouselExpanded(true);
     setSelectedHomeCategory(slug);
     cakesCarousel.resetScroll();
   };
@@ -509,7 +534,7 @@ export default function HomePage() {
             className="flex items-stretch gap-3 sm:gap-4 lg:gap-5 overflow-x-auto no-scrollbar scrollbar-none pb-3 pt-1"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {activeProducts.map((product: any) => (
+            {displayedCarouselProducts.map((product: any) => (
               <div
                 key={product._id}
                 className="w-[calc((100%-12px)/2)] sm:w-[calc((100%-32px)/3)] lg:w-[calc((100%-60px)/4)] shrink-0"
@@ -726,7 +751,7 @@ export default function HomePage() {
                 {/* Branch Boutique Image Portion */}
                 <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br from-brand-peach/50 via-brand-cream to-brand-chocolate/10 mb-3 group/img">
                   <Image
-                    src={b.image || '/Branches/Ambalathinkara.png'}
+                    src={b.image || '/Branches/Ambalathinkara.webp'}
                     alt={`${b.name} Boutique`}
                     fill
                     sizes="(max-width: 640px) 290px, 315px"

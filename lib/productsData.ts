@@ -1,4 +1,5 @@
 import { EXCEL_PRODUCTS } from './excelProductsData';
+import { normalizeLocalAssetPath } from './imageUtils';
 
 export interface ProductItem {
   _id: string;
@@ -51,12 +52,22 @@ export interface CategoryItem {
 
 export const MASTER_CATEGORIES: CategoryItem[] = [
   {
+    name: 'Plum Cakes',
+    slug: 'plum-cakes',
+    description: 'Heritage Plum Cakes, Rich Plum, Rum & Raisins, Dates & Carrot in Piece, 400g, 800g & 1 kg sizes.',
+    image: '/Cakes/Plum cake/Rich Plum.webp',
+    icon: '',
+    displayOrder: 1,
+    badge: 'Festive Highlight',
+    subcategories: [],
+  },
+  {
     name: 'Premium Cakes',
     slug: 'premium-cakes',
     description: 'Signature Milk Belgium, Lotus Biscoff, Hammer Cake, Snickers & Rich Almond creations.',
-    image: '/Cakes/6.jpg',
+    image: '/Cakes/6.webp',
     icon: '',
-    displayOrder: 1,
+    displayOrder: 2,
     badge: 'Signature',
     subcategories: [],
   },
@@ -66,7 +77,7 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     description: 'Handcrafted Vancho, Red Bee, Gulab Jamun, Tender Coconut & Ferrero Rocher cakes.',
     image: '/Cakes/Vancho.webp',
     icon: '',
-    displayOrder: 2,
+    displayOrder: 3,
     badge: 'Specialty',
     subcategories: [],
   },
@@ -74,18 +85,18 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     name: 'Fresh Cream',
     slug: 'fresh-cream',
     description: 'Classic Black Forest, White Forest, Red Velvet, Butterscotch & Classic Vanilla cream cakes.',
-    image: '/Cakes/black forest.jpg',
+    image: '/Cakes/black forest.webp',
     icon: '',
-    displayOrder: 3,
+    displayOrder: 4,
     subcategories: [],
   },
   {
     name: 'Chocolate Cakes',
     slug: 'chocolate-cakes',
     description: 'Decadent Choco Velvet, Dutch Truffle, Swiss Chocolate & Galaxy Chocolate indulgences.',
-    image: '/Cakes/10.jpg.jpeg',
+    image: '/Cakes/10.jpg.webp',
     icon: '',
-    displayOrder: 4,
+    displayOrder: 5,
     badge: 'Bestseller',
     subcategories: [],
   },
@@ -93,18 +104,18 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     name: 'Fruit Flavoured',
     slug: 'fruit-cakes',
     description: 'Refreshing Mango, Pineapple, Kiwi, Litchi, Blueberry, Strawberry & Passion Fruit cakes.',
-    image: '/Cakes/Mango.jpeg',
+    image: '/Cakes/Mango.webp',
     icon: '',
-    displayOrder: 5,
+    displayOrder: 6,
     subcategories: [],
   },
   {
     name: 'New Cakes',
     slug: 'new-cakes',
     description: 'Chef-curated new arrivals including Choco Pistachio Kunafa, Arabian Delight & Caramel Feuilletine.',
-    image: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).jpeg',
+    image: '/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM (1).webp',
     icon: '',
-    displayOrder: 6,
+    displayOrder: 7,
     badge: 'New Menu',
     subcategories: [],
   },
@@ -112,26 +123,16 @@ export const MASTER_CATEGORIES: CategoryItem[] = [
     name: 'French Cheesecake',
     slug: 'cheesecakes',
     description: 'Velvety 1 kg French cheesecakes including Mango, Blueberry, Oreo, Velvet & Dubai Viral Cheese.',
-    image: '/Cakes/12.jpg',
-    icon: '',
-    displayOrder: 7,
-    subcategories: [],
-  },
-  {
-    name: 'Plum Cakes',
-    slug: 'plum-cakes',
-    description: 'Heritage Plum Cakes, Rich Plum, Rum & Raisins, Dates & Carrot in Piece, 400g, 800g & 1 kg sizes.',
-    image: '/Cakes/Plum cake/Rich Plum.png',
+    image: '/Cakes/12.webp',
     icon: '',
     displayOrder: 8,
-    badge: 'Heritage',
     subcategories: [],
   },
   {
     name: 'Eggless Cakes',
     slug: 'eggless-cakes',
     description: '100% Pure Eggless cakes from Black Forest & Truffle to Milk Belgium & Payasam Cake.',
-    image: '/Cakes/White Forest.jpeg',
+    image: '/Cakes/White Forest.webp',
     icon: '',
     displayOrder: 9,
     badge: '100% Pure Veg',
@@ -472,11 +473,16 @@ export function applyAdminProductOverrides(baseProducts: ProductItem[]): Product
   const { added, updated, deletedIds } = readAdminProductsOverride();
   const deletedSet = new Set(deletedIds);
 
+  const normalizeProductImages = (p: ProductItem): ProductItem => ({
+    ...p,
+    images: Array.isArray(p.images) ? p.images.map(normalizeLocalAssetPath) : [],
+  });
+
   const mergedBase = baseProducts
     .filter((p) => !deletedSet.has(p._id) && !deletedSet.has(p.slug))
     .map((p) => {
       const patch = updated[p._id] || updated[p.slug];
-      return patch ? { ...p, ...patch } : p;
+      return normalizeProductImages(patch ? { ...p, ...patch } : p);
     });
 
   const existingIds = new Set(mergedBase.map((p) => p._id));
@@ -484,7 +490,7 @@ export function applyAdminProductOverrides(baseProducts: ProductItem[]): Product
     .filter((p) => !deletedSet.has(p._id) && !existingIds.has(p._id))
     .map((p) => {
       const patch = updated[p._id] || updated[p.slug];
-      return patch ? { ...p, ...patch } : p;
+      return normalizeProductImages(patch ? { ...p, ...patch } : p);
     });
 
   return [...extraAdded, ...mergedBase];

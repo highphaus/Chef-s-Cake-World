@@ -24,7 +24,7 @@ export default function AboutPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 items-center">
         <div className="aspect-[4/3] rounded-2xl sm:rounded-3xl overflow-hidden bg-brand-chocolate/10 shadow-xl border-4 border-white relative">
           <Image
-            src="/Cakes/black forest.jpg"
+            src="/Cakes/black forest.webp"
             alt="Chef baking fresh cakes in kitchen"
             fill
             sizes="(max-width: 768px) 100vw, 500px"

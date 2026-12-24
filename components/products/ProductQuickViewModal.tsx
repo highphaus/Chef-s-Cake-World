@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Star,
@@ -33,7 +34,15 @@ import {
   getServingForWeight,
 } from '@/lib/productsData';
 import { isProductAvailableAtBranch, getProductStockForBranch } from '@/lib/branchesData';
-import ProductReviewsSection from './ProductReviewsSection';
+import { normalizeLocalAssetPath } from '@/lib/imageUtils';
+import dynamic from 'next/dynamic';
+
+const ProductReviewsSection = dynamic(() => import('./ProductReviewsSection'), {
+  ssr: false,
+  loading: () => (
+    <div className="py-6 text-center text-xs text-brand-chocolate/50">Loading customer reviews...</div>
+  ),
+});
 
 export default function ProductQuickViewModal() {
   const router = useRouter();
@@ -122,6 +131,8 @@ export default function ProductQuickViewModal() {
   const availableAtMatchedBranch = activeBranch
     ? isProductAvailableAtBranch({ ...product, slug: productSlug }, activeBranch.branchCode)
     : true;
+
+  const activeImage = normalizeLocalAssetPath(selectedImage || product.images?.[0] || '');
 
   const unitPrice = getPriceForWeight(product, selectedWeight, storeStock?.branchPrice);
   const totalPrice = unitPrice * quantity;
@@ -255,13 +266,25 @@ export default function ProductQuickViewModal() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* Left Column: Product Photos (if present) or Clean Product Specification Card */}
             <div className="lg:col-span-5 space-y-3.5">
-              {(selectedImage || product.images?.[0]) ? (
+              {activeImage ? (
                 <div className="aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-brand-chocolate/10 shadow-cake-soft relative group">
-                  <img
-                    src={selectedImage || product.images?.[0]}
-                    alt={product.name}
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
+                  {activeImage.startsWith('/') ? (
+                    <Image
+                      src={activeImage}
+                      alt={product.name}
+                      fill
+                      sizes="(max-width: 1024px) 92vw, 420px"
+                      quality={82}
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  ) : (
+                    <img
+                      src={activeImage}
+                      alt={product.name}
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  )}
 
                   {product.isBestSeller && (
                     <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand-chocolate text-brand-gold text-[10px] font-bold uppercase tracking-wider shadow">
@@ -377,7 +400,7 @@ export default function ProductQuickViewModal() {
                           : 'border-brand-chocolate/15 opacity-75 hover:opacity-100'
                       }`}
                     >
-                      <img src={img} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                      <img src={normalizeLocalAssetPath(img)} alt={`${product.name} ${idx + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -785,13 +808,27 @@ export default function ProductQuickViewModal() {
                     onClick={() => openProductModal(item)}
                     className="text-left group bg-transparent p-0 border-0 outline-none focus:outline-none shadow-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
                   >
-                    <div className="aspect-[4/5] w-full rounded-md overflow-hidden bg-transparent border-0 shadow-none mb-2 flex items-center justify-center">
+                    <div className="relative aspect-[4/5] w-full rounded-md overflow-hidden bg-transparent border-0 shadow-none mb-2 flex items-center justify-center">
                       {item.images?.[0] ? (
-                        <img
-                          src={item.images[0]}
-                          alt={item.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
+                        normalizeLocalAssetPath(item.images[0]).startsWith('/') ? (
+                          <Image
+                            src={normalizeLocalAssetPath(item.images[0])}
+                            alt={item.name}
+                            fill
+                            sizes="(max-width: 640px) 44vw, 180px"
+                            quality={75}
+                            loading="lazy"
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <img
+                            src={item.images[0]}
+                            alt={item.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )
                       ) : (
                         <div className="p-2.5 text-center space-y-1.5">
                           <span className="block text-[9px] font-bold uppercase tracking-wider text-brand-caramel truncate">

@@ -8,8 +8,7 @@ import { BranchProvider } from '@/context/BranchContext';
 import { ProductQuickViewProvider } from '@/context/ProductQuickViewContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import WelcomePincodePopup from '@/components/common/WelcomePincodePopup';
-import ProductQuickViewModal from '@/components/products/ProductQuickViewModal';
+import GlobalModals from '@/components/common/GlobalModals';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -125,8 +124,7 @@ export default function RootLayout({
                   <Header />
                   <main className="flex-grow overflow-x-clip max-w-full">{children}</main>
                   <Footer />
-                  <WelcomePincodePopup />
-                  <ProductQuickViewModal />
+                  <GlobalModals />
                 </ProductQuickViewProvider>
               </BranchProvider>
             </WishlistProvider>

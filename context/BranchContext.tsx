@@ -11,6 +11,7 @@ import {
   writeAdminBranchesOverride,
 } from '@/lib/branchesData';
 import { api } from '@/lib/api';
+import { normalizeLocalAssetPath } from '@/lib/imageUtils';
 
 const STORAGE_KEY = 'ccw_branch_pref';
 
@@ -72,9 +73,11 @@ const normalizeApiBranch = (raw: any): BranchItem => {
     mapQuery: matchedStatic?.mapQuery || raw.mapQuery || `${raw.name || ''} ${raw.city || ''}`,
     mapUrl: matchedStatic?.mapUrl || raw.mapUrl,
     landmark: matchedStatic?.landmark || raw.landmark || raw.address || '',
-    image: matchedStatic?.image?.startsWith('/Branches/')
-      ? matchedStatic.image
-      : raw.image || matchedStatic?.image || '/Branches/Ambalathinkara.png',
+    image: normalizeLocalAssetPath(
+      matchedStatic?.image?.startsWith('/Branches/')
+        ? matchedStatic.image
+        : raw.image || matchedStatic?.image || '/Branches/Ambalathinkara.webp'
+    ),
     imageZoomOut: raw.imageZoomOut ?? matchedStatic?.imageZoomOut ?? false,
     defaultDeliveryFee:
       matchedStatic?.defaultDeliveryFee ??
@@ -126,7 +129,18 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (typeof window === 'undefined') return;
     const localEffective = applyAdminBranchOverrides(OFFICIAL_BRANCHES);
     setBranches(localEffective);
-    refreshBranches();
+
+    let idleId: number | null = null;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof winWithIdle.requestIdleCallback === 'function') {
+      idleId = winWithIdle.requestIdleCallback(() => refreshBranches(), { timeout: 1500 });
+    } else {
+      idleTimer = setTimeout(() => refreshBranches(), 700);
+    }
 
     let hasMatchedPincode = false;
     try {
@@ -147,7 +161,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Ignore corrupted stored preference
     }
 
-    // Show PIN code popup automatically when user enters the website without a saved nearest branch
+    // Show PIN code popup after initial hero paint when user enters without a saved nearest branch
     const isAdminRoute = window.location.pathname.startsWith('/admin');
     const dismissedThisSession = (() => {
       try {
@@ -156,8 +170,9 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return false;
       }
     })();
+    let popupTimer: ReturnType<typeof setTimeout> | null = null;
     if (!hasMatchedPincode && !isAdminRoute && !dismissedThisSession) {
-      setIsPopupOpen(true);
+      popupTimer = setTimeout(() => setIsPopupOpen(true), 250);
     }
 
     const handleBranchUpdate = () => {
@@ -165,7 +180,14 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setBranches(next);
     };
     window.addEventListener('ccw:branches-updated', handleBranchUpdate);
-    return () => window.removeEventListener('ccw:branches-updated', handleBranchUpdate);
+    return () => {
+      if (idleId !== null && typeof winWithIdle.cancelIdleCallback === 'function') {
+        winWithIdle.cancelIdleCallback(idleId);
+      }
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      if (popupTimer !== null) clearTimeout(popupTimer);
+      window.removeEventListener('ccw:branches-updated', handleBranchUpdate);
+    };
   }, [refreshBranches]);
 
   // Keep current branchResult synchronized when branches are edited/added/deleted
@@ -281,7 +303,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         pickupAvailable: true,
         mapQuery: `Chef's Cake World ${shortName}`,
         landmark: branchInput.landmark?.trim() || shortName,
-        image: branchInput.image?.trim() || '/Branches/Ambalathinkara.png',
+        image: branchInput.image?.trim() || '/Branches/Ambalathinkara.webp',
         defaultDeliveryFee: branchInput.defaultDeliveryFee ?? 40,
       };
 
