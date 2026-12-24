@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+const RENDER_BACKEND_API_URL = 'https://chef-s-cake-world-backend.onrender.com/api';
+
 const getBackendBaseUrl = (): string => {
   const configured = (process.env.BACKEND_API_URL || '').trim();
   if (configured) {
     return configured.replace(/\/+$/, '');
   }
-  if (process.env.NODE_ENV === 'development') {
-    return 'http://127.0.0.1:5000/api';
-  }
-  return '';
+  return RENDER_BACKEND_API_URL;
 };
 
 let offlineUntil = 0;
@@ -50,7 +49,7 @@ async function handleProxy(
 
   const controller = new AbortController();
   const isOtpPath = targetPath.toLowerCase().includes('otp');
-  const timeoutMs = isOtpPath ? 15000 : isMutation ? 5000 : 1200;
+  const timeoutMs = isOtpPath ? 20000 : isMutation ? 12000 : 8000;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {

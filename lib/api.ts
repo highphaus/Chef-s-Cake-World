@@ -1,4 +1,5 @@
 const RAW_ENV_API_URL = (process.env.NEXT_PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
+const RENDER_BACKEND_API_URL = 'https://chef-s-cake-world-backend.onrender.com/api';
 
 const isLocalOrPrivateHost = (hostname: string): boolean => {
   const host = hostname.toLowerCase();
@@ -28,7 +29,7 @@ const isLocalOrPrivateHost = (hostname: string): boolean => {
  */
 const resolveApiBaseUrl = (): string => {
   if (!RAW_ENV_API_URL) {
-    return process.env.NODE_ENV === 'development' ? '/api-proxy' : '';
+    return process.env.NODE_ENV === 'development' ? '/api-proxy' : RENDER_BACKEND_API_URL;
   }
 
   if (RAW_ENV_API_URL.startsWith('/')) {
@@ -38,11 +39,11 @@ const resolveApiBaseUrl = (): string => {
   try {
     const parsed = new URL(RAW_ENV_API_URL);
     if (isLocalOrPrivateHost(parsed.hostname)) {
-      return process.env.NODE_ENV === 'development' ? '/api-proxy' : '';
+      return process.env.NODE_ENV === 'development' ? '/api-proxy' : RENDER_BACKEND_API_URL;
     }
     return RAW_ENV_API_URL;
   } catch {
-    return '';
+    return RENDER_BACKEND_API_URL;
   }
 };
 
@@ -103,7 +104,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
 
   const controller = new AbortController();
   const isOtpCall = endpoint.toLowerCase().includes('otp');
-  const timeoutMs = isOtpCall ? 15000 : isMutation ? 5000 : 1200;
+  const timeoutMs = isOtpCall ? 20000 : isMutation ? 12000 : 8000;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
