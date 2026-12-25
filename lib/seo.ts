@@ -3,17 +3,18 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import type { Metadata } from 'next';
 
-export const PRIMARY_SITE_URL = 'https://chefscakeworld.com';
+export const PRIMARY_SITE_URL = 'https://www.chefscakeworld.com';
 
-/** Resolves the canonical non-WWW domain, ignoring preview .vercel.app or www hostnames. */
+/** Resolves the single canonical WWW domain, ignoring preview .vercel.app or apex overrides. */
 export function getCanonicalSiteUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
   if (
     configured &&
     !configured.includes('vercel.app') &&
-    !configured.includes('www.chefscakeworld.com')
+    configured !== 'https://chefscakeworld.com' &&
+    configured !== 'http://chefscakeworld.com'
   ) {
-    return configured.replace(/\/+$/, '');
+    return configured;
   }
   return PRIMARY_SITE_URL;
 }

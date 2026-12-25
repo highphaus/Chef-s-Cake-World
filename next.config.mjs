@@ -14,12 +14,6 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'www.chefscakeworld.com' }],
-        destination: 'https://chefscakeworld.com/:path*',
-        statusCode: 301,
-      },
-      {
         source: '/categories',
         destination: '/cakes',
         statusCode: 301,
