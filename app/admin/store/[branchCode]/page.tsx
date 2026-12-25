@@ -168,32 +168,9 @@ export default function StoreAdminPanelPage() {
           return;
         }
       } catch {
-        // Fallback to sample store-scoped orders when offline
+        // Real store orders unavailable offline
       }
-      setStoreOrders([
-        {
-          _id: `ord-${branchCode}-1`,
-          orderNumber: `CCW-${branchCode.slice(-2)}01`,
-          customer: { name: 'Meenakshi Nair', phone: '+91 98470 11223' },
-          branch: { branchName: activeBranch.name },
-          deliveryDate: new Date().toISOString().split('T')[0],
-          deliverySlot: '05:00 PM - 08:30 PM',
-          totalAmount: 1199,
-          orderStatus: 'Confirmed',
-          items: [{ productName: 'Belgian Chocolate Truffle Cake', selectedWeight: '1 kg', quantity: 1 }],
-        },
-        {
-          _id: `ord-${branchCode}-2`,
-          orderNumber: `CCW-${branchCode.slice(-2)}02`,
-          customer: { name: 'Arun Pillai', phone: '+91 97450 33445' },
-          branch: { branchName: activeBranch.name },
-          deliveryDate: new Date().toISOString().split('T')[0],
-          deliverySlot: '01:00 PM - 05:00 PM',
-          totalAmount: 699,
-          orderStatus: 'Preparing',
-          items: [{ productName: 'Red Velvet Cream Cheese Luxe', selectedWeight: '0.5 kg', quantity: 1 }],
-        },
-      ]);
+      setStoreOrders([]);
       setLoadingOrders(false);
     };
     loadStoreOrders();

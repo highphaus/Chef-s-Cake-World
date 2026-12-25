@@ -42,81 +42,18 @@ export default function AdminOrdersPage() {
     'Refunded',
   ];
 
-  const defaultOrders = [
-    {
-      _id: 'ord-mock-1',
-      orderNumber: 'CCW-8821',
-      customer: { name: 'Dr. Ananya Nair', phone: '+91 98471 22334' },
-      branch: { branchName: 'Alamcode Central Kitchen' },
-      deliveryDate: '2026-03-24',
-      deliverySlot: '11:00 AM - 01:00 PM',
-      totalAmount: 1450,
-      paymentStatus: 'PAID',
-      orderStatus: 'Preparing',
-      items: [{ productName: 'Dark Belgian Truffle Cake', selectedWeight: '1.5 kg' }],
-    },
-    {
-      _id: 'ord-mock-2',
-      orderNumber: 'CCW-8820',
-      customer: { name: 'Vishnu Mohan (Infosys)', phone: '+91 97450 99881' },
-      branch: { branchName: 'Kazhakootam Cyber Kitchen' },
-      deliveryDate: '2026-03-24',
-      deliverySlot: '04:00 PM - 06:00 PM',
-      totalAmount: 980,
-      paymentStatus: 'PAID',
-      orderStatus: 'Out for Delivery',
-      items: [{ productName: 'Royal Red Velvet Romance', selectedWeight: '1 kg' }],
-    },
-    {
-      _id: 'ord-mock-3',
-      orderNumber: 'CCW-8819',
-      customer: { name: 'Kavitha S. Pillai', phone: '+91 94477 44556' },
-      branch: { branchName: 'Ulloor Celebration Hub' },
-      deliveryDate: '2026-03-24',
-      deliverySlot: '07:00 PM - 09:00 PM',
-      totalAmount: 1150,
-      paymentStatus: 'PAID',
-      orderStatus: 'Confirmed',
-      items: [{ productName: 'Lotus Biscoff Cream Dream', selectedWeight: '1 kg' }],
-    },
-    {
-      _id: 'ord-mock-4',
-      orderNumber: 'CCW-8818',
-      customer: { name: 'Rahul Varma', phone: '+91 98950 11223' },
-      branch: { branchName: 'Alamcode Central Kitchen' },
-      deliveryDate: '2026-03-23',
-      deliverySlot: '02:00 PM - 04:00 PM',
-      totalAmount: 1600,
-      paymentStatus: 'PAID',
-      orderStatus: 'Delivered',
-      items: [{ productName: 'Black Forest Classic Gateau', selectedWeight: '2 kg' }],
-    },
-    {
-      _id: 'ord-mock-5',
-      orderNumber: 'CCW-8817',
-      customer: { name: 'Meera Thomas', phone: '+91 99611 77889' },
-      branch: { branchName: 'Kazhakootam Cyber Kitchen' },
-      deliveryDate: '2026-03-23',
-      deliverySlot: '06:00 PM - 08:00 PM',
-      totalAmount: 1050,
-      paymentStatus: 'PAID',
-      orderStatus: 'Pending',
-      items: [{ productName: 'Fresh Alphonso Mango Cake (Eggless)', selectedWeight: '1 kg' }],
-    },
-  ];
-
   const loadOrders = async () => {
     try {
       setLoading(true);
       const res = await api.getDashboardStats();
-      if (res.success && res.recentOrders && res.recentOrders.length > 0) {
+      if (res.success && Array.isArray(res.recentOrders)) {
         setOrders(res.recentOrders);
       } else {
-        setOrders(defaultOrders);
+        setOrders([]);
       }
     } catch (err) {
       console.error(err);
-      setOrders(defaultOrders);
+      setOrders([]);
     } finally {
       setLoading(false);
     }

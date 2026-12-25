@@ -917,6 +917,13 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={submitting}
+              onClick={(e) => {
+                if (!user) {
+                  e.preventDefault();
+                  setErrorMessage('Please login or sign up first before placing your order via WhatsApp.');
+                  setAuthModalTab('login');
+                }
+              }}
               className="w-full py-4 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2 group disabled:opacity-50 cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 shrink-0" />

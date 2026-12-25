@@ -18,69 +18,6 @@ export default function AdminCustomCakesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
 
-  const defaultRequests = [
-    {
-      _id: 'req-mock-1',
-      requestNumber: 'CCW-REQ-101',
-      customerName: 'Aishwarya & Rohit',
-      mobile: '+91 98470 12345',
-      email: 'aishwarya.wedding@gmail.com',
-      occasion: 'Wedding & Reception',
-      theme: 'Royal Ivory & Edible 24K Gold Leaf Floral',
-      flavour: 'Belgian Dark Chocolate & Hazelnut Praline',
-      weight: '4.5 kg (3-Tier)',
-      shape: 'Tiered Round',
-      isEggless: false,
-      deliveryDate: '2026-04-12',
-      pincode: '695582',
-      deliveryLocation: 'Kazhakootam (Al Saj Convention Centre)',
-      cakeDesignDescription: 'Three-tiered ivory textured buttercream cake with cascading sugar orchids and edible 24-karat gold leaf accents. Bottom tier Belgian chocolate, middle Hazelnut, top tier Red Velvet.',
-      quotationAmount: 12500,
-      quotationNotes: 'Includes setup at venue with chiller box delivery.',
-      status: 'QUOTED',
-    },
-    {
-      _id: 'req-mock-2',
-      requestNumber: 'CCW-REQ-102',
-      customerName: 'Suresh Kumar',
-      mobile: '+91 94460 88771',
-      email: 'suresh.k@tcs.com',
-      occasion: '5th Birthday Celebration',
-      theme: 'Jurassic Dinosaur Jungle Safari',
-      flavour: 'Moist Chocolate Truffle',
-      weight: '2.5 kg',
-      shape: 'Novelty 3D Sculpted',
-      isEggless: true,
-      deliveryDate: '2026-03-29',
-      pincode: '695011',
-      deliveryLocation: 'Ulloor, Trivandrum',
-      cakeDesignDescription: 'Sculpted fondant T-Rex dinosaur emerging from chocolate volcanic rock with edible jungle palm trees and name banner "Aarav turns 5". 100% Eggless strictly requested.',
-      quotationAmount: 4800,
-      quotationNotes: 'Complete with sparkler candle set and customized topper.',
-      status: 'QUOTED',
-    },
-    {
-      _id: 'req-mock-3',
-      requestNumber: 'CCW-REQ-103',
-      customerName: 'Reshma Biju',
-      mobile: '+91 97471 33445',
-      email: 'reshma.biju@yahoo.com',
-      occasion: '25th Silver Jubilee Anniversary',
-      theme: 'Classic Silver Pearl & Vintage Lambeth Piping',
-      flavour: 'Lotus Biscoff Dream & Cream Cheese',
-      weight: '2 kg',
-      shape: 'Heart Shape',
-      isEggless: false,
-      deliveryDate: '2026-04-05',
-      pincode: '695102',
-      deliveryLocation: 'Alamcode Town, NH-66',
-      cakeDesignDescription: 'Vintage Lambeth over-piped heart cake with delicate ruffles, silver luster pearls, and hand-piped script "Happy 25th Silver Jubilee Amma & Acha".',
-      quotationAmount: null,
-      quotationNotes: '',
-      status: 'PENDING_REVIEW',
-    },
-  ];
-
   const loadRequests = async () => {
     let localReqs: any[] = [];
     try {
@@ -94,14 +31,14 @@ export default function AdminCustomCakesPage() {
     try {
       setLoading(true);
       const res = await fetchApi<{ success: boolean; requests: any[] }>('/custom-cakes');
-      if (res.success && res.requests && res.requests.length > 0) {
+      if (res.success && Array.isArray(res.requests)) {
         setRequests([...localReqs, ...res.requests]);
       } else {
-        setRequests([...localReqs, ...defaultRequests]);
+        setRequests(localReqs);
       }
     } catch (err) {
       console.error(err);
-      setRequests([...localReqs, ...defaultRequests]);
+      setRequests(localReqs);
     } finally {
       setLoading(false);
     }

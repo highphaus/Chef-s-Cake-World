@@ -128,7 +128,7 @@ export default function AdminProductsPage() {
         .getProducts('limit=200')
         .then((res) => {
           if (res?.success && Array.isArray(res.products)) {
-            setApiProducts(res.products);
+            setApiProducts(res.products.filter((p: any) => Boolean(p.weightPrices)));
           }
         })
         .catch(() => {
@@ -144,7 +144,7 @@ export default function AdminProductsPage() {
       ...apiProducts,
       ...MASTER_PRODUCTS.filter((p) => !apiSlugs.has(p.slug)),
     ];
-    return applyAdminProductOverrides(combined);
+    return applyAdminProductOverrides(combined).filter((p) => p.itemType !== 'pastry');
   }, [apiProducts, catalogRevision]);
 
   const filteredProducts = useMemo(() => {
@@ -326,7 +326,7 @@ export default function AdminProductsPage() {
           <div className="flex items-center gap-2">
             <Cake className="w-5 h-5 sm:w-6 sm:h-6 text-brand-caramel shrink-0" />
             <h1 className="font-heading text-[clamp(1.25rem,3.2vw,1.875rem)] leading-tight text-brand-chocolate">
-              Cakes &amp; Pastries Catalog Manager ({allProducts.length})
+              Cakes Catalog Manager ({allProducts.length})
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-brand-chocolate/70 mt-1">
@@ -341,7 +341,7 @@ export default function AdminProductsPage() {
             className="px-4 py-2.5 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Cake / Pastry</span>
+            <span>Add Cake</span>
           </button>
           <Link
             href="/admin/branches"

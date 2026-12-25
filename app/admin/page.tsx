@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -16,11 +16,18 @@ import {
   Store,
   Users,
   Settings,
-  ArrowRight
+  ArrowRight,
+  Search
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
 import { readStoreAdmins } from '@/lib/branchesData';
+import {
+  MASTER_PRODUCTS,
+  MASTER_CATEGORIES,
+  ProductItem,
+  applyAdminProductOverrides,
+} from '@/lib/productsData';
 import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
@@ -29,6 +36,10 @@ export default function AdminDashboardPage() {
   const { branches } = useBranch();
   const [storeAdmins, setStoreAdmins] = useState(() => readStoreAdmins());
   const [data, setData] = useState<any>(null);
+  const [apiProducts, setApiProducts] = useState<ProductItem[]>([]);
+  const [catalogRevision, setCatalogRevision] = useState(0);
+  const [productSearch, setProductSearch] = useState('');
+  const [selectedProductCategory, setSelectedProductCategory] = useState('all');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -45,9 +56,15 @@ export default function AdminDashboardPage() {
     const loadStats = async () => {
       try {
         setLoading(true);
-        const res = await api.getDashboardStats();
-        if (res.success) {
-          setData(res);
+        const [statsRes, prodRes] = await Promise.all([
+          api.getDashboardStats().catch(() => null),
+          api.getProducts('limit=200').catch(() => null),
+        ]);
+        if (statsRes?.success) {
+          setData(statsRes);
+        }
+        if (prodRes?.success && Array.isArray(prodRes.products)) {
+          setApiProducts(prodRes.products.filter((p: any) => Boolean(p.weightPrices)));
         }
       } catch (err) {
         console.error(err);
@@ -61,9 +78,39 @@ export default function AdminDashboardPage() {
       loadStats();
     }
     const onAdminsUpdate = () => setStoreAdmins(readStoreAdmins());
+    const onCatalogUpdate = () => setCatalogRevision((r) => r + 1);
     window.addEventListener('ccw:store-admins-updated', onAdminsUpdate);
-    return () => window.removeEventListener('ccw:store-admins-updated', onAdminsUpdate);
+    window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
+    return () => {
+      window.removeEventListener('ccw:store-admins-updated', onAdminsUpdate);
+      window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
+    };
   }, [isAdmin, isStoreManager, user, authLoading, router]);
+
+  const catalogProducts = useMemo(() => {
+    void catalogRevision;
+    const apiSlugs = new Set(apiProducts.map((p) => p.slug));
+    const combined = [
+      ...apiProducts,
+      ...MASTER_PRODUCTS.filter((p) => !apiSlugs.has(p.slug)),
+    ];
+    return applyAdminProductOverrides(combined).filter((p) => p.itemType !== 'pastry');
+  }, [apiProducts, catalogRevision]);
+
+  const filteredCatalogProducts = useMemo(() => {
+    const q = productSearch.trim().toLowerCase();
+    return catalogProducts.filter((p) => {
+      if (selectedProductCategory !== 'all' && p.category?.slug !== selectedProductCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.category?.name?.toLowerCase().includes(q) ||
+        p.slug?.toLowerCase().includes(q)
+      );
+    });
+  }, [catalogProducts, productSearch, selectedProductCategory]);
 
   if (authLoading || loading) {
     return (
@@ -74,91 +121,22 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const defaultStats = {
-    totalRevenue: 248650,
-    totalOrders: 148,
-    todayOrders: 19,
-    pendingOrders: 4,
-    confirmedOrders: 6,
-    preparingOrders: 5,
-    deliveredOrders: 131,
-    cancelledOrders: 2,
-    totalProducts: 24,
-    totalCustomers: 112,
+  const emptyStats = {
+    totalRevenue: 0,
+    totalOrders: 0,
+    todayOrders: 0,
+    pendingOrders: 0,
+    confirmedOrders: 0,
+    preparingOrders: 0,
+    deliveredOrders: 0,
+    cancelledOrders: 0,
+    totalProducts: 0,
+    totalCustomers: 0,
   };
 
-  const defaultBranchPerformance = [
-    { name: 'Alamcode Central Kitchen (NH-66)', revenue: 98400, orderCount: 58 },
-    { name: 'Kazhakootam Cyber Kitchen (Technopark)', revenue: 89250, orderCount: 52 },
-    { name: 'Ulloor Celebration Hub (Kesavadasapuram)', revenue: 61000, orderCount: 38 },
-  ];
-
-  const defaultRecentOrders = [
-    {
-      _id: 'ord-mock-1',
-      orderNumber: 'CCW-8821',
-      customer: { name: 'Dr. Ananya Nair', phone: '+91 98471 22334' },
-      branch: { branchName: 'Alamcode Central Kitchen' },
-      deliveryDate: '2026-03-24',
-      deliverySlot: '11:00 AM - 01:00 PM',
-      totalAmount: 1450,
-      paymentStatus: 'PAID',
-      orderStatus: 'Preparing',
-      items: [{ productName: 'Dark Belgian Truffle Cake', selectedWeight: '1.5 kg' }],
-    },
-    {
-      _id: 'ord-mock-2',
-      orderNumber: 'CCW-8820',
-      customer: { name: 'Vishnu Mohan (Infosys)', phone: '+91 97450 99881' },
-      branch: { branchName: 'Kazhakootam Cyber Kitchen' },
-      deliveryDate: '2026-03-24',
-      deliverySlot: '04:00 PM - 06:00 PM',
-      totalAmount: 980,
-      paymentStatus: 'PAID',
-      orderStatus: 'Out for Delivery',
-      items: [{ productName: 'Royal Red Velvet Romance', selectedWeight: '1 kg' }],
-    },
-    {
-      _id: 'ord-mock-3',
-      orderNumber: 'CCW-8819',
-      customer: { name: 'Kavitha S. Pillai', phone: '+91 94477 44556' },
-      branch: { branchName: 'Ulloor Celebration Hub' },
-      deliveryDate: '2026-03-24',
-      deliverySlot: '07:00 PM - 09:00 PM',
-      totalAmount: 1150,
-      paymentStatus: 'PAID',
-      orderStatus: 'Confirmed',
-      items: [{ productName: 'Lotus Biscoff Cream Dream', selectedWeight: '1 kg' }],
-    },
-    {
-      _id: 'ord-mock-4',
-      orderNumber: 'CCW-8818',
-      customer: { name: 'Rahul Varma', phone: '+91 98950 11223' },
-      branch: { branchName: 'Alamcode Central Kitchen' },
-      deliveryDate: '2026-03-23',
-      deliverySlot: '02:00 PM - 04:00 PM',
-      totalAmount: 1600,
-      paymentStatus: 'PAID',
-      orderStatus: 'Delivered',
-      items: [{ productName: 'Black Forest Classic Gateau', selectedWeight: '2 kg' }],
-    },
-    {
-      _id: 'ord-mock-5',
-      orderNumber: 'CCW-8817',
-      customer: { name: 'Meera Thomas', phone: '+91 99611 77889' },
-      branch: { branchName: 'Kazhakootam Cyber Kitchen' },
-      deliveryDate: '2026-03-23',
-      deliverySlot: '06:00 PM - 08:00 PM',
-      totalAmount: 1050,
-      paymentStatus: 'PAID',
-      orderStatus: 'Delivered',
-      items: [{ productName: 'Fresh Alphonso Mango Cake (Eggless)', selectedWeight: '1 kg' }],
-    },
-  ];
-
-  const stats = (data?.stats && data.stats.totalOrders > 0) ? data.stats : defaultStats;
-  const branchPerformance = (data?.branchPerformance && data.branchPerformance.length > 0) ? data.branchPerformance : defaultBranchPerformance;
-  const recentOrders = (data?.recentOrders && data.recentOrders.length > 0) ? data.recentOrders : defaultRecentOrders;
+  const stats = data?.stats ? data.stats : emptyStats;
+  const branchPerformance = Array.isArray(data?.branchPerformance) ? data.branchPerformance : [];
+  const recentOrders = Array.isArray(data?.recentOrders) ? data.recentOrders : [];
 
   return (
     <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
@@ -197,7 +175,7 @@ export default function AdminDashboardPage() {
             className="px-3.5 py-2 rounded-xl bg-brand-caramel text-white text-xs font-bold hover:bg-brand-chocolate hover:text-brand-gold transition-all shadow-sm flex items-center gap-1.5"
           >
             <Cake className="w-3.5 h-3.5" />
-            <span>Manage Cakes &amp; Pastries</span>
+            <span>Manage Cakes</span>
           </Link>
           <Link
             href="/admin/orders"
@@ -227,7 +205,7 @@ export default function AdminDashboardPage() {
             ₹{stats.totalRevenue.toLocaleString()}
           </div>
           <span className="text-[11px] text-brand-caramel font-semibold flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5" /> Direct Razorpay &amp; Verified Sales
+            <TrendingUp className="w-3.5 h-3.5" /> Direct WhatsApp &amp; Verified Sales
           </span>
         </div>
 
@@ -272,7 +250,7 @@ export default function AdminDashboardPage() {
             {stats.deliveredOrders}
           </div>
           <span className="text-[11px] text-brand-caramel font-semibold">
-            Zero customer escalations
+            Completed customer deliveries
           </span>
         </div>
       </div>
@@ -400,6 +378,131 @@ export default function AdminDashboardPage() {
               <span>{stats.cancelledOrders}</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Added Catalog Products Overview */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-chocolate/10">
+          <div>
+            <h2 className="font-heading text-xl text-brand-chocolate flex items-center gap-2">
+              <Cake className="w-5 h-5 text-brand-caramel" />
+              <span>Catalog Products ({catalogProducts.length})</span>
+            </h2>
+            <p className="text-xs text-brand-chocolate/65 mt-0.5">
+              All cakes currently added to the store menu across {MASTER_CATEGORIES.length} categories.
+            </p>
+          </div>
+          <Link
+            href="/admin/products"
+            className="px-4 py-2 rounded-xl bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white text-xs font-bold transition-colors self-start sm:self-auto"
+          >
+            Add / Edit Products &rarr;
+          </Link>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 sm:max-w-sm">
+            <Search className="w-4 h-4 text-brand-chocolate/50 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search added cakes..."
+              value={productSearch}
+              onChange={(e) => setProductSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs border border-brand-chocolate/20 text-brand-chocolate focus:outline-none focus:ring-1 focus:ring-brand-caramel"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSelectedProductCategory('all')}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
+                selectedProductCategory === 'all'
+                  ? 'bg-brand-chocolate text-brand-gold'
+                  : 'bg-brand-cream text-brand-chocolate hover:bg-brand-peach'
+              }`}
+            >
+              All ({catalogProducts.length})
+            </button>
+            {MASTER_CATEGORIES.map((cat) => {
+              const count = catalogProducts.filter((p) => p.category?.slug === cat.slug).length;
+              return (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => setSelectedProductCategory(cat.slug)}
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
+                    selectedProductCategory === cat.slug
+                      ? 'bg-brand-chocolate text-brand-gold'
+                      : 'bg-brand-cream text-brand-chocolate hover:bg-brand-peach'
+                  }`}
+                >
+                  {cat.name} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto max-h-[420px] overflow-y-auto border border-brand-chocolate/10 rounded-2xl">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-brand-cream/70 text-brand-chocolate uppercase tracking-wider font-bold sticky top-0 z-10">
+              <tr>
+                <th className="p-3">Cake</th>
+                <th className="p-3">Category</th>
+                <th className="p-3">Base Price</th>
+                <th className="p-3">Weights</th>
+                <th className="p-3">Dietary</th>
+                <th className="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
+              {filteredCatalogProducts.map((p) => (
+                <tr key={p._id} className="hover:bg-brand-cream/20 transition-colors">
+                  <td className="p-3">
+                    <div className="flex items-center gap-2.5">
+                      {p.images?.[0] ? (
+                        <img
+                          src={p.images[0]}
+                          alt={p.name}
+                          className="w-10 h-10 rounded-lg object-cover bg-brand-cream shrink-0 border border-brand-chocolate/10"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-[#FAF6F0] border border-brand-chocolate/10 flex items-center justify-center text-brand-caramel shrink-0">
+                          <Cake className="w-4 h-4" />
+                        </div>
+                      )}
+                      <span className="font-bold text-brand-chocolate">{p.name}</span>
+                    </div>
+                  </td>
+                  <td className="p-3 font-medium">{p.category?.name || 'Cakes'}</td>
+                  <td className="p-3 font-bold text-brand-chocolate">₹{p.basePrice}</td>
+                  <td className="p-3 text-[11px]">{(p.availableWeights || []).join(', ')}</td>
+                  <td className="p-3">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        p.egglessAvailable
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-brand-cream text-brand-chocolate'
+                      }`}
+                    >
+                      {p.egglessAvailable ? 'Eggless' : 'With Egg'}
+                    </span>
+                  </td>
+                  <td className="p-3 text-right">
+                    <Link
+                      href="/admin/products"
+                      className="text-xs font-bold text-brand-caramel hover:underline"
+                    >
+                      Edit
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
