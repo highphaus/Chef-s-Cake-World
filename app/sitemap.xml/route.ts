@@ -77,7 +77,7 @@ export async function GET() {
       (entry) =>
         `  <url>\n` +
         `    <loc>${escapeXml(entry.url)}</loc>\n` +
-        `    <lastmod>${entry.lastModified.toISOString()}</lastmod>\n` +
+        `    <lastmod>${entry.lastModified.toISOString().replace(/\.\d{3}Z$/, 'Z')}</lastmod>\n` +
         `    <changefreq>${entry.changeFrequency}</changefreq>\n` +
         `    <priority>${entry.priority}</priority>\n` +
         `  </url>`
@@ -93,7 +93,7 @@ export async function GET() {
   return new NextResponse(xml, {
     status: 200,
     headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
+      'Content-Type': 'application/xml',
       'Cache-Control': 'public, max-age=0, must-revalidate',
       'X-Content-Type-Options': 'nosniff',
     },

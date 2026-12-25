@@ -3,12 +3,16 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import type { Metadata } from 'next';
 
-export const PRIMARY_SITE_URL = 'https://www.chefscakeworld.com';
+export const PRIMARY_SITE_URL = 'https://chefscakeworld.com';
 
-/** Resolves the single canonical WWW domain, ignoring preview .vercel.app hostnames. */
+/** Resolves the canonical non-WWW domain, ignoring preview .vercel.app or www hostnames. */
 export function getCanonicalSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured && !configured.includes('vercel.app')) {
+  if (
+    configured &&
+    !configured.includes('vercel.app') &&
+    !configured.includes('www.chefscakeworld.com')
+  ) {
     return configured.replace(/\/+$/, '');
   }
   return PRIMARY_SITE_URL;
@@ -60,5 +64,9 @@ export function getRealLastModified(relativePaths: string[]): Date {
     }
   }
 
-  return latestMs > 0 ? new Date(latestMs) : new Date('2026-12-24T00:00:00Z');
+  const nowMs = Date.now();
+  if (latestMs > 0) {
+    return new Date(Math.min(latestMs, nowMs));
+  }
+  return new Date('2026-12-24T00:00:00Z');
 }

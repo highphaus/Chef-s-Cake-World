@@ -15,8 +15,8 @@ const nextConfig = {
     return [
       {
         source: '/:path*',
-        has: [{ type: 'host', value: 'chefscakeworld.com' }],
-        destination: 'https://www.chefscakeworld.com/:path*',
+        has: [{ type: 'host', value: 'www.chefscakeworld.com' }],
+        destination: 'https://chefscakeworld.com/:path*',
         statusCode: 301,
       },
       {
@@ -36,6 +36,13 @@ const nextConfig = {
       'public, max-age=31536000, immutable',
     ];
     return [
+      {
+        source: '/sitemap.xml',
+        headers: [
+          { key: 'Content-Type', value: 'application/xml' },
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+        ],
+      },
       {
         source: '/Hero/:path*',
         headers: [{ key: 'Cache-Control', value: immutableAssets[0] }],

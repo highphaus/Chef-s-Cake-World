@@ -5,4 +5,4 @@ Disallow: /account/
 Disallow: /api-proxy/
 Disallow: /order-confirmation/
 
-Sitemap: https://www.chefscakeworld.com/sitemap.xml
+Sitemap: https://chefscakeworld.com/sitemap.xml

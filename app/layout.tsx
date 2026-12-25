@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   applicationName: "Chef's Cake World",
   metadataBase: new URL(siteUrl),
   alternates: {
-    canonical: '/',
+    canonical: `${siteUrl}/`,
   },
   robots: {
     index: true,
@@ -88,7 +88,7 @@ export const metadata: Metadata = {
     title: "Chef's Cake World | Freshly Baked Celebration & Custom Cakes",
     description:
       "Freshly baked birthday cakes, Belgian chocolate cakes, custom wedding tiers, festive plum cakes, and 100% eggless cakes across Alamcode, Kazhakootam & Trivandrum.",
-    url: '/',
+    url: `${siteUrl}/`,
     siteName: "Chef's Cake World",
     locale: 'en_IN',
     type: 'website',
