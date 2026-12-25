@@ -81,8 +81,12 @@ export default function ContactPage() {
               <Mail className="w-5 h-5 text-brand-caramel shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-brand-chocolate block">Email Inquiries:</span>
-                <p className="font-medium text-brand-chocolate">orders@chefscakeworld.com</p>
-                <p className="text-[11px] text-brand-chocolate/60">customcakes@chefscakeworld.com</p>
+                <a
+                  href="mailto:chefs.cakeworld@gmail.com"
+                  className="font-medium text-brand-chocolate hover:text-brand-caramel hover:underline"
+                >
+                  chefs.cakeworld@gmail.com
+                </a>
               </div>
             </div>
 

@@ -60,7 +60,7 @@ const normalizeApiBranch = (raw: any): BranchItem => {
     address: matchedStatic?.address || raw.address || '',
     phone: phoneStr,
     rawPhone: rawDigits,
-    email: matchedStatic?.email || raw.email || 'orders@chefscakeworld.com',
+    email: matchedStatic?.email || raw.email || 'chefs.cakeworld@gmail.com',
     openingHours: matchedStatic?.openingHours || raw.openingHours || '09:00 AM - 10:30 PM',
     serviceablePincodes:
       matchedStatic?.serviceablePincodes && matchedStatic.serviceablePincodes.length > 0
@@ -296,7 +296,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         address: branchInput.address?.trim() || `${shortName}, Kerala`,
         phone: phoneStr,
         rawPhone: phoneStr.replace(/\D/g, '').slice(-10) || '9847960677',
-        email: branchInput.email?.trim() || `${shortName.toLowerCase().replace(/\s+/g, '')}@chefscakeworld.com`,
+        email: branchInput.email?.trim() || 'chefs.cakeworld@gmail.com',
         openingHours: branchInput.openingHours?.trim() || '09:00 AM - 10:30 PM',
         serviceablePincodes: pins,
         city: branchInput.city?.trim() || shortName,

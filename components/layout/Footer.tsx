@@ -181,7 +181,9 @@ export default function Footer() {
             <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs border-t border-white/15 text-white font-semibold">
               <div className="flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span>orders@chefscakeworld.com</span>
+                <a href="mailto:chefs.cakeworld@gmail.com" className="hover:text-amber-300 transition-colors">
+                  chefs.cakeworld@gmail.com
+                </a>
               </div>
               <div className="flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-amber-300 shrink-0" />
