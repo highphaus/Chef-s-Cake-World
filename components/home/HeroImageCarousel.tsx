@@ -27,7 +27,7 @@ const slides: Slide[] = [
     mobileImage: '/Hero/Mobiles/07m.webp',
     link: '/cakes?category=plum-cakes',
     ctaLabel: 'Shop Plum Cakes',
-    durationMs: 9000,
+    durationMs: 12000,
   },
   {
     id: 2,
@@ -38,7 +38,7 @@ const slides: Slide[] = [
     mobileImage: '/Hero/Mobiles/03M (1).webp',
     link: '/cakes?category=plum-cakes',
     ctaLabel: 'Explore Plum Cakes',
-    durationMs: 9000,
+    durationMs: 12000,
   },
   {
     id: 3,
@@ -239,7 +239,7 @@ export default function HeroImageCarousel() {
           alt: s.title,
           fill: true,
           sizes: '100vw',
-          quality: idx <= 1 ? 84 : 78,
+          quality: idx <= 1 ? 92 : 90,
         });
         const {
           props: { style: mobileStyle, ...mobileImgProps },
@@ -248,7 +248,7 @@ export default function HeroImageCarousel() {
           alt: s.title,
           fill: true,
           sizes: '100vw',
-          quality: idx <= 1 ? 78 : 72,
+          quality: idx <= 1 ? 90 : 88,
         });
 
         return (

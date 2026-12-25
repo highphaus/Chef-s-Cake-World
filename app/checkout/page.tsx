@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -14,12 +15,18 @@ import {
   ArrowRight,
   ShoppingBag,
   Clock,
+  Lock,
+  LogIn,
+  UserPlus,
+  X,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
 import { findNearestBranchByPincode } from '@/lib/branchesData';
 import { api } from '@/lib/api';
+
+const AuthCard = dynamic(() => import('@/components/auth/AuthCard'), { ssr: false });
 
 function formatWhatsAppDigits(rawPhone?: string): string {
   const digits = String(rawPhone || '').replace(/\D/g, '');
@@ -32,7 +39,8 @@ function formatWhatsAppDigits(rawPhone?: string): string {
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, clearCart, deliveryDate: contextDeliveryDate, deliverySlot: contextDeliverySlot } = useCart();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const [authModalTab, setAuthModalTab] = useState<'login' | 'signup' | null>(null);
   const {
     branches: contextBranches,
     pincode: savedPincode,
@@ -312,6 +320,13 @@ export default function CheckoutPage() {
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
+
+    // Require authenticated user before sending order to WhatsApp
+    if (!user) {
+      setErrorMessage('Please login or sign up first before placing your order via WhatsApp.');
+      setAuthModalTab('login');
+      return;
+    }
 
     if (!customerDetails.name.trim() || !customerDetails.email.trim() || !customerDetails.phone.trim()) {
       setErrorMessage('Please fill in complete contact details.');
@@ -860,7 +875,45 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Submit Button */}
+            {/* Login / Sign Up Gate Shown Before Final WhatsApp Order Button When Logged Out */}
+            {!authLoading && !user && (
+              <div className="p-3.5 rounded-2xl bg-brand-peach/65 border border-brand-chocolate/20 space-y-2.5">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-brand-chocolate text-brand-gold flex items-center justify-center shrink-0 mt-0.5">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-brand-chocolate">
+                      Login or Sign Up to Order
+                    </p>
+                    <p className="text-[11px] text-brand-chocolate/75 leading-snug mt-0.5">
+                      Please sign in to your account before sending your cake order via WhatsApp.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalTab('login')}
+                    className="py-2.5 px-3 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Login</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalTab('signup')}
+                    className="py-2.5 px-3 rounded-xl bg-white hover:bg-brand-cream text-brand-chocolate font-bold text-xs border border-brand-chocolate/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Sign Up</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Submit Button (Always validates authentication before redirecting to WhatsApp) */}
             <button
               type="submit"
               disabled={submitting}
@@ -878,6 +931,39 @@ export default function CheckoutPage() {
           </div>
         </div>
       </form>
+
+      {/* Inline Checkout Login / Sign Up Modal */}
+      {authModalTab && !user && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Login or Sign Up to Place Order"
+          onClick={() => setAuthModalTab(null)}
+        >
+          <div
+            className="relative w-full max-w-[460px] my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setAuthModalTab(null)}
+              aria-label="Close login modal"
+              className="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-brand-cream hover:bg-brand-peach text-brand-chocolate flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <AuthCard
+              initialTab={authModalTab}
+              embedded
+              onAuthSuccess={() => {
+                setAuthModalTab(null);
+                setErrorMessage('');
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

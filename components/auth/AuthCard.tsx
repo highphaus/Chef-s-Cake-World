@@ -19,10 +19,18 @@ import { useAuth } from '@/context/AuthContext';
 
 interface AuthCardProps {
   initialTab?: 'login' | 'signup';
+  embedded?: boolean;
+  redirectTo?: string;
+  onAuthSuccess?: () => void;
 }
 
 /** Unified single-screen authentication card supporting both Sign In and Sign Up. */
-export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
+export default function AuthCard({
+  initialTab = 'login',
+  embedded = false,
+  redirectTo,
+  onAuthSuccess,
+}: AuthCardProps) {
   const router = useRouter();
   const {
     login,
@@ -34,6 +42,19 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
     isAdmin,
     isStoreManager,
   } = useAuth();
+
+  const resolveSafeRedirect = (): string | null => {
+    if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
+      return redirectTo;
+    }
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('redirect');
+      if (q && q.startsWith('/') && !q.startsWith('//')) {
+        return q;
+      }
+    }
+    return null;
+  };
 
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
   const [loading, setLoading] = useState(false);
@@ -74,15 +95,24 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
 
   useEffect(() => {
     if (user) {
+      if (onAuthSuccess) {
+        onAuthSuccess();
+        return;
+      }
+      const safeRedirect = resolveSafeRedirect();
+      if (safeRedirect) {
+        router.push(safeRedirect);
+        return;
+      }
       if (isStoreManager && user.branchCode) {
         router.push(`/admin/store/${user.branchCode}`);
       } else {
         router.push(isAdmin ? '/admin' : '/account');
       }
     }
-  }, [user, isAdmin, isStoreManager, router]);
+  }, [user, isAdmin, isStoreManager, router, onAuthSuccess]);
 
-  if (user) return null;
+  if (user && !onAuthSuccess) return null;
 
   const switchTab = (tab: 'login' | 'signup') => {
     setActiveTab(tab);
@@ -92,6 +122,15 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
   };
 
   const navigateByRole = (signedIn: { role?: string; branchCode?: string }) => {
+    if (onAuthSuccess) {
+      onAuthSuccess();
+      return;
+    }
+    const safeRedirect = resolveSafeRedirect();
+    if (safeRedirect) {
+      router.push(safeRedirect);
+      return;
+    }
     if (signedIn.role === 'BRANCH_MANAGER' && signedIn.branchCode) {
       router.push(`/admin/store/${signedIn.branchCode}`);
     } else if (signedIn.role === 'SUPER_ADMIN' || signedIn.role === 'ADMIN') {
@@ -173,7 +212,12 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
       } else {
         const verificationToken = await verifySignupOtp(email, signupOtpCode);
         await register(name, email, phone, password, verificationToken);
-        router.push('/account');
+        if (onAuthSuccess) {
+          onAuthSuccess();
+        } else {
+          const safeRedirect = resolveSafeRedirect();
+          router.push(safeRedirect || '/account');
+        }
       }
     } catch (err: any) {
       setError(err.message || 'Could not complete registration. Please check your OTP and try again.');
@@ -202,8 +246,12 @@ export default function AuthCard({ initialTab = 'login' }: AuthCardProps) {
     'w-full pl-9 pr-3 py-2 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel focus:outline-none bg-white';
 
   return (
-    <div className="min-h-[calc(100dvh-5rem)] flex items-center justify-center px-4 py-4">
-      <div className="w-full max-w-[460px] bg-white rounded-3xl p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
+    <div className={embedded ? 'w-full' : 'min-h-[calc(100dvh-5rem)] flex items-center justify-center px-4 py-4'}>
+      <div
+        className={`w-full ${
+          embedded ? '' : 'max-w-[460px]'
+        } bg-white rounded-3xl p-5 sm:p-6 border border-brand-chocolate/10 shadow-cake-soft space-y-4`}
+      >
         {/* Compact Heading & Unified Tab Switcher */}
         <div className="space-y-3">
           <h1 className="font-heading text-xl sm:text-2xl text-brand-chocolate font-bold text-center">
