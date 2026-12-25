@@ -1,7 +1,22 @@
 import React from 'react';
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import Image from 'next/image';
-import { Cake, Award, ShieldCheck, Heart, Sparkles, MapPin, Store } from 'lucide-react';
+import { Cake, Award, ShieldCheck, Sparkles } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'About Us',
+  description:
+    "Discover the Chef's Cake World story — freshly baked Belgian chocolate cakes, festive plum cakes, and 100% pure eggless celebration cakes across Kerala.",
+  alternates: {
+    canonical: '/about',
+  },
+  openGraph: {
+    title: "About Chef's Cake World | Freshly Baked Celebration Cakes",
+    description:
+      "Freshly baked celebration cakes made daily with pure cocoa butter, Belgian chocolate, and dedicated 100% eggless kitchens across Kerala.",
+    url: '/about',
+  },
+};
 
 export default function AboutPage() {
   return (

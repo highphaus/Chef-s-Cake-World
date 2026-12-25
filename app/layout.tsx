@@ -9,6 +9,7 @@ import { ProductQuickViewProvider } from '@/context/ProductQuickViewContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import GlobalModals from '@/components/common/GlobalModals';
+import { getCanonicalSiteUrl } from '@/lib/seo';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -41,11 +42,7 @@ const fredoka = localFont({
   display: 'swap',
 });
 
-const resolvedVercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
-const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (resolvedVercelUrl ? `https://${resolvedVercelUrl}` : 'https://chefscakeworld.vercel.app')
-).replace(/\/+$/, '');
+const siteUrl = getCanonicalSiteUrl();
 
 export const metadata: Metadata = {
   title: {
@@ -68,6 +65,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   alternates: {
     canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
   icons: {
     icon: [

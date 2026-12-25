@@ -11,6 +11,26 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'date-fns'],
   },
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'chefscakeworld.com' }],
+        destination: 'https://www.chefscakeworld.com/:path*',
+        statusCode: 301,
+      },
+      {
+        source: '/categories',
+        destination: '/cakes',
+        statusCode: 301,
+      },
+      {
+        source: '/pastries',
+        destination: '/cakes',
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     const immutableAssets = [
       'public, max-age=31536000, immutable',

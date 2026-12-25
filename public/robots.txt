@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /account/
+Disallow: /api-proxy/
+Disallow: /order-confirmation/
 
 Sitemap: https://www.chefscakeworld.com/sitemap.xml
-
