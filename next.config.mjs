@@ -19,6 +19,11 @@ const nextConfig = {
         statusCode: 301,
       },
       {
+        source: '/contact-us',
+        destination: '/contactus',
+        statusCode: 301,
+      },
+      {
         source: '/categories',
         destination: '/cakes',
         statusCode: 301,
