@@ -258,7 +258,6 @@ export default function CustomCakesPage() {
       `Dietary: ${formData.isEggless ? '100% Eggless' : 'With Egg'}`,
       `Event Date: ${formData.deliveryDate}`,
       `Venue / Address: ${formData.deliveryLocation.trim()}`,
-      `Estimated Price: Rs. ${estimatedPrice}`,
       `Design Details: ${formData.cakeDesignDescription.trim()}`,
     ]
       .filter(Boolean)
@@ -894,32 +893,10 @@ export default function CustomCakesPage() {
             </div>
           </div>
 
-          <div className="pt-5 border-t border-brand-chocolate/10 space-y-4">
-            {/* Live Custom Cake Order Price Estimate */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-brand-peach/50 border border-brand-chocolate/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5 text-xs">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-caramel block">
-                  Instant Custom Cake Estimate
-                </span>
-                <p className="font-bold text-brand-chocolate text-sm">
-                  {cleanOccasion} &bull; {cleanWeight.split(' (')[0]} &bull; {cleanShape}
-                </p>
-                <p className="text-[11px] text-brand-chocolate/75">
-                  {cleanFlavour} &bull; {formData.isEggless ? '100% Eggless' : 'With Egg'}
-                  {selectedImages.length > 0 ? ` • ${selectedImages.length} Photo(s) Attached` : ''}
-                </p>
-              </div>
-              <div className="text-left sm:text-right shrink-0">
-                <span className="text-[11px] text-brand-chocolate/65 block">Estimated Order Price</span>
-                <span className="font-heading text-2xl font-black text-brand-chocolate">
-                  ₹{estimatedPrice}
-                </span>
-              </div>
-            </div>
-
+          <div className="pt-5 border-t border-brand-chocolate/10">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <p className="text-xs text-brand-chocolate/70 max-w-md">
-                Order directly with instant pricing by adding to your cart, or submit your photos &amp; concept for a bespoke pastry chef quote within 3 hours.
+                Add your custom cake to cart or submit your photos &amp; concept for a bespoke pastry chef quote within 3 hours.
               </p>
               <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
                 <button
@@ -929,7 +906,7 @@ export default function CustomCakesPage() {
                   className="px-6 py-3.5 min-h-[48px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Order Custom Cake (₹{estimatedPrice})</span>
+                  <span>Order Custom Cake</span>
                 </button>
                 <button
                   type="submit"

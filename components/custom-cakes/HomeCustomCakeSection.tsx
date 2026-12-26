@@ -320,10 +320,9 @@ export default function HomeCustomCakeSection() {
           </div>
 
           <div className="pt-3.5 border-t border-brand-chocolate/10 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span className="text-[10px] font-bold uppercase text-brand-caramel block">Estimate</span>
-              <span className="font-heading text-2xl font-black text-brand-chocolate">₹{estimatedPrice}</span>
-            </div>
+            <span className="text-xs text-brand-chocolate/70 font-medium">
+              Custom cake pricing confirmed by our branch chef
+            </span>
 
             <button
               type="submit"
