@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ImagePlus, ShoppingBag, Check, ArrowRight, X } from 'lucide-react';
+import { ImagePlus, ShoppingBag, Check, ArrowRight, X, MapPin } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useBranch } from '@/context/BranchContext';
+import { findNearestBranchByPincode } from '@/lib/branchesData';
 import {
   calculateCustomCakeEstimate,
   compressCakeImageToDataUrl,
@@ -12,6 +14,7 @@ import {
 /** Minimal wide homepage custom cake ordering card with free-text inputs and optional Add Image upload. */
 export default function HomeCustomCakeSection() {
   const { addToCart } = useCart();
+  const { branches, pincode: savedPincode, applyPincode } = useBranch();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [occasion, setOccasion] = useState('');
@@ -19,11 +22,25 @@ export default function HomeCustomCakeSection() {
   const [weight, setWeight] = useState('');
   const [isEggless, setIsEggless] = useState(true);
   const [cakeMessage, setCakeMessage] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [formError, setFormError] = useState('');
   const [uploadedPhoto, setUploadedPhoto] = useState<{ src: string; label: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [adding, setAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (savedPincode && !pincode) {
+      setPincode(savedPincode);
+    }
+  }, [savedPincode, pincode]);
+
+  const cleanPincode = pincode.replace(/\D/g, '').trim();
+  const nearestMatch = useMemo(() => {
+    if (cleanPincode.length !== 6) return null;
+    return findNearestBranchByPincode(cleanPincode, branches);
+  }, [cleanPincode, branches]);
 
   const cleanOccasion = occasion.trim() || 'Celebration';
   const cleanFlavour = flavour.trim() || 'Custom Flavour';
@@ -60,6 +77,14 @@ export default function HomeCustomCakeSection() {
   const handleOrderCustomCake = async (e: React.FormEvent) => {
     e.preventDefault();
     if (adding) return;
+    setFormError('');
+
+    if (cleanPincode.length !== 6 || !nearestMatch?.branch) {
+      setFormError('Please enter your 6-digit Delivery PIN Code so we can assign the nearest branch.');
+      return;
+    }
+
+    applyPincode(cleanPincode);
 
     const noteParts = [
       cakeMessage.trim() ? `Message: "${cakeMessage.trim()}"` : '',
@@ -181,7 +206,7 @@ export default function HomeCustomCakeSection() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Birthday, Wedding"
+                  placeholder="Enter occasion (e.g. Birthday, Wedding)"
                   value={occasion}
                   onChange={(e) => setOccasion(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-medium text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
@@ -193,7 +218,7 @@ export default function HomeCustomCakeSection() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Belgian Chocolate, Red Velvet"
+                  placeholder="Enter cake flavour"
                   value={flavour}
                   onChange={(e) => setFlavour(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-medium text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
@@ -205,7 +230,7 @@ export default function HomeCustomCakeSection() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 1 kg, 2 kg, 500 g"
+                  placeholder="Enter weight (e.g. 1 kg, 2 kg)"
                   value={weight}
                   onChange={(e) => setWeight(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-medium text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
@@ -213,7 +238,7 @@ export default function HomeCustomCakeSection() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 items-end">
               <div>
                 <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Preference</label>
                 <div className="flex gap-2">
@@ -247,13 +272,50 @@ export default function HomeCustomCakeSection() {
                 <input
                   type="text"
                   maxLength={40}
-                  placeholder="e.g. Happy Birthday..."
+                  placeholder="Enter message on cake"
                   value={cakeMessage}
                   onChange={(e) => setCakeMessage(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
                 />
               </div>
+
+              <div>
+                <label className="text-[11px] font-bold text-brand-chocolate/75 block mb-1">Delivery PIN Code *</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  maxLength={6}
+                  placeholder="Enter 6-digit PIN code"
+                  value={pincode}
+                  onChange={(e) => {
+                    setPincode(e.target.value.replace(/\D/g, ''));
+                    if (formError) setFormError('');
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel placeholder:font-normal"
+                />
+              </div>
             </div>
+
+            {formError && (
+              <p className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">
+                {formError}
+              </p>
+            )}
+
+            {nearestMatch?.branch ? (
+              <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2 font-semibold">
+                <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>
+                  Assigned Nearest Branch (PIN {cleanPincode}): <strong>{nearestMatch.branch.name}</strong>
+                </span>
+              </div>
+            ) : (
+              <div className="px-3.5 py-2 rounded-xl bg-brand-peach/45 border border-brand-chocolate/12 text-[11px] text-brand-chocolate/80 flex items-center gap-2 font-medium">
+                <MapPin className="w-3.5 h-3.5 text-brand-caramel shrink-0" />
+                <span>Enter your 6-digit PIN code to route this custom cake to your nearest branch.</span>
+              </div>
+            )}
 
           </div>
 

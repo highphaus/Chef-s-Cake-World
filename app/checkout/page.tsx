@@ -539,7 +539,7 @@ export default function CheckoutPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Rahul Sharma"
+                  placeholder="Enter your full name"
                   value={customerDetails.name}
                   onChange={(e) => setCustomerDetails({ ...customerDetails, name: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -551,7 +551,7 @@ export default function CheckoutPage() {
                 <input
                   type="tel"
                   required
-                  placeholder="e.g. 9820012345"
+                  placeholder="Enter your mobile number"
                   value={customerDetails.phone}
                   onChange={(e) => setCustomerDetails({ ...customerDetails, phone: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -563,7 +563,7 @@ export default function CheckoutPage() {
                 <input
                   type="email"
                   required
-                  placeholder="e.g. rahul@example.com"
+                  placeholder="Enter your email address"
                   value={customerDetails.email}
                   onChange={(e) => setCustomerDetails({ ...customerDetails, email: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -617,7 +617,7 @@ export default function CheckoutPage() {
                       type="text"
                       required
                       maxLength={6}
-                      placeholder="e.g. 695102"
+                      placeholder="Enter 6-digit PIN code"
                       value={address.pincode}
                       onChange={(e) => setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate"
@@ -631,7 +631,7 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. House 14, Rose Villa"
+                      placeholder="Enter house, flat, or building"
                       value={address.house}
                       onChange={(e) => setAddress({ ...address, house: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -647,7 +647,7 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. NH66 Road, Near Alamcode"
+                      placeholder="Enter street or road"
                       value={address.street}
                       onChange={(e) => setAddress({ ...address, street: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -660,7 +660,7 @@ export default function CheckoutPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Kazhakootam"
+                      placeholder="Enter area or neighborhood"
                       value={address.area}
                       onChange={(e) => setAddress({ ...address, area: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"

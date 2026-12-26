@@ -476,7 +476,7 @@ export default function AuthCard({
                   <input
                     type="text"
                     required
-                    placeholder="Your full name"
+                    placeholder="Enter your full name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className={inputCls}
@@ -493,7 +493,7 @@ export default function AuthCard({
                   <input
                     type="tel"
                     required
-                    placeholder="10-digit mobile"
+                    placeholder="Enter your mobile number"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className={inputCls}
@@ -511,7 +511,7 @@ export default function AuthCard({
                 <input
                   type="email"
                   required
-                  placeholder="you@example.com"
+                  placeholder="Enter your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className={inputCls}

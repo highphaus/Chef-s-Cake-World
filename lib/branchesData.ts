@@ -449,6 +449,15 @@ export function isProductAvailableAtBranch(
 
 export const STORE_ADMINS_STORAGE_KEY = 'ccw_store_admins_v1';
 
+/** Normalize a branch phone string to a WhatsApp `wa.me` 91-prefixed digit string. */
+export function formatWhatsAppDigits(rawPhone?: string): string {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith('91')) return digits;
+  if (digits.length > 10) return `91${digits.slice(-10)}`;
+  return '919847960677';
+}
+
 export interface StoreAdminAccount {
   _id: string;
   name: string;

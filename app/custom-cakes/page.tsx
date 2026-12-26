@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Upload,
@@ -10,11 +10,14 @@ import {
   X,
   Link2,
   ShoppingBag,
+  MapPin,
+  Phone,
+  MessageCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
 import { useBranch } from '@/context/BranchContext';
-import { findNearestBranchByPincode } from '@/lib/branchesData';
+import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import {
   calculateCustomCakeEstimate,
   compressCakeImageToDataUrl as compressImageToDataUrl,
@@ -29,7 +32,7 @@ interface ReferenceImageItem {
 
 export default function CustomCakesPage() {
   const { addToCart } = useCart();
-  const { branches: contextBranches, pincode: savedPincode, selectedBranch } = useBranch();
+  const { branches: contextBranches, pincode: savedPincode, selectedBranch, applyPincode } = useBranch();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     customerName: '',
@@ -144,6 +147,13 @@ export default function CustomCakesPage() {
     }
   };
 
+  const cleanPincode = formData.pincode.replace(/\D/g, '').trim();
+
+  const nearestMatch = useMemo(() => {
+    if (cleanPincode.length !== 6) return null;
+    return findNearestBranchByPincode(cleanPincode, contextBranches);
+  }, [cleanPincode, contextBranches]);
+
   const cleanOccasion = formData.occasion.trim() || 'Celebration';
   const cleanFlavour = formData.flavour.trim() || 'Custom Flavour';
   const cleanWeight = formData.weight.trim() || '2 kg';
@@ -156,6 +166,11 @@ export default function CustomCakesPage() {
       setError('Please enter Occasion, Primary Cake Flavour, and Weight before ordering.');
       return;
     }
+    if (cleanPincode.length !== 6 || !nearestMatch?.branch) {
+      setError('Please enter your 6-digit Delivery PIN Code so your custom cake order goes to the nearest branch.');
+      return;
+    }
+    applyPincode(cleanPincode);
     const shortWeight = cleanWeight.split(' (')[0] || cleanWeight;
     const primaryImage =
       selectedImages[0]?.src ||
@@ -201,9 +216,14 @@ export default function CustomCakesPage() {
       !formData.occasion.trim() ||
       !formData.cakeDesignDescription.trim() ||
       !formData.deliveryDate ||
-      !formData.pincode.trim()
+      !formData.deliveryLocation.trim()
     ) {
       setError('Please complete all essential fields indicated with an asterisk (*).');
+      return;
+    }
+
+    if (cleanPincode.length !== 6 || !nearestMatch?.branch) {
+      setError('Please enter a valid 6-digit Delivery PIN Code so we can send your custom cake request to the nearest branch.');
       return;
     }
 
@@ -217,13 +237,33 @@ export default function CustomCakesPage() {
       : formData.cakeDesignDescription.trim();
 
     setLoading(true);
+    applyPincode(cleanPincode);
 
-    const matchedCustomBranch =
-      (formData.pincode.trim().length === 6
-        ? findNearestBranchByPincode(formData.pincode.trim(), contextBranches)?.branch
-        : null) ||
-      selectedBranch ||
-      contextBranches[0];
+    const matchedCustomBranch = nearestMatch.branch;
+    const waDigits = formatWhatsAppDigits(matchedCustomBranch.rawPhone || matchedCustomBranch.phone);
+    const waText = [
+      `*Custom Cake Inquiry - Chef's Cake World*`,
+      `Nearest Branch: *${matchedCustomBranch.name}*`,
+      `PIN Code: ${cleanPincode}`,
+      ``,
+      `Customer: ${formData.customerName.trim()}`,
+      `Mobile: ${formData.mobile.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      `Occasion: ${cleanOccasion}`,
+      `Flavour: ${cleanFlavour}`,
+      `Weight: ${cleanWeight}`,
+      `Shape: ${cleanShape}`,
+      formData.theme.trim() ? `Theme: ${formData.theme.trim()}` : '',
+      formData.cakeInscription.trim() ? `Message on Cake: "${formData.cakeInscription.trim()}"` : '',
+      `Dietary: ${formData.isEggless ? '100% Eggless' : 'With Egg'}`,
+      `Event Date: ${formData.deliveryDate}`,
+      `Venue / Address: ${formData.deliveryLocation.trim()}`,
+      `Estimated Price: Rs. ${estimatedPrice}`,
+      `Design Details: ${formData.cakeDesignDescription.trim()}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
 
     const buildFallbackRequest = () => ({
       _id: `local-${Date.now()}`,
@@ -239,19 +279,21 @@ export default function CustomCakesPage() {
       referenceImages: imageList,
       deliveryDate: formData.deliveryDate,
       deliveryLocation: formData.deliveryLocation.trim(),
-      pincode: formData.pincode.trim(),
+      pincode: cleanPincode,
       email: formData.email.trim(),
       mobile: formData.mobile.trim(),
-      assignedBranchName: matchedCustomBranch?.name || "Chef's Cake World",
-      assignedBranchPhone: matchedCustomBranch?.phone || '+91 98479 60677',
+      assignedBranchName: matchedCustomBranch.name,
+      assignedBranchPhone: matchedCustomBranch.phone,
+      waUrl,
       status: 'SUBMITTED',
     });
 
     try {
       const payload = {
         ...formData,
+        pincode: cleanPincode,
         preferredBranchId:
-          matchedCustomBranch?._id || matchedCustomBranch?.branchCode || formData.preferredBranchId,
+          matchedCustomBranch._id || matchedCustomBranch.branchCode || formData.preferredBranchId,
         occasion: cleanOccasion,
         flavour: cleanFlavour,
         weight: cleanWeight,
@@ -260,11 +302,15 @@ export default function CustomCakesPage() {
         referenceImages: imageList,
       };
       const res = await api.submitCustomCake(payload);
+      if (typeof window !== 'undefined') {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
       if (res.success && res.customRequest) {
         setSubmittedRequest({
           ...res.customRequest,
-          assignedBranchName: matchedCustomBranch?.name || "Chef's Cake World",
-          assignedBranchPhone: matchedCustomBranch?.phone || '+91 98479 60677',
+          assignedBranchName: matchedCustomBranch.name,
+          assignedBranchPhone: matchedCustomBranch.phone,
+          waUrl,
         });
       } else {
         const fallbackReq = buildFallbackRequest();
@@ -272,6 +318,9 @@ export default function CustomCakesPage() {
         setSubmittedRequest(fallbackReq);
       }
     } catch {
+      if (typeof window !== 'undefined') {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
       const fallbackReq = buildFallbackRequest();
       saveLocalCustomRequest(fallbackReq);
       setSubmittedRequest(fallbackReq);
@@ -395,6 +444,17 @@ export default function CustomCakesPage() {
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+            {submittedRequest.waUrl && (
+              <a
+                href={submittedRequest.waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Open Nearest Branch WhatsApp</span>
+              </a>
+            )}
             <Link
               href="/"
               className="px-6 py-2.5 rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white"
@@ -434,7 +494,7 @@ export default function CustomCakesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Aarti Mehta"
+                  placeholder="Enter your full name"
                   value={formData.customerName}
                   onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel"
@@ -448,7 +508,7 @@ export default function CustomCakesPage() {
                 <input
                   type="tel"
                   required
-                  placeholder="e.g. 9820012345"
+                  placeholder="Enter your mobile number"
                   value={formData.mobile}
                   onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel"
@@ -462,7 +522,7 @@ export default function CustomCakesPage() {
                 <input
                   type="email"
                   required
-                  placeholder="e.g. aarti@example.com"
+                  placeholder="Enter your email address"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel"
@@ -484,7 +544,7 @@ export default function CustomCakesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Birthday, Wedding, Anniversary"
+                  placeholder="Enter occasion (e.g. Birthday, Wedding)"
                   value={formData.occasion}
                   onChange={(e) => setFormData({ ...formData, occasion: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
@@ -498,7 +558,7 @@ export default function CustomCakesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Belgian Chocolate, Red Velvet"
+                  placeholder="Enter cake flavour"
                   value={formData.flavour}
                   onChange={(e) => setFormData({ ...formData, flavour: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
@@ -512,7 +572,7 @@ export default function CustomCakesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 1 kg, 2 kg, 500 g"
+                  placeholder="Enter estimated weight (e.g. 1 kg, 2 kg)"
                   value={formData.weight}
                   onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
@@ -525,7 +585,7 @@ export default function CustomCakesPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Round, Heart, Multi-Tier"
+                  placeholder="Enter cake shape (e.g. Round, Heart)"
                   value={formData.shape}
                   onChange={(e) => setFormData({ ...formData, shape: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-1 focus:ring-brand-caramel"
@@ -538,7 +598,7 @@ export default function CustomCakesPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Happy Birthday Ananya!"
+                  placeholder="Enter name or message on cake"
                   value={formData.cakeInscription}
                   onChange={(e) => setFormData({ ...formData, cakeInscription: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -551,7 +611,7 @@ export default function CustomCakesPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Floral Pastels, Superhero, Vintage Gold"
+                  placeholder="Enter theme or concept"
                   value={formData.theme}
                   onChange={(e) => setFormData({ ...formData, theme: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
@@ -777,12 +837,16 @@ export default function CustomCakesPage() {
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   required
                   maxLength={6}
-                  placeholder="e.g. 695101"
+                  placeholder="Enter 6-digit PIN code"
                   value={formData.pincode}
-                  onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '') })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
+                  onChange={(e) => {
+                    setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '') });
+                    if (error) setError('');
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate placeholder:font-normal"
                 />
               </div>
 
@@ -793,12 +857,40 @@ export default function CustomCakesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Near Alamcode Junction, NH66"
+                  placeholder="Enter your venue or area address"
                   value={formData.deliveryLocation}
                   onChange={(e) => setFormData({ ...formData, deliveryLocation: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
                 />
               </div>
+            </div>
+
+            {/* Nearest Branch Assignment Box */}
+            <div className="mt-4">
+              {nearestMatch?.branch ? (
+                <div className="p-3.5 rounded-2xl bg-emerald-50/75 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 block">
+                      Routed to Your Nearest Branch (PIN {cleanPincode})
+                    </span>
+                    <strong className="text-brand-chocolate font-bold text-sm block mt-0.5">
+                      {nearestMatch.branch.name}
+                    </strong>
+                    <span className="text-[11px] text-brand-chocolate/70 block">
+                      {nearestMatch.branch.address}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold shrink-0">
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>{nearestMatch.branch.phone}</span>
+                  </span>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-brand-peach/50 border border-brand-chocolate/15 text-[11px] text-brand-chocolate/80 flex items-center gap-2 font-medium">
+                  <MapPin className="w-4 h-4 text-brand-caramel shrink-0" />
+                  <span>Enter your valid 6-digit PIN code above to assign and route your custom cake request to your nearest branch.</span>
+                </div>
+              )}
             </div>
           </div>
 

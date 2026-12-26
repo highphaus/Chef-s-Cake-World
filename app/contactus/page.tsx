@@ -13,17 +13,9 @@ import {
   AlertCircle,
   MessageCircle,
 } from 'lucide-react';
-import { BranchItem, findNearestBranchByPincode } from '@/lib/branchesData';
+import { BranchItem, findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import { useBranch } from '@/context/BranchContext';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
-
-function formatWhatsAppDigits(rawPhone?: string): string {
-  const digits = String(rawPhone || '').replace(/\D/g, '');
-  if (digits.length === 10) return `91${digits}`;
-  if (digits.length === 12 && digits.startsWith('91')) return digits;
-  if (digits.length > 10) return `91${digits.slice(-10)}`;
-  return '919847960677';
-}
 
 export default function ContactPage() {
   const { branches, pincode: savedPincode, applyPincode } = useBranch();
@@ -134,14 +126,26 @@ export default function ContactPage() {
           </h2>
 
           <div className="space-y-4 text-xs sm:text-sm text-brand-chocolate/80">
-            <div className="flex items-start gap-3">
-              <Phone className="w-5 h-5 text-brand-caramel shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold text-brand-chocolate block">Central Helpline:</span>
-                <p className="font-semibold text-brand-caramel text-sm">
-                  <a href="tel:9847960677" className="hover:underline">+91 98479 60677</a> / <a href="tel:8921029932" className="hover:underline">+91 89210 29932</a>
-                </p>
-                <span className="text-[11px] text-brand-chocolate/60">Available 9:00 AM to 11:00 PM Daily across Kerala</span>
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-brand-caramel shrink-0" />
+                <span className="font-bold text-brand-chocolate">Branch-Wise Contact Numbers:</span>
+              </div>
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-2">
+                {branches.map((b: BranchItem) => (
+                  <a
+                    key={b.branchCode}
+                    href={`tel:${b.rawPhone}`}
+                    className="p-2.5 rounded-xl bg-brand-cream/60 hover:bg-brand-peach/50 border border-brand-chocolate/12 transition-colors flex flex-col gap-0.5"
+                  >
+                    <span className="text-[11px] font-bold text-brand-chocolate truncate">
+                      {b.shortName}
+                    </span>
+                    <span className="text-xs font-extrabold text-brand-caramel">
+                      {b.phone}
+                    </span>
+                  </a>
+                ))}
               </div>
             </div>
 
@@ -230,7 +234,7 @@ export default function ContactPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder="Enter your name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-2 focus:ring-brand-caramel focus:outline-none"
@@ -242,7 +246,7 @@ export default function ContactPage() {
                   <input
                     type="tel"
                     required
-                    placeholder="e.g. 9847960677"
+                    placeholder="Enter your mobile number"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-2 focus:ring-brand-caramel focus:outline-none"
@@ -258,7 +262,7 @@ export default function ContactPage() {
                     inputMode="numeric"
                     required
                     maxLength={6}
-                    placeholder="Enter 6-digit PIN (e.g. 695102)"
+                    placeholder="Enter 6-digit PIN code"
                     value={formData.pincode}
                     onChange={(e) => {
                       setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '') });
@@ -272,7 +276,7 @@ export default function ContactPage() {
                   <label className="text-xs font-bold text-brand-chocolate block mb-1">Email Address</label>
                   <input
                     type="email"
-                    placeholder="e.g. rahul@example.com"
+                    placeholder="Enter your email address"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-2 focus:ring-brand-caramel focus:outline-none"

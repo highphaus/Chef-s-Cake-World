@@ -418,7 +418,7 @@ export default function ProductReviewsSection({
               <input
                 type="text"
                 required
-                placeholder="e.g. Anjali Menon"
+                placeholder="Enter your name"
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:outline-none focus:ring-1 focus:ring-brand-caramel"
