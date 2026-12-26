@@ -180,7 +180,7 @@ export default function Header() {
     { label: 'Customize Cake', href: '/custom-cakes', icon: Sparkles },
     { label: 'Branches', href: '/branches', icon: MapPin },
     { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact', icon: Phone },
+    { label: 'Contact Us', href: '/contact', icon: Phone },
   ];
 
   const isNavLinkActive = (link: { href: string; isEggless?: boolean }) => {
