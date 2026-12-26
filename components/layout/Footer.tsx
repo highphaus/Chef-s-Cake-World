@@ -105,8 +105,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-amber-300 transition-colors block py-0.5">
-                  ContactUs
+                <Link href="/contactus" className="hover:text-amber-300 transition-colors block py-0.5">
+                  Contact Us
                 </Link>
               </li>
             </ul>

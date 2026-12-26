@@ -14,6 +14,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/contact',
+        destination: '/contactus',
+        statusCode: 301,
+      },
+      {
         source: '/categories',
         destination: '/cakes',
         statusCode: 301,

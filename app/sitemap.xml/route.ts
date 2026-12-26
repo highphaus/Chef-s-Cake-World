@@ -42,7 +42,7 @@ export async function GET() {
   ]);
   const aboutLastMod = getRealLastModified(['app/about/page.tsx']);
   const contactLastMod = getRealLastModified([
-    'app/contact/page.tsx',
+    'app/contactus/page.tsx',
     'lib/branchesData.ts',
   ]);
 
@@ -52,7 +52,7 @@ export async function GET() {
     { url: `${baseUrl}/custom-cakes`, lastModified: customCakesLastMod, changeFrequency: 'weekly', priority: '0.9' },
     { url: `${baseUrl}/branches`, lastModified: branchesLastMod, changeFrequency: 'weekly', priority: '0.8' },
     { url: `${baseUrl}/about`, lastModified: aboutLastMod, changeFrequency: 'monthly', priority: '0.7' },
-    { url: `${baseUrl}/contact`, lastModified: contactLastMod, changeFrequency: 'monthly', priority: '0.7' },
+    { url: `${baseUrl}/contactus`, lastModified: contactLastMod, changeFrequency: 'monthly', priority: '0.7' },
   ];
 
   const seenSlugs = new Set<string>();
