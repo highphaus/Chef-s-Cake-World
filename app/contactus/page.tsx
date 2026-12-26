@@ -1,29 +1,103 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { Phone, Mail, MapPin, Clock, CheckCircle2, Navigation, Sparkles, Store } from 'lucide-react';
-import { BranchItem } from '@/lib/branchesData';
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  Navigation,
+  Store,
+  AlertCircle,
+  MessageCircle,
+} from 'lucide-react';
+import { BranchItem, findNearestBranchByPincode } from '@/lib/branchesData';
 import { useBranch } from '@/context/BranchContext';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
 
+function formatWhatsAppDigits(rawPhone?: string): string {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith('91')) return digits;
+  if (digits.length > 10) return `91${digits.slice(-10)}`;
+  return '919847960677';
+}
+
 export default function ContactPage() {
-  const { branches } = useBranch();
+  const { branches, pincode: savedPincode, applyPincode } = useBranch();
   const [submitted, setSubmitted] = useState(false);
+  const [submittedBranch, setSubmittedBranch] = useState<BranchItem | null>(null);
+  const [submittedWaUrl, setSubmittedWaUrl] = useState('');
+  const [formError, setFormError] = useState('');
   const [highlightedCode, setHighlightedCode] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     email: '',
-    branch: 'Alamcode',
+    pincode: '',
     message: '',
   });
 
+  useEffect(() => {
+    if (savedPincode && !formData.pincode) {
+      setFormData((prev) => ({ ...prev, pincode: savedPincode }));
+    }
+  }, [savedPincode, formData.pincode]);
+
+  const cleanPincode = formData.pincode.replace(/\D/g, '').trim();
+
+  const nearestMatch = useMemo(() => {
+    if (cleanPincode.length !== 6) return null;
+    return findNearestBranchByPincode(cleanPincode, branches);
+  }, [cleanPincode, branches]);
+
+  useEffect(() => {
+    if (nearestMatch?.branch?.branchCode) {
+      setHighlightedCode(nearestMatch.branch.branchCode);
+    }
+  }, [nearestMatch]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.phone && formData.message) {
-      setSubmitted(true);
+    setFormError('');
+
+    if (!formData.name.trim() || !formData.phone.trim() || !formData.message.trim()) {
+      setFormError('Please fill in your name, phone number, and message.');
+      return;
     }
+
+    if (cleanPincode.length !== 6 || !nearestMatch?.branch) {
+      setFormError('Please enter a valid 6-digit PIN code so we can route your message to your nearest branch.');
+      return;
+    }
+
+    const assignedBranch = nearestMatch.branch;
+    applyPincode(cleanPincode);
+
+    const waDigits = formatWhatsAppDigits(assignedBranch.rawPhone || assignedBranch.phone);
+    const waText = [
+      `*Contact Inquiry - Chef's Cake World*`,
+      `Nearest Branch: *${assignedBranch.name}*`,
+      `PIN Code: ${cleanPincode}`,
+      ``,
+      `Name: ${formData.name.trim()}`,
+      `Phone: ${formData.phone.trim()}`,
+      formData.email.trim() ? `Email: ${formData.email.trim()}` : '',
+      `Message: ${formData.message.trim()}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
+    if (typeof window !== 'undefined') {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    setSubmittedBranch(assignedBranch);
+    setSubmittedWaUrl(waUrl);
+    setSubmitted(true);
   };
 
   const handleBranchFound = (branchCode: string) => {
@@ -38,12 +112,6 @@ export default function ContactPage() {
     <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-10 sm:space-y-14">
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-peach/50 border border-brand-chocolate/15 text-xs font-bold text-brand-chocolate">
-          <Sparkles className="w-4 h-4 text-brand-caramel" />
-          <span className="tracking-widest uppercase text-[11px] sm:text-xs">
-            Direct Kitchen Support &bull; Kerala Wide
-          </span>
-        </div>
         <h1 className="font-heading text-brand-chocolate text-[clamp(1.625rem,4vw,2.85rem)] leading-tight">
           Contact Us
         </h1>
@@ -112,18 +180,49 @@ export default function ContactPage() {
         {/* Message Form (7 cols) */}
         <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-4 xs:p-5 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft">
           {submitted ? (
-            <div className="py-16 text-center space-y-3">
+            <div className="py-12 text-center space-y-4">
               <CheckCircle2 className="w-12 h-12 text-brand-caramel mx-auto" />
-              <h3 className="font-heading text-2xl text-brand-chocolate">Thank You for Reaching Out!</h3>
-              <p className="text-xs sm:text-sm text-brand-chocolate/70 max-w-sm mx-auto">
-                Our customer relationship concierge will contact you within 30 minutes.
+              <h3 className="font-heading text-2xl text-brand-chocolate">Message Sent to Nearest Branch!</h3>
+              <p className="text-xs sm:text-sm text-brand-chocolate/75 max-w-md mx-auto">
+                Your inquiry for PIN <strong>{cleanPincode}</strong> has been routed exclusively to{' '}
+                <strong>{submittedBranch?.name}</strong> ({submittedBranch?.phone}).
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                {submittedWaUrl && (
+                  <a
+                    href={submittedWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Open Branch WhatsApp</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setFormData((prev) => ({ ...prev, message: '' }));
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-brand-cream hover:bg-brand-peach/60 text-brand-chocolate text-xs font-bold border border-brand-chocolate/15 cursor-pointer"
+                >
+                  Send Another Inquiry
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <h2 className="font-heading text-xl sm:text-2xl text-brand-chocolate pb-2 border-b border-brand-chocolate/10">
                 Send Us a Message
               </h2>
+
+              {formError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 font-medium">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{formError}</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -151,31 +250,61 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">Email Address</label>
-                <input
-                  type="email"
-                  placeholder="e.g. rahul@example.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-2 focus:ring-brand-caramel focus:outline-none"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-brand-chocolate block mb-1">Delivery / Area PIN Code *</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    maxLength={6}
+                    placeholder="Enter 6-digit PIN (e.g. 695102)"
+                    value={formData.pincode}
+                    onChange={(e) => {
+                      setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '') });
+                      if (formError) setFormError('');
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate focus:ring-2 focus:ring-brand-caramel focus:outline-none placeholder:font-normal"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-brand-chocolate block mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="e.g. rahul@example.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-2 focus:ring-brand-caramel focus:outline-none"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">Select Branch to Contact</label>
-                <select
-                  value={formData.branch}
-                  onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white focus:ring-2 focus:ring-brand-caramel focus:outline-none"
-                >
-                  {branches.map((b) => (
-                    <option key={b.branchCode} value={b.shortName}>
-                      {b.shortName} ({b.phone})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Matched Nearest Branch Routing Display */}
+              {nearestMatch?.branch ? (
+                <div className="p-3.5 rounded-2xl bg-emerald-50/75 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 block">
+                      Routed to Your Nearest Branch (PIN {cleanPincode})
+                    </span>
+                    <strong className="text-brand-chocolate font-bold text-sm block mt-0.5">
+                      {nearestMatch.branch.name}
+                    </strong>
+                    <span className="text-[11px] text-brand-chocolate/70 block">
+                      {nearestMatch.branch.address}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold shrink-0">
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>{nearestMatch.branch.phone}</span>
+                  </span>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-brand-peach/50 border border-brand-chocolate/15 text-[11px] text-brand-chocolate/80 flex items-center gap-2 font-medium">
+                  <MapPin className="w-4 h-4 text-brand-caramel shrink-0" />
+                  <span>Enter your valid 6-digit PIN code above to assign and send this message to your nearest branch.</span>
+                </div>
+              )}
 
               <div>
                 <label className="text-xs font-bold text-brand-chocolate block mb-1">Your Message *</label>
@@ -191,9 +320,14 @@ export default function ContactPage() {
 
               <button
                 type="submit"
-                className="w-full sm:w-auto px-8 py-3.5 min-h-[48px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center"
+                className="w-full sm:w-auto px-8 py-3.5 min-h-[48px] rounded-xl bg-brand-chocolate text-brand-gold font-bold text-sm hover:bg-brand-caramel hover:text-white transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
-                Send Message
+                <MessageCircle className="w-4 h-4" />
+                <span>
+                  {nearestMatch?.branch
+                    ? `Send to ${nearestMatch.branch.shortName} Branch`
+                    : 'Send to Nearest Branch'}
+                </span>
               </button>
             </form>
           )}
