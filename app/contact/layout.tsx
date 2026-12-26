@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Contact Us',
+  title: 'ContactUs',
   description:
     "Contact Chef's Cake World branches in Alamcode, Kazhakootam, Ulloor, Kumarapuram, Mannanthala, Chanthavila, Vetturoad & Vattappara for custom orders & inquiries.",
   alternates: {

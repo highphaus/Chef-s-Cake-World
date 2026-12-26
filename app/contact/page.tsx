@@ -45,7 +45,7 @@ export default function ContactPage() {
           </span>
         </div>
         <h1 className="font-heading text-brand-chocolate text-[clamp(1.625rem,4vw,2.85rem)] leading-tight">
-          Contact Us
+          ContactUs
         </h1>
         <p className="text-xs sm:text-base text-brand-chocolate/80 leading-relaxed font-body">
           Have an inquiry regarding wedding cake consultations, custom designer tiers, or direct store pickup? Call our local kitchens directly or message our central customer concierge.
