@@ -17,7 +17,9 @@ import {
   Users,
   Settings,
   ArrowRight,
-  Search
+  Search,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
@@ -33,8 +35,11 @@ import {
   mergeOrdersByOrderNumber,
   readLocalWhatsAppAttempts,
   mergeAttemptsByRef,
+  deleteLocalOrderRecord,
+  deleteLocalWhatsAppAttempt,
 } from '@/lib/orderLedger';
 import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
+import OrderEditModal from '@/components/admin/OrderEditModal';
 import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
@@ -46,8 +51,10 @@ export default function AdminDashboardPage() {
   const [backendOrders, setBackendOrders] = useState<any[]>([]);
   const [backendAttempts, setBackendAttempts] = useState<any[]>([]);
   const [syncWarning, setSyncWarning] = useState('');
+  const [orderNotice, setOrderNotice] = useState('');
   const [retryingSync, setRetryingSync] = useState(false);
   const [detailOrder, setDetailOrder] = useState<any | null>(null);
+  const [editOrder, setEditOrder] = useState<any | null>(null);
   const [apiProducts, setApiProducts] = useState<ProductItem[]>([]);
   const [catalogRevision, setCatalogRevision] = useState(0);
   const [ordersRevision, setOrdersRevision] = useState(0);
@@ -133,6 +140,69 @@ export default function AdminDashboardPage() {
       window.removeEventListener('ccw:orders-updated', onOrdersUpdate);
     };
   }, [isAdmin, isStoreManager, user, authLoading, router]);
+
+  const handleDeleteOrder = async (ord: any) => {
+    const label = ord?.orderNumber || ord?._id || 'this order';
+    if (!window.confirm(`Delete order ${label}? This action cannot be undone.`)) return;
+    setOrderNotice('');
+    try {
+      const targetId =
+        ord._id && !String(ord._id).startsWith('local_') ? ord._id : ord.orderNumber;
+      if (targetId) {
+        await api.deleteOrder(targetId).catch((e: any) => {
+          if (ord._id && !String(ord._id).startsWith('local_')) throw e;
+        });
+      }
+      deleteLocalOrderRecord(ord.orderNumber, ord._id);
+      setBackendOrders((prev) =>
+        prev.filter((o) => o.orderNumber !== ord.orderNumber && o._id !== ord._id)
+      );
+      setData((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              recentOrders: Array.isArray(prev.recentOrders)
+                ? prev.recentOrders.filter(
+                    (o: any) => o.orderNumber !== ord.orderNumber && o._id !== ord._id
+                  )
+                : [],
+            }
+          : prev
+      );
+      setOrderNotice(`Order ${label} deleted successfully.`);
+    } catch (err: any) {
+      setSyncWarning(err?.message || `Could not delete order ${label}.`);
+    }
+  };
+
+  const handleDeleteAttempt = async (att: any) => {
+    if (!window.confirm('Delete this WhatsApp activity record?')) return;
+    const targetId =
+      att._id && !String(att._id).startsWith('local_') ? att._id : att.attemptRef;
+    try {
+      if (targetId) {
+        await api.deleteWhatsAppAttempt(targetId).catch(() => null);
+      }
+      deleteLocalWhatsAppAttempt(att.attemptRef, att._id);
+      setBackendAttempts((prev) =>
+        prev.filter((a) => a.attemptRef !== att.attemptRef && a._id !== att._id)
+      );
+      setData((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              recentAttempts: Array.isArray(prev.recentAttempts)
+                ? prev.recentAttempts.filter(
+                    (a: any) => a.attemptRef !== att.attemptRef && a._id !== att._id
+                  )
+                : [],
+            }
+          : prev
+      );
+    } catch (err: any) {
+      setSyncWarning(err?.message || 'Could not delete WhatsApp activity record.');
+    }
+  };
 
   const catalogProducts = useMemo(() => {
     void catalogRevision;
@@ -633,6 +703,13 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
+        {orderNotice && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+            <span>{orderNotice}</span>
+          </div>
+        )}
+
         {recentOrders.length === 0 ? (
           <p className="text-xs text-brand-chocolate/60 py-8 text-center">
             No orders placed yet. Orders submitted by customers will reflect here automatically.
@@ -726,32 +803,46 @@ export default function AdminDashboardPage() {
                           {ord.orderStatus}
                         </span>
                       </td>
-                      <td className="p-3 text-right space-y-1 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => setDetailOrder(ord)}
-                          className="block ml-auto px-2.5 py-1 rounded bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white text-[11px] font-bold cursor-pointer"
-                        >
-                          Full Details
-                        </button>
-                        <div className="flex items-center justify-end gap-2 pt-0.5">
-                          {ord.whatsappUrl && (
+                      <td className="p-3 text-right space-y-1.5 whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDetailOrder(ord)}
+                            className="px-2.5 py-1 rounded bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            Full Details
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditOrder(ord)}
+                            className="px-2.5 py-1 rounded bg-brand-cream hover:bg-brand-peach text-brand-chocolate border border-brand-chocolate/20 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            title="Edit order"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOrder(ord)}
+                            className="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            title="Delete order"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                        {ord.whatsappUrl && (
+                          <div>
                             <a
                               href={ord.whatsappUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-[11px] font-bold text-emerald-700 hover:underline"
                             >
-                              WhatsApp
+                              Open WhatsApp
                             </a>
-                          )}
-                          <Link
-                            href="/admin/orders"
-                            className="text-[11px] font-bold text-brand-caramel hover:underline"
-                          >
-                            Update
-                          </Link>
-                        </div>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   );
@@ -763,6 +854,34 @@ export default function AdminDashboardPage() {
       </div>
 
       <OrderDetailsModal order={detailOrder} onClose={() => setDetailOrder(null)} />
+      <OrderEditModal
+        order={editOrder}
+        branches={branches}
+        onClose={() => setEditOrder(null)}
+        onSaved={(updated) => {
+          setBackendOrders((prev) =>
+            prev.map((o) =>
+              o.orderNumber === updated.orderNumber || o._id === updated._id ? updated : o
+            )
+          );
+          setData((prev: any) =>
+            prev
+              ? {
+                  ...prev,
+                  recentOrders: Array.isArray(prev.recentOrders)
+                    ? prev.recentOrders.map((o: any) =>
+                        o.orderNumber === updated.orderNumber || o._id === updated._id
+                          ? updated
+                          : o
+                      )
+                    : [],
+                }
+              : prev
+          );
+          setOrdersRevision((r) => r + 1);
+          setOrderNotice(`Order ${updated.orderNumber} updated successfully.`);
+        }}
+      />
 
       {/* WhatsApp Order Activity & Attempts (Orders + Tries to Order) */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
@@ -795,6 +914,7 @@ export default function AdminDashboardPage() {
                   <th className="p-3">Amount</th>
                   <th className="p-3">Action / Status</th>
                   <th className="p-3">Time</th>
+                  <th className="p-3 text-right">Delete</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
@@ -838,6 +958,17 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="p-3 text-[10px] text-brand-chocolate/65 whitespace-nowrap">
                       {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
+                    </td>
+                    <td className="p-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAttempt(att)}
+                        className="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        title="Delete attempt"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Delete</span>
+                      </button>
                     </td>
                   </tr>
                 ))}

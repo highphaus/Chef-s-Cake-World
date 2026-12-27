@@ -19,6 +19,8 @@ import {
   Clock,
   ShieldCheck,
   ImagePlus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
@@ -41,8 +43,13 @@ import {
   readAdminProductsOverride,
   writeAdminProductsOverride,
 } from '@/lib/productsData';
-import { readLocalOrderRecords, mergeOrdersByOrderNumber } from '@/lib/orderLedger';
+import {
+  readLocalOrderRecords,
+  mergeOrdersByOrderNumber,
+  deleteLocalOrderRecord,
+} from '@/lib/orderLedger';
 import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
+import OrderEditModal from '@/components/admin/OrderEditModal';
 
 export default function StoreAdminPanelPage() {
   const params = useParams();
@@ -74,6 +81,28 @@ export default function StoreAdminPanelPage() {
   const [storeOrders, setStoreOrders] = useState<any[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [detailOrder, setDetailOrder] = useState<any | null>(null);
+  const [editOrder, setEditOrder] = useState<any | null>(null);
+
+  const handleDeleteStoreOrder = async (ord: any) => {
+    const label = ord?.orderNumber || ord?._id || 'this order';
+    if (!window.confirm(`Delete order ${label}? This action cannot be undone.`)) return;
+    try {
+      const targetId =
+        ord._id && !String(ord._id).startsWith('local_') ? ord._id : ord.orderNumber;
+      if (targetId) {
+        await api.deleteOrder(targetId).catch((e: any) => {
+          if (ord._id && !String(ord._id).startsWith('local_')) throw e;
+        });
+      }
+      deleteLocalOrderRecord(ord.orderNumber, ord._id);
+      setStoreOrders((prev) =>
+        prev.filter((o) => o.orderNumber !== ord.orderNumber && o._id !== ord._id)
+      );
+      setFeedback(`Order ${label} deleted successfully.`);
+    } catch (err: any) {
+      setFeedback(err?.message || `Could not delete order ${label}.`);
+    }
+  };
 
   // Store Settings state
   const [phoneInput, setPhoneInput] = useState('');
@@ -861,6 +890,22 @@ export default function StoreAdminPanelPage() {
                       >
                         Full Details
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditOrder(ord)}
+                        className="px-3 py-2 rounded-xl bg-brand-cream hover:bg-brand-peach border border-brand-chocolate/20 text-brand-chocolate text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteStoreOrder(ord)}
+                        className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 border border-rose-200 text-rose-700 hover:text-white text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Delete</span>
+                      </button>
                       <select
                         value={ord.orderStatus}
                         onChange={(e) => handleOrderStatusChange(ord._id, e.target.value)}
@@ -1149,6 +1194,19 @@ export default function StoreAdminPanelPage() {
         }}
       />
       <OrderDetailsModal order={detailOrder} onClose={() => setDetailOrder(null)} />
+      <OrderEditModal
+        order={editOrder}
+        branches={branches}
+        onClose={() => setEditOrder(null)}
+        onSaved={(updated) => {
+          setStoreOrders((prev) =>
+            prev.map((o) =>
+              o.orderNumber === updated.orderNumber || o._id === updated._id ? updated : o
+            )
+          );
+          setFeedback(`Order ${updated.orderNumber} updated successfully.`);
+        }}
+      />
     </div>
   );
 }

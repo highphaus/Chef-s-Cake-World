@@ -11,25 +11,33 @@ import {
   Clock,
   ArrowRight,
   Eye,
-  AlertCircle
+  AlertCircle,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useBranch } from '@/context/BranchContext';
 import {
   readLocalOrderRecords,
   mergeOrdersByOrderNumber,
   readLocalWhatsAppAttempts,
   mergeAttemptsByRef,
+  deleteLocalOrderRecord,
+  deleteLocalWhatsAppAttempt,
 } from '@/lib/orderLedger';
 import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
+import OrderEditModal from '@/components/admin/OrderEditModal';
 import { api } from '@/lib/api';
 
 export default function AdminOrdersPage() {
   const router = useRouter();
   const { user, isAdmin, loading: authLoading } = useAuth();
+  const { branches } = useBranch();
   const [orders, setOrders] = useState<any[]>([]);
   const [attempts, setAttempts] = useState<any[]>([]);
   const [activeView, setActiveView] = useState<'orders' | 'attempts'>('orders');
   const [detailOrder, setDetailOrder] = useState<any | null>(null);
+  const [editOrder, setEditOrder] = useState<any | null>(null);
   const [syncWarning, setSyncWarning] = useState('');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -147,6 +155,46 @@ export default function AdminOrdersPage() {
       setFeedbackMessage(err.message || 'Error updating order status.');
     } finally {
       setUpdating(false);
+    }
+  };
+
+  const handleDeleteOrder = async (ord: any) => {
+    const label = ord?.orderNumber || ord?._id || 'this order';
+    if (!window.confirm(`Delete order ${label}? This action cannot be undone.`)) return;
+    setFeedbackMessage('');
+    try {
+      const targetId =
+        ord._id && !String(ord._id).startsWith('local_') ? ord._id : ord.orderNumber;
+      if (targetId) {
+        await api.deleteOrder(targetId).catch((e: any) => {
+          if (ord._id && !String(ord._id).startsWith('local_')) throw e;
+        });
+      }
+      deleteLocalOrderRecord(ord.orderNumber, ord._id);
+      setOrders((prev) =>
+        prev.filter((o) => o.orderNumber !== ord.orderNumber && o._id !== ord._id)
+      );
+      setFeedbackMessage(`Order #${label} deleted successfully.`);
+    } catch (err: any) {
+      setFeedbackMessage(err?.message || 'Error deleting order.');
+    }
+  };
+
+  const handleDeleteAttempt = async (att: any) => {
+    if (!window.confirm('Delete this WhatsApp activity record?')) return;
+    const targetId =
+      att._id && !String(att._id).startsWith('local_') ? att._id : att.attemptRef;
+    try {
+      if (targetId) {
+        await api.deleteWhatsAppAttempt(targetId).catch(() => null);
+      }
+      deleteLocalWhatsAppAttempt(att.attemptRef, att._id);
+      setAttempts((prev) =>
+        prev.filter((a) => a.attemptRef !== att.attemptRef && a._id !== att._id)
+      );
+      setFeedbackMessage('WhatsApp activity record deleted.');
+    } catch (err: any) {
+      setFeedbackMessage(err?.message || 'Error deleting WhatsApp activity record.');
     }
   };
 
@@ -281,6 +329,7 @@ export default function AdminOrdersPage() {
                     <th className="p-3">Total</th>
                     <th className="p-3">Status</th>
                     <th className="p-3">Time</th>
+                    <th className="p-3 text-right">Delete</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
@@ -338,6 +387,16 @@ export default function AdminOrdersPage() {
                         </td>
                         <td className="p-3 text-[10px] text-brand-chocolate/65 whitespace-nowrap">
                           {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
+                        </td>
+                        <td className="p-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAttempt(att)}
+                            className="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -434,14 +493,32 @@ export default function AdminOrdersPage() {
                           {ord.orderStatus}
                         </span>
                       </td>
-                      <td className="p-3 text-right space-y-1 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => setDetailOrder(ord)}
-                          className="block ml-auto px-2.5 py-1 rounded bg-white border border-brand-chocolate/20 text-brand-chocolate font-bold text-[11px] hover:bg-brand-cream cursor-pointer"
-                        >
-                          Full Details
-                        </button>
+                      <td className="p-3 text-right space-y-1.5 whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDetailOrder(ord)}
+                            className="px-2.5 py-1 rounded bg-white border border-brand-chocolate/20 text-brand-chocolate font-bold text-[11px] hover:bg-brand-cream cursor-pointer"
+                          >
+                            Full Details
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditOrder(ord)}
+                            className="px-2.5 py-1 rounded bg-brand-cream hover:bg-brand-peach text-brand-chocolate border border-brand-chocolate/20 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOrder(ord)}
+                            className="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
@@ -474,6 +551,19 @@ export default function AdminOrdersPage() {
 
       {/* Status Modal */}
       <OrderDetailsModal order={detailOrder} onClose={() => setDetailOrder(null)} />
+      <OrderEditModal
+        order={editOrder}
+        branches={branches}
+        onClose={() => setEditOrder(null)}
+        onSaved={(updated) => {
+          setOrders((prev) =>
+            prev.map((o) =>
+              o.orderNumber === updated.orderNumber || o._id === updated._id ? updated : o
+            )
+          );
+          setFeedbackMessage(`Order #${updated.orderNumber} updated successfully!`);
+        }}
+      />
 
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-chocolate/60 backdrop-blur-sm">

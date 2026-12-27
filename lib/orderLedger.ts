@@ -162,3 +162,66 @@ export function mergeAttemptsByRef(apiAttempts: any[], localAttempts: any[]): an
     (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
   );
 }
+
+/** Update an order inside the local order ledger and individual confirmation key. */
+export function updateLocalOrderRecord(orderNumber: string, patch: Record<string, any>): void {
+  if (typeof window === 'undefined' || !orderNumber) return;
+  try {
+    const raw = localStorage.getItem(LOCAL_ORDERS_LEDGER_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const next = Array.isArray(list)
+      ? list.map((item) => (item?.orderNumber === orderNumber ? { ...item, ...patch } : item))
+      : [];
+    localStorage.setItem(LOCAL_ORDERS_LEDGER_KEY, JSON.stringify(next));
+
+    const singleKey = `ccw_order_${orderNumber}`;
+    const singleRaw = localStorage.getItem(singleKey);
+    if (singleRaw) {
+      const parsed = JSON.parse(singleRaw);
+      localStorage.setItem(singleKey, JSON.stringify({ ...parsed, ...patch }));
+    }
+    window.dispatchEvent(new Event('ccw:orders-updated'));
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+/** Delete an order from the local order ledger and individual confirmation key. */
+export function deleteLocalOrderRecord(orderNumber: string, id?: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(LOCAL_ORDERS_LEDGER_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(list)) {
+      const next = list.filter(
+        (item) => item?.orderNumber !== orderNumber && (!id || item?._id !== id)
+      );
+      localStorage.setItem(LOCAL_ORDERS_LEDGER_KEY, JSON.stringify(next));
+    }
+    if (orderNumber) {
+      localStorage.removeItem(`ccw_order_${orderNumber}`);
+    }
+    window.dispatchEvent(new Event('ccw:orders-updated'));
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+/** Delete a WhatsApp attempt record from local storage. */
+export function deleteLocalWhatsAppAttempt(attemptRef?: string, id?: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(LOCAL_WHATSAPP_ATTEMPTS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(list)) {
+      const next = list.filter(
+        (item) =>
+          (!attemptRef || item?.attemptRef !== attemptRef) && (!id || item?._id !== id)
+      );
+      localStorage.setItem(LOCAL_WHATSAPP_ATTEMPTS_KEY, JSON.stringify(next));
+    }
+    window.dispatchEvent(new Event('ccw:orders-updated'));
+  } catch {
+    // Ignore storage issues
+  }
+}

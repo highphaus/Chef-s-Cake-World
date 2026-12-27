@@ -274,5 +274,18 @@ export const api = {
       method: 'DELETE',
     }),
   updateOrderStatus: (orderId: string, status: string, note?: string) => fetchApi<any>(`/orders/${orderId}/status`, { method: 'PATCH', body: JSON.stringify({ status, note }) }),
+  updateOrder: (orderIdOrNumber: string, payload: any) =>
+    fetchApi<any>(`/orders/${encodeURIComponent(orderIdOrNumber)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteOrder: (orderIdOrNumber: string) =>
+    fetchApi<any>(`/orders/${encodeURIComponent(orderIdOrNumber)}`, {
+      method: 'DELETE',
+    }),
+  deleteWhatsAppAttempt: (idOrRef: string) =>
+    fetchApi<any>(`/orders/whatsapp-attempt/${encodeURIComponent(idOrRef)}`, {
+      method: 'DELETE',
+    }),
 };
 
