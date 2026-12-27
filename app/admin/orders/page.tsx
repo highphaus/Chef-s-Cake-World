@@ -27,6 +27,7 @@ import {
 } from '@/lib/orderLedger';
 import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
 import OrderEditModal from '@/components/admin/OrderEditModal';
+import AdminOrderCard from '@/components/admin/AdminOrderCard';
 import { api } from '@/lib/api';
 
 export default function AdminOrdersPage() {
@@ -306,245 +307,110 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
-      {/* Orders Table or WhatsApp Attempts Table */}
-      <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft overflow-hidden">
+      {/* Orders List or WhatsApp Attempts List (Zero Horizontal Overflow Cards) */}
+      <div className="space-y-4">
         {loading ? (
-          <div className="py-16 text-center text-xs font-semibold text-brand-chocolate">
+          <div className="bg-white rounded-3xl p-12 border border-brand-chocolate/10 shadow-cake-soft text-center text-xs font-semibold text-brand-chocolate">
             Syncing orders...
           </div>
         ) : activeView === 'attempts' ? (
           attempts.length === 0 ? (
-            <div className="py-12 text-center text-xs text-brand-chocolate/60">
+            <div className="bg-white rounded-3xl p-12 border border-brand-chocolate/10 shadow-cake-soft text-center text-xs text-brand-chocolate/60">
               No WhatsApp order clicks or attempts recorded yet.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-brand-cream/50 text-brand-chocolate uppercase font-bold tracking-wider">
-                  <tr>
-                    <th className="p-3">Ref</th>
-                    <th className="p-3">Customer</th>
-                    <th className="p-3">Branch &amp; PIN</th>
-                    <th className="p-3">Items</th>
-                    <th className="p-3">Total</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">Time</th>
-                    <th className="p-3 text-right">Delete</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
-                  {attempts
-                    .filter((a) => {
-                      const q = search.trim().toLowerCase();
-                      if (!q) return true;
-                      return (
-                        String(a.customer?.name || '').toLowerCase().includes(q) ||
-                        String(a.customer?.phone || '').includes(q) ||
-                        String(a.orderNumber || a.attemptRef || '').toLowerCase().includes(q) ||
-                        String(a.pincode || '').includes(q)
-                      );
-                    })
-                    .map((att) => (
-                      <tr key={att._id || att.attemptRef} className="hover:bg-brand-cream/20 transition-colors">
-                        <td className="p-3 font-bold text-brand-chocolate">
+            <div className="space-y-3">
+              {attempts
+                .filter((a) => {
+                  const q = search.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    String(a.customer?.name || '').toLowerCase().includes(q) ||
+                    String(a.customer?.phone || '').includes(q) ||
+                    String(a.orderNumber || a.attemptRef || '').toLowerCase().includes(q) ||
+                    String(a.pincode || '').includes(q)
+                  );
+                })
+                .map((att) => (
+                  <div
+                    key={att._id || att.attemptRef}
+                    className="bg-white rounded-2xl p-4 border border-brand-chocolate/12 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-heading font-bold text-sm text-brand-chocolate">
                           {att.orderNumber || att.attemptRef}
-                        </td>
-                        <td className="p-3">
-                          <span className="font-semibold block text-brand-chocolate">{att.customer?.name || 'Guest'}</span>
-                          <span className="text-[10px] text-brand-chocolate/60 block">
-                            {[att.customer?.phone, att.customer?.email].filter(Boolean).join(' • ') || 'Not entered'}
-                          </span>
-                        </td>
-                        <td className="p-3">
-                          <span className="font-medium block">{att.branch?.branchName}</span>
-                          {att.pincode && <span className="text-[10px] text-brand-chocolate/60">PIN {att.pincode}</span>}
-                        </td>
-                        <td className="p-3">
-                          {(att.items || []).map((it: any, idx: number) => (
-                            <div key={idx} className="text-[11px] truncate max-w-xs">
-                              &bull; {it.quantity}x {it.productName} ({it.selectedWeight})
-                            </div>
-                          ))}
-                        </td>
-                        <td className="p-3 font-bold text-brand-chocolate">₹{att.totalAmount || 0}</td>
-                        <td className="p-3">
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase inline-block ${
-                              att.status === 'SENT_TO_WHATSAPP'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : att.status === 'LOGIN_REQUIRED'
-                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                : 'bg-rose-50 text-rose-700 border border-rose-200'
-                            }`}
-                          >
-                            {att.status === 'SENT_TO_WHATSAPP'
-                              ? 'Ordered via WhatsApp'
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            att.status === 'SENT_TO_WHATSAPP'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : att.status === 'LOGIN_REQUIRED'
-                              ? 'Tried (Login Required)'
-                              : 'Tried (Incomplete Form)'}
-                          </span>
-                          {att.reason && <span className="block text-[10px] text-brand-chocolate/60 mt-0.5">{att.reason}</span>}
-                        </td>
-                        <td className="p-3 text-[10px] text-brand-chocolate/65 whitespace-nowrap">
-                          {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
-                        </td>
-                        <td className="p-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteAttempt(att)}
-                            className="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Delete</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
+                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                              : 'bg-rose-50 text-rose-700 border border-rose-200'
+                          }`}
+                        >
+                          {att.status === 'SENT_TO_WHATSAPP'
+                            ? 'Ordered via WhatsApp'
+                            : att.status === 'LOGIN_REQUIRED'
+                            ? 'Tried (Login Required)'
+                            : 'Tried (Incomplete Form)'}
+                        </span>
+                        <span className="font-black text-brand-chocolate">₹{att.totalAmount || 0}</span>
+                      </div>
+                      <p className="text-brand-chocolate/80 font-medium">
+                        <strong>{att.customer?.name || 'Guest'}</strong> &bull;{' '}
+                        {[att.customer?.phone, att.customer?.email].filter(Boolean).join(' • ') || 'Contact not entered'}
+                      </p>
+                      <p className="text-[11px] text-brand-chocolate/70">
+                        {att.branch?.branchName || "Chef's Cake World"}
+                        {att.pincode ? ` (PIN ${att.pincode})` : ''}
+                        {Array.isArray(att.items) && att.items.length > 0
+                          ? ` • ${att.items
+                              .map((it: any) => `${it.quantity}x ${it.productName} (${it.selectedWeight})`)
+                              .join(', ')}`
+                          : ''}
+                      </p>
+                      {att.reason && <p className="text-[10px] text-brand-chocolate/60">{att.reason}</p>}
+                    </div>
+
+                    <div className="flex items-center justify-between lg:justify-end gap-2.5 shrink-0">
+                      <span className="text-[11px] text-brand-chocolate/60 whitespace-nowrap">
+                        {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAttempt(att)}
+                        className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
             </div>
           )
         ) : filteredOrders.length === 0 ? (
-          <div className="py-12 text-center text-xs text-brand-chocolate/60">
+          <div className="bg-white rounded-3xl p-12 border border-brand-chocolate/10 shadow-cake-soft text-center text-xs text-brand-chocolate/60">
             No matching orders found in database.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-brand-cream/50 text-brand-chocolate uppercase font-bold tracking-wider">
-                <tr>
-                  <th className="p-3">Order Ref &amp; Time</th>
-                  <th className="p-3">Customer Details</th>
-                  <th className="p-3">Branch &amp; Address</th>
-                  <th className="p-3">Delivery Slot</th>
-                  <th className="p-3">Items Ordered</th>
-                  <th className="p-3">Amount</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
-                {filteredOrders.map((ord) => {
-                  const addr = ord.deliveryAddress || {};
-                  const addrSummary =
-                    ord.deliveryType === 'PICKUP'
-                      ? 'Self-Pickup at Store'
-                      : [addr.house, addr.street, addr.area, addr.city, addr.pincode ? `PIN ${addr.pincode}` : '']
-                          .filter(Boolean)
-                          .join(', ');
-                  return (
-                    <tr key={ord._id || ord.orderNumber} className="hover:bg-brand-cream/20 transition-colors align-top">
-                      <td className="p-3 font-bold text-brand-chocolate whitespace-nowrap">
-                        <span className="block">{ord.orderNumber}</span>
-                        {ord.paymentMethod === 'WHATSAPP' && (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
-                            WhatsApp Order
-                          </span>
-                        )}
-                        {ord.createdAt && (
-                          <span className="block text-[10px] font-normal text-brand-chocolate/60 mt-0.5">
-                            {new Date(ord.createdAt).toLocaleString()}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-3 min-w-[155px]">
-                        <span className="font-bold block text-brand-chocolate">{ord.customer?.name}</span>
-                        <span className="text-[11px] block">{ord.customer?.phone}</span>
-                        {ord.customer?.email && (
-                          <span className="text-[10px] text-brand-chocolate/60 block break-all">{ord.customer.email}</span>
-                        )}
-                      </td>
-                      <td className="p-3 min-w-[180px] max-w-xs">
-                        <span className="font-semibold text-brand-chocolate block">{ord.branch?.branchName}</span>
-                        <span className="text-[10px] uppercase font-bold text-brand-caramel">
-                          {ord.deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}
-                        </span>
-                        {addrSummary && (
-                          <span className="text-[11px] text-brand-chocolate/75 block mt-0.5">{addrSummary}</span>
-                        )}
-                      </td>
-                      <td className="p-3 whitespace-nowrap">
-                        <span className="font-semibold">{ord.deliveryDate}</span>
-                        <span className="text-[10px] text-brand-chocolate/60 block">{ord.deliverySlot}</span>
-                      </td>
-                      <td className="p-3 min-w-[190px] max-w-xs space-y-1">
-                        {ord.items?.map((it: any, i: number) => (
-                          <div key={i} className="text-[11px]">
-                            <span className="font-semibold text-brand-chocolate">
-                              {it.quantity}x {it.productName}
-                            </span>{' '}
-                            <span>({it.selectedWeight}, {it.isEggless ? 'Eggless' : 'With Egg'})</span>
-                            {it.customMessage && (
-                              <span className="block text-[10px] text-amber-800 italic">
-                                Msg: &ldquo;{it.customMessage}&rdquo;
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                        {ord.orderNotes && (
-                          <span className="block text-[10px] text-brand-chocolate/65">
-                            <strong>Note:</strong> {ord.orderNotes}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-3 font-bold text-brand-chocolate whitespace-nowrap">₹{ord.totalAmount}</td>
-                      <td className="p-3">
-                        <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-peach text-brand-chocolate uppercase inline-block">
-                          {ord.orderStatus}
-                        </span>
-                      </td>
-                      <td className="p-3 text-right space-y-1.5 whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setDetailOrder(ord)}
-                            className="px-2.5 py-1 rounded bg-white border border-brand-chocolate/20 text-brand-chocolate font-bold text-[11px] hover:bg-brand-cream cursor-pointer"
-                          >
-                            Full Details
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditOrder(ord)}
-                            className="px-2.5 py-1 rounded bg-brand-cream hover:bg-brand-peach text-brand-chocolate border border-brand-chocolate/20 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Pencil className="w-3 h-3" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteOrder(ord)}
-                            className="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Delete</span>
-                          </button>
-                        </div>
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedOrder(ord);
-                              setNewStatus(ord.orderStatus);
-                              setStatusNote('');
-                            }}
-                            className="px-2.5 py-1 rounded bg-brand-chocolate text-brand-gold font-bold text-[11px] hover:bg-brand-caramel hover:text-white transition-colors cursor-pointer"
-                          >
-                            Change Status
-                          </button>
-                          <Link
-                            href={`/order-confirmation/${ord.orderNumber}`}
-                            className="p-1 text-brand-chocolate/60 hover:text-brand-caramel inline-block"
-                            title="View Public Tracking Timeline"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="space-y-4">
+            {filteredOrders.map((ord) => (
+              <AdminOrderCard
+                key={ord._id || ord.orderNumber}
+                order={ord}
+                onViewDetails={setDetailOrder}
+                onEdit={setEditOrder}
+                onDelete={handleDeleteOrder}
+                onChangeStatus={(order) => {
+                  setSelectedOrder(order);
+                  setNewStatus(order.orderStatus);
+                  setStatusNote('');
+                }}
+              />
+            ))}
           </div>
         )}
       </div>

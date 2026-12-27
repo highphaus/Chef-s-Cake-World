@@ -40,6 +40,7 @@ import {
 } from '@/lib/orderLedger';
 import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
 import OrderEditModal from '@/components/admin/OrderEditModal';
+import AdminOrderCard from '@/components/admin/AdminOrderCard';
 import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
@@ -715,140 +716,16 @@ export default function AdminDashboardPage() {
             No orders placed yet. Orders submitted by customers will reflect here automatically.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-brand-cream/50 text-brand-chocolate uppercase tracking-wider font-bold">
-                <tr>
-                  <th className="p-3">Order Ref &amp; Time</th>
-                  <th className="p-3">Customer Details</th>
-                  <th className="p-3">Ordered Cakes &amp; Items</th>
-                  <th className="p-3">Branch &amp; Delivery Address</th>
-                  <th className="p-3">Slot &amp; Amount</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
-                {recentOrders.map((ord: any) => {
-                  const addr = ord.deliveryAddress || {};
-                  const addrSummary =
-                    ord.deliveryType === 'PICKUP'
-                      ? `Self-Pickup at ${ord.branch?.branchName || 'Store'}`
-                      : [addr.house, addr.street, addr.area, addr.city, addr.pincode ? `PIN ${addr.pincode}` : '']
-                          .filter(Boolean)
-                          .join(', ');
-                  return (
-                    <tr key={ord._id || ord.orderNumber} className="hover:bg-brand-cream/20 transition-colors align-top">
-                      <td className="p-3 font-bold text-brand-chocolate whitespace-nowrap">
-                        <span className="block">{ord.orderNumber}</span>
-                        {ord.paymentMethod === 'WHATSAPP' && (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
-                            WhatsApp
-                          </span>
-                        )}
-                        {ord.createdAt && (
-                          <span className="block text-[10px] font-normal text-brand-chocolate/60 mt-0.5">
-                            {new Date(ord.createdAt).toLocaleString()}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-3 min-w-[160px]">
-                        <span className="font-bold block text-brand-chocolate">{ord.customer?.name}</span>
-                        <span className="text-[11px] text-brand-chocolate/80 block">{ord.customer?.phone}</span>
-                        {ord.customer?.email && (
-                          <span className="text-[10px] text-brand-chocolate/60 block break-all">{ord.customer.email}</span>
-                        )}
-                      </td>
-                      <td className="p-3 min-w-[200px] max-w-xs space-y-1">
-                        {(ord.items || []).map((it: any, idx: number) => (
-                          <div key={idx} className="text-[11px] leading-snug">
-                            <span className="font-semibold text-brand-chocolate">
-                              {it.quantity}x {it.productName}
-                            </span>{' '}
-                            <span className="text-brand-chocolate/70">
-                              ({it.selectedWeight}, {it.isEggless ? 'Eggless' : 'With Egg'})
-                            </span>
-                            {it.customMessage && (
-                              <span className="block text-[10px] text-amber-800 italic">
-                                Msg: &ldquo;{it.customMessage}&rdquo;
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                        {ord.orderNotes && (
-                          <span className="block text-[10px] text-brand-chocolate/65 pt-0.5">
-                            <strong>Note:</strong> {ord.orderNotes}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-3 min-w-[190px] max-w-xs">
-                        <span className="font-semibold text-brand-chocolate block">{ord.branch?.branchName}</span>
-                        <span className="text-[10px] uppercase font-bold text-brand-caramel">
-                          {ord.deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}
-                        </span>
-                        {addrSummary && (
-                          <span className="text-[11px] text-brand-chocolate/75 block mt-0.5 leading-snug">
-                            {addrSummary}
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-3 whitespace-nowrap">
-                        <span className="font-bold text-brand-chocolate block">₹{ord.totalAmount}</span>
-                        <span className="text-[10px] text-brand-chocolate/70 block">
-                          {ord.deliveryDate} ({ord.deliverySlot?.split(' ')[0]})
-                        </span>
-                      </td>
-                      <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-peach text-brand-chocolate uppercase inline-block">
-                          {ord.orderStatus}
-                        </span>
-                      </td>
-                      <td className="p-3 text-right space-y-1.5 whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setDetailOrder(ord)}
-                            className="px-2.5 py-1 rounded bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white text-[11px] font-bold cursor-pointer"
-                          >
-                            Full Details
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditOrder(ord)}
-                            className="px-2.5 py-1 rounded bg-brand-cream hover:bg-brand-peach text-brand-chocolate border border-brand-chocolate/20 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                            title="Edit order"
-                          >
-                            <Pencil className="w-3 h-3" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteOrder(ord)}
-                            className="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
-                            title="Delete order"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Delete</span>
-                          </button>
-                        </div>
-                        {ord.whatsappUrl && (
-                          <div>
-                            <a
-                              href={ord.whatsappUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[11px] font-bold text-emerald-700 hover:underline"
-                            >
-                              Open WhatsApp
-                            </a>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="space-y-4">
+            {recentOrders.map((ord: any) => (
+              <AdminOrderCard
+                key={ord._id || ord.orderNumber}
+                order={ord}
+                onViewDetails={setDetailOrder}
+                onEdit={setEditOrder}
+                onDelete={handleDeleteOrder}
+              />
+            ))}
           </div>
         )}
       </div>
@@ -904,76 +781,59 @@ export default function AdminDashboardPage() {
             No WhatsApp order clicks recorded yet.
           </p>
         ) : (
-          <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-brand-cream/50 text-brand-chocolate uppercase tracking-wider font-bold sticky top-0">
-                <tr>
-                  <th className="p-3">Customer</th>
-                  <th className="p-3">Branch &amp; PIN</th>
-                  <th className="p-3">Cakes</th>
-                  <th className="p-3">Amount</th>
-                  <th className="p-3">Action / Status</th>
-                  <th className="p-3">Time</th>
-                  <th className="p-3 text-right">Delete</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
-                {recentAttempts.slice(0, 30).map((att: any) => (
-                  <tr key={att._id || att.attemptRef} className="hover:bg-brand-cream/20 transition-colors">
-                    <td className="p-3">
-                      <span className="font-bold block text-brand-chocolate">{att.customer?.name || 'Guest'}</span>
-                      <span className="text-[10px] text-brand-chocolate/65 block">
-                        {[att.customer?.phone, att.customer?.email].filter(Boolean).join(' • ') || 'Not entered yet'}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <span className="font-semibold block">{att.branch?.branchName || "Chef's Cake World"}</span>
-                      {att.pincode && <span className="text-[10px] text-brand-chocolate/65">PIN {att.pincode}</span>}
-                    </td>
-                    <td className="p-3 max-w-xs">
-                      {(att.items || []).map((it: any, idx: number) => (
-                        <div key={idx} className="text-[11px] truncate">
-                          &bull; {it.quantity}x {it.productName} ({it.selectedWeight})
-                        </div>
-                      ))}
-                    </td>
-                    <td className="p-3 font-bold text-brand-chocolate">₹{att.totalAmount || 0}</td>
-                    <td className="p-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase inline-block ${
-                          att.status === 'SENT_TO_WHATSAPP'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : att.status === 'LOGIN_REQUIRED'
-                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                            : 'bg-rose-50 text-rose-700 border border-rose-200'
-                        }`}
-                      >
-                        {att.status === 'SENT_TO_WHATSAPP'
-                          ? 'Ordered via WhatsApp'
+          <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            {recentAttempts.slice(0, 30).map((att: any) => (
+              <div
+                key={att._id || att.attemptRef}
+                className="p-3.5 rounded-2xl bg-brand-cream/30 border border-brand-chocolate/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-brand-chocolate">{att.customer?.name || 'Guest'}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        att.status === 'SENT_TO_WHATSAPP'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : att.status === 'LOGIN_REQUIRED'
-                          ? 'Tried (Login Needed)'
-                          : 'Tried (Incomplete Form)'}
-                      </span>
-                      {att.reason && <span className="block text-[10px] text-brand-chocolate/60 mt-0.5">{att.reason}</span>}
-                    </td>
-                    <td className="p-3 text-[10px] text-brand-chocolate/65 whitespace-nowrap">
-                      {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
-                    </td>
-                    <td className="p-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteAttempt(att)}
-                        className="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                        title="Delete attempt"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                        <span>Delete</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                          : 'bg-rose-50 text-rose-700 border border-rose-200'
+                      }`}
+                    >
+                      {att.status === 'SENT_TO_WHATSAPP'
+                        ? 'Ordered via WhatsApp'
+                        : att.status === 'LOGIN_REQUIRED'
+                        ? 'Tried (Login Needed)'
+                        : 'Tried (Incomplete Form)'}
+                    </span>
+                    <span className="font-bold text-brand-chocolate">₹{att.totalAmount || 0}</span>
+                  </div>
+                  <p className="text-[11px] text-brand-chocolate/75">
+                    {[att.customer?.phone, att.customer?.email].filter(Boolean).join(' • ') || 'Contact not entered'}{' '}
+                    &bull; <strong>{att.branch?.branchName || "Chef's Cake World"}</strong>
+                    {att.pincode ? ` (PIN ${att.pincode})` : ''}
+                  </p>
+                  {Array.isArray(att.items) && att.items.length > 0 && (
+                    <p className="text-[11px] text-brand-chocolate/75">
+                      {att.items.map((it: any) => `${it.quantity}x ${it.productName} (${it.selectedWeight})`).join(' | ')}
+                    </p>
+                  )}
+                  {att.reason && <p className="text-[10px] text-brand-chocolate/60">{att.reason}</p>}
+                </div>
+                <div className="flex items-center justify-between lg:justify-end gap-2.5 shrink-0">
+                  <span className="text-[10px] text-brand-chocolate/60 whitespace-nowrap">
+                    {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteAttempt(att)}
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
