@@ -34,6 +34,7 @@ import {
   readLocalWhatsAppAttempts,
   mergeAttemptsByRef,
 } from '@/lib/orderLedger';
+import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
 import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
@@ -42,12 +43,68 @@ export default function AdminDashboardPage() {
   const { branches } = useBranch();
   const [storeAdmins, setStoreAdmins] = useState(() => readStoreAdmins());
   const [data, setData] = useState<any>(null);
+  const [backendOrders, setBackendOrders] = useState<any[]>([]);
+  const [backendAttempts, setBackendAttempts] = useState<any[]>([]);
+  const [syncWarning, setSyncWarning] = useState('');
+  const [retryingSync, setRetryingSync] = useState(false);
+  const [detailOrder, setDetailOrder] = useState<any | null>(null);
   const [apiProducts, setApiProducts] = useState<ProductItem[]>([]);
   const [catalogRevision, setCatalogRevision] = useState(0);
   const [ordersRevision, setOrdersRevision] = useState(0);
   const [productSearch, setProductSearch] = useState('');
   const [selectedProductCategory, setSelectedProductCategory] = useState('all');
   const [loading, setLoading] = useState(true);
+
+  const loadStats = async (isRetry = false) => {
+    try {
+      if (isRetry) setRetryingSync(true);
+      else setLoading(true);
+      setSyncWarning('');
+
+      const token = typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
+      if (token.startsWith('mock_token_')) {
+        setSyncWarning(
+          'Signed in with an offline/local session token. Sign out and log in again as Main Admin (admin@chefscakeworld.com) while connected so all customer orders from MongoDB load here.'
+        );
+      }
+
+      const [statsRes, ordersRes, attemptsRes, prodRes] = await Promise.all([
+        api.getDashboardStats().catch((e: any) => ({ _error: e?.message || 'Stats sync failed' })),
+        api.getAllAdminOrders().catch((e: any) => ({ _error: e?.message || 'Orders sync failed' })),
+        api.getWhatsAppAttempts().catch(() => null),
+        api.getProducts('limit=200').catch(() => null),
+      ]);
+
+      if (statsRes && !(statsRes as any)._error && (statsRes as any).success) {
+        setData(statsRes);
+      }
+      if (ordersRes && !(ordersRes as any)._error && Array.isArray((ordersRes as any).orders)) {
+        setBackendOrders((ordersRes as any).orders);
+      } else if (Array.isArray((statsRes as any)?.recentOrders)) {
+        setBackendOrders((statsRes as any).recentOrders);
+      } else if (!token.startsWith('mock_token_')) {
+        const errText = (ordersRes as any)?._error || (statsRes as any)?._error;
+        if (errText) {
+          setSyncWarning(`Could not fetch all remote orders from server (${errText}). Showing locally stored orders.`);
+        }
+      }
+
+      if (attemptsRes?.success && Array.isArray(attemptsRes.attempts)) {
+        setBackendAttempts(attemptsRes.attempts);
+      } else if (Array.isArray((statsRes as any)?.recentAttempts)) {
+        setBackendAttempts((statsRes as any).recentAttempts);
+      }
+
+      if (prodRes?.success && Array.isArray(prodRes.products)) {
+        setApiProducts(prodRes.products.filter((p: any) => Boolean(p.weightPrices)));
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+      setRetryingSync(false);
+    }
+  };
 
   useEffect(() => {
     if (!authLoading && !isAdmin) {
@@ -60,29 +117,9 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    const loadStats = async () => {
-      try {
-        setLoading(true);
-        const [statsRes, prodRes] = await Promise.all([
-          api.getDashboardStats().catch(() => null),
-          api.getProducts('limit=200').catch(() => null),
-        ]);
-        if (statsRes?.success) {
-          setData(statsRes);
-        }
-        if (prodRes?.success && Array.isArray(prodRes.products)) {
-          setApiProducts(prodRes.products.filter((p: any) => Boolean(p.weightPrices)));
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (isAdmin) {
       setStoreAdmins(readStoreAdmins());
-      loadStats();
+      loadStats(false);
     }
     const onAdminsUpdate = () => setStoreAdmins(readStoreAdmins());
     const onCatalogUpdate = () => setCatalogRevision((r) => r + 1);
@@ -125,15 +162,25 @@ export default function AdminDashboardPage() {
   const branchPerformance = Array.isArray(data?.branchPerformance) ? data.branchPerformance : [];
   const recentOrders = useMemo(() => {
     void ordersRevision;
-    const remoteOrders = Array.isArray(data?.recentOrders) ? data.recentOrders : [];
+    const remoteOrders =
+      backendOrders.length > 0
+        ? backendOrders
+        : Array.isArray(data?.recentOrders)
+        ? data.recentOrders
+        : [];
     return mergeOrdersByOrderNumber(remoteOrders, readLocalOrderRecords());
-  }, [data, ordersRevision]);
+  }, [backendOrders, data, ordersRevision]);
 
   const recentAttempts = useMemo(() => {
     void ordersRevision;
-    const remoteAttempts = Array.isArray(data?.recentAttempts) ? data.recentAttempts : [];
+    const remoteAttempts =
+      backendAttempts.length > 0
+        ? backendAttempts
+        : Array.isArray(data?.recentAttempts)
+        ? data.recentAttempts
+        : [];
     return mergeAttemptsByRef(remoteAttempts, readLocalWhatsAppAttempts());
-  }, [data, ordersRevision]);
+  }, [backendAttempts, data, ordersRevision]);
 
   const stats = useMemo(() => {
     const emptyStats = {
@@ -226,6 +273,23 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Primary KPI Metrics */}
+      {syncWarning && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <span className="font-semibold leading-relaxed">{syncWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadStats(true)}
+            disabled={retryingSync}
+            className="px-4 py-2 rounded-xl bg-amber-900 hover:bg-brand-chocolate text-white text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            {retryingSync ? 'Syncing...' : 'Retry Sync'}
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <div className="bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft space-y-2">
           <div className="flex items-center justify-between">
@@ -539,10 +603,17 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Recent Orders Table */}
+      {/* All Customer Orders & Full Details Table */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-brand-chocolate/10">
-          <h2 className="font-heading text-xl text-brand-chocolate">Recent Orders (Live Sync)</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-chocolate/10">
+          <div>
+            <h2 className="font-heading text-xl text-brand-chocolate">
+              All Customer Orders &amp; Details ({recentOrders.length})
+            </h2>
+            <p className="text-xs text-brand-chocolate/65 mt-0.5">
+              Complete customer, cake, delivery address, PIN code, and WhatsApp order details across all branches.
+            </p>
+          </div>
           <Link href="/admin/orders" className="text-xs font-bold text-brand-caramel hover:underline">
             Manage Complete Order Book &rarr;
           </Link>
@@ -557,77 +628,127 @@ export default function AdminDashboardPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-brand-cream/50 text-brand-chocolate uppercase tracking-wider font-bold">
                 <tr>
-                  <th className="p-3">Order Ref</th>
-                  <th className="p-3">Customer</th>
-                  <th className="p-3">Branch</th>
-                  <th className="p-3">Scheduled Slot</th>
-                  <th className="p-3">Amount</th>
-                  <th className="p-3">Payment</th>
+                  <th className="p-3">Order Ref &amp; Time</th>
+                  <th className="p-3">Customer Details</th>
+                  <th className="p-3">Ordered Cakes &amp; Items</th>
+                  <th className="p-3">Branch &amp; Delivery Address</th>
+                  <th className="p-3">Slot &amp; Amount</th>
                   <th className="p-3">Status</th>
-                  <th className="p-3 text-right">Action</th>
+                  <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
-                {recentOrders.map((ord: any) => (
-                  <tr key={ord._id} className="hover:bg-brand-cream/20 transition-colors">
-                    <td className="p-3 font-bold text-brand-chocolate">
-                      <span className="block">{ord.orderNumber}</span>
-                      {ord.paymentMethod === 'WHATSAPP' && (
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
-                          WhatsApp
+                {recentOrders.map((ord: any) => {
+                  const addr = ord.deliveryAddress || {};
+                  const addrSummary =
+                    ord.deliveryType === 'PICKUP'
+                      ? `Self-Pickup at ${ord.branch?.branchName || 'Store'}`
+                      : [addr.house, addr.street, addr.area, addr.city, addr.pincode ? `PIN ${addr.pincode}` : '']
+                          .filter(Boolean)
+                          .join(', ');
+                  return (
+                    <tr key={ord._id || ord.orderNumber} className="hover:bg-brand-cream/20 transition-colors align-top">
+                      <td className="p-3 font-bold text-brand-chocolate whitespace-nowrap">
+                        <span className="block">{ord.orderNumber}</span>
+                        {ord.paymentMethod === 'WHATSAPP' && (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
+                            WhatsApp
+                          </span>
+                        )}
+                        {ord.createdAt && (
+                          <span className="block text-[10px] font-normal text-brand-chocolate/60 mt-0.5">
+                            {new Date(ord.createdAt).toLocaleString()}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3 min-w-[160px]">
+                        <span className="font-bold block text-brand-chocolate">{ord.customer?.name}</span>
+                        <span className="text-[11px] text-brand-chocolate/80 block">{ord.customer?.phone}</span>
+                        {ord.customer?.email && (
+                          <span className="text-[10px] text-brand-chocolate/60 block break-all">{ord.customer.email}</span>
+                        )}
+                      </td>
+                      <td className="p-3 min-w-[200px] max-w-xs space-y-1">
+                        {(ord.items || []).map((it: any, idx: number) => (
+                          <div key={idx} className="text-[11px] leading-snug">
+                            <span className="font-semibold text-brand-chocolate">
+                              {it.quantity}x {it.productName}
+                            </span>{' '}
+                            <span className="text-brand-chocolate/70">
+                              ({it.selectedWeight}, {it.isEggless ? 'Eggless' : 'With Egg'})
+                            </span>
+                            {it.customMessage && (
+                              <span className="block text-[10px] text-amber-800 italic">
+                                Msg: &ldquo;{it.customMessage}&rdquo;
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                        {ord.orderNotes && (
+                          <span className="block text-[10px] text-brand-chocolate/65 pt-0.5">
+                            <strong>Note:</strong> {ord.orderNotes}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3 min-w-[190px] max-w-xs">
+                        <span className="font-semibold text-brand-chocolate block">{ord.branch?.branchName}</span>
+                        <span className="text-[10px] uppercase font-bold text-brand-caramel">
+                          {ord.deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}
                         </span>
-                      )}
-                    </td>
-                    <td className="p-3">
-                      <span className="font-semibold block text-brand-chocolate">{ord.customer?.name}</span>
-                      <span className="text-[10px] text-brand-chocolate/60">{ord.customer?.phone}</span>
-                    </td>
-                    <td className="p-3 font-medium">{ord.branch?.branchName}</td>
-                    <td className="p-3">
-                      {ord.deliveryDate} ({ord.deliverySlot?.split(' ')[0]})
-                    </td>
-                    <td className="p-3 font-bold text-brand-chocolate">₹{ord.totalAmount}</td>
-                    <td className="p-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          ord.paymentStatus === 'PAID' || ord.paymentMethod === 'WHATSAPP'
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-brand-cream text-brand-chocolate'
-                        }`}
-                      >
-                        {ord.paymentMethod === 'WHATSAPP' ? 'WhatsApp' : ord.paymentStatus}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-peach text-brand-chocolate uppercase">
-                        {ord.orderStatus}
-                      </span>
-                    </td>
-                    <td className="p-3 text-right space-x-2 whitespace-nowrap">
-                      {ord.whatsappUrl && (
-                        <a
-                          href={ord.whatsappUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-bold text-emerald-700 hover:underline"
+                        {addrSummary && (
+                          <span className="text-[11px] text-brand-chocolate/75 block mt-0.5 leading-snug">
+                            {addrSummary}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3 whitespace-nowrap">
+                        <span className="font-bold text-brand-chocolate block">₹{ord.totalAmount}</span>
+                        <span className="text-[10px] text-brand-chocolate/70 block">
+                          {ord.deliveryDate} ({ord.deliverySlot?.split(' ')[0]})
+                        </span>
+                      </td>
+                      <td className="p-3">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-peach text-brand-chocolate uppercase inline-block">
+                          {ord.orderStatus}
+                        </span>
+                      </td>
+                      <td className="p-3 text-right space-y-1 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setDetailOrder(ord)}
+                          className="block ml-auto px-2.5 py-1 rounded bg-brand-chocolate text-brand-gold hover:bg-brand-caramel hover:text-white text-[11px] font-bold cursor-pointer"
                         >
-                          WhatsApp
-                        </a>
-                      )}
-                      <Link
-                        href={`/admin/orders`}
-                        className="text-xs font-bold text-brand-caramel hover:underline"
-                      >
-                        Update Status
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                          Full Details
+                        </button>
+                        <div className="flex items-center justify-end gap-2 pt-0.5">
+                          {ord.whatsappUrl && (
+                            <a
+                              href={ord.whatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] font-bold text-emerald-700 hover:underline"
+                            >
+                              WhatsApp
+                            </a>
+                          )}
+                          <Link
+                            href="/admin/orders"
+                            className="text-[11px] font-bold text-brand-caramel hover:underline"
+                          >
+                            Update
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
+
+      <OrderDetailsModal order={detailOrder} onClose={() => setDetailOrder(null)} />
 
       {/* WhatsApp Order Activity & Attempts (Orders + Tries to Order) */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-4">

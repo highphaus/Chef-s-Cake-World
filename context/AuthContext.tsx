@@ -89,8 +89,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('This store admin login is disabled by Main Admin.');
     }
 
+    const attemptBackendLogin = async () => api.login({ emailOrPhone, password });
+
     try {
-      const res = await api.login({ emailOrPhone, password });
+      let res: any;
+      try {
+        res = await attemptBackendLogin();
+      } catch (firstErr: any) {
+        const msg = String(firstErr?.message || '');
+        const isCredentialFailure = /invalid credentials|deactivated|required/i.test(msg);
+        if (!isCredentialFailure) {
+          // Retry once cleanly in case Render backend was waking from cold start
+          res = await attemptBackendLogin();
+        } else {
+          throw firstErr;
+        }
+      }
       if (res.success && res.token) {
         const matchedBranch = res.user.branchCode
           ? undefined

@@ -42,6 +42,7 @@ import {
   writeAdminProductsOverride,
 } from '@/lib/productsData';
 import { readLocalOrderRecords, mergeOrdersByOrderNumber } from '@/lib/orderLedger';
+import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
 
 export default function StoreAdminPanelPage() {
   const params = useParams();
@@ -72,6 +73,7 @@ export default function StoreAdminPanelPage() {
   // Store Orders state
   const [storeOrders, setStoreOrders] = useState<any[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [detailOrder, setDetailOrder] = useState<any | null>(null);
 
   // Store Settings state
   const [phoneInput, setPhoneInput] = useState('');
@@ -805,45 +807,76 @@ export default function StoreAdminPanelPage() {
             </p>
           ) : (
             <div className="space-y-3">
-              {storeOrders.map((ord) => (
-                <div
-                  key={ord._id}
-                  className="p-4 rounded-2xl bg-brand-cream/35 border border-brand-chocolate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-heading font-bold text-sm text-brand-chocolate">
-                        {ord.orderNumber}
-                      </span>
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-peach text-brand-chocolate">
-                        ₹{ord.totalAmount}
-                      </span>
+              {storeOrders.map((ord) => {
+                const addr = ord.deliveryAddress || {};
+                const addrLine =
+                  ord.deliveryType === 'PICKUP'
+                    ? 'Self-Pickup at Store'
+                    : [addr.house, addr.street, addr.area, addr.city, addr.pincode ? `PIN ${addr.pincode}` : '']
+                        .filter(Boolean)
+                        .join(', ');
+                return (
+                  <div
+                    key={ord._id || ord.orderNumber}
+                    className="p-4 rounded-2xl bg-brand-cream/35 border border-brand-chocolate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-heading font-bold text-sm text-brand-chocolate">
+                          {ord.orderNumber}
+                        </span>
+                        {ord.paymentMethod === 'WHATSAPP' && (
+                          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            WhatsApp
+                          </span>
+                        )}
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-peach text-brand-chocolate">
+                          ₹{ord.totalAmount}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-brand-chocolate/80">
+                        {ord.customer?.name} &bull; {ord.customer?.phone}
+                        {ord.customer?.email ? ` • ${ord.customer.email}` : ''}
+                      </p>
+                      <p className="text-[11px] text-brand-chocolate/70">
+                        {ord.deliveryDate} ({ord.deliverySlot}) &bull; {addrLine}
+                      </p>
+                      <p className="text-[11px] text-brand-chocolate/80 font-medium">
+                        {ord.items
+                          ?.map(
+                            (i: any) =>
+                              `${i.quantity || 1}x ${i.productName} (${i.selectedWeight}, ${
+                                i.isEggless ? 'Eggless' : 'With Egg'
+                              })`
+                          )
+                          .join(' | ')}
+                      </p>
                     </div>
-                    <p className="text-xs font-semibold text-brand-chocolate/80">
-                      {ord.customer?.name} &bull; {ord.customer?.phone}
-                    </p>
-                    <p className="text-[11px] text-brand-chocolate/65">
-                      {ord.deliveryDate} ({ord.deliverySlot}) &bull;{' '}
-                      {ord.items?.map((i: any) => `${i.productName} (${i.selectedWeight})`).join(', ')}
-                    </p>
-                  </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <select
-                      value={ord.orderStatus}
-                      onChange={(e) => handleOrderStatusChange(ord._id, e.target.value)}
-                      className="px-3 py-2 rounded-xl border border-brand-chocolate/20 bg-white text-xs font-bold text-brand-chocolate cursor-pointer"
-                    >
-                      <option value="Pending">Pending</option>
-                      <option value="Confirmed">Confirmed</option>
-                      <option value="Preparing">Preparing</option>
-                      <option value="Out for Delivery">Out for Delivery</option>
-                      <option value="Delivered">Delivered</option>
-                      <option value="Cancelled">Cancelled</option>
-                    </select>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setDetailOrder(ord)}
+                        className="px-3 py-2 rounded-xl bg-white border border-brand-chocolate/20 text-brand-chocolate text-xs font-bold hover:bg-brand-cream cursor-pointer"
+                      >
+                        Full Details
+                      </button>
+                      <select
+                        value={ord.orderStatus}
+                        onChange={(e) => handleOrderStatusChange(ord._id, e.target.value)}
+                        className="px-3 py-2 rounded-xl border border-brand-chocolate/20 bg-white text-xs font-bold text-brand-chocolate cursor-pointer"
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Preparing">Preparing</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -1115,6 +1148,7 @@ export default function StoreAdminPanelPage() {
           setImageTargetProduct(null);
         }}
       />
+      <OrderDetailsModal order={detailOrder} onClose={() => setDetailOrder(null)} />
     </div>
   );
 }

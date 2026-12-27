@@ -20,6 +20,7 @@ import {
   readLocalWhatsAppAttempts,
   mergeAttemptsByRef,
 } from '@/lib/orderLedger';
+import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
 import { api } from '@/lib/api';
 
 export default function AdminOrdersPage() {
@@ -28,6 +29,8 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [attempts, setAttempts] = useState<any[]>([]);
   const [activeView, setActiveView] = useState<'orders' | 'attempts'>('orders');
+  const [detailOrder, setDetailOrder] = useState<any | null>(null);
+  const [syncWarning, setSyncWarning] = useState('');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -53,24 +56,42 @@ export default function AdminOrdersPage() {
   const loadOrders = async () => {
     const localOrders = readLocalOrderRecords();
     const localAttempts = readLocalWhatsAppAttempts();
+    const token = typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
+    setSyncWarning('');
+    if (token.startsWith('mock_token_')) {
+      setSyncWarning(
+        'Signed in with an offline/local session token. Sign out and log in again as Main Admin (admin@chefscakeworld.com) while server is online to fetch all customer orders from MongoDB.'
+      );
+    }
+
     try {
       setLoading(true);
       const [ordersRes, dashRes, attemptsRes] = await Promise.all([
-        api.getAllAdminOrders().catch(() => null),
-        api.getDashboardStats().catch(() => null),
+        api.getAllAdminOrders().catch((e: any) => ({ _error: e?.message || 'Orders fetch failed' })),
+        api.getDashboardStats().catch((e: any) => ({ _error: e?.message || 'Dashboard fetch failed' })),
         api.getWhatsAppAttempts().catch(() => null),
       ]);
       const remoteOrders =
-        ordersRes?.success && Array.isArray(ordersRes.orders)
-          ? ordersRes.orders
-          : dashRes?.success && Array.isArray(dashRes.recentOrders)
-          ? dashRes.recentOrders
+        ordersRes && !(ordersRes as any)._error && Array.isArray((ordersRes as any).orders)
+          ? (ordersRes as any).orders
+          : dashRes && !(dashRes as any)._error && Array.isArray((dashRes as any).recentOrders)
+          ? (dashRes as any).recentOrders
           : [];
+      if (
+        !token.startsWith('mock_token_') &&
+        (ordersRes as any)?._error &&
+        (dashRes as any)?._error
+      ) {
+        setSyncWarning(
+          `Could not fetch remote orders (${(ordersRes as any)._error}). Showing locally cached orders.`
+        );
+      }
+
       const remoteAttempts =
         attemptsRes?.success && Array.isArray(attemptsRes.attempts)
           ? attemptsRes.attempts
-          : dashRes?.success && Array.isArray(dashRes.recentAttempts)
-          ? dashRes.recentAttempts
+          : Array.isArray((dashRes as any)?.recentAttempts)
+          ? (dashRes as any).recentAttempts
           : [];
 
       setOrders(mergeOrdersByOrderNumber(remoteOrders, localOrders));
@@ -162,6 +183,22 @@ export default function AdminOrdersPage() {
         <div className="p-4 rounded-xl bg-brand-peach text-brand-chocolate border border-brand-chocolate/10 text-xs sm:text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-brand-caramel" />
           <span>{feedbackMessage}</span>
+        </div>
+      )}
+
+      {syncWarning && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <span className="font-semibold">{syncWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadOrders}
+            className="px-4 py-2 rounded-xl bg-amber-900 hover:bg-brand-chocolate text-white text-xs font-bold shrink-0 cursor-pointer"
+          >
+            Refresh Sync
+          </button>
         </div>
       )}
 
@@ -317,82 +354,118 @@ export default function AdminOrdersPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-brand-cream/50 text-brand-chocolate uppercase font-bold tracking-wider">
                 <tr>
-                  <th className="p-3">Order Number</th>
-                  <th className="p-3">Customer</th>
-                  <th className="p-3">Branch</th>
+                  <th className="p-3">Order Ref &amp; Time</th>
+                  <th className="p-3">Customer Details</th>
+                  <th className="p-3">Branch &amp; Address</th>
                   <th className="p-3">Delivery Slot</th>
                   <th className="p-3">Items Ordered</th>
                   <th className="p-3">Amount</th>
-                  <th className="p-3">Payment</th>
-                  <th className="p-3">Current Status</th>
+                  <th className="p-3">Status</th>
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
-                {filteredOrders.map((ord) => (
-                  <tr key={ord._id} className="hover:bg-brand-cream/20 transition-colors">
-                    <td className="p-3 font-bold text-brand-chocolate">
-                      <span className="block">{ord.orderNumber}</span>
-                      {ord.paymentMethod === 'WHATSAPP' && (
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
-                          WhatsApp Order
+                {filteredOrders.map((ord) => {
+                  const addr = ord.deliveryAddress || {};
+                  const addrSummary =
+                    ord.deliveryType === 'PICKUP'
+                      ? 'Self-Pickup at Store'
+                      : [addr.house, addr.street, addr.area, addr.city, addr.pincode ? `PIN ${addr.pincode}` : '']
+                          .filter(Boolean)
+                          .join(', ');
+                  return (
+                    <tr key={ord._id || ord.orderNumber} className="hover:bg-brand-cream/20 transition-colors align-top">
+                      <td className="p-3 font-bold text-brand-chocolate whitespace-nowrap">
+                        <span className="block">{ord.orderNumber}</span>
+                        {ord.paymentMethod === 'WHATSAPP' && (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
+                            WhatsApp Order
+                          </span>
+                        )}
+                        {ord.createdAt && (
+                          <span className="block text-[10px] font-normal text-brand-chocolate/60 mt-0.5">
+                            {new Date(ord.createdAt).toLocaleString()}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3 min-w-[155px]">
+                        <span className="font-bold block text-brand-chocolate">{ord.customer?.name}</span>
+                        <span className="text-[11px] block">{ord.customer?.phone}</span>
+                        {ord.customer?.email && (
+                          <span className="text-[10px] text-brand-chocolate/60 block break-all">{ord.customer.email}</span>
+                        )}
+                      </td>
+                      <td className="p-3 min-w-[180px] max-w-xs">
+                        <span className="font-semibold text-brand-chocolate block">{ord.branch?.branchName}</span>
+                        <span className="text-[10px] uppercase font-bold text-brand-caramel">
+                          {ord.deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}
                         </span>
-                      )}
-                    </td>
-                    <td className="p-3">
-                      <span className="font-semibold block text-brand-chocolate">{ord.customer?.name}</span>
-                      <span className="text-[10px] text-brand-chocolate/60">{ord.customer?.phone}</span>
-                    </td>
-                    <td className="p-3 font-medium">{ord.branch?.branchName}</td>
-                    <td className="p-3">
-                      <span className="font-semibold">{ord.deliveryDate}</span>
-                      <span className="text-[10px] text-brand-chocolate/60 block">{ord.deliverySlot}</span>
-                    </td>
-                    <td className="p-3">
-                      {ord.items?.map((it: any, i: number) => (
-                        <div key={i} className="text-[11px] truncate max-w-xs">
-                          &bull; {it.productName} ({it.selectedWeight})
+                        {addrSummary && (
+                          <span className="text-[11px] text-brand-chocolate/75 block mt-0.5">{addrSummary}</span>
+                        )}
+                      </td>
+                      <td className="p-3 whitespace-nowrap">
+                        <span className="font-semibold">{ord.deliveryDate}</span>
+                        <span className="text-[10px] text-brand-chocolate/60 block">{ord.deliverySlot}</span>
+                      </td>
+                      <td className="p-3 min-w-[190px] max-w-xs space-y-1">
+                        {ord.items?.map((it: any, i: number) => (
+                          <div key={i} className="text-[11px]">
+                            <span className="font-semibold text-brand-chocolate">
+                              {it.quantity}x {it.productName}
+                            </span>{' '}
+                            <span>({it.selectedWeight}, {it.isEggless ? 'Eggless' : 'With Egg'})</span>
+                            {it.customMessage && (
+                              <span className="block text-[10px] text-amber-800 italic">
+                                Msg: &ldquo;{it.customMessage}&rdquo;
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                        {ord.orderNotes && (
+                          <span className="block text-[10px] text-brand-chocolate/65">
+                            <strong>Note:</strong> {ord.orderNotes}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3 font-bold text-brand-chocolate whitespace-nowrap">₹{ord.totalAmount}</td>
+                      <td className="p-3">
+                        <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-peach text-brand-chocolate uppercase inline-block">
+                          {ord.orderStatus}
+                        </span>
+                      </td>
+                      <td className="p-3 text-right space-y-1 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setDetailOrder(ord)}
+                          className="block ml-auto px-2.5 py-1 rounded bg-white border border-brand-chocolate/20 text-brand-chocolate font-bold text-[11px] hover:bg-brand-cream cursor-pointer"
+                        >
+                          Full Details
+                        </button>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedOrder(ord);
+                              setNewStatus(ord.orderStatus);
+                              setStatusNote('');
+                            }}
+                            className="px-2.5 py-1 rounded bg-brand-chocolate text-brand-gold font-bold text-[11px] hover:bg-brand-caramel hover:text-white transition-colors cursor-pointer"
+                          >
+                            Change Status
+                          </button>
+                          <Link
+                            href={`/order-confirmation/${ord.orderNumber}`}
+                            className="p-1 text-brand-chocolate/60 hover:text-brand-caramel inline-block"
+                            title="View Public Tracking Timeline"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Link>
                         </div>
-                      ))}
-                    </td>
-                    <td className="p-3 font-bold text-brand-chocolate">₹{ord.totalAmount}</td>
-                    <td className="p-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          ord.paymentStatus === 'PAID' || ord.paymentMethod === 'WHATSAPP'
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-brand-cream text-brand-chocolate'
-                        }`}
-                      >
-                        {ord.paymentMethod === 'WHATSAPP' ? 'WhatsApp' : ord.paymentStatus}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-peach text-brand-chocolate uppercase">
-                        {ord.orderStatus}
-                      </span>
-                    </td>
-                    <td className="p-3 text-right space-x-2">
-                      <button
-                        onClick={() => {
-                          setSelectedOrder(ord);
-                          setNewStatus(ord.orderStatus);
-                          setStatusNote('');
-                        }}
-                        className="px-2.5 py-1 rounded bg-brand-chocolate text-brand-gold font-bold text-[11px] hover:bg-brand-caramel hover:text-white transition-colors"
-                      >
-                        Change Status
-                      </button>
-                      <Link
-                        href={`/order-confirmation/${ord.orderNumber}`}
-                        className="p-1 text-brand-chocolate/60 hover:text-brand-caramel inline-block"
-                        title="View Public Tracking Timeline"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -400,6 +473,8 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Status Modal */}
+      <OrderDetailsModal order={detailOrder} onClose={() => setDetailOrder(null)} />
+
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-chocolate/60 backdrop-blur-sm">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-4 border border-brand-chocolate/10">

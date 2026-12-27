@@ -74,7 +74,17 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
 
   const isMutation = Boolean(options.method && options.method.toUpperCase() !== 'GET');
   const isOtpCall = endpoint.toLowerCase().includes('otp');
-  if (typeof window !== 'undefined' && !isOtpCall && !isMutation && Date.now() < clientOfflineUntil) {
+  const isAdminOrOrderCall =
+    endpoint.startsWith('/admin') ||
+    endpoint.startsWith('/orders') ||
+    endpoint.startsWith('/auth/login');
+  if (
+    typeof window !== 'undefined' &&
+    !isOtpCall &&
+    !isMutation &&
+    !isAdminOrOrderCall &&
+    Date.now() < clientOfflineUntil
+  ) {
     throw new Error('Backend service unavailable');
   }
 
@@ -106,7 +116,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   const controller = new AbortController();
-  const timeoutMs = isOtpCall ? 45000 : isMutation ? 25000 : 12000;
+  const timeoutMs = isOtpCall || isAdminOrOrderCall ? 45000 : isMutation ? 25000 : 12000;
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   const performFetch = async (targetUrl: string) =>
