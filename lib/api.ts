@@ -229,6 +229,10 @@ export const api = {
 
   // Orders & Payments
   createOrder: (payload: any) => fetchApi<any>('/orders', { method: 'POST', body: JSON.stringify(payload) }),
+  recordWhatsAppAttempt: (payload: any) =>
+    fetchApi<any>('/orders/whatsapp-attempt', { method: 'POST', body: JSON.stringify(payload) }),
+  getAllAdminOrders: () => fetchApi<{ success: boolean; orders: any[] }>('/orders/admin/all'),
+  getWhatsAppAttempts: () => fetchApi<{ success: boolean; attempts: any[] }>('/orders/whatsapp-attempts'),
   verifyPayment: (payload: any) => fetchApi<any>('/payments/verify', { method: 'POST', body: JSON.stringify(payload) }),
   getMyOrders: () => fetchApi<{ success: boolean; orders: any[] }>('/orders/my-orders'),
   getOrderById: (id: string) => fetchApi<{ success: boolean; order: any }>(`/orders/${id}`),

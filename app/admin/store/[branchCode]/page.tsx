@@ -41,6 +41,7 @@ import {
   readAdminProductsOverride,
   writeAdminProductsOverride,
 } from '@/lib/productsData';
+import { readLocalOrderRecords, mergeOrdersByOrderNumber } from '@/lib/orderLedger';
 
 export default function StoreAdminPanelPage() {
   const params = useParams();
@@ -155,25 +156,41 @@ export default function StoreAdminPanelPage() {
       });
   }, [branchCode, catalogProducts]);
 
-  // Load orders scoped to this store
+  // Load orders scoped to this store (merged with local WhatsApp ledger without overwriting existing data)
   useEffect(() => {
     if (!isAdmin || !activeBranch) return;
+    const matchLocalBranchOrders = () => {
+      const short = activeBranch.shortName?.toLowerCase() || '';
+      const code = branchCode.toUpperCase();
+      return readLocalOrderRecords().filter((ord) => {
+        const bCode = String(ord?.branch?.branchCode || ord?.branch?.branchId || '').toUpperCase();
+        const bName = String(ord?.branch?.branchName || '').toLowerCase();
+        return bCode === code || (short && bName.includes(short));
+      });
+    };
+
     const loadStoreOrders = async () => {
       setLoadingOrders(true);
+      const localOrders = matchLocalBranchOrders();
       try {
         const res = await api.getBranchOrders(branchCode);
         if (res?.success && Array.isArray(res.orders)) {
-          setStoreOrders(res.orders);
+          setStoreOrders(mergeOrdersByOrderNumber(res.orders, localOrders));
           setLoadingOrders(false);
           return;
         }
       } catch {
         // Real store orders unavailable offline
       }
-      setStoreOrders([]);
+      setStoreOrders(localOrders);
       setLoadingOrders(false);
     };
     loadStoreOrders();
+    const onOrdersUpdated = () => {
+      setStoreOrders((prev) => mergeOrdersByOrderNumber(prev, matchLocalBranchOrders()));
+    };
+    window.addEventListener('ccw:orders-updated', onOrdersUpdated);
+    return () => window.removeEventListener('ccw:orders-updated', onOrdersUpdated);
   }, [isAdmin, branchCode, activeBranch]);
 
   const updateRowState = (key: string, patch: Partial<StoreStockEntry>) => {

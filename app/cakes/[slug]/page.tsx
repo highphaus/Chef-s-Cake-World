@@ -77,7 +77,12 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const [selectedFlavour, setSelectedFlavour] = useState<string>(
     initialResolved.availableFlavours?.[0] || 'Original'
   );
-  const [isEggless, setIsEggless] = useState<boolean>(initialResolved.egglessAvailable ?? true);
+  const initialIsPlum =
+    initialResolved.category?.slug === 'plum-cakes' ||
+    Boolean(initialResolved.category?.name?.toLowerCase().includes('plum'));
+  const [isEggless, setIsEggless] = useState<boolean>(
+    initialIsPlum || initialResolved.egglessAvailable === false ? false : (initialResolved.egglessAvailable ?? true)
+  );
   const [customMessage, setCustomMessage] = useState('');
   const [showPlaquePreview, setShowPlaquePreview] = useState(true);
   const [showAnatomy, setShowAnatomy] = useState(false);
@@ -103,11 +108,14 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     // 1. Immediately ensure local match is in place
     const matched = findMasterProduct(cleanSlug);
     if (matched) {
+      const matchedIsPlum =
+        matched.category?.slug === 'plum-cakes' ||
+        Boolean(matched.category?.name?.toLowerCase().includes('plum'));
       setProduct(matched);
       setSelectedImage(matched.images?.[0] || '');
       setSelectedWeight(matched.availableWeights?.[0] || '500g');
       setSelectedFlavour(matched.availableFlavours?.[0] || 'Original');
-      setIsEggless(matched.egglessAvailable ?? true);
+      setIsEggless(matchedIsPlum || matched.egglessAvailable === false ? false : (matched.egglessAvailable ?? true));
       const sameCat = MASTER_PRODUCTS.filter(
         (p) => p.slug !== matched.slug && p.category?.slug === matched.category?.slug
       );
@@ -120,18 +128,26 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       try {
         const res = await api.getProductBySlug(cleanSlug);
         if (res && res.success && res.product) {
+          const isPlumApi =
+            res.product.category?.slug === 'plum-cakes' ||
+            Boolean(res.product.category?.name?.toLowerCase().includes('plum'));
           const mergedProduct = {
             ...res.product,
             images:
               Array.isArray(res.product.images) && res.product.images.length > 0
                 ? res.product.images
                 : matched?.images || [],
+            ...(isPlumApi ? { egglessAvailable: false, eggOptionAvailable: true } : {}),
           };
           setProduct(mergedProduct);
           if (mergedProduct.images?.[0]) setSelectedImage(mergedProduct.images[0]);
           if (mergedProduct.availableWeights?.[0]) setSelectedWeight(mergedProduct.availableWeights[0]);
           if (mergedProduct.availableFlavours?.[0]) setSelectedFlavour(mergedProduct.availableFlavours[0]);
-          if (mergedProduct.egglessAvailable !== undefined) setIsEggless(mergedProduct.egglessAvailable);
+          if (isPlumApi || mergedProduct.egglessAvailable === false) {
+            setIsEggless(false);
+          } else if (mergedProduct.egglessAvailable !== undefined) {
+            setIsEggless(mergedProduct.egglessAvailable);
+          }
           if (res.relatedProducts && res.relatedProducts.length > 0) {
             setRelatedProducts(res.relatedProducts);
           }
@@ -190,6 +206,10 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     setIsAdding(true);
     try {
       const pastryItem = product.itemType === 'pastry' || product.category?.slug === 'pastries';
+      const isPlumProduct =
+        product.category?.slug === 'plum-cakes' ||
+        Boolean(product.category?.name?.toLowerCase().includes('plum')) ||
+        product.egglessAvailable === false;
       await addToCart(
         {
           productId: product._id,
@@ -198,7 +218,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
           productSlug: product.slug || cleanSlug,
           selectedWeight,
           selectedFlavour,
-          isEggless,
+          isEggless: isPlumProduct ? false : isEggless,
           customMessage: pastryItem ? '' : customMessage.trim(),
           candlesCount: pastryItem ? 0 : candlesCount,
           unitPrice: calculateCurrentPrice(),
@@ -313,12 +333,16 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 <span className="px-3 py-1 rounded-full bg-white/90 border border-brand-chocolate/12 text-xs font-bold uppercase tracking-wider text-brand-caramel">
                   {product.category?.name || (isPastry ? 'French Pastries' : 'Cake')}
                 </span>
-                {product.eggOptionAvailable === false && (
+                {product.category?.slug === 'plum-cakes' || product.egglessAvailable === false ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">
+                    <span>Contains Egg</span>
+                  </span>
+                ) : product.eggOptionAvailable === false ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                     <span>100% Pure Eggless</span>
                   </span>
-                )}
+                ) : null}
               </div>
 
               <div className="space-y-3 text-center py-3">
@@ -569,39 +593,49 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               </div>
             )}
 
-            {/* 3. Egg Preference */}
-            <div>
-              <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
-                3. Egg or Eggless:
-              </label>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsEggless(true)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    isEggless
-                      ? 'bg-brand-chocolate text-brand-gold shadow-sm'
-                      : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
-                  }`}
-                >
-                  <span>100% Pure Eggless</span>
-                </button>
+            {/* 3. Egg Preference / Dietary Info */}
+            {(() => {
+              const isEggOnly =
+                product.category?.slug === 'plum-cakes' ||
+                Boolean(product.category?.name?.toLowerCase().includes('plum')) ||
+                product.egglessAvailable === false;
+              return (
+                <div>
+                  <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
+                    {isEggOnly ? '3. Dietary Info:' : '3. Egg or Eggless:'}
+                  </label>
+                  <div className="flex gap-3">
+                    {!isEggOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setIsEggless(true)}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                          isEggless
+                            ? 'bg-brand-chocolate text-brand-gold shadow-sm'
+                            : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
+                        }`}
+                      >
+                        <span>100% Pure Eggless</span>
+                      </button>
+                    )}
 
-                {product.eggOptionAvailable && (
-                  <button
-                    type="button"
-                    onClick={() => setIsEggless(false)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                      !isEggless
-                        ? 'bg-brand-chocolate text-white shadow-sm'
-                        : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
-                    }`}
-                  >
-                    <span>Contains Egg</span>
-                  </button>
-                )}
-              </div>
-            </div>
+                    {(isEggOnly || product.eggOptionAvailable) && (
+                      <button
+                        type="button"
+                        onClick={() => setIsEggless(false)}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                          !isEggless || isEggOnly
+                            ? 'bg-brand-chocolate text-white shadow-sm'
+                            : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
+                        }`}
+                      >
+                        <span>Contains Egg</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* 4. Custom Cake Message (Hidden for individual pastry slices) */}
             {!isPastry && (

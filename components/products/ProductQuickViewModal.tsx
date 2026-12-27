@@ -71,10 +71,14 @@ export default function ProductQuickViewModal() {
   useEffect(() => {
     if (!product || !isOpen) return;
 
+    const isPlumProduct =
+      product.category?.slug === 'plum-cakes' ||
+      Boolean(product.category?.name?.toLowerCase().includes('plum'));
+
     setSelectedImage(product.images?.[0] || '');
     setSelectedWeight(product.availableWeights?.[0] || '500g');
     setSelectedFlavour(product.availableFlavours?.[0] || 'Classic');
-    setIsEggless(product.egglessAvailable ?? true);
+    setIsEggless(isPlumProduct || product.egglessAvailable === false ? false : (product.egglessAvailable ?? true));
     setCustomMessage('');
     setQuantity(1);
     setShowAnatomy(false);
@@ -190,6 +194,10 @@ export default function ProductQuickViewModal() {
 
   const handleAddToCart = async (openDrawer = true) => {
     setIsAdding(true);
+    const isPlumProduct =
+      product.category?.slug === 'plum-cakes' ||
+      Boolean(product.category?.name?.toLowerCase().includes('plum')) ||
+      product.egglessAvailable === false;
     try {
       await addToCart(
         {
@@ -199,7 +207,7 @@ export default function ProductQuickViewModal() {
           productSlug,
           selectedWeight,
           selectedFlavour,
-          isEggless,
+          isEggless: isPlumProduct ? false : isEggless,
           customMessage: isPastry ? '' : customMessage.trim(),
           candlesCount: 0,
           unitPrice,
@@ -309,7 +317,11 @@ export default function ProductQuickViewModal() {
                     <span className="px-3 py-1 rounded-full bg-white/90 border border-brand-chocolate/12 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-brand-caramel">
                       {product.category?.name || (isPastry ? 'French Pastries' : 'Cake')}
                     </span>
-                    {product.eggOptionAvailable === false ? (
+                    {product.category?.slug === 'plum-cakes' || product.egglessAvailable === false ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">
+                        <span>Contains Egg</span>
+                      </span>
+                    ) : product.eggOptionAvailable === false ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                         <span>100% Pure Eggless</span>
@@ -574,39 +586,49 @@ export default function ProductQuickViewModal() {
                   </div>
                 )}
 
-                {/* Eggless / Egg */}
-                <div>
-                  <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
-                    3. Egg Preference:
-                  </label>
-                  <div className="flex flex-wrap gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setIsEggless(true)}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        isEggless
-                          ? 'bg-brand-chocolate text-brand-gold shadow-sm'
-                          : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
-                      }`}
-                    >
-                      100% Pure Eggless
-                    </button>
+                {/* Egg / Dietary Preference */}
+                {(() => {
+                  const isEggOnly =
+                    product.category?.slug === 'plum-cakes' ||
+                    Boolean(product.category?.name?.toLowerCase().includes('plum')) ||
+                    product.egglessAvailable === false;
+                  return (
+                    <div>
+                      <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
+                        {isEggOnly ? '3. Dietary Info:' : '3. Egg Preference:'}
+                      </label>
+                      <div className="flex flex-wrap gap-2.5">
+                        {!isEggOnly && (
+                          <button
+                            type="button"
+                            onClick={() => setIsEggless(true)}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              isEggless
+                                ? 'bg-brand-chocolate text-brand-gold shadow-sm'
+                                : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
+                            }`}
+                          >
+                            100% Pure Eggless
+                          </button>
+                        )}
 
-                    {product.eggOptionAvailable !== false && (
-                      <button
-                        type="button"
-                        onClick={() => setIsEggless(false)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          !isEggless
-                            ? 'bg-brand-chocolate text-white shadow-sm'
-                            : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
-                        }`}
-                      >
-                        Contains Egg
-                      </button>
-                    )}
-                  </div>
-                </div>
+                        {(isEggOnly || product.eggOptionAvailable !== false) && (
+                          <button
+                            type="button"
+                            onClick={() => setIsEggless(false)}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              !isEggless || isEggOnly
+                                ? 'bg-brand-chocolate text-white shadow-sm'
+                                : 'bg-white border border-brand-chocolate/20 text-brand-chocolate'
+                            }`}
+                          >
+                            Contains Egg
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Custom Message */}
                 {!isPastry && (

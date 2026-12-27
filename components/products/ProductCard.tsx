@@ -99,6 +99,10 @@ function ProductCard({ product }: ProductCardProps) {
     e.stopPropagation();
     if (isAdding) return;
 
+    const isPlumCake =
+      product.category?.slug === 'plum-cakes' ||
+      Boolean(product.category?.name?.toLowerCase().includes('plum'));
+
     try {
       setIsAdding(true);
       await addToCart({
@@ -108,7 +112,7 @@ function ProductCard({ product }: ProductCardProps) {
         productSlug: productSlug,
         selectedWeight: defaultWeight,
         selectedFlavour: flavourNote,
-        isEggless: Boolean(product.egglessAvailable),
+        isEggless: isPlumCake || product.egglessAvailable === false ? false : Boolean(product.egglessAvailable),
         unitPrice: displayPrice,
         quantity: 1,
       });

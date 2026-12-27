@@ -23,18 +23,15 @@ import {
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
-import { findNearestBranchByPincode } from '@/lib/branchesData';
+import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
+import {
+  appendLocalOrderRecord,
+  appendLocalWhatsAppAttempt,
+  LocalOrderAttemptRecord,
+} from '@/lib/orderLedger';
 import { api } from '@/lib/api';
 
 const AuthCard = dynamic(() => import('@/components/auth/AuthCard'), { ssr: false });
-
-function formatWhatsAppDigits(rawPhone?: string): string {
-  const digits = String(rawPhone || '').replace(/\D/g, '');
-  if (digits.length === 10) return `91${digits}`;
-  if (digits.length === 12 && digits.startsWith('91')) return digits;
-  if (digits.length > 10) return `91${digits.slice(-10)}`;
-  return '919847960677';
-}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -317,30 +314,75 @@ export default function CheckoutPage() {
 
   const whatsappDigits = formatWhatsAppDigits(resolvedOrderBranch.rawPhone || resolvedOrderBranch.phone);
 
+  const logWhatsAppAttempt = (
+    status: LocalOrderAttemptRecord['status'],
+    reason = '',
+    orderNumber = '',
+    whatsappUrl = ''
+  ) => {
+    const attemptPayload: LocalOrderAttemptRecord = {
+      attemptRef: `CCW-TRY-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+      status,
+      reason,
+      source: 'CHECKOUT',
+      customer: {
+        name: customerDetails.name.trim() || user?.name || 'Guest Customer',
+        email: customerDetails.email.trim() || user?.email || '',
+        phone: customerDetails.phone.trim() || user?.phone || '',
+      },
+      branch: {
+        branchCode: resolvedOrderBranch.branchCode,
+        branchName: resolvedOrderBranch.name,
+        phone: resolvedOrderBranch.phone,
+      },
+      pincode: address.pincode.trim() || resolvedOrderBranch.pincode || '',
+      deliveryType,
+      items: cart.items.map((item) => ({
+        productName: item.productName,
+        selectedWeight: item.selectedWeight,
+        selectedFlavour: item.selectedFlavour,
+        isEggless: item.isEggless,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        totalPrice: item.totalPrice,
+      })),
+      totalAmount: finalTotal,
+      orderNumber,
+      whatsappUrl,
+      createdAt: new Date().toISOString(),
+    };
+    appendLocalWhatsAppAttempt(attemptPayload);
+    return api.recordWhatsAppAttempt(attemptPayload).catch(() => null);
+  };
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
 
     // Require authenticated user before sending order to WhatsApp
     if (!user) {
+      logWhatsAppAttempt('LOGIN_REQUIRED', 'Clicked Order via WhatsApp before signing in');
       setErrorMessage('Please login or sign up first before placing your order via WhatsApp.');
       setAuthModalTab('login');
       return;
     }
 
     if (!customerDetails.name.trim() || !customerDetails.email.trim() || !customerDetails.phone.trim()) {
+      logWhatsAppAttempt('INCOMPLETE_FORM', 'Missing contact details (name, phone, or email)');
       setErrorMessage('Please fill in complete contact details.');
       return;
     }
 
     if (deliveryType === 'DELIVERY') {
       if (!address.pincode || address.pincode.length !== 6 || !address.house.trim() || !address.street.trim()) {
+        logWhatsAppAttempt('INCOMPLETE_FORM', 'Missing delivery address or 6-digit PIN code');
         setErrorMessage('Please enter complete delivery address and valid 6-digit PIN code.');
         return;
       }
     }
 
     if (!deliveryDate || !deliverySlot) {
+      logWhatsAppAttempt('INCOMPLETE_FORM', 'Missing delivery date or time slot');
       setErrorMessage('Please select a delivery date and time slot.');
       return;
     }
@@ -410,39 +452,41 @@ export default function CheckoutPage() {
     }
 
     const saveOrderLocally = (orderNum: string) => {
+      const orderRecord = {
+        orderNumber: orderNum,
+        customer: {
+          name: customerDetails.name.trim(),
+          email: customerDetails.email.trim(),
+          phone: customerDetails.phone.trim(),
+        },
+        branch: {
+          branchId: resolvedOrderBranch._id || resolvedOrderBranch.branchCode,
+          branchCode: resolvedOrderBranch.branchCode,
+          branchName: resolvedOrderBranch.name,
+          phone: resolvedOrderBranch.phone,
+          address: resolvedOrderBranch.address,
+        },
+        items: cart.items,
+        deliveryAddress: sanitizedDeliveryAddress,
+        deliveryType,
+        deliveryDate,
+        deliverySlot,
+        subtotal: cart.subtotal,
+        discount: cart.discount,
+        deliveryFee,
+        tax: 0,
+        totalAmount: finalTotal,
+        paymentMethod: 'WHATSAPP',
+        paymentStatus: 'CONFIRMED ON WHATSAPP',
+        orderStatus: 'Confirmed',
+        orderNotes,
+        whatsappUrl,
+        createdAt: new Date().toISOString(),
+      };
+      appendLocalOrderRecord(orderRecord);
       if (typeof window === 'undefined') return;
       try {
-        localStorage.setItem(
-          `ccw_order_${orderNum}`,
-          JSON.stringify({
-            orderNumber: orderNum,
-            customer: {
-              name: customerDetails.name.trim(),
-              email: customerDetails.email.trim(),
-              phone: customerDetails.phone.trim(),
-            },
-            branch: {
-              branchName: resolvedOrderBranch.name,
-              phone: resolvedOrderBranch.phone,
-              address: resolvedOrderBranch.address,
-            },
-            items: cart.items,
-            deliveryAddress: sanitizedDeliveryAddress,
-            deliveryType,
-            deliveryDate,
-            deliverySlot,
-            subtotal: cart.subtotal,
-            discount: cart.discount,
-            deliveryFee,
-            tax: 0,
-            totalAmount: finalTotal,
-            paymentMethod: 'WHATSAPP',
-            paymentStatus: 'CONFIRMED ON WHATSAPP',
-            orderStatus: 'Confirmed',
-            orderNotes,
-            whatsappUrl,
-          })
-        );
+        localStorage.setItem(`ccw_order_${orderNum}`, JSON.stringify(orderRecord));
       } catch {
         // Ignore storage quota errors
       }
@@ -475,7 +519,15 @@ export default function CheckoutPage() {
         guestId,
       };
 
-      const res = await api.createOrder(payload).catch(() => null);
+      const [res] = await Promise.all([
+        api.createOrder(payload).catch(() => null),
+        logWhatsAppAttempt(
+          'SENT_TO_WHATSAPP',
+          'Order saved to admin panel & opened WhatsApp',
+          generatedOrderNumber,
+          whatsappUrl
+        ),
+      ]);
       const finalOrderNum = res?.success && res?.order?.orderNumber ? res.order.orderNumber : generatedOrderNumber;
       saveOrderLocally(finalOrderNum);
       clearCart();
@@ -920,6 +972,7 @@ export default function CheckoutPage() {
               onClick={(e) => {
                 if (!user) {
                   e.preventDefault();
+                  logWhatsAppAttempt('LOGIN_REQUIRED', 'Clicked Order via WhatsApp while logged out');
                   setErrorMessage('Please login or sign up first before placing your order via WhatsApp.');
                   setAuthModalTab('login');
                 }

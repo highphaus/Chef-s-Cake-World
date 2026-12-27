@@ -14,12 +14,20 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import {
+  readLocalOrderRecords,
+  mergeOrdersByOrderNumber,
+  readLocalWhatsAppAttempts,
+  mergeAttemptsByRef,
+} from '@/lib/orderLedger';
 import { api } from '@/lib/api';
 
 export default function AdminOrdersPage() {
   const router = useRouter();
   const { user, isAdmin, loading: authLoading } = useAuth();
   const [orders, setOrders] = useState<any[]>([]);
+  const [attempts, setAttempts] = useState<any[]>([]);
+  const [activeView, setActiveView] = useState<'orders' | 'attempts'>('orders');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -43,17 +51,34 @@ export default function AdminOrdersPage() {
   ];
 
   const loadOrders = async () => {
+    const localOrders = readLocalOrderRecords();
+    const localAttempts = readLocalWhatsAppAttempts();
     try {
       setLoading(true);
-      const res = await api.getDashboardStats();
-      if (res.success && Array.isArray(res.recentOrders)) {
-        setOrders(res.recentOrders);
-      } else {
-        setOrders([]);
-      }
+      const [ordersRes, dashRes, attemptsRes] = await Promise.all([
+        api.getAllAdminOrders().catch(() => null),
+        api.getDashboardStats().catch(() => null),
+        api.getWhatsAppAttempts().catch(() => null),
+      ]);
+      const remoteOrders =
+        ordersRes?.success && Array.isArray(ordersRes.orders)
+          ? ordersRes.orders
+          : dashRes?.success && Array.isArray(dashRes.recentOrders)
+          ? dashRes.recentOrders
+          : [];
+      const remoteAttempts =
+        attemptsRes?.success && Array.isArray(attemptsRes.attempts)
+          ? attemptsRes.attempts
+          : dashRes?.success && Array.isArray(dashRes.recentAttempts)
+          ? dashRes.recentAttempts
+          : [];
+
+      setOrders(mergeOrdersByOrderNumber(remoteOrders, localOrders));
+      setAttempts(mergeAttemptsByRef(remoteAttempts, localAttempts));
     } catch (err) {
       console.error(err);
-      setOrders([]);
+      setOrders(localOrders);
+      setAttempts(localAttempts);
     } finally {
       setLoading(false);
     }
@@ -67,6 +92,12 @@ export default function AdminOrdersPage() {
     if (isAdmin) {
       loadOrders();
     }
+    const onUpdate = () => {
+      setOrders((prev) => mergeOrdersByOrderNumber(prev, readLocalOrderRecords()));
+      setAttempts((prev) => mergeAttemptsByRef(prev, readLocalWhatsAppAttempts()));
+    };
+    window.addEventListener('ccw:orders-updated', onUpdate);
+    return () => window.removeEventListener('ccw:orders-updated', onUpdate);
   }, [isAdmin, authLoading, router]);
 
   const handleStatusUpdate = async (e: React.FormEvent) => {
@@ -134,6 +165,32 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
+      {/* View Tabs: Complete Orders vs WhatsApp Attempts */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveView('orders')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            activeView === 'orders'
+              ? 'bg-brand-chocolate text-brand-gold shadow-sm'
+              : 'bg-white border border-brand-chocolate/15 text-brand-chocolate hover:bg-brand-cream'
+          }`}
+        >
+          Placed Orders ({orders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView('attempts')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            activeView === 'attempts'
+              ? 'bg-brand-chocolate text-brand-gold shadow-sm'
+              : 'bg-white border border-brand-chocolate/15 text-brand-chocolate hover:bg-brand-cream'
+          }`}
+        >
+          WhatsApp Order Attempts &amp; Clicks ({attempts.length})
+        </button>
+      </div>
+
       {/* Filter Bar */}
       <div className="bg-white rounded-2xl p-4 border border-brand-chocolate/10 shadow-cake-soft flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-80">
@@ -164,12 +221,93 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
-      {/* Orders Table */}
+      {/* Orders Table or WhatsApp Attempts Table */}
       <div className="bg-white rounded-3xl p-6 border border-brand-chocolate/10 shadow-cake-soft overflow-hidden">
         {loading ? (
           <div className="py-16 text-center text-xs font-semibold text-brand-chocolate">
             Syncing orders...
           </div>
+        ) : activeView === 'attempts' ? (
+          attempts.length === 0 ? (
+            <div className="py-12 text-center text-xs text-brand-chocolate/60">
+              No WhatsApp order clicks or attempts recorded yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-brand-cream/50 text-brand-chocolate uppercase font-bold tracking-wider">
+                  <tr>
+                    <th className="p-3">Ref</th>
+                    <th className="p-3">Customer</th>
+                    <th className="p-3">Branch &amp; PIN</th>
+                    <th className="p-3">Items</th>
+                    <th className="p-3">Total</th>
+                    <th className="p-3">Status</th>
+                    <th className="p-3">Time</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
+                  {attempts
+                    .filter((a) => {
+                      const q = search.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        String(a.customer?.name || '').toLowerCase().includes(q) ||
+                        String(a.customer?.phone || '').includes(q) ||
+                        String(a.orderNumber || a.attemptRef || '').toLowerCase().includes(q) ||
+                        String(a.pincode || '').includes(q)
+                      );
+                    })
+                    .map((att) => (
+                      <tr key={att._id || att.attemptRef} className="hover:bg-brand-cream/20 transition-colors">
+                        <td className="p-3 font-bold text-brand-chocolate">
+                          {att.orderNumber || att.attemptRef}
+                        </td>
+                        <td className="p-3">
+                          <span className="font-semibold block text-brand-chocolate">{att.customer?.name || 'Guest'}</span>
+                          <span className="text-[10px] text-brand-chocolate/60 block">
+                            {[att.customer?.phone, att.customer?.email].filter(Boolean).join(' • ') || 'Not entered'}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <span className="font-medium block">{att.branch?.branchName}</span>
+                          {att.pincode && <span className="text-[10px] text-brand-chocolate/60">PIN {att.pincode}</span>}
+                        </td>
+                        <td className="p-3">
+                          {(att.items || []).map((it: any, idx: number) => (
+                            <div key={idx} className="text-[11px] truncate max-w-xs">
+                              &bull; {it.quantity}x {it.productName} ({it.selectedWeight})
+                            </div>
+                          ))}
+                        </td>
+                        <td className="p-3 font-bold text-brand-chocolate">₹{att.totalAmount || 0}</td>
+                        <td className="p-3">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase inline-block ${
+                              att.status === 'SENT_TO_WHATSAPP'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : att.status === 'LOGIN_REQUIRED'
+                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                : 'bg-rose-50 text-rose-700 border border-rose-200'
+                            }`}
+                          >
+                            {att.status === 'SENT_TO_WHATSAPP'
+                              ? 'Ordered via WhatsApp'
+                              : att.status === 'LOGIN_REQUIRED'
+                              ? 'Tried (Login Required)'
+                              : 'Tried (Incomplete Form)'}
+                          </span>
+                          {att.reason && <span className="block text-[10px] text-brand-chocolate/60 mt-0.5">{att.reason}</span>}
+                        </td>
+                        <td className="p-3 text-[10px] text-brand-chocolate/65 whitespace-nowrap">
+                          {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          )
         ) : filteredOrders.length === 0 ? (
           <div className="py-12 text-center text-xs text-brand-chocolate/60">
             No matching orders found in database.
@@ -193,7 +331,14 @@ export default function AdminOrdersPage() {
               <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
                 {filteredOrders.map((ord) => (
                   <tr key={ord._id} className="hover:bg-brand-cream/20 transition-colors">
-                    <td className="p-3 font-bold text-brand-chocolate">{ord.orderNumber}</td>
+                    <td className="p-3 font-bold text-brand-chocolate">
+                      <span className="block">{ord.orderNumber}</span>
+                      {ord.paymentMethod === 'WHATSAPP' && (
+                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
+                          WhatsApp Order
+                        </span>
+                      )}
+                    </td>
                     <td className="p-3">
                       <span className="font-semibold block text-brand-chocolate">{ord.customer?.name}</span>
                       <span className="text-[10px] text-brand-chocolate/60">{ord.customer?.phone}</span>
@@ -214,10 +359,12 @@ export default function AdminOrdersPage() {
                     <td className="p-3">
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          ord.paymentStatus === 'PAID' ? 'bg-brand-peach text-brand-chocolate' : 'bg-brand-cream text-brand-chocolate'
+                          ord.paymentStatus === 'PAID' || ord.paymentMethod === 'WHATSAPP'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-brand-cream text-brand-chocolate'
                         }`}
                       >
-                        {ord.paymentStatus}
+                        {ord.paymentMethod === 'WHATSAPP' ? 'WhatsApp' : ord.paymentStatus}
                       </span>
                     </td>
                     <td className="p-3">

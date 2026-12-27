@@ -473,10 +473,16 @@ export function applyAdminProductOverrides(baseProducts: ProductItem[]): Product
   const { added, updated, deletedIds } = readAdminProductsOverride();
   const deletedSet = new Set(deletedIds);
 
-  const normalizeProductImages = (p: ProductItem): ProductItem => ({
-    ...p,
-    images: Array.isArray(p.images) ? p.images.map(normalizeLocalAssetPath) : [],
-  });
+  const normalizeProductImages = (p: ProductItem): ProductItem => {
+    const isPlum =
+      p.category?.slug === 'plum-cakes' ||
+      Boolean(p.category?.name?.toLowerCase().includes('plum'));
+    return {
+      ...p,
+      images: Array.isArray(p.images) ? p.images.map(normalizeLocalAssetPath) : [],
+      ...(isPlum ? { egglessAvailable: false, eggOptionAvailable: true } : {}),
+    };
+  };
 
   const mergedBase = baseProducts
     .filter((p) => !deletedSet.has(p._id) && !deletedSet.has(p.slug))

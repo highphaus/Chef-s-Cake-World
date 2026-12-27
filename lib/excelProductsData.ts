@@ -252,6 +252,9 @@ function buildProductDetails(cat: string, name: string, p500: number | null, p1k
     ingredients.push('Candied Citrus Peel, Soaked Raisins & Warm Spices');
     addAllergen('Tree Nuts');
   }
+  if (isPlum) {
+    addAllergen('Egg');
+  }
   if (low.includes('gulab jamun') || low.includes('rasagulla') || low.includes('payasam')) ingredients.push('Traditional Indian Mithai & Cardamom');
   if (low.includes('carrot')) ingredients.push('Fresh Grated Carrot & Warm Spices');
   if (low.includes('ghee')) ingredients.push('Pure Clarified Ghee');
@@ -349,7 +352,7 @@ export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map((row, i) => {
     images: customImage ? [customImage] : [],
     availableWeights,
     availableFlavours: [flavour],
-    egglessAvailable: true,
+    egglessAvailable: isPlum ? false : true,
     eggOptionAvailable: cat !== 'Eggless Cakes',
     ingredients,
     allergens,

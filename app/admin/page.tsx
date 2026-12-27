@@ -28,6 +28,12 @@ import {
   ProductItem,
   applyAdminProductOverrides,
 } from '@/lib/productsData';
+import {
+  readLocalOrderRecords,
+  mergeOrdersByOrderNumber,
+  readLocalWhatsAppAttempts,
+  mergeAttemptsByRef,
+} from '@/lib/orderLedger';
 import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
@@ -38,6 +44,7 @@ export default function AdminDashboardPage() {
   const [data, setData] = useState<any>(null);
   const [apiProducts, setApiProducts] = useState<ProductItem[]>([]);
   const [catalogRevision, setCatalogRevision] = useState(0);
+  const [ordersRevision, setOrdersRevision] = useState(0);
   const [productSearch, setProductSearch] = useState('');
   const [selectedProductCategory, setSelectedProductCategory] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -79,11 +86,14 @@ export default function AdminDashboardPage() {
     }
     const onAdminsUpdate = () => setStoreAdmins(readStoreAdmins());
     const onCatalogUpdate = () => setCatalogRevision((r) => r + 1);
+    const onOrdersUpdate = () => setOrdersRevision((r) => r + 1);
     window.addEventListener('ccw:store-admins-updated', onAdminsUpdate);
     window.addEventListener('ccw:catalog-updated', onCatalogUpdate);
+    window.addEventListener('ccw:orders-updated', onOrdersUpdate);
     return () => {
       window.removeEventListener('ccw:store-admins-updated', onAdminsUpdate);
       window.removeEventListener('ccw:catalog-updated', onCatalogUpdate);
+      window.removeEventListener('ccw:orders-updated', onOrdersUpdate);
     };
   }, [isAdmin, isStoreManager, user, authLoading, router]);
 
@@ -134,9 +144,33 @@ export default function AdminDashboardPage() {
     totalCustomers: 0,
   };
 
-  const stats = data?.stats ? data.stats : emptyStats;
   const branchPerformance = Array.isArray(data?.branchPerformance) ? data.branchPerformance : [];
-  const recentOrders = Array.isArray(data?.recentOrders) ? data.recentOrders : [];
+  const recentOrders = useMemo(() => {
+    void ordersRevision;
+    const remoteOrders = Array.isArray(data?.recentOrders) ? data.recentOrders : [];
+    return mergeOrdersByOrderNumber(remoteOrders, readLocalOrderRecords());
+  }, [data, ordersRevision]);
+
+  const recentAttempts = useMemo(() => {
+    void ordersRevision;
+    const remoteAttempts = Array.isArray(data?.recentAttempts) ? data.recentAttempts : [];
+    return mergeAttemptsByRef(remoteAttempts, readLocalWhatsAppAttempts());
+  }, [data, ordersRevision]);
+
+  const stats = useMemo(() => {
+    const base = data?.stats ? data.stats : emptyStats;
+    if (base.totalOrders >= recentOrders.length) return base;
+    const extraLocalOnly = recentOrders.filter(
+      (ord) => !Array.isArray(data?.recentOrders) || !data.recentOrders.some((r: any) => r.orderNumber === ord.orderNumber)
+    );
+    const extraRev = extraLocalOnly.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+    return {
+      ...base,
+      totalOrders: Math.max(base.totalOrders, recentOrders.length),
+      confirmedOrders: base.confirmedOrders + extraLocalOnly.filter((o) => o.orderStatus === 'Confirmed').length,
+      totalRevenue: base.totalRevenue + extraRev,
+    };
+  }, [data, recentOrders]);
 
   return (
     <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
@@ -537,7 +571,14 @@ export default function AdminDashboardPage() {
               <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
                 {recentOrders.map((ord: any) => (
                   <tr key={ord._id} className="hover:bg-brand-cream/20 transition-colors">
-                    <td className="p-3 font-bold text-brand-chocolate">{ord.orderNumber}</td>
+                    <td className="p-3 font-bold text-brand-chocolate">
+                      <span className="block">{ord.orderNumber}</span>
+                      {ord.paymentMethod === 'WHATSAPP' && (
+                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold uppercase">
+                          WhatsApp
+                        </span>
+                      )}
+                    </td>
                     <td className="p-3">
                       <span className="font-semibold block text-brand-chocolate">{ord.customer?.name}</span>
                       <span className="text-[10px] text-brand-chocolate/60">{ord.customer?.phone}</span>
@@ -550,10 +591,12 @@ export default function AdminDashboardPage() {
                     <td className="p-3">
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          ord.paymentStatus === 'PAID' ? 'bg-brand-peach text-brand-chocolate' : 'bg-brand-cream text-brand-chocolate'
+                          ord.paymentStatus === 'PAID' || ord.paymentMethod === 'WHATSAPP'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-brand-cream text-brand-chocolate'
                         }`}
                       >
-                        {ord.paymentStatus}
+                        {ord.paymentMethod === 'WHATSAPP' ? 'WhatsApp' : ord.paymentStatus}
                       </span>
                     </td>
                     <td className="p-3">
@@ -561,13 +604,106 @@ export default function AdminDashboardPage() {
                         {ord.orderStatus}
                       </span>
                     </td>
-                    <td className="p-3 text-right">
+                    <td className="p-3 text-right space-x-2 whitespace-nowrap">
+                      {ord.whatsappUrl && (
+                        <a
+                          href={ord.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-bold text-emerald-700 hover:underline"
+                        >
+                          WhatsApp
+                        </a>
+                      )}
                       <Link
                         href={`/admin/orders`}
                         className="text-xs font-bold text-brand-caramel hover:underline"
                       >
                         Update Status
                       </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* WhatsApp Order Activity & Attempts (Orders + Tries to Order) */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-chocolate/10 shadow-cake-soft space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-brand-chocolate/10">
+          <div>
+            <h2 className="font-heading text-xl text-brand-chocolate">
+              WhatsApp Order Activity &amp; Attempts ({recentAttempts.length})
+            </h2>
+            <p className="text-xs text-brand-chocolate/65 mt-0.5">
+              Live log of every customer who ordered or tried to order via WhatsApp.
+            </p>
+          </div>
+          <Link href="/admin/orders" className="text-xs font-bold text-brand-caramel hover:underline">
+            View Full Activity &rarr;
+          </Link>
+        </div>
+
+        {recentAttempts.length === 0 ? (
+          <p className="text-xs text-brand-chocolate/60 py-6 text-center">
+            No WhatsApp order clicks recorded yet.
+          </p>
+        ) : (
+          <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-brand-cream/50 text-brand-chocolate uppercase tracking-wider font-bold sticky top-0">
+                <tr>
+                  <th className="p-3">Customer</th>
+                  <th className="p-3">Branch &amp; PIN</th>
+                  <th className="p-3">Cakes</th>
+                  <th className="p-3">Amount</th>
+                  <th className="p-3">Action / Status</th>
+                  <th className="p-3">Time</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-brand-chocolate/10 text-brand-chocolate/80">
+                {recentAttempts.slice(0, 30).map((att: any) => (
+                  <tr key={att._id || att.attemptRef} className="hover:bg-brand-cream/20 transition-colors">
+                    <td className="p-3">
+                      <span className="font-bold block text-brand-chocolate">{att.customer?.name || 'Guest'}</span>
+                      <span className="text-[10px] text-brand-chocolate/65 block">
+                        {[att.customer?.phone, att.customer?.email].filter(Boolean).join(' • ') || 'Not entered yet'}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      <span className="font-semibold block">{att.branch?.branchName || "Chef's Cake World"}</span>
+                      {att.pincode && <span className="text-[10px] text-brand-chocolate/65">PIN {att.pincode}</span>}
+                    </td>
+                    <td className="p-3 max-w-xs">
+                      {(att.items || []).map((it: any, idx: number) => (
+                        <div key={idx} className="text-[11px] truncate">
+                          &bull; {it.quantity}x {it.productName} ({it.selectedWeight})
+                        </div>
+                      ))}
+                    </td>
+                    <td className="p-3 font-bold text-brand-chocolate">₹{att.totalAmount || 0}</td>
+                    <td className="p-3">
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase inline-block ${
+                          att.status === 'SENT_TO_WHATSAPP'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : att.status === 'LOGIN_REQUIRED'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        }`}
+                      >
+                        {att.status === 'SENT_TO_WHATSAPP'
+                          ? 'Ordered via WhatsApp'
+                          : att.status === 'LOGIN_REQUIRED'
+                          ? 'Tried (Login Needed)'
+                          : 'Tried (Incomplete Form)'}
+                      </span>
+                      {att.reason && <span className="block text-[10px] text-brand-chocolate/60 mt-0.5">{att.reason}</span>}
+                    </td>
+                    <td className="p-3 text-[10px] text-brand-chocolate/65 whitespace-nowrap">
+                      {att.createdAt ? new Date(att.createdAt).toLocaleString() : ''}
                     </td>
                   </tr>
                 ))}
