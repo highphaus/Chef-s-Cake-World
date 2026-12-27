@@ -39,7 +39,7 @@ import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const { user, isAdmin, isStoreManager, loading: authLoading } = useAuth();
+  const { user, isAdmin, isStoreManager, logout, loading: authLoading } = useAuth();
   const { branches } = useBranch();
   const [storeAdmins, setStoreAdmins] = useState(() => readStoreAdmins());
   const [data, setData] = useState<any>(null);
@@ -279,14 +279,28 @@ export default function AdminDashboardPage() {
             <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <span className="font-semibold leading-relaxed">{syncWarning}</span>
           </div>
-          <button
-            type="button"
-            onClick={() => loadStats(true)}
-            disabled={retryingSync}
-            className="px-4 py-2 rounded-xl bg-amber-900 hover:bg-brand-chocolate text-white text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50"
-          >
-            {retryingSync ? 'Syncing...' : 'Retry Sync'}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {syncWarning.includes('offline/local session token') && (
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  router.push('/login?redirect=/admin');
+                }}
+                className="px-4 py-2 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white text-xs font-bold cursor-pointer"
+              >
+                Sign Out &amp; Re-Login
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => loadStats(true)}
+              disabled={retryingSync}
+              className="px-4 py-2 rounded-xl bg-amber-900 hover:bg-brand-chocolate text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              {retryingSync ? 'Syncing...' : 'Retry Sync'}
+            </button>
+          </div>
         </div>
       )}
 

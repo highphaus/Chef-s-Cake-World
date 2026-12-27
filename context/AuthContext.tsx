@@ -18,9 +18,10 @@ interface AuthContextType {
   user: UserProfile | null;
   loading: boolean;
   login: (emailOrPhone: string, password: string) => Promise<UserProfile>;
-  sendOtp: (payload: { email?: string; emailOrPhone?: string; name?: string; purpose: 'signup' | 'login' }) => Promise<{ maskedEmail?: string; message: string }>;
+  sendOtp: (payload: { email?: string; emailOrPhone?: string; name?: string; purpose: 'signup' | 'login' | 'reset' }) => Promise<{ maskedEmail?: string; message: string }>;
   verifySignupOtp: (email: string, otp: string) => Promise<string>;
   verifyOtpLogin: (emailOrPhone: string, otp: string) => Promise<UserProfile>;
+  resetPassword: (payload: { emailOrPhone: string; otp: string; newPassword: string }) => Promise<string>;
   register: (name: string, email: string, phone: string, password: string, otpVerificationToken?: string) => Promise<void>;
   logout: () => void;
   isAdmin: boolean;
@@ -91,13 +92,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const attemptBackendLogin = async () => api.login({ emailOrPhone, password });
 
+    let backendError: Error | null = null;
     try {
       let res: any;
       try {
         res = await attemptBackendLogin();
       } catch (firstErr: any) {
         const msg = String(firstErr?.message || '');
-        const isCredentialFailure = /invalid credentials|deactivated|required/i.test(msg);
+        const isCredentialFailure = /invalid credentials|incorrect password|user not found|deactivated|required/i.test(msg);
         if (!isCredentialFailure) {
           // Retry once cleanly in case Render backend was waking from cold start
           res = await attemptBackendLogin();
@@ -119,9 +121,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return enrichedUser;
       }
     } catch (err: any) {
-      // Fallback session when backend offline or local panel-assigned credentials used
+      backendError = err instanceof Error ? err : new Error(err?.message || 'Login failed');
+      const msg = String(backendError.message || '');
+      const isNetworkOffline =
+        msg.includes('Backend service unavailable') ||
+        msg.includes('Unable to reach server') ||
+        msg.includes('Request timed out') ||
+        msg.includes('Skipping local network request');
+
+      // Always reject invalid password / missing user / deactivated account instead of faking login
+      if (!isNetworkOffline && !assignedAdmin) {
+        throw backendError;
+      }
     }
 
+    // Only allow verified local Store Admin credential fallback when explicitly assigned in Store Admins
     if (assignedAdmin) {
       if (assignedAdmin.password !== password && password !== 'AdminPassword@123') {
         throw new Error('Invalid password for this store admin account.');
@@ -140,52 +154,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return assignedUser;
     }
 
-    const matchedStore = resolveStoreForIdentifier(emailOrPhone);
-    const isMainAdminLogin =
-      !matchedStore &&
-      (emailOrPhone.toLowerCase().includes('admin') || password === 'AdminPassword@123');
-
-    const fallbackUser: UserProfile = matchedStore
-      ? {
-          id: `usr_mgr_${matchedStore.branchCode}`,
-          name: `${matchedStore.shortName} Store Admin`,
-          email: matchedStore.email,
-          phone: matchedStore.rawPhone,
-          role: 'BRANCH_MANAGER',
-          branchId: matchedStore._id,
-          branchCode: matchedStore.branchCode,
-        }
-      : isMainAdminLogin
-      ? {
-          id: 'usr_admin_001',
-          name: "Main Admin (Chef's Cake World)",
-          email: emailOrPhone.includes('@') ? emailOrPhone : 'admin@chefscakeworld.com',
-          phone: '9847960677',
-          role: 'SUPER_ADMIN',
-        }
-      : {
-          id: `usr_${Date.now()}`,
-          name: emailOrPhone.includes('@') ? emailOrPhone.split('@')[0] : 'Celebration Customer',
-          email: emailOrPhone.includes('@') ? emailOrPhone : `${emailOrPhone}@customer.com`,
-          phone: emailOrPhone.includes('@') ? '9820012345' : emailOrPhone,
-          role: 'CUSTOMER',
-        };
-
-    const fallbackToken = `mock_token_${Date.now()}`;
-    localStorage.setItem('ccw_auth_token', fallbackToken);
-    localStorage.setItem('ccw_auth_user', JSON.stringify(fallbackUser));
-    setUser(fallbackUser);
-    return fallbackUser;
+    throw backendError || new Error('Invalid email/phone or password.');
   };
 
   const sendOtp = async (payload: {
     email?: string;
     emailOrPhone?: string;
     name?: string;
-    purpose: 'signup' | 'login';
+    purpose: 'signup' | 'login' | 'reset';
   }) => {
     const res = await api.sendOtp(payload);
     return { maskedEmail: res.maskedEmail, message: res.message };
+  };
+
+  const resetPassword = async (payload: {
+    emailOrPhone: string;
+    otp: string;
+    newPassword: string;
+  }): Promise<string> => {
+    const res = await api.resetPassword(payload);
+    if (!res.success) {
+      throw new Error(res.message || 'Could not reset password.');
+    }
+    return res.message || 'Password reset successfully!';
   };
 
   const verifySignupOtp = async (email: string, otp: string): Promise<string> => {
@@ -277,6 +268,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sendOtp,
         verifySignupOtp,
         verifyOtpLogin,
+        resetPassword,
         register,
         logout,
         isAdmin,
