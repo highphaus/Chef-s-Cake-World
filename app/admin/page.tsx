@@ -122,28 +122,6 @@ export default function AdminDashboardPage() {
     });
   }, [catalogProducts, productSearch, selectedProductCategory]);
 
-  if (authLoading || loading) {
-    return (
-      <div className="py-24 text-center space-y-3">
-        <div className="w-10 h-10 border-4 border-brand-caramel border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-xs font-semibold text-brand-chocolate">Loading administrative metrics...</p>
-      </div>
-    );
-  }
-
-  const emptyStats = {
-    totalRevenue: 0,
-    totalOrders: 0,
-    todayOrders: 0,
-    pendingOrders: 0,
-    confirmedOrders: 0,
-    preparingOrders: 0,
-    deliveredOrders: 0,
-    cancelledOrders: 0,
-    totalProducts: 0,
-    totalCustomers: 0,
-  };
-
   const branchPerformance = Array.isArray(data?.branchPerformance) ? data.branchPerformance : [];
   const recentOrders = useMemo(() => {
     void ordersRevision;
@@ -158,6 +136,18 @@ export default function AdminDashboardPage() {
   }, [data, ordersRevision]);
 
   const stats = useMemo(() => {
+    const emptyStats = {
+      totalRevenue: 0,
+      totalOrders: 0,
+      todayOrders: 0,
+      pendingOrders: 0,
+      confirmedOrders: 0,
+      preparingOrders: 0,
+      deliveredOrders: 0,
+      cancelledOrders: 0,
+      totalProducts: 0,
+      totalCustomers: 0,
+    };
     const base = data?.stats ? data.stats : emptyStats;
     if (base.totalOrders >= recentOrders.length) return base;
     const extraLocalOnly = recentOrders.filter(
@@ -171,6 +161,15 @@ export default function AdminDashboardPage() {
       totalRevenue: base.totalRevenue + extraRev,
     };
   }, [data, recentOrders]);
+
+  if (authLoading || loading) {
+    return (
+      <div className="py-24 text-center space-y-3">
+        <div className="w-10 h-10 border-4 border-brand-caramel border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-xs font-semibold text-brand-chocolate">Loading administrative metrics...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
