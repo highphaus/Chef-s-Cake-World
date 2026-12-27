@@ -115,6 +115,10 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const s = new URLSearchParams(window.location.search).get('status');
+      if (s) setStatusFilter(s);
+    }
     if (!authLoading && !isAdmin) {
       router.push('/login');
       return;
@@ -250,6 +254,34 @@ export default function AdminOrdersPage() {
           </button>
         </div>
       )}
+
+      {/* Summary Stats Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="bg-white rounded-2xl p-4 border border-brand-chocolate/10 shadow-2xs">
+          <span className="text-brand-chocolate/60 font-bold uppercase block">Total Orders</span>
+          <strong className="font-heading text-2xl text-brand-chocolate mt-1 block">
+            {orders.length}
+          </strong>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-brand-chocolate/10 shadow-2xs">
+          <span className="text-brand-chocolate/60 font-bold uppercase block">WhatsApp Orders</span>
+          <strong className="font-heading text-2xl text-emerald-700 mt-1 block">
+            {orders.filter((o) => o.paymentMethod === 'WHATSAPP').length}
+          </strong>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-brand-chocolate/10 shadow-2xs">
+          <span className="text-brand-chocolate/60 font-bold uppercase block">Active / Preparing</span>
+          <strong className="font-heading text-2xl text-brand-caramel mt-1 block">
+            {orders.filter((o) => ['Pending', 'Confirmed', 'Preparing'].includes(o.orderStatus)).length}
+          </strong>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-brand-chocolate/10 shadow-2xs">
+          <span className="text-brand-chocolate/60 font-bold uppercase block">WhatsApp Click Logs</span>
+          <strong className="font-heading text-2xl text-brand-chocolate mt-1 block">
+            {attempts.length}
+          </strong>
+        </div>
+      </div>
 
       {/* View Tabs: Complete Orders vs WhatsApp Attempts */}
       <div className="flex flex-wrap gap-2">

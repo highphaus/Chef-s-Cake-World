@@ -61,6 +61,8 @@ export default function AdminDashboardPage() {
   const [ordersRevision, setOrdersRevision] = useState(0);
   const [productSearch, setProductSearch] = useState('');
   const [selectedProductCategory, setSelectedProductCategory] = useState('all');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
 
   const loadStats = async (isRetry = false) => {
@@ -280,6 +282,30 @@ export default function AdminDashboardPage() {
     };
   }, [data, recentOrders]);
 
+  const filteredDashboardOrders = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    return recentOrders.filter((ord: any) => {
+      if (orderStatusFilter === 'WHATSAPP' && ord.paymentMethod !== 'WHATSAPP') {
+        return false;
+      } else if (
+        orderStatusFilter !== 'all' &&
+        orderStatusFilter !== 'WHATSAPP' &&
+        ord.orderStatus !== orderStatusFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        String(ord.orderNumber || '').toLowerCase().includes(q) ||
+        String(ord.customer?.name || '').toLowerCase().includes(q) ||
+        String(ord.customer?.phone || '').includes(q) ||
+        String(ord.customer?.email || '').toLowerCase().includes(q) ||
+        String(ord.deliveryAddress?.pincode || '').includes(q) ||
+        String(ord.branch?.branchName || '').toLowerCase().includes(q)
+      );
+    });
+  }, [recentOrders, orderSearch, orderStatusFilter]);
+
   if (authLoading || loading) {
     return (
       <div className="py-24 text-center space-y-3">
@@ -375,66 +401,87 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft space-y-2">
+      {/* KPI Overview */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <Link
+          href="/admin/orders"
+          className="group bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft hover:shadow-cake-hover hover:-translate-y-0.5 transition-all space-y-2"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-bold text-brand-chocolate/60">Total Revenue</span>
-            <div className="w-8 h-8 rounded-lg bg-brand-peach text-brand-chocolate flex items-center justify-center font-bold">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-brand-chocolate/60">
+              Total Revenue
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-brand-peach/80 text-brand-chocolate flex items-center justify-center font-bold group-hover:bg-brand-chocolate group-hover:text-brand-gold transition-colors">
               ₹
             </div>
           </div>
-          <div className="font-heading text-2xl sm:text-3xl text-brand-chocolate">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-chocolate">
             ₹{stats.totalRevenue.toLocaleString()}
           </div>
           <span className="text-[11px] text-brand-caramel font-semibold flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5" /> Direct WhatsApp &amp; Verified Sales
           </span>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft space-y-2">
+        <Link
+          href="/admin/orders"
+          className="group bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft hover:shadow-cake-hover hover:-translate-y-0.5 transition-all space-y-2"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-bold text-brand-chocolate/60">Total Orders</span>
-            <div className="w-8 h-8 rounded-lg bg-brand-peach text-brand-chocolate flex items-center justify-center">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-brand-chocolate/60">
+              Total Orders
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-brand-peach/80 text-brand-chocolate flex items-center justify-center group-hover:bg-brand-chocolate group-hover:text-brand-gold transition-colors">
               <ShoppingBag className="w-4 h-4" />
             </div>
           </div>
-          <div className="font-heading text-2xl sm:text-3xl text-brand-chocolate">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-chocolate">
             {stats.totalOrders}
           </div>
-          <span className="text-[11px] text-brand-chocolate/60">
+          <span className="text-[11px] text-brand-chocolate/65 font-medium">
             {stats.todayOrders} placed today
           </span>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft space-y-2">
+        <Link
+          href="/admin/orders?status=Preparing"
+          className="group bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft hover:shadow-cake-hover hover:-translate-y-0.5 transition-all space-y-2"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-bold text-brand-chocolate/60">In Preparation</span>
-            <div className="w-8 h-8 rounded-lg bg-brand-peach text-brand-chocolate flex items-center justify-center">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-brand-chocolate/60">
+              In Preparation
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-brand-peach/80 text-brand-chocolate flex items-center justify-center group-hover:bg-brand-chocolate group-hover:text-brand-gold transition-colors">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="font-heading text-2xl sm:text-3xl text-brand-caramel">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-caramel">
             {stats.preparingOrders + stats.confirmedOrders}
           </div>
-          <span className="text-[11px] text-brand-chocolate/60">
+          <span className="text-[11px] text-brand-chocolate/65 font-medium">
             Active baking in branch kitchens
           </span>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft space-y-2">
+        <Link
+          href="/admin/orders?status=Delivered"
+          className="group bg-white rounded-2xl p-5 border border-brand-chocolate/10 shadow-cake-soft hover:shadow-cake-hover hover:-translate-y-0.5 transition-all space-y-2"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-bold text-brand-chocolate/60">Fulfilled Successfully</span>
-            <div className="w-8 h-8 rounded-lg bg-brand-peach text-brand-chocolate flex items-center justify-center">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-brand-chocolate/60">
+              Fulfilled
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-700 group-hover:text-white transition-colors">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="font-heading text-2xl sm:text-3xl text-brand-chocolate">
+          <div className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-chocolate">
             {stats.deliveredOrders}
           </div>
-          <span className="text-[11px] text-brand-caramel font-semibold">
+          <span className="text-[11px] text-emerald-700 font-semibold">
             Completed customer deliveries
           </span>
-        </div>
+        </Link>
       </div>
 
       {/* Branch Performance & Status Distribution */}
@@ -711,19 +758,58 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {recentOrders.length === 0 ? (
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 sm:max-w-sm">
+            <Search className="w-4 h-4 text-brand-chocolate/50 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search order #, customer, phone, PIN, or branch..."
+              value={orderSearch}
+              onChange={(e) => setOrderSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs border border-brand-chocolate/20 text-brand-chocolate focus:outline-none focus:ring-1 focus:ring-brand-caramel"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { id: 'all', label: `All (${recentOrders.length})` },
+              { id: 'WHATSAPP', label: 'WhatsApp' },
+              { id: 'Confirmed', label: 'Confirmed' },
+              { id: 'Preparing', label: 'Preparing' },
+              { id: 'Delivered', label: 'Delivered' },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setOrderStatusFilter(pill.id)}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
+                  orderStatusFilter === pill.id
+                    ? 'bg-brand-chocolate text-brand-gold'
+                    : 'bg-brand-cream text-brand-chocolate hover:bg-brand-peach'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filteredDashboardOrders.length === 0 ? (
           <p className="text-xs text-brand-chocolate/60 py-8 text-center">
-            No orders placed yet. Orders submitted by customers will reflect here automatically.
+            {recentOrders.length === 0
+              ? 'No orders placed yet. Orders submitted by customers will reflect here automatically.'
+              : 'No matching orders found for the current filter.'}
           </p>
         ) : (
           <div className="space-y-4">
-            {recentOrders.map((ord: any) => (
+            {filteredDashboardOrders.map((ord: any) => (
               <AdminOrderCard
                 key={ord._id || ord.orderNumber}
                 order={ord}
                 onViewDetails={setDetailOrder}
                 onEdit={setEditOrder}
                 onDelete={handleDeleteOrder}
+                onChangeStatus={() => router.push('/admin/orders')}
               />
             ))}
           </div>
