@@ -12,6 +12,7 @@ export interface UserProfile {
   role: string;
   branchId?: string;
   branchCode?: string;
+  permissions?: string[];
 }
 
 interface AuthContextType {
@@ -24,9 +25,11 @@ interface AuthContextType {
   resetPassword: (payload: { emailOrPhone: string; otp: string; newPassword: string }) => Promise<string>;
   register: (name: string, email: string, phone: string, password: string, otpVerificationToken?: string) => Promise<void>;
   logout: () => void;
+  isSuperAdmin: boolean;
   isAdmin: boolean;
   isMainAdmin: boolean;
   isStoreManager: boolean;
+  hasPermission: (permission: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -255,9 +258,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     window.location.href = '/';
   };
 
-  const isMainAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN';
-  const isStoreManager = user?.role === 'BRANCH_MANAGER' || user?.role === 'BRANCH_STAFF';
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const isMainAdmin = isSuperAdmin || user?.role === 'ADMIN';
+  const isStoreManager =
+    user?.role === 'BRANCH_MANAGER' ||
+    user?.role === 'BRANCH_STAFF' ||
+    user?.role === 'DELIVERY_STAFF';
   const isAdmin = isMainAdmin || isStoreManager;
+
+  const hasPermission = (permission: string): boolean => {
+    if (!user) return false;
+    if (isSuperAdmin) return true;
+    if (Array.isArray(user.permissions) && user.permissions.length > 0) {
+      return user.permissions.includes(permission) || user.permissions.includes('*');
+    }
+    if (user.role === 'ADMIN') return permission !== 'manage_settings';
+    if (user.role === 'BRANCH_MANAGER') {
+      return [
+        'manage_orders',
+        'delete_orders',
+        'manage_products',
+        'manage_branches',
+        'manage_custom_cakes',
+      ].includes(permission);
+    }
+    if (user.role === 'BRANCH_STAFF' || user.role === 'DELIVERY_STAFF') {
+      return permission === 'manage_orders';
+    }
+    return false;
+  };
 
   return (
     <AuthContext.Provider
@@ -271,9 +300,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         resetPassword,
         register,
         logout,
+        isSuperAdmin,
         isAdmin,
         isMainAdmin,
         isStoreManager,
+        hasPermission,
       }}
     >
       {children}

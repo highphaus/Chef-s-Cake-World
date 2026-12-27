@@ -465,7 +465,8 @@ export interface StoreAdminAccount {
   phone: string;
   password: string;
   branchCode: string;
-  role: 'BRANCH_MANAGER' | 'BRANCH_STAFF';
+  role: 'SUPER_ADMIN' | 'ADMIN' | 'BRANCH_MANAGER' | 'BRANCH_STAFF' | 'DELIVERY_STAFF';
+  permissions?: string[];
   isActive: boolean;
   updatedAt?: string;
 }

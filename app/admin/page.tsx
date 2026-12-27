@@ -312,7 +312,7 @@ export default function AdminDashboardPage() {
             className="px-3.5 py-2 rounded-xl bg-brand-chocolate text-brand-gold text-xs font-bold hover:bg-brand-caramel hover:text-white transition-all shadow-sm flex items-center gap-1.5"
           >
             <Users className="w-3.5 h-3.5" />
-            <span>Assign Store Admins</span>
+            <span>Assign Admins &amp; Managers</span>
           </Link>
           <Link
             href="/admin/branches"
