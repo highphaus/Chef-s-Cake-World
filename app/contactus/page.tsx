@@ -16,6 +16,7 @@ import {
 import { BranchItem, findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import { useBranch } from '@/context/BranchContext';
 import PincodeCheckerModal from '@/components/common/PincodeCheckerModal';
+import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 
 export default function ContactPage() {
   const { branches, pincode: savedPincode, applyPincode } = useBranch();
@@ -83,6 +84,10 @@ export default function ContactPage() {
       .join('\n');
 
     const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
+    trackMetaEvent('Lead', {
+      content_name: `Contact Inquiry (${assignedBranch.shortName})`,
+      content_category: 'Contact Us',
+    });
     if (typeof window !== 'undefined') {
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }

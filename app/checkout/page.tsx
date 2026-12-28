@@ -30,6 +30,7 @@ import {
   LocalOrderAttemptRecord,
 } from '@/lib/orderLedger';
 import { api } from '@/lib/api';
+import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 
 const AuthCard = dynamic(() => import('@/components/auth/AuthCard'), { ssr: false });
 
@@ -96,6 +97,17 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (contextDeliveryDate) setDeliveryDate(contextDeliveryDate);
   }, [contextDeliveryDate]);
+  useEffect(() => {
+    if (cart.items.length > 0) {
+      trackMetaEvent('InitiateCheckout', {
+        num_items: cart.items.reduce((acc, item) => acc + item.quantity, 0),
+        value: Math.max(0, cart.subtotal - cart.discount),
+        currency: 'INR',
+      });
+    }
+    // Fire once on checkout arrival when cart is loaded
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [orderNotes, setOrderNotes] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -529,6 +541,13 @@ export default function CheckoutPage() {
         ),
       ]);
       const finalOrderNum = res?.success && res?.order?.orderNumber ? res.order.orderNumber : generatedOrderNumber;
+      trackMetaEvent('Purchase', {
+        value: finalTotal,
+        currency: 'INR',
+        num_items: cart.items.reduce((acc, item) => acc + item.quantity, 0),
+        content_type: 'product',
+        order_id: finalOrderNum,
+      });
       saveOrderLocally(finalOrderNum);
       clearCart();
       router.push(`/order-confirmation/${finalOrderNum}`);

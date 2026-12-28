@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { normalizeLocalAssetPath } from '@/lib/imageUtils';
+import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 
 export interface CartItem {
   productId: string;
@@ -254,6 +255,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = async (itemData: any, openDrawer = true) => {
     const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
     addItemLocally(itemData, openDrawer);
+    trackMetaEvent('AddToCart', {
+      content_name: itemData.productName || 'Cake',
+      content_ids: [String(itemData.productId || itemData.productSlug || 'cake')],
+      content_type: 'product',
+      value: Number(itemData.unitPrice || 0) * Math.max(1, Number(itemData.quantity || 1)),
+      currency: 'INR',
+    });
     if (!hasLocalOnlyItems) {
       void api
         .addToCart(itemData)

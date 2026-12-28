@@ -15,6 +15,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 import { useCart } from '@/context/CartContext';
 import { useBranch } from '@/context/BranchContext';
 import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
@@ -263,6 +264,10 @@ export default function CustomCakesPage() {
       .filter(Boolean)
       .join('\n');
     const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
+    trackMetaEvent('Lead', {
+      content_name: `Custom ${cleanOccasion} Cake`,
+      content_category: 'Custom Cake',
+    });
 
     const buildFallbackRequest = () => ({
       _id: `local-${Date.now()}`,

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import React, { Suspense } from 'react';
 import localFont from 'next/font/local';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
@@ -9,6 +10,7 @@ import { ProductQuickViewProvider } from '@/context/ProductQuickViewContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import GlobalModals from '@/components/common/GlobalModals';
+import MetaPixel from '@/components/analytics/MetaPixel';
 import { getCanonicalSiteUrl } from '@/lib/seo';
 
 export const viewport: Viewport = {
@@ -123,6 +125,9 @@ export default function RootLayout({
       className={`${comfortaa.variable} ${quicksand.variable} ${fredoka.variable} font-sans`}
     >
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-brand-cream text-brand-chocolate antialiased selection:bg-brand-caramel selection:text-white relative">
+        <Suspense fallback={null}>
+          <MetaPixel />
+        </Suspense>
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
