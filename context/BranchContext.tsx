@@ -57,7 +57,10 @@ interface BranchContextType {
 const BranchContext = createContext<BranchContextType | undefined>(undefined);
 
 const normalizeApiBranch = (raw: any): BranchItem => {
-  const shortFromName = String(raw.name || '')
+  const cleanStr = (val: unknown) =>
+    typeof val === 'string' ? val.replace(/attingal/gi, 'Alamcode') : '';
+  const cleanRawName = cleanStr(raw.name);
+  const shortFromName = cleanRawName
     .replace(/^Chef's Cake World[\s,\-]+/i, '')
     .trim();
   const matchedStatic = OFFICIAL_BRANCHES.find(
@@ -69,9 +72,9 @@ const normalizeApiBranch = (raw: any): BranchItem => {
   return {
     _id: raw._id,
     branchCode: String(matchedStatic?.branchCode || raw.branchCode || '').toUpperCase(),
-    name: matchedStatic?.name || raw.name || "Chef's Cake World",
-    shortName: matchedStatic?.shortName || raw.shortName || shortFromName || raw.city || 'Branch',
-    address: matchedStatic?.address || raw.address || '',
+    name: matchedStatic?.name || cleanRawName || "Chef's Cake World",
+    shortName: matchedStatic?.shortName || cleanStr(raw.shortName) || shortFromName || cleanStr(raw.city) || 'Branch',
+    address: matchedStatic?.address || cleanStr(raw.address) || '',
     phone: phoneStr,
     rawPhone: rawDigits,
     email: matchedStatic?.email || raw.email || 'chefs.cakeworld@gmail.com',
@@ -82,7 +85,7 @@ const normalizeApiBranch = (raw: any): BranchItem => {
         : Array.isArray(raw.serviceablePincodes) && raw.serviceablePincodes.length > 0
         ? raw.serviceablePincodes
         : [raw.pincode].filter(Boolean),
-    city: matchedStatic?.city || raw.city || 'Kerala',
+    city: matchedStatic?.city || cleanStr(raw.city) || 'Kerala',
     pickupAvailable: raw.pickupAvailable !== undefined ? Boolean(raw.pickupAvailable) : true,
     mapQuery: matchedStatic?.mapQuery || raw.mapQuery || `${raw.name || ''} ${raw.city || ''}`,
     mapUrl: matchedStatic?.mapUrl || raw.mapUrl,

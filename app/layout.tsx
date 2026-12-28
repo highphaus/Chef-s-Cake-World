@@ -10,6 +10,7 @@ import { ProductQuickViewProvider } from '@/context/ProductQuickViewContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import GlobalModals from '@/components/common/GlobalModals';
+import PageBackBar from '@/components/common/PageBackBar';
 import MetaPixel from '@/components/analytics/MetaPixel';
 import { getCanonicalSiteUrl } from '@/lib/seo';
 
@@ -134,7 +135,10 @@ export default function RootLayout({
               <BranchProvider>
                 <ProductQuickViewProvider>
                   <Header />
-                  <main className="flex-grow overflow-x-clip max-w-full">{children}</main>
+                  <main className="flex-grow overflow-x-clip max-w-full">
+                    <PageBackBar />
+                    {children}
+                  </main>
                   <Footer />
                   <GlobalModals />
                 </ProductQuickViewProvider>

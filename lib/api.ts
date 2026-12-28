@@ -185,6 +185,22 @@ export const api = {
   register: (payload: any) => fetchApi<{ success: boolean; token: string; user: any }>('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: any) => fetchApi<{ success: boolean; token: string; user: any }>('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   getMe: () => fetchApi<{ success: boolean; user: any }>('/auth/me'),
+  getSavedAddresses: () => fetchApi<{ success: boolean; addresses: any[] }>('/auth/addresses'),
+  saveUserAddress: (payload: any) =>
+    fetchApi<{ success: boolean; addresses: any[]; message?: string }>('/auth/addresses', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  setDefaultUserAddress: (addressId: string) =>
+    fetchApi<{ success: boolean; addresses: any[]; message?: string }>(
+      `/auth/addresses/${encodeURIComponent(addressId)}/default`,
+      { method: 'PATCH' }
+    ),
+  deleteUserAddress: (addressId: string) =>
+    fetchApi<{ success: boolean; addresses: any[]; message?: string }>(
+      `/auth/addresses/${encodeURIComponent(addressId)}`,
+      { method: 'DELETE' }
+    ),
 
   // Products & Categories
   getProducts: (queryString: string = '') => fetchApi<{ success: boolean; products: any[]; pagination: any }>(`/products${queryString ? `?${queryString}` : ''}`),

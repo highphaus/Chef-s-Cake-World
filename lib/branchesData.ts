@@ -203,10 +203,24 @@ export function applyAdminBranchOverrides(baseBranches: BranchItem[] = OFFICIAL_
   const { added, updated, deletedCodes } = readAdminBranchesOverride();
   const deletedSet = new Set(deletedCodes.map((c) => c.toUpperCase()));
 
-  const normalizeBranchImage = (b: BranchItem): BranchItem => ({
-    ...b,
-    image: normalizeLocalAssetPath(b.image),
-  });
+  const replaceLegacyAttingal = (val?: string) =>
+    typeof val === 'string' ? val.replace(/attingal/gi, 'Alamcode') : val;
+
+  const normalizeBranchImage = (b: BranchItem): BranchItem => {
+    const cleanImg = replaceLegacyAttingal(b.image);
+    return {
+      ...b,
+      name: replaceLegacyAttingal(b.name) || b.name,
+      shortName: replaceLegacyAttingal(b.shortName) || b.shortName,
+      city: replaceLegacyAttingal(b.city) || b.city,
+      address: replaceLegacyAttingal(b.address) || b.address,
+      landmark: replaceLegacyAttingal(b.landmark) || b.landmark,
+      mapQuery: replaceLegacyAttingal(b.mapQuery) || b.mapQuery,
+      image: normalizeLocalAssetPath(
+        b.branchCode.toUpperCase() === 'CCW-KL-07' ? '/Branches/Alamcode.webp' : cleanImg
+      ),
+    };
+  };
 
   const mergedBase = baseBranches
     .filter((b) => !deletedSet.has(b.branchCode.toUpperCase()) && !(b._id && deletedSet.has(b._id.toUpperCase())))

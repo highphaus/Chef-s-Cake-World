@@ -17,7 +17,9 @@ import {
 import { api } from '@/lib/api';
 import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
+import { useSavedAddresses } from '@/hooks/useSavedAddresses';
 import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import {
   compressCakeImageToDataUrl as compressImageToDataUrl,
@@ -36,6 +38,7 @@ interface ReferenceImageItem {
 
 export default function CustomCakesPage() {
   const { addToCart } = useCart();
+  const { user } = useAuth();
   const {
     branches: contextBranches,
     pincode: savedPincode,
@@ -44,6 +47,7 @@ export default function CustomCakesPage() {
     customCakeEnabled,
     customCakeStatus,
   } = useBranch();
+  const { addresses: savedAddresses, defaultAddress } = useSavedAddresses(user);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     customerName: '',
@@ -73,13 +77,22 @@ export default function CustomCakesPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!savedPincode && !selectedBranch) return;
     setFormData((prev) => ({
       ...prev,
-      pincode: prev.pincode || savedPincode || '',
+      customerName: prev.customerName || defaultAddress?.fullName || user?.name || '',
+      mobile: prev.mobile || defaultAddress?.phone || user?.phone || '',
+      email: prev.email || user?.email || '',
+      pincode: prev.pincode || defaultAddress?.pincode || savedPincode || '',
+      deliveryLocation:
+        prev.deliveryLocation ||
+        (defaultAddress
+          ? [defaultAddress.house, defaultAddress.street, defaultAddress.area, defaultAddress.city]
+              .filter(Boolean)
+              .join(', ')
+          : ''),
       preferredBranchId: selectedBranch?._id || selectedBranch?.branchCode || prev.preferredBranchId,
     }));
-  }, [savedPincode, selectedBranch]);
+  }, [savedPincode, selectedBranch, user, defaultAddress]);
 
   const handleFilesSelected = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -924,6 +937,36 @@ export default function CustomCakesPage() {
             <h3 className="font-heading text-xl text-brand-chocolate mb-4 pb-2 border-b border-brand-chocolate/10">
               3. Event Date &amp; Location
             </h3>
+            {savedAddresses.length > 0 && (
+              <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-bold text-brand-chocolate/75 flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-brand-caramel" />
+                  <span>Use Saved Address:</span>
+                </span>
+                {savedAddresses.map((saved) => (
+                  <button
+                    key={saved.id}
+                    type="button"
+                    onClick={() => {
+                      const loc = [saved.house, saved.street, saved.area, saved.city]
+                        .filter(Boolean)
+                        .join(', ');
+                      setFormData((prev) => ({
+                        ...prev,
+                        customerName: prev.customerName || saved.fullName || '',
+                        mobile: prev.mobile || saved.phone || '',
+                        pincode: saved.pincode,
+                        deliveryLocation: loc,
+                      }));
+                    }}
+                    className="px-3 py-1 rounded-full bg-brand-cream hover:bg-brand-peach border border-brand-chocolate/15 font-bold text-brand-chocolate cursor-pointer"
+                  >
+                    {saved.label}: {saved.pincode}
+                    {saved.isDefault ? ' (Default)' : ''}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="text-xs font-bold text-brand-chocolate block mb-1">

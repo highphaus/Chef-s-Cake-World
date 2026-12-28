@@ -19,10 +19,16 @@ import {
   LogIn,
   UserPlus,
   X,
+  MapPin,
+  Plus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useBranch } from '@/context/BranchContext';
+import { useSavedAddresses } from '@/hooks/useSavedAddresses';
+import { SavedAddressItem } from '@/lib/savedAddresses';
 import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import {
   appendLocalOrderRecord,
@@ -77,6 +83,56 @@ export default function CheckoutPage() {
     landmark: '',
     deliveryInstructions: '',
   });
+
+  const {
+    addresses: savedAddresses,
+    defaultAddress,
+    saveAddress: persistSavedAddress,
+    setDefaultAddress,
+    deleteAddress: removeSavedAddress,
+  } = useSavedAddresses(user);
+
+  const [selectedAddressId, setSelectedAddressId] = useState<string>('');
+  const [showAddressForm, setShowAddressForm] = useState<boolean>(false);
+  const [editingAddressId, setEditingAddressId] = useState<string>('');
+  const [addressLabel, setAddressLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
+  const [saveAddressForFuture, setSaveAddressForFuture] = useState<boolean>(true);
+  const [makeDefaultAddress, setMakeDefaultAddress] = useState<boolean>(true);
+  const [addressNotice, setAddressNotice] = useState<string>('');
+  const [hasAppliedDefaultAddr, setHasAppliedDefaultAddr] = useState<boolean>(false);
+
+  const selectSavedAddressIntoForm = (item: SavedAddressItem) => {
+    setSelectedAddressId(item.id);
+    setAddress((prev) => ({
+      ...prev,
+      house: item.house || '',
+      street: item.street || '',
+      area: item.area || '',
+      city: item.city || prev.city || 'Alamcode',
+      state: item.state || 'Kerala',
+      pincode: item.pincode || prev.pincode || '',
+      landmark: item.landmark || '',
+    }));
+    if (item.fullName || item.phone) {
+      setCustomerDetails((prev) => ({
+        ...prev,
+        name: prev.name || item.fullName || '',
+        phone: prev.phone || item.phone || '',
+      }));
+    }
+    setShowAddressForm(false);
+    setEditingAddressId('');
+    setAddressNotice('');
+  };
+
+  useEffect(() => {
+    if (!hasAppliedDefaultAddr && defaultAddress) {
+      setHasAppliedDefaultAddr(true);
+      selectSavedAddressIntoForm(defaultAddress);
+    } else if (savedAddresses.length === 0) {
+      setShowAddressForm(true);
+    }
+  }, [defaultAddress, savedAddresses.length, hasAppliedDefaultAddr]);
 
   const [selectedBranchId, setSelectedBranchId] = useState('');
   const [branches, setBranches] = useState<any[]>([]);
@@ -210,8 +266,19 @@ export default function CheckoutPage() {
         try {
           const res = await api.checkPincode(address.pincode);
           if (res.isServiceable && res.branch) {
+            const cleanBranchName = String(res.branch.name || '').replace(/attingal/gi, 'Alamcode');
+            const cleanBranchAddr = String(res.branch.address || '').replace(/attingal/gi, 'Alamcode');
+            const cleanBranchCity = String(res.branch.city || '').replace(/attingal/gi, 'Alamcode');
             if (!localMatch) {
-              setPincodeResolution(res);
+              setPincodeResolution({
+                ...res,
+                branch: {
+                  ...res.branch,
+                  name: cleanBranchName,
+                  address: cleanBranchAddr,
+                  city: cleanBranchCity,
+                },
+              });
               setSelectedBranchId(res.branch.id);
             } else if (res.branch.id) {
               setPincodeResolution((prev: any) =>
@@ -234,14 +301,14 @@ export default function CheckoutPage() {
   }, [address.pincode, contextBranches, savedPincode, applyPincode]);
 
   useEffect(() => {
-    if (savedPincode) {
+    if (savedPincode && !selectedAddressId) {
       setAddress((prev) => ({
         ...prev,
-        pincode: savedPincode,
+        pincode: prev.pincode || savedPincode,
         city: contextBranch?.city || prev.city,
       }));
     }
-  }, [savedPincode, contextBranch]);
+  }, [savedPincode, contextBranch, selectedAddressId]);
 
   useEffect(() => {
     if (contextBranch && branches.length > 0) {
@@ -408,6 +475,27 @@ export default function CheckoutPage() {
     }
 
     setSubmitting(true);
+
+    if (
+      deliveryType === 'DELIVERY' &&
+      saveAddressForFuture &&
+      (showAddressForm || savedAddresses.length === 0 || editingAddressId)
+    ) {
+      void persistSavedAddress({
+        ...(editingAddressId ? { id: editingAddressId } : {}),
+        label: addressLabel,
+        fullName: customerDetails.name.trim(),
+        phone: customerDetails.phone.trim(),
+        house: address.house.trim(),
+        street: address.street.trim(),
+        area: address.area.trim(),
+        city: address.city.trim() || resolvedOrderBranch.city || 'Alamcode',
+        state: address.state || 'Kerala',
+        pincode: address.pincode.trim(),
+        landmark: address.landmark.trim(),
+        isDefault: makeDefaultAddress || savedAddresses.length === 0,
+      });
+    }
 
     const generatedOrderNumber = `CCW-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -739,66 +827,331 @@ export default function CheckoutPage() {
             </div>
 
             {deliveryType === 'DELIVERY' ? (
-              <div className="space-y-3 pt-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                      Delivery PIN Code *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      maxLength={6}
-                      placeholder="Enter 6-digit PIN code"
-                      value={address.pincode}
-                      onChange={(e) => setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate"
-                    />
-                  </div>
+              <div className="space-y-4 pt-2">
+                {/* Amazon-Style Saved Delivery Addresses Picker */}
+                {savedAddresses.length > 0 && (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-brand-chocolate flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-brand-caramel" />
+                        <span>Saved Delivery Addresses ({savedAddresses.length})</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (showAddressForm) {
+                            const fallback = defaultAddress || savedAddresses[0];
+                            if (fallback) selectSavedAddressIntoForm(fallback);
+                            setShowAddressForm(false);
+                          } else {
+                            setEditingAddressId('');
+                            setSelectedAddressId('');
+                            setAddressLabel('Home');
+                            setAddress((prev) => ({
+                              ...prev,
+                              house: '',
+                              street: '',
+                              area: '',
+                              landmark: '',
+                              pincode: savedPincode || '',
+                            }));
+                            setShowAddressForm(true);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-brand-cream hover:bg-brand-peach text-brand-chocolate border border-brand-chocolate/15 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5 text-brand-caramel" />
+                        <span>{showAddressForm ? 'Use Saved Address' : 'Add New Address'}</span>
+                      </button>
+                    </div>
 
-                  <div>
-                    <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                      House / Flat / Building *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Enter house, flat, or building"
-                      value={address.house}
-                      onChange={(e) => setAddress({ ...address, house: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
-                    />
-                  </div>
-                </div>
+                    {!showAddressForm && (
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {savedAddresses.map((saved) => {
+                          const isSelected = selectedAddressId === saved.id;
+                          return (
+                            <div
+                              key={saved.id}
+                              onClick={() => selectSavedAddressIntoForm(saved)}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  selectSavedAddressIntoForm(saved);
+                                }
+                              }}
+                              className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer text-xs space-y-2 ${
+                                isSelected
+                                  ? 'border-brand-chocolate bg-brand-peach/35 shadow-2xs'
+                                  : 'border-brand-chocolate/12 bg-brand-cream/25 hover:border-brand-chocolate/35'
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                                      isSelected ? 'border-brand-chocolate' : 'border-brand-chocolate/35'
+                                    }`}
+                                  >
+                                    {isSelected && (
+                                      <span className="w-2 h-2 rounded-full bg-brand-chocolate" />
+                                    )}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded bg-white border border-brand-chocolate/15 text-[10px] font-extrabold uppercase text-brand-chocolate">
+                                    {saved.label || 'Home'}
+                                  </span>
+                                  <span className="font-bold text-brand-chocolate truncate">
+                                    {saved.fullName || customerDetails.name || 'Saved Address'}
+                                  </span>
+                                  {saved.isDefault && (
+                                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold">
+                                      Default
+                                    </span>
+                                  )}
+                                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                      Street / Road *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Enter street or road"
-                      value={address.street}
-                      onChange={(e) => setAddress({ ...address, street: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
-                    />
-                  </div>
+                                <div
+                                  className="flex items-center gap-1.5"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  {!saved.isDefault && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setDefaultAddress(saved.id)}
+                                      className="text-[10px] font-bold px-2 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer"
+                                    >
+                                      Set Default
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingAddressId(saved.id);
+                                      setAddressLabel(
+                                        saved.label === 'Work' || saved.label === 'Other'
+                                          ? saved.label
+                                          : 'Home'
+                                      );
+                                      setAddress((prev) => ({
+                                        ...prev,
+                                        house: saved.house,
+                                        street: saved.street,
+                                        area: saved.area,
+                                        city: saved.city || prev.city,
+                                        pincode: saved.pincode,
+                                        landmark: saved.landmark || '',
+                                      }));
+                                      setMakeDefaultAddress(saved.isDefault);
+                                      setShowAddressForm(true);
+                                    }}
+                                    className="p-1.5 rounded-lg bg-white hover:bg-brand-cream text-brand-chocolate border border-brand-chocolate/15 cursor-pointer"
+                                    aria-label="Edit saved address"
+                                    title="Edit address"
+                                  >
+                                    <Pencil className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      removeSavedAddress(saved.id);
+                                      if (selectedAddressId === saved.id) {
+                                        setSelectedAddressId('');
+                                      }
+                                    }}
+                                    className="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer"
+                                    aria-label="Delete saved address"
+                                    title="Delete address"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              </div>
 
-                  <div>
-                    <label className="text-xs font-bold text-brand-chocolate block mb-1">
-                      Area / Neighborhood
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Enter area or neighborhood"
-                      value={address.area}
-                      onChange={(e) => setAddress({ ...address, area: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate"
-                    />
+                              <p className="text-brand-chocolate/80 pl-6 leading-relaxed">
+                                {[saved.house, saved.street, saved.area, saved.city]
+                                  .filter(Boolean)
+                                  .join(', ')}{' '}
+                                - <strong className="text-brand-chocolate">PIN {saved.pincode}</strong>
+                                {saved.landmark ? ` (Near ${saved.landmark})` : ''}
+                                {saved.phone ? ` • ${saved.phone}` : ''}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
+
+                {addressNotice && (
+                  <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
+                    {addressNotice}
+                  </p>
+                )}
+
+                {(showAddressForm || savedAddresses.length === 0) && (
+                  <div className="space-y-3 p-3.5 rounded-2xl bg-brand-cream/35 border border-brand-chocolate/12">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-brand-chocolate">
+                        {editingAddressId ? 'Edit Saved Address' : 'Delivery Address Details'}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {(['Home', 'Work', 'Other'] as const).map((lbl) => (
+                          <button
+                            key={lbl}
+                            type="button"
+                            onClick={() => setAddressLabel(lbl)}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer ${
+                              addressLabel === lbl
+                                ? 'bg-brand-chocolate text-brand-gold border-brand-chocolate'
+                                : 'bg-white text-brand-chocolate border-brand-chocolate/20'
+                            }`}
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                          Delivery PIN Code *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          maxLength={6}
+                          placeholder="Enter 6-digit PIN code"
+                          value={address.pincode}
+                          onChange={(e) =>
+                            setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })
+                          }
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm font-bold text-brand-chocolate bg-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                          House / Flat / Building *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Enter house, flat, or building"
+                          value={address.house}
+                          onChange={(e) => setAddress({ ...address, house: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                          Street / Road *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Enter street or road"
+                          value={address.street}
+                          onChange={(e) => setAddress({ ...address, street: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                          Area / Neighborhood
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter area or neighborhood"
+                          value={address.area}
+                          onChange={(e) => setAddress({ ...address, area: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                        Landmark (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Near temple, school, or junction"
+                        value={address.landmark}
+                        onChange={(e) => setAddress({ ...address, landmark: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl border border-brand-chocolate/20 text-xs text-brand-chocolate bg-white"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-brand-chocolate">
+                        <label className="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={saveAddressForFuture}
+                            onChange={(e) => setSaveAddressForFuture(e.target.checked)}
+                            className="w-4 h-4 accent-brand-chocolate"
+                          />
+                          <span>Save address for next orders</span>
+                        </label>
+                        {saveAddressForFuture && (
+                          <label className="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={makeDefaultAddress}
+                              onChange={(e) => setMakeDefaultAddress(e.target.checked)}
+                              className="w-4 h-4 accent-brand-chocolate"
+                            />
+                            <span>Set as default</span>
+                          </label>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!address.house.trim() || !address.street.trim() || address.pincode.length !== 6) {
+                            setErrorMessage('Enter House/Flat, Street/Road, and 6-digit PIN code to save address.');
+                            return;
+                          }
+                          setErrorMessage('');
+                          const updated = await persistSavedAddress({
+                            ...(editingAddressId ? { id: editingAddressId } : {}),
+                            label: addressLabel,
+                            fullName: customerDetails.name.trim() || user?.name || 'Customer',
+                            phone: customerDetails.phone.trim() || user?.phone || '',
+                            house: address.house.trim(),
+                            street: address.street.trim(),
+                            area: address.area.trim(),
+                            city: address.city.trim() || resolvedOrderBranch.city || 'Alamcode',
+                            state: address.state || 'Kerala',
+                            pincode: address.pincode.trim(),
+                            landmark: address.landmark.trim(),
+                            isDefault: makeDefaultAddress || savedAddresses.length === 0,
+                          });
+                          const matched = updated.find(
+                            (a) =>
+                              a.house.toLowerCase() === address.house.trim().toLowerCase() &&
+                              a.pincode === address.pincode.trim()
+                          );
+                          if (matched) setSelectedAddressId(matched.id);
+                          setEditingAddressId('');
+                          setShowAddressForm(false);
+                          setAddressNotice('Address saved! It will load automatically on your future orders.');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white text-xs font-bold cursor-pointer"
+                      >
+                        {editingAddressId ? 'Update Saved Address' : 'Save This Address'}
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {(pincodeResolution || contextBranch) && (
                   <div className="p-3 rounded-xl bg-brand-peach/60 text-brand-chocolate border border-brand-chocolate/15 text-xs flex flex-wrap items-center justify-between gap-2">
