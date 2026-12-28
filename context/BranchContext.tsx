@@ -12,8 +12,17 @@ import {
 } from '@/lib/branchesData';
 import { api } from '@/lib/api';
 import { normalizeLocalAssetPath } from '@/lib/imageUtils';
+import {
+  CustomCakeConfig,
+  CustomCakeStatus,
+  DEFAULT_CUSTOM_CAKE_CONFIG,
+  DEFAULT_CUSTOM_CAKE_SCHEDULE,
+  evaluateCustomCakeVisibility,
+} from '@/lib/customCakeVisibility';
 
 const STORAGE_KEY = 'ccw_branch_pref';
+const CUSTOM_CAKE_SETTING_KEY = 'ccw_custom_cake_enabled';
+const CUSTOM_CAKE_CONFIG_KEY = 'ccw_custom_cake_config';
 
 interface StoredBranchPref {
   pincode: string;
@@ -28,6 +37,11 @@ interface BranchContextType {
   selectedBranch: BranchItem | null;
   branchOnlyMode: boolean;
   isPopupOpen: boolean;
+  customCakeEnabled: boolean;
+  customCakeConfig: CustomCakeConfig;
+  customCakeStatus: CustomCakeStatus;
+  setCustomCakeEnabled: (enabled: boolean) => Promise<void>;
+  saveCustomCakeConfig: (nextConfig: CustomCakeConfig) => Promise<void>;
   openPopup: () => void;
   closePopup: () => void;
   applyPincode: (rawPin: string) => NearestBranchResult | null;
@@ -94,6 +108,10 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [branchResult, setBranchResult] = useState<NearestBranchResult | null>(null);
   const [branchOnlyMode, setBranchOnlyModeState] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [customCakeConfig, setCustomCakeConfigState] = useState<CustomCakeConfig>(
+    DEFAULT_CUSTOM_CAKE_CONFIG
+  );
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const persistPref = useCallback((next: StoredBranchPref) => {
     if (typeof window === 'undefined') return;
@@ -179,14 +197,72 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const next = applyAdminBranchOverrides(OFFICIAL_BRANCHES);
       setBranches(next);
     };
+    const syncCustomCakeSetting = () => {
+      try {
+        const rawConfig = localStorage.getItem(CUSTOM_CAKE_CONFIG_KEY);
+        if (rawConfig) {
+          const parsed = JSON.parse(rawConfig);
+          setCustomCakeConfigState({
+            customCakeEnabled: parsed?.customCakeEnabled !== false,
+            customCakeSchedule: {
+              ...DEFAULT_CUSTOM_CAKE_SCHEDULE,
+              ...(parsed?.customCakeSchedule || {}),
+            },
+          });
+          return;
+        }
+        const raw = localStorage.getItem(CUSTOM_CAKE_SETTING_KEY);
+        if (raw === 'false' || raw === 'true') {
+          setCustomCakeConfigState({
+            customCakeEnabled: raw !== 'false',
+            customCakeSchedule: DEFAULT_CUSTOM_CAKE_SCHEDULE,
+          });
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
+    };
+    syncCustomCakeSetting();
+    api
+      .getPublicSettings()
+      .then((res) => {
+        if (res?.success) {
+          const nextCfg: CustomCakeConfig = {
+            customCakeEnabled: res.customCakeEnabled !== false,
+            customCakeSchedule: {
+              ...DEFAULT_CUSTOM_CAKE_SCHEDULE,
+              ...(res.customCakeSchedule || {}),
+            },
+          };
+          setCustomCakeConfigState(nextCfg);
+          try {
+            localStorage.setItem(CUSTOM_CAKE_CONFIG_KEY, JSON.stringify(nextCfg));
+            localStorage.setItem(
+              CUSTOM_CAKE_SETTING_KEY,
+              String(evaluateCustomCakeVisibility(nextCfg).isVisible)
+            );
+          } catch {
+            // Ignore storage restrictions
+          }
+        }
+      })
+      .catch(() => null);
+
+    const tickNow = () => setNowMs(Date.now());
+    const scheduleTimer = setInterval(tickNow, 60000);
+    window.addEventListener('focus', tickNow);
     window.addEventListener('ccw:branches-updated', handleBranchUpdate);
+    window.addEventListener('ccw:site-settings-updated', syncCustomCakeSetting);
     return () => {
       if (idleId !== null && typeof winWithIdle.cancelIdleCallback === 'function') {
         winWithIdle.cancelIdleCallback(idleId);
       }
       if (idleTimer !== null) clearTimeout(idleTimer);
       if (popupTimer !== null) clearTimeout(popupTimer);
+      clearInterval(scheduleTimer);
+      window.removeEventListener('focus', tickNow);
       window.removeEventListener('ccw:branches-updated', handleBranchUpdate);
+      window.removeEventListener('ccw:site-settings-updated', syncCustomCakeSetting);
     };
   }, [refreshBranches]);
 
@@ -392,6 +468,46 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [branches]
   );
 
+  const customCakeStatus = evaluateCustomCakeVisibility(customCakeConfig, nowMs);
+  const customCakeEnabled = customCakeStatus.isVisible;
+
+  const saveCustomCakeConfig = useCallback(async (nextConfig: CustomCakeConfig) => {
+    setCustomCakeConfigState(nextConfig);
+    setNowMs(Date.now());
+    const effectiveVisible = evaluateCustomCakeVisibility(nextConfig).isVisible;
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(CUSTOM_CAKE_CONFIG_KEY, JSON.stringify(nextConfig));
+        localStorage.setItem(CUSTOM_CAKE_SETTING_KEY, String(effectiveVisible));
+        window.dispatchEvent(new Event('ccw:site-settings-updated'));
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+    try {
+      await api.updateStoreSettings({
+        customCakeEnabled: nextConfig.customCakeEnabled,
+        customCakeSchedule: nextConfig.customCakeSchedule,
+      });
+    } catch {
+      // Local setting applied immediately; backend syncs when online/authenticated
+    }
+  }, []);
+
+  const setCustomCakeEnabled = useCallback(
+    async (enabled: boolean) => {
+      const nextSchedule =
+        enabled && customCakeStatus.reason === 'season_active'
+          ? { ...customCakeConfig.customCakeSchedule, enabled: false }
+          : customCakeConfig.customCakeSchedule;
+      await saveCustomCakeConfig({
+        customCakeEnabled: enabled,
+        customCakeSchedule: nextSchedule,
+      });
+    },
+    [customCakeConfig, customCakeStatus.reason, saveCustomCakeConfig]
+  );
+
   return (
     <BranchContext.Provider
       value={{
@@ -401,6 +517,11 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         selectedBranch: branchResult?.branch || null,
         branchOnlyMode,
         isPopupOpen,
+        customCakeEnabled,
+        customCakeConfig,
+        customCakeStatus,
+        setCustomCakeEnabled,
+        saveCustomCakeConfig,
         openPopup,
         closePopup,
         applyPincode,

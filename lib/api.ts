@@ -256,6 +256,31 @@ export const api = {
   submitCustomCake: (payload: any) => fetchApi<any>('/custom-cakes', { method: 'POST', body: JSON.stringify(payload) }),
 
   // Admin
+  getPublicSettings: () =>
+    fetchApi<{
+      success: boolean;
+      customCakeEnabled: boolean;
+      customCakeSchedule?: {
+        enabled: boolean;
+        seasonName: string;
+        hiddenFrom: string;
+        hiddenUntil: string;
+      };
+      effectiveCustomCakeVisible?: boolean;
+    }>('/admin/public-settings'),
+  updateStoreSettings: (payload: {
+    customCakeEnabled?: boolean;
+    customCakeSchedule?: {
+      enabled: boolean;
+      seasonName: string;
+      hiddenFrom: string;
+      hiddenUntil: string;
+    };
+  }) =>
+    fetchApi<{ success: boolean; settings: any; message?: string }>('/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
   getDashboardStats: () => fetchApi<any>('/admin/overview'),
   getCustomers: () => fetchApi<any>('/admin/customers'),
   getStoreAdmins: () => fetchApi<{ success: boolean; storeAdmins: any[] }>('/admin/store-admins'),

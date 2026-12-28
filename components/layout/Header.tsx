@@ -37,7 +37,7 @@ export default function Header() {
   const { cart, itemCount, isCartOpen, setIsCartOpen } = useCart();
   const { user, isAdmin, logout } = useAuth();
   const { wishlistCount } = useWishlist();
-  const { selectedBranch, branchOnlyMode, openPopup } = useBranch();
+  const { selectedBranch, branchOnlyMode, openPopup, customCakeEnabled } = useBranch();
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
@@ -177,7 +177,9 @@ export default function Header() {
     { label: 'Home', href: '/', icon: Home },
     { label: 'Cakes', href: '/cakes', icon: Cake },
     { label: 'Eggless Cakes', href: '/cakes?category=eggless-cakes', isEggless: true },
-    { label: 'Customize Cake', href: '/custom-cakes', icon: Sparkles },
+    ...(isMounted && !customCakeEnabled
+      ? []
+      : [{ label: 'Customize Cake', href: '/custom-cakes', icon: Sparkles }]),
     { label: 'Branches', href: '/branches', icon: MapPin },
     { label: 'About', href: '/about' },
     { label: 'Contact Us', href: '/contactus', icon: Phone },

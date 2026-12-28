@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { normalizeLocalAssetPath } from '@/lib/imageUtils';
+import { isCustomCakeItem } from '@/lib/customCakeConfig';
 import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 
 export interface CartItem {
@@ -67,14 +68,23 @@ const calculateCouponDiscount = (subtotal: number, couponCode?: string, fallback
 };
 
 const buildCartState = (items: CartItem[], couponCode?: string, fallbackDiscount = 0) => {
-  const normalizedItems = items.map((item) => ({
-    ...item,
-    productImage: normalizeLocalAssetPath(item.productImage),
-  }));
-  const subtotal = normalizedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const normalizedItems = items.map((item) => {
+    const isCustom = isCustomCakeItem(item);
+    return {
+      ...item,
+      productImage: normalizeLocalAssetPath(item.productImage),
+      unitPrice: isCustom ? 0 : item.unitPrice,
+      totalPrice: isCustom ? 0 : item.unitPrice * item.quantity,
+    };
+  });
+  const onlyCustom = normalizedItems.length > 0 && normalizedItems.every(isCustomCakeItem);
+  const subtotal = onlyCustom
+    ? 0
+    : normalizedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const tax = 0;
   const deliveryFee = 0;
-  const discount = calculateCouponDiscount(subtotal, couponCode, fallbackDiscount);
+  const activeCoupon = onlyCustom ? '' : couponCode;
+  const discount = onlyCustom ? 0 : calculateCouponDiscount(subtotal, activeCoupon, fallbackDiscount);
   const totalAmount = Math.max(0, subtotal - discount);
   return {
     items: normalizedItems,
@@ -82,7 +92,7 @@ const buildCartState = (items: CartItem[], couponCode?: string, fallbackDiscount
     discount,
     deliveryFee,
     tax,
-    couponCode,
+    couponCode: activeCoupon,
     totalAmount,
   };
 };
@@ -323,6 +333,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const applyCoupon = async (code: string) => {
+    if (cart.items.length > 0 && cart.items.every(isCustomCakeItem)) {
+      return { success: false, message: 'Coupons are not applicable on custom cake orders.' };
+    }
     const cleanCode = code.trim().toUpperCase();
     const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
 

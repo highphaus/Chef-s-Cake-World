@@ -123,20 +123,37 @@ export default function OrderDetailsModal({ order, onClose }: OrderDetailsModalP
           <div className="divide-y divide-brand-chocolate/10 rounded-2xl border border-brand-chocolate/10 overflow-hidden bg-white">
             {(order.items || []).map((it: any, idx: number) => (
               <div key={idx} className="p-3.5 flex items-start justify-between gap-3 text-xs">
-                <div className="space-y-0.5">
-                  <p className="font-bold text-brand-chocolate text-sm">
-                    {it.quantity}x {it.productName}
-                  </p>
-                  <p className="text-brand-chocolate/75">
-                    Weight: <strong>{it.selectedWeight}</strong> &bull; Flavour:{' '}
-                    <strong>{it.selectedFlavour || 'Signature'}</strong> &bull;{' '}
-                    <span className="font-semibold">{it.isEggless ? 'Eggless' : 'With Egg'}</span>
-                  </p>
-                  {it.customMessage && (
-                    <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded inline-block mt-1">
-                      Cake Message: &ldquo;{it.customMessage}&rdquo;
-                    </p>
+                <div className="flex items-start gap-3 min-w-0">
+                  {it.productImage && (
+                    <a
+                      href={it.productImage}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-14 h-14 rounded-xl overflow-hidden border border-brand-chocolate/15 bg-brand-cream shrink-0 block"
+                      title="View full reference image"
+                    >
+                      <img
+                        src={it.productImage}
+                        alt={it.productName}
+                        className="w-full h-full object-cover"
+                      />
+                    </a>
                   )}
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="font-bold text-brand-chocolate text-sm">
+                      {it.quantity}x {it.productName}
+                    </p>
+                    <p className="text-brand-chocolate/75">
+                      Weight: <strong>{it.selectedWeight}</strong> &bull; Flavour:{' '}
+                      <strong>{it.selectedFlavour || 'Signature'}</strong> &bull;{' '}
+                      <span className="font-semibold">{it.isEggless ? 'Eggless' : 'With Egg'}</span>
+                    </p>
+                    {it.customMessage && (
+                      <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded inline-block mt-1">
+                        Cake Message: &ldquo;{it.customMessage}&rdquo;
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <span className="font-bold text-brand-chocolate text-sm shrink-0">
                   {isCustomCakeItem(it) && Number(it.totalPrice ?? it.unitPrice ?? 0) === 0

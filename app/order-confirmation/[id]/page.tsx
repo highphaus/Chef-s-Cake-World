@@ -20,7 +20,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { isCustomCakeItem } from '@/lib/customCakeConfig';
+import { isCustomCakeItem, shareCustomImagesWithText } from '@/lib/customCakeConfig';
 
 export default function OrderConfirmationPage() {
   const { id } = useParams();
@@ -193,6 +193,29 @@ export default function OrderConfirmationPage() {
                     <p className="text-[10px] text-brand-caramel italic">
                       Inscription: &ldquo;{item.customMessage}&rdquo;
                     </p>
+                  )}
+                  {isCustomCakeItem(item) && item.productImage && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const shared = await shareCustomImagesWithText({
+                            title: `Custom Cake Order ${order.orderNumber}`,
+                            text: `Reference photo for Order #${order.orderNumber}`,
+                            imageSources: [item.productImage],
+                          });
+                          if (!shared) {
+                            const a = document.createElement('a');
+                            a.href = item.productImage;
+                            a.download = `custom-cake-${order.orderNumber}.jpg`;
+                            a.click();
+                          }
+                        }}
+                        className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-brand-peach/70 hover:bg-brand-chocolate text-brand-chocolate hover:text-white cursor-pointer"
+                      >
+                        Share / Download Cake Photo
+                      </button>
+                    </div>
                   )}
                 </div>
                 {!isCustomCakeItem(item) && (

@@ -1,9 +1,17 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Mail, Instagram, Facebook, Youtube, ShieldCheck, Phone } from 'lucide-react';
+import { useBranch } from '@/context/BranchContext';
 
 export default function Footer() {
+  const { customCakeEnabled } = useBranch();
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
   const branches = [
     { name: 'Vetturoad (Kaniyapuram)', phone: '+91 89210 29932' },
     { name: 'Mannanthala', phone: '+91 97458 31777' },
@@ -89,11 +97,13 @@ export default function Footer() {
                   Our Cake Menu
                 </Link>
               </li>
-              <li>
-                <Link href="/custom-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
-                  Custom Cakes
-                </Link>
-              </li>
+              {(!isMounted || customCakeEnabled) && (
+                <li>
+                  <Link href="/custom-cakes" className="hover:text-amber-300 transition-colors block py-0.5">
+                    Custom Cakes
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="/branches" className="hover:text-amber-300 transition-colors block py-0.5">
                   Nearest Branch

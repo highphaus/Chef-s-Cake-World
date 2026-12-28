@@ -353,16 +353,19 @@ export default function CheckoutPage() {
       },
       pincode: address.pincode.trim() || resolvedOrderBranch.pincode || '',
       deliveryType,
-      items: cart.items.map((item) => ({
-        productName: item.productName,
-        selectedWeight: item.selectedWeight,
-        selectedFlavour: item.selectedFlavour,
-        isEggless: item.isEggless,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
-        totalPrice: item.totalPrice,
-      })),
-      totalAmount: finalTotal,
+      items: cart.items.map((item) => {
+        const isCustom = isCustomCakeItem(item);
+        return {
+          productName: item.productName,
+          selectedWeight: item.selectedWeight,
+          selectedFlavour: item.selectedFlavour,
+          isEggless: item.isEggless,
+          unitPrice: isCustom ? 0 : item.unitPrice,
+          quantity: item.quantity,
+          totalPrice: isCustom ? 0 : item.totalPrice,
+        };
+      }),
+      totalAmount: onlyCustomCakes ? 0 : finalTotal,
       orderNumber,
       whatsappUrl,
       createdAt: new Date().toISOString(),
@@ -422,11 +425,27 @@ export default function CheckoutPage() {
 
     const guestId = typeof window !== 'undefined' ? localStorage.getItem('ccw_guest_id') || '' : '';
 
+    const siteOrigin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : 'https://www.chefscakeworld.com';
+
+    const customPhotoLinks: string[] = [];
     const itemLines = cart.items
       .map((item, idx) => {
         const eggTag = item.isEggless ? 'Eggless' : 'With Egg';
         const msgPart = item.customMessage ? ` | Msg: "${item.customMessage}"` : '';
-        const pricePart = isCustomCakeItem(item) ? '' : ` - Rs.${item.totalPrice}`;
+        const isCustom = isCustomCakeItem(item);
+        const pricePart = isCustom ? '' : ` - Rs.${item.totalPrice}`;
+        if (item.productImage) {
+          if (item.productImage.startsWith('data:image/')) {
+            customPhotoLinks.push(
+              `${item.productName}: ${siteOrigin}/api-proxy/orders/${generatedOrderNumber}/item-image/${idx}`
+            );
+          } else if (item.productImage.startsWith('http://') || item.productImage.startsWith('https://')) {
+            customPhotoLinks.push(`${item.productName}: ${item.productImage}`);
+          }
+        }
         return `${idx + 1}. ${item.quantity}x ${item.productName} (${item.selectedWeight}, ${eggTag}, ${item.selectedFlavour})${msgPart}${pricePart}`;
       })
       .join('\n');
@@ -452,6 +471,14 @@ export default function CheckoutPage() {
       ``,
       `*Order Items:*`,
       itemLines,
+      ...(customPhotoLinks.length > 0
+        ? [
+            ``,
+            `*Reference Cake Image(s):*`,
+            ...customPhotoLinks,
+            `Order & Photo Link: ${siteOrigin}/order-confirmation/${generatedOrderNumber}`,
+          ]
+        : []),
       !onlyCustomCakes ? `` : '',
       !onlyCustomCakes ? `Subtotal: Rs.${cart.subtotal}` : '',
       !onlyCustomCakes && cart.discount > 0 ? `Discount (${cart.couponCode}): -Rs.${cart.discount}` : '',
@@ -548,13 +575,21 @@ export default function CheckoutPage() {
         ),
       ]);
       const finalOrderNum = res?.success && res?.order?.orderNumber ? res.order.orderNumber : generatedOrderNumber;
-      trackMetaEvent('Purchase', {
-        value: finalTotal,
-        currency: 'INR',
-        num_items: cart.items.reduce((acc, item) => acc + item.quantity, 0),
-        content_type: 'product',
-        order_id: finalOrderNum,
-      });
+      if (onlyCustomCakes) {
+        trackMetaEvent('Lead', {
+          content_name: 'Custom Cake Order',
+          content_category: 'Custom Cake',
+          order_id: finalOrderNum,
+        });
+      } else {
+        trackMetaEvent('Purchase', {
+          value: finalTotal,
+          currency: 'INR',
+          num_items: cart.items.reduce((acc, item) => acc + item.quantity, 0),
+          content_type: 'product',
+          order_id: finalOrderNum,
+        });
+      }
       saveOrderLocally(finalOrderNum);
       clearCart();
       router.push(`/order-confirmation/${finalOrderNum}`);

@@ -41,6 +41,7 @@ import {
 import OrderDetailsModal from '@/components/admin/OrderDetailsModal';
 import OrderEditModal from '@/components/admin/OrderEditModal';
 import AdminOrderCard from '@/components/admin/AdminOrderCard';
+import CustomCakeVisibilityControl from '@/components/admin/CustomCakeVisibilityControl';
 import { api } from '@/lib/api';
 
 export default function AdminDashboardPage() {
@@ -400,6 +401,9 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Custom Cake Ordering Visibility Control */}
+      <CustomCakeVisibilityControl />
 
       {/* KPI Overview */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">

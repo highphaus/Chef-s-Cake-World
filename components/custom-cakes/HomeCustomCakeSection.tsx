@@ -13,7 +13,7 @@ import {
 /** Minimal wide homepage custom cake ordering card with free-text inputs and optional Add Image upload. */
 export default function HomeCustomCakeSection() {
   const { addToCart } = useCart();
-  const { branches, pincode: savedPincode, applyPincode } = useBranch();
+  const { branches, pincode: savedPincode, applyPincode, customCakeEnabled } = useBranch();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [occasion, setOccasion] = useState('');
@@ -112,6 +112,8 @@ export default function HomeCustomCakeSection() {
       setAdding(false);
     }
   };
+
+  if (!customCakeEnabled) return null;
 
   return (
     <section id="customize-cake-ordering" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

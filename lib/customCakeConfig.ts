@@ -215,13 +215,60 @@ export function calculateCustomCakeEstimate(weight: string, shape: string, isEgg
 }
 
 export function isCustomCakeItem(
-  item: { productSlug?: string; productId?: string } | null | undefined
+  item: { productSlug?: string; productId?: string; productName?: string } | null | undefined
 ): boolean {
   if (!item) return false;
   return (
     item.productSlug === 'custom-cake' ||
-    String(item.productId || '').startsWith('custom-cake')
+    String(item.productId || '').startsWith('custom-cake') ||
+    String(item.productName || '').toLowerCase().startsWith('custom ')
   );
+}
+
+/** Converts a base64 data URL into a browser File object for native sharing or download. */
+export function dataUrlToImageFile(dataUrl: string, filename = 'custom-cake.jpg'): File | null {
+  try {
+    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!match) return null;
+    const mime = match[1];
+    const binary = atob(match[2]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new File([bytes], filename, { type: mime });
+  } catch {
+    return null;
+  }
+}
+
+/** Attempts native mobile file share (attaches the actual image into WhatsApp on Android/iOS). */
+export async function shareCustomImagesWithText(params: {
+  title: string;
+  text: string;
+  imageSources: string[];
+}): Promise<boolean> {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
+  try {
+    const files = params.imageSources
+      .map((src, idx) => dataUrlToImageFile(src, `custom-cake-${idx + 1}.jpg`))
+      .filter((f): f is File => Boolean(f));
+    if (
+      files.length > 0 &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files })
+    ) {
+      await navigator.share({
+        title: params.title,
+        text: params.text,
+        files,
+      });
+      return true;
+    }
+  } catch {
+    // User cancelled or unsupported on desktop
+  }
+  return false;
 }
 
 /** Resizes and compresses a user-selected image file into a compact JPEG data URL. */

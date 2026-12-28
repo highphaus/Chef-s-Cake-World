@@ -31,8 +31,14 @@ async function handleProxy(
   const isMutation = req.method !== 'GET' && req.method !== 'HEAD';
   const isOtpPath = targetPath.toLowerCase().includes('otp');
   const isAuthPath = targetPath.toLowerCase().startsWith('auth');
+  const isPriorityPath =
+    isOtpPath ||
+    isAuthPath ||
+    targetPath.toLowerCase().startsWith('admin') ||
+    targetPath.toLowerCase().startsWith('orders') ||
+    targetPath.toLowerCase().startsWith('custom-cakes');
 
-  if (!isMutation && !isOtpPath && !isAuthPath && Date.now() < offlineUntil) {
+  if (!isMutation && !isPriorityPath && Date.now() < offlineUntil) {
     return NextResponse.json(
       { success: false, offline: true, message: 'Backend service unavailable' },
       { status: 200 }
@@ -49,7 +55,7 @@ async function handleProxy(
 
   const body = isMutation ? await req.text() : undefined;
   const candidates = getBackendCandidates();
-  const timeoutMs = isOtpPath ? 45000 : isMutation ? 25000 : 12000;
+  const timeoutMs = isPriorityPath ? 45000 : isMutation ? 25000 : 12000;
 
   let lastStatus = 503;
   let lastData: any = null;
@@ -69,6 +75,19 @@ async function handleProxy(
         body: body && body.length > 0 ? body : undefined,
         signal: controller.signal,
       });
+
+      const respContentType = response.headers.get('content-type') || '';
+      if (response.ok && respContentType.startsWith('image/')) {
+        const buffer = await response.arrayBuffer();
+        offlineUntil = 0;
+        return new NextResponse(buffer, {
+          status: response.status,
+          headers: {
+            'Content-Type': respContentType,
+            'Cache-Control': 'public, max-age=86400',
+          },
+        });
+      }
 
       const data = await response.json().catch(() => ({}));
       const shouldRetryNext =

@@ -21,7 +21,9 @@ import { useBranch } from '@/context/BranchContext';
 import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import {
   compressCakeImageToDataUrl as compressImageToDataUrl,
+  shareCustomImagesWithText,
 } from '@/lib/customCakeConfig';
+import { formatSeasonDateLabel, getResumeDateLabel } from '@/lib/customCakeVisibility';
 
 interface ReferenceImageItem {
   id: string;
@@ -32,7 +34,14 @@ interface ReferenceImageItem {
 
 export default function CustomCakesPage() {
   const { addToCart } = useCart();
-  const { branches: contextBranches, pincode: savedPincode, selectedBranch, applyPincode } = useBranch();
+  const {
+    branches: contextBranches,
+    pincode: savedPincode,
+    selectedBranch,
+    applyPincode,
+    customCakeEnabled,
+    customCakeStatus,
+  } = useBranch();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     customerName: '',
@@ -239,9 +248,22 @@ export default function CustomCakesPage() {
     applyPincode(cleanPincode);
 
     const matchedCustomBranch = nearestMatch.branch;
+    const generatedRequestNumber = `CCW-CUST-${Date.now().toString().slice(-6)}`;
+    const siteOrigin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : 'https://www.chefscakeworld.com';
+
+    const photoLinks = imageList.map((imgSrc, idx) =>
+      imgSrc.startsWith('http://') || imgSrc.startsWith('https://')
+        ? imgSrc
+        : `${siteOrigin}/api-proxy/custom-cakes/public/${generatedRequestNumber}/image/${idx}`
+    );
+
     const waDigits = formatWhatsAppDigits(matchedCustomBranch.rawPhone || matchedCustomBranch.phone);
     const waText = [
       `*Custom Cake Inquiry - Chef's Cake World*`,
+      `Ref: *${generatedRequestNumber}*`,
       `Nearest Branch: *${matchedCustomBranch.name}*`,
       `PIN Code: ${cleanPincode}`,
       ``,
@@ -258,6 +280,14 @@ export default function CustomCakesPage() {
       `Event Date: ${formData.deliveryDate}`,
       `Venue / Address: ${formData.deliveryLocation.trim()}`,
       `Design Details: ${formData.cakeDesignDescription.trim()}`,
+      ...(photoLinks.length > 0
+        ? [
+            ``,
+            `*Reference Cake Photos (${photoLinks.length}):*`,
+            ...photoLinks.map((lnk, idx) => `Photo ${idx + 1}: ${lnk}`),
+            `View All Photos: ${siteOrigin}/custom-cake-view/${generatedRequestNumber}`,
+          ]
+        : []),
     ]
       .filter(Boolean)
       .join('\n');
@@ -269,7 +299,7 @@ export default function CustomCakesPage() {
 
     const buildFallbackRequest = () => ({
       _id: `local-${Date.now()}`,
-      requestNumber: `CCW-CUST-${Date.now().toString().slice(-6)}`,
+      requestNumber: generatedRequestNumber,
       customerName: formData.customerName.trim(),
       occasion: cleanOccasion,
       flavour: cleanFlavour,
@@ -286,13 +316,19 @@ export default function CustomCakesPage() {
       mobile: formData.mobile.trim(),
       assignedBranchName: matchedCustomBranch.name,
       assignedBranchPhone: matchedCustomBranch.phone,
+      waText,
       waUrl,
       status: 'SUBMITTED',
     });
 
+    if (typeof window !== 'undefined') {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
     try {
       const payload = {
         ...formData,
+        requestNumber: generatedRequestNumber,
         pincode: cleanPincode,
         preferredBranchId:
           matchedCustomBranch._id || matchedCustomBranch.branchCode || formData.preferredBranchId,
@@ -304,25 +340,26 @@ export default function CustomCakesPage() {
         referenceImages: imageList,
       };
       const res = await api.submitCustomCake(payload);
-      if (typeof window !== 'undefined') {
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-      }
       if (res.success && res.customRequest) {
-        setSubmittedRequest({
+        const finalReq = {
           ...res.customRequest,
+          referenceImages:
+            Array.isArray(res.customRequest.referenceImages) && res.customRequest.referenceImages.length > 0
+              ? res.customRequest.referenceImages
+              : imageList,
           assignedBranchName: matchedCustomBranch.name,
           assignedBranchPhone: matchedCustomBranch.phone,
+          waText,
           waUrl,
-        });
+        };
+        saveLocalCustomRequest(finalReq);
+        setSubmittedRequest(finalReq);
       } else {
         const fallbackReq = buildFallbackRequest();
         saveLocalCustomRequest(fallbackReq);
         setSubmittedRequest(fallbackReq);
       }
     } catch {
-      if (typeof window !== 'undefined') {
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-      }
       const fallbackReq = buildFallbackRequest();
       saveLocalCustomRequest(fallbackReq);
       setSubmittedRequest(fallbackReq);
@@ -330,6 +367,43 @@ export default function CustomCakesPage() {
       setLoading(false);
     }
   };
+
+  if (!customCakeEnabled) {
+    const isSeasonal = customCakeStatus.reason === 'season_active';
+    const seasonTitle = customCakeStatus.seasonName || 'This Festive Season';
+    const resumeDate = getResumeDateLabel(customCakeStatus.hiddenUntil);
+    const endDate = formatSeasonDateLabel(customCakeStatus.hiddenUntil);
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 sm:py-24 text-center space-y-5">
+        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-brand-chocolate/12 shadow-cake-soft space-y-4">
+          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-chocolate">
+            {isSeasonal
+              ? `Custom Cake Ordering is Paused for ${seasonTitle}`
+              : 'Custom Cake Ordering is Currently Paused'}
+          </h1>
+          <p className="text-xs sm:text-sm text-brand-chocolate/75 max-w-md mx-auto leading-relaxed">
+            {isSeasonal && endDate
+              ? `Due to high festive demand during ${seasonTitle}, custom cake orders are temporarily paused until ${endDate}${resumeDate ? ` and will automatically reopen on ${resumeDate}` : ''}. Please explore our signature celebration cakes or contact your nearest branch directly.`
+              : 'Our custom cake design form is temporarily hidden by our bakery team. Please explore our signature celebration cakes or contact your nearest branch directly.'}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Link
+              href="/cakes"
+              className="px-6 py-2.5 rounded-full bg-brand-chocolate text-brand-gold font-bold text-xs sm:text-sm hover:bg-brand-caramel hover:text-white transition-colors"
+            >
+              Browse Cakes
+            </Link>
+            <Link
+              href="/contactus"
+              className="px-6 py-2.5 rounded-full bg-brand-cream border border-brand-chocolate/20 text-brand-chocolate font-bold text-xs sm:text-sm hover:bg-brand-peach transition-colors"
+            >
+              Contact Us
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-10 sm:space-y-14">
@@ -445,7 +519,27 @@ export default function CustomCakesPage() {
             A notification with quotation details will be sent to <strong>{submittedRequest.email}</strong> and via WhatsApp to <strong>{submittedRequest.mobile}</strong>.
           </p>
 
-          <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="pt-2 flex flex-wrap gap-3 justify-center">
+            {Array.isArray(submittedRequest.referenceImages) &&
+              submittedRequest.referenceImages.some((s: string) => s.startsWith('data:image/')) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const shared = await shareCustomImagesWithText({
+                      title: `Custom Cake ${submittedRequest.requestNumber}`,
+                      text: submittedRequest.waText || `Custom Cake Inquiry ${submittedRequest.requestNumber}`,
+                      imageSources: submittedRequest.referenceImages,
+                    });
+                    if (!shared && submittedRequest.waUrl) {
+                      window.open(submittedRequest.waUrl, '_blank', 'noopener,noreferrer');
+                    }
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-brand-caramel hover:bg-brand-chocolate text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>Send Photo File to WhatsApp</span>
+                </button>
+              )}
             {submittedRequest.waUrl && (
               <a
                 href={submittedRequest.waUrl}

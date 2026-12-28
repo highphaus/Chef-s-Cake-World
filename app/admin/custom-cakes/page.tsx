@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Cake, Sparkles, CheckCircle2, AlertCircle, Clock, IndianRupee, Image, Eye } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import CustomCakeVisibilityControl from '@/components/admin/CustomCakeVisibilityControl';
 import { fetchApi } from '@/lib/api';
 
 export default function AdminCustomCakesPage() {
@@ -110,13 +111,17 @@ export default function AdminCustomCakesPage() {
             Review design briefs, inspect reference images, and provide pricing quotations to customers.
           </p>
         </div>
-        <Link
-          href="/admin"
-          className="px-4 py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-xs font-bold text-brand-chocolate hover:bg-brand-peach"
-        >
-          &larr; Back to Dashboard
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin"
+            className="px-4 py-2 rounded-xl bg-brand-cream border border-brand-chocolate/20 text-xs font-bold text-brand-chocolate hover:bg-brand-peach"
+          >
+            &larr; Back to Dashboard
+          </Link>
+        </div>
       </div>
+
+      <CustomCakeVisibilityControl onStatusChange={(msg) => setFeedback(msg)} />
 
       {feedback && (
         <div className="p-4 rounded-xl bg-brand-peach text-brand-chocolate border border-brand-chocolate/10 text-xs sm:text-sm font-semibold flex items-center gap-2">
