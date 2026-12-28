@@ -21,7 +21,9 @@ import { useBranch } from '@/context/BranchContext';
 import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import {
   compressCakeImageToDataUrl as compressImageToDataUrl,
+  resolveWhatsAppImageUrl,
   shareCustomImagesWithText,
+  imageSourceToFile,
 } from '@/lib/customCakeConfig';
 import { formatSeasonDateLabel, getResumeDateLabel } from '@/lib/customCakeVisibility';
 
@@ -254,11 +256,15 @@ export default function CustomCakesPage() {
         ? window.location.origin
         : 'https://www.chefscakeworld.com';
 
-    const photoLinks = imageList.map((imgSrc, idx) =>
-      imgSrc.startsWith('http://') || imgSrc.startsWith('https://')
-        ? imgSrc
-        : `${siteOrigin}/api-proxy/custom-cakes/public/${generatedRequestNumber}/image/${idx}`
-    );
+    const photoLinks = imageList
+      .map((imgSrc, idx) =>
+        resolveWhatsAppImageUrl(
+          imgSrc,
+          siteOrigin,
+          `/api-proxy/custom-cakes/public/${generatedRequestNumber}/image/${idx}`
+        )
+      )
+      .filter(Boolean);
 
     const waDigits = formatWhatsAppDigits(matchedCustomBranch.rawPhone || matchedCustomBranch.phone);
     const waText = [
@@ -280,6 +286,7 @@ export default function CustomCakesPage() {
       `Event Date: ${formData.deliveryDate}`,
       `Venue / Address: ${formData.deliveryLocation.trim()}`,
       `Design Details: ${formData.cakeDesignDescription.trim()}`,
+      `Pricing: Amount will be decided and revealed by our branch chef after verifying the custom cake.`,
       ...(photoLinks.length > 0
         ? [
             ``,
@@ -495,7 +502,9 @@ export default function CustomCakesPage() {
             <div className="flex justify-between">
               <span className="font-semibold text-brand-chocolate/70">Status:</span>
               <span className="px-2 py-0.5 rounded bg-brand-peach text-brand-chocolate font-bold uppercase text-[10px] border border-brand-chocolate/15">
-                Under Chef Review
+                {Number(submittedRequest.quotationAmount || 0) > 0
+                  ? `Chef Verified: ₹${submittedRequest.quotationAmount}`
+                  : 'Pending Branch Chef Verification'}
               </span>
             </div>
             {Array.isArray(submittedRequest.referenceImages) && submittedRequest.referenceImages.length > 0 && (
@@ -516,12 +525,12 @@ export default function CustomCakesPage() {
           </div>
 
           <p className="text-xs text-brand-chocolate/60">
-            A notification with quotation details will be sent to <strong>{submittedRequest.email}</strong> and via WhatsApp to <strong>{submittedRequest.mobile}</strong>.
+            No amount is shown until verified. Once our branch chef verifies your cake on WhatsApp, the final amount will be decided and shared to <strong>{submittedRequest.email}</strong> &amp; WhatsApp <strong>{submittedRequest.mobile}</strong>.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3 justify-center">
             {Array.isArray(submittedRequest.referenceImages) &&
-              submittedRequest.referenceImages.some((s: string) => s.startsWith('data:image/')) && (
+              submittedRequest.referenceImages.length > 0 && (
                 <button
                   type="button"
                   onClick={async () => {
@@ -530,8 +539,24 @@ export default function CustomCakesPage() {
                       text: submittedRequest.waText || `Custom Cake Inquiry ${submittedRequest.requestNumber}`,
                       imageSources: submittedRequest.referenceImages,
                     });
-                    if (!shared && submittedRequest.waUrl) {
-                      window.open(submittedRequest.waUrl, '_blank', 'noopener,noreferrer');
+                    if (!shared) {
+                      for (let idx = 0; idx < submittedRequest.referenceImages.length; idx += 1) {
+                        const file = await imageSourceToFile(
+                          submittedRequest.referenceImages[idx],
+                          `custom-cake-${submittedRequest.requestNumber}-${idx + 1}.jpg`
+                        );
+                        if (file) {
+                          const dlUrl = URL.createObjectURL(file);
+                          const a = document.createElement('a');
+                          a.href = dlUrl;
+                          a.download = file.name;
+                          a.click();
+                          setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+                        }
+                      }
+                      if (submittedRequest.waUrl) {
+                        window.open(submittedRequest.waUrl, '_blank', 'noopener,noreferrer');
+                      }
                     }
                   }}
                   className="px-6 py-2.5 rounded-xl bg-brand-caramel hover:bg-brand-chocolate text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"

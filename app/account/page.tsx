@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
+import { isCustomCakeItem } from '@/lib/customCakeConfig';
 
 export default function AccountPage() {
   const router = useRouter();
@@ -162,7 +163,12 @@ export default function AccountPage() {
 
                 <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0">
                   <span className="font-heading text-lg font-bold text-brand-chocolate">
-                    ₹{ord.totalAmount}
+                    {Array.isArray(ord.items) &&
+                    ord.items.length > 0 &&
+                    ord.items.every(isCustomCakeItem) &&
+                    Number(ord.totalAmount || 0) <= 0
+                      ? 'Pending Chef Quote'
+                      : `₹${ord.totalAmount}`}
                   </span>
                   <Link
                     href={`/order-confirmation/${ord.orderNumber}`}

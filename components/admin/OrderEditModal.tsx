@@ -318,7 +318,9 @@ export default function OrderEditModal({
               />
             </div>
             <div>
-              <label className="font-bold text-brand-chocolate block mb-1">Total Amount (₹)</label>
+              <label className="font-bold text-brand-chocolate block mb-1">
+                Total Amount (₹)
+              </label>
               <input
                 type="number"
                 min={0}
@@ -326,6 +328,9 @@ export default function OrderEditModal({
                 onChange={(e) => setTotalAmount(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-brand-chocolate/20 font-bold text-brand-chocolate"
               />
+              <p className="text-[10px] text-brand-chocolate/60 mt-1">
+                For custom cake orders, enter the amount decided by the branch chef after verifying the cake.
+              </p>
             </div>
           </div>
 

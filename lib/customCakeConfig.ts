@@ -1,3 +1,5 @@
+import { normalizeLocalAssetPath } from '@/lib/imageUtils';
+
 export interface InspirationPreset {
   id: string;
   label: string;
@@ -225,8 +227,30 @@ export function isCustomCakeItem(
   );
 }
 
+/** Resolves any cake image (uploaded data URL, /Cakes/... relative path, or https URL) to a clean WhatsApp-clickable URL. */
+export function resolveWhatsAppImageUrl(
+  imgSrc: string | undefined,
+  siteOrigin: string,
+  dataUrlProxyPath?: string
+): string {
+  const raw = String(imgSrc || '').trim();
+  if (!raw) return '';
+  if (raw.startsWith('data:image/')) {
+    return dataUrlProxyPath ? `${siteOrigin.replace(/\/+$/, '')}${dataUrlProxyPath}` : '';
+  }
+  const normalizedOrigin = siteOrigin.replace(/\/+$/, '') || 'https://www.chefscakeworld.com';
+  const normalizedLocal = raw.startsWith('/') ? normalizeLocalAssetPath(raw) : raw;
+  try {
+    const abs = new URL(normalizedLocal, `${normalizedOrigin}/`).href;
+    // Escape parentheses so WhatsApp does not cut off auto-detected links
+    return abs.replace(/\(/g, '%28').replace(/\)/g, '%29');
+  } catch {
+    return '';
+  }
+}
+
 /** Converts a base64 data URL into a browser File object for native sharing or download. */
-export function dataUrlToImageFile(dataUrl: string, filename = 'custom-cake.jpg'): File | null {
+export function dataUrlToImageFile(dataUrl: string, filename = 'cake.jpg'): File | null {
   try {
     const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
     if (!match) return null;
@@ -242,7 +266,71 @@ export function dataUrlToImageFile(dataUrl: string, filename = 'custom-cake.jpg'
   }
 }
 
-/** Attempts native mobile file share (attaches the actual image into WhatsApp on Android/iOS). */
+/** Converts any cake image source (data URL, relative /Cakes/... path, or HTTPS URL) into a JPEG/image File for WhatsApp sharing. */
+export async function imageSourceToFile(src: string, filename = 'cake.jpg'): Promise<File | null> {
+  const cleanSrc = String(src || '').trim();
+  if (!cleanSrc) return null;
+
+  if (cleanSrc.startsWith('data:image/')) {
+    return dataUrlToImageFile(cleanSrc, filename);
+  }
+
+  try {
+    const normalized = cleanSrc.startsWith('/') ? normalizeLocalAssetPath(cleanSrc) : cleanSrc;
+    const resp = await fetch(normalized);
+    if (!resp.ok) return null;
+    const blob = await resp.blob();
+
+    // Convert WebP or unknown formats to JPEG for widest WhatsApp mobile compatibility
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      try {
+        const objUrl = URL.createObjectURL(blob);
+        const jpegBlob = await new Promise<Blob | null>((resolve) => {
+          const img = new window.Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || img.width || 800;
+            canvas.height = img.naturalHeight || img.height || 800;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              URL.revokeObjectURL(objUrl);
+              resolve(null);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(
+              (out) => {
+                URL.revokeObjectURL(objUrl);
+                resolve(out);
+              },
+              'image/jpeg',
+              0.9
+            );
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            resolve(null);
+          };
+          img.src = objUrl;
+        });
+        if (jpegBlob) {
+          const jpgName = filename.replace(/\.[a-z0-9]+$/i, '') + '.jpg';
+          return new File([jpegBlob], jpgName, { type: 'image/jpeg' });
+        }
+      } catch {
+        // Fallback to raw blob file below
+      }
+    }
+
+    const mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
+    return new File([blob], filename, { type: mime });
+  } catch {
+    return null;
+  }
+}
+
+/** Attempts native mobile file share (attaches actual cake image(s) + text into WhatsApp on Android/iOS). */
 export async function shareCustomImagesWithText(params: {
   title: string;
   text: string;
@@ -250,9 +338,10 @@ export async function shareCustomImagesWithText(params: {
 }): Promise<boolean> {
   if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
   try {
-    const files = params.imageSources
-      .map((src, idx) => dataUrlToImageFile(src, `custom-cake-${idx + 1}.jpg`))
-      .filter((f): f is File => Boolean(f));
+    const resolved = await Promise.all(
+      params.imageSources.slice(0, 4).map((src, idx) => imageSourceToFile(src, `cake-${idx + 1}.jpg`))
+    );
+    const files = resolved.filter((f): f is File => Boolean(f));
     if (
       files.length > 0 &&
       typeof navigator.canShare === 'function' &&

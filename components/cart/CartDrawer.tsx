@@ -11,7 +11,6 @@ import {
   CakeSlice,
   ShoppingBag,
   ArrowRight,
-  Tag,
   Calendar,
   Clock,
   Sparkles,
@@ -61,7 +60,6 @@ export default function CartDrawer() {
     setIsCartOpen,
     updateQuantity,
     removeItem,
-    applyCoupon,
     addToCart,
     deliveryDate,
     setDeliveryDate,
@@ -69,8 +67,6 @@ export default function CartDrawer() {
     setDeliverySlot,
   } = useCart();
 
-  const [couponCode, setCouponCode] = useState('');
-  const [couponMessage, setCouponMessage] = useState<{ text: string; success: boolean } | null>(null);
   const [addingAddonId, setAddingAddonId] = useState<string | null>(null);
 
   // Today in YYYY-MM-DD
@@ -100,12 +96,9 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const handleApplyCoupon = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!couponCode.trim()) return;
-    const res = await applyCoupon(couponCode.trim());
-    setCouponMessage({ text: res.message, success: res.success });
-  };
+  const onlyCustomCakesInBox =
+    cart.items.length > 0 && cart.items.every(isCustomCakeItem);
+  const hasCustomCakeInBox = cart.items.some(isCustomCakeItem);
 
   const handleAddAddon = async (addon: typeof CELEBRATION_ADDONS[0]) => {
     try {
@@ -250,8 +243,12 @@ export default function CartDrawer() {
                             </button>
                           </div>
 
-                          {/* Price (Hidden for custom cake orders) */}
-                          {!isCustomCakeItem(item) && (
+                          {/* Price (Decided by chef after verification for custom cake items) */}
+                          {isCustomCakeItem(item) ? (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-peach/70 text-brand-chocolate">
+                              Chef Quote Pending
+                            </span>
+                          ) : (
                             <span className="font-heading font-bold text-xs sm:text-sm text-brand-chocolate">
                               ₹{item.totalPrice}
                             </span>
@@ -392,46 +389,18 @@ export default function CartDrawer() {
                   </div>
                 )}
 
-                {/* 4. Coupon & Bill Breakdown (Hidden completely for custom-cake-only orders) */}
-                {!cart.items.every(isCustomCakeItem) && (
-                  <div className="p-3 xs:p-4 rounded-2xl bg-brand-cream/40 border border-brand-chocolate/10 space-y-2.5">
-                    <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                      <div className="relative flex-1 min-w-0">
-                        <input
-                          type="text"
-                          placeholder="Enter coupon (e.g. CHEF10)"
-                          value={couponCode}
-                          onChange={(e) => setCouponCode(e.target.value)}
-                          className="w-full pl-8 pr-2.5 py-2 rounded-xl text-xs border border-brand-chocolate/20 uppercase font-semibold text-brand-chocolate focus:ring-1 focus:ring-brand-caramel bg-white"
-                        />
-                        <Tag className="w-3.5 h-3.5 text-brand-caramel absolute left-2.5 top-1/2 -translate-y-1/2" />
-                      </div>
-                      <button
-                        type="submit"
-                        className="btn font-body font-semibold px-3.5 xs:px-4 py-2 rounded-xl bg-brand-caramel text-white text-xs hover:bg-brand-chocolate transition-colors min-h-[38px] touch-manipulation shrink-0"
-                      >
-                        Apply
-                      </button>
-                    </form>
-
-                    {couponMessage && (
-                      <p className={`text-xs ${couponMessage.success ? 'text-brand-caramel font-semibold' : 'text-brand-chocolate font-semibold'}`}>
-                        {couponMessage.text}
+                {/* 4. Bill Summary (No coupons/offers; custom cakes priced by branch chef after verification) */}
+                {!onlyCustomCakesInBox && (
+                  <div className="p-3 xs:p-4 rounded-2xl bg-brand-cream/40 border border-brand-chocolate/10 space-y-1.5 text-xs text-brand-chocolate/80 font-body">
+                    <div className="flex justify-between">
+                      <span>Subtotal</span>
+                      <span className="font-semibold text-brand-chocolate">₹{cart.subtotal}</span>
+                    </div>
+                    {hasCustomCakeInBox && (
+                      <p className="text-[11px] text-brand-chocolate/70 pt-1">
+                        Custom cake amount will be decided &amp; revealed by your branch chef after verifying the cake on WhatsApp.
                       </p>
                     )}
-
-                    <div className="space-y-1 text-xs text-brand-chocolate/80 pt-1.5 border-t border-brand-chocolate/10 font-body">
-                      <div className="flex justify-between">
-                        <span>Subtotal</span>
-                        <span className="font-semibold text-brand-chocolate">₹{cart.subtotal}</span>
-                      </div>
-                      {cart.discount > 0 && (
-                        <div className="flex justify-between text-brand-caramel font-semibold">
-                          <span>Coupon Discount</span>
-                          <span>-₹{cart.discount}</span>
-                        </div>
-                      )}
-                    </div>
                   </div>
                 )}
               </>
@@ -441,7 +410,11 @@ export default function CartDrawer() {
           {/* Compact Pinned Checkout Bar */}
           {cart.items.length > 0 && (
             <div className="p-3.5 xs:p-4 sm:p-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-brand-chocolate/10 bg-white space-y-2.5 shrink-0 shadow-[0_-4px_16px_rgba(42,6,0,0.06)]">
-              {!cart.items.every(isCustomCakeItem) && (
+              {onlyCustomCakesInBox ? (
+                <p className="text-[11px] font-semibold text-brand-chocolate/80 text-center">
+                  Amount will be decided &amp; revealed by our branch chef after verifying your custom cake on WhatsApp.
+                </p>
+              ) : (
                 <div className="flex items-center justify-between text-sm sm:text-base font-bold text-brand-chocolate font-heading">
                   <span>Estimated Total</span>
                   <span className="text-brand-chocolate font-extrabold text-base sm:text-lg">

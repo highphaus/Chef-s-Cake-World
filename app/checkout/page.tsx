@@ -31,7 +31,8 @@ import {
 } from '@/lib/orderLedger';
 import { api } from '@/lib/api';
 import { trackMetaEvent } from '@/components/analytics/MetaPixel';
-import { isCustomCakeItem } from '@/lib/customCakeConfig';
+import { isCustomCakeItem, resolveWhatsAppImageUrl } from '@/lib/customCakeConfig';
+import { MASTER_PRODUCTS } from '@/lib/productsData';
 
 const AuthCard = dynamic(() => import('@/components/auth/AuthCard'), { ssr: false });
 
@@ -260,7 +261,7 @@ export default function CheckoutPage() {
   const hasCustomCake = cart.items.some((item) => isCustomCakeItem(item));
   const deliveryFee = 0;
 
-  const finalTotal = onlyCustomCakes ? 0 : Math.max(0, cart.subtotal - cart.discount);
+  const finalTotal = onlyCustomCakes ? 0 : Math.max(0, cart.subtotal);
 
   // Resolve active fulfillment branch & WhatsApp number strictly from matched pincode branch
   const selectedPickupBranch =
@@ -430,21 +431,36 @@ export default function CheckoutPage() {
         ? window.location.origin
         : 'https://www.chefscakeworld.com';
 
-    const customPhotoLinks: string[] = [];
-    const itemLines = cart.items
+    const photoLinks: string[] = [];
+    const itemsWithResolvedImages = cart.items.map((item) => {
+      const fallbackProd =
+        !item.productImage && !isCustomCakeItem(item)
+          ? MASTER_PRODUCTS.find(
+              (p) =>
+                p.slug === item.productSlug ||
+                p._id === item.productId ||
+                p.name.toLowerCase() === String(item.productName || '').toLowerCase()
+            ) || null
+          : null;
+      return {
+        ...item,
+        productImage: item.productImage || fallbackProd?.images?.[0] || '',
+      };
+    });
+
+    const itemLines = itemsWithResolvedImages
       .map((item, idx) => {
         const eggTag = item.isEggless ? 'Eggless' : 'With Egg';
         const msgPart = item.customMessage ? ` | Msg: "${item.customMessage}"` : '';
         const isCustom = isCustomCakeItem(item);
         const pricePart = isCustom ? '' : ` - Rs.${item.totalPrice}`;
-        if (item.productImage) {
-          if (item.productImage.startsWith('data:image/')) {
-            customPhotoLinks.push(
-              `${item.productName}: ${siteOrigin}/api-proxy/orders/${generatedOrderNumber}/item-image/${idx}`
-            );
-          } else if (item.productImage.startsWith('http://') || item.productImage.startsWith('https://')) {
-            customPhotoLinks.push(`${item.productName}: ${item.productImage}`);
-          }
+        const resolvedPhotoUrl = resolveWhatsAppImageUrl(
+          item.productImage,
+          siteOrigin,
+          `/api-proxy/orders/${generatedOrderNumber}/item-image/${idx}`
+        );
+        if (resolvedPhotoUrl) {
+          photoLinks.push(`${item.productName}: ${resolvedPhotoUrl}`);
         }
         return `${idx + 1}. ${item.quantity}x ${item.productName} (${item.selectedWeight}, ${eggTag}, ${item.selectedFlavour})${msgPart}${pricePart}`;
       })
@@ -471,20 +487,19 @@ export default function CheckoutPage() {
       ``,
       `*Order Items:*`,
       itemLines,
-      ...(customPhotoLinks.length > 0
+      ...(photoLinks.length > 0
         ? [
             ``,
-            `*Reference Cake Image(s):*`,
-            ...customPhotoLinks,
-            `Order & Photo Link: ${siteOrigin}/order-confirmation/${generatedOrderNumber}`,
+            `*Ordered Cake Image(s):*`,
+            ...photoLinks,
+            `View Order & Photos: ${siteOrigin}/order-confirmation/${generatedOrderNumber}`,
           ]
         : []),
       !onlyCustomCakes ? `` : '',
       !onlyCustomCakes ? `Subtotal: Rs.${cart.subtotal}` : '',
-      !onlyCustomCakes && cart.discount > 0 ? `Discount (${cart.couponCode}): -Rs.${cart.discount}` : '',
-      !onlyCustomCakes
-        ? `*Total Payable: Rs.${finalTotal}*${hasCustomCake ? ' (+ Custom Cake quote)' : ''}`
-        : '',
+      onlyCustomCakes
+        ? `Pricing: Amount will be decided and revealed by the branch chef after verifying your custom cake.`
+        : `*Total Payable: Rs.${finalTotal}*${hasCustomCake ? ' (+ Custom Cake amount decided by branch chef after verification)' : ''}`,
       orderNotes.trim() ? `\nNotes: ${orderNotes.trim()}` : '',
     ]
       .filter(Boolean)
@@ -512,13 +527,13 @@ export default function CheckoutPage() {
           phone: resolvedOrderBranch.phone,
           address: resolvedOrderBranch.address,
         },
-        items: cart.items,
+        items: itemsWithResolvedImages,
         deliveryAddress: sanitizedDeliveryAddress,
         deliveryType,
         deliveryDate,
         deliverySlot,
-        subtotal: cart.subtotal,
-        discount: cart.discount,
+        subtotal: onlyCustomCakes ? 0 : cart.subtotal,
+        discount: 0,
         deliveryFee,
         tax: 0,
         totalAmount: finalTotal,
@@ -526,6 +541,7 @@ export default function CheckoutPage() {
         paymentStatus: 'CONFIRMED ON WHATSAPP',
         orderStatus: 'Confirmed',
         orderNotes,
+        waMessage,
         whatsappUrl,
         createdAt: new Date().toISOString(),
       };
@@ -558,9 +574,9 @@ export default function CheckoutPage() {
           city: resolvedOrderBranch.city,
         },
         paymentMethod: 'WHATSAPP',
-        items: cart.items,
-        couponCode: onlyCustomCakes ? '' : cart.couponCode || '',
-        discount: onlyCustomCakes ? 0 : cart.discount || 0,
+        items: itemsWithResolvedImages,
+        couponCode: '',
+        discount: 0,
         orderNotes,
         guestId,
       };
@@ -965,7 +981,11 @@ export default function CheckoutPage() {
                       </p>
                     )}
                   </div>
-                  {!isCustomCakeItem(item) && (
+                  {isCustomCakeItem(item) ? (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-peach/70 text-brand-chocolate shrink-0 self-start">
+                      Chef Quote Pending
+                    </span>
+                  ) : (
                     <span className="font-bold text-brand-chocolate">
                       ₹{item.totalPrice}
                     </span>
@@ -974,18 +994,21 @@ export default function CheckoutPage() {
               ))}
             </div>
 
-            {/* Calculations Breakdown (Hidden for custom-cake-only orders) */}
-            {!onlyCustomCakes && (
+            {/* Calculations Breakdown (No coupons/offers; custom cakes priced by branch chef after verification) */}
+            {onlyCustomCakes ? (
+              <div className="p-3 rounded-2xl bg-brand-peach/45 border border-brand-chocolate/15 text-xs text-brand-chocolate leading-relaxed">
+                <strong>Custom Cake Pricing:</strong> No amount is shown right now. After you send the cake details &amp; image to WhatsApp, your branch chef will verify the cake and reveal the final amount.
+              </div>
+            ) : (
               <div className="space-y-2 text-xs text-brand-chocolate/80 pt-2 border-t border-brand-chocolate/10">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span className="font-bold text-brand-chocolate">₹{cart.subtotal}</span>
                 </div>
-                {cart.discount > 0 && (
-                  <div className="flex justify-between text-brand-caramel font-bold">
-                    <span>Coupon Discount ({cart.couponCode})</span>
-                    <span>-₹{cart.discount}</span>
-                  </div>
+                {hasCustomCake && (
+                  <p className="text-[11px] text-brand-chocolate/75">
+                    + Custom cake amount will be decided &amp; revealed by your branch chef after verification.
+                  </p>
                 )}
                 <div className="flex justify-between items-center text-sm sm:text-base font-bold text-brand-chocolate pt-3 border-t border-brand-chocolate/10">
                   <span>Total Payable</span>

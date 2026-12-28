@@ -44,30 +44,13 @@ interface CartContextType {
   addToCart: (itemData: any, openDrawer?: boolean) => Promise<void>;
   updateQuantity: (itemId: string, qty: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
-  applyCoupon: (code: string) => Promise<{ success: boolean; message: string }>;
   refreshCart: () => Promise<void>;
   clearCart: () => void;
 }
 
 const LOCAL_CART_KEY = 'ccw_local_cart';
 
-const COUPON_RULES: Record<string, { type: 'percent' | 'flat'; value: number; minSubtotal: number; label: string }> = {
-  WELCOME10: { type: 'percent', value: 10, minSubtotal: 0, label: '10% welcome discount applied!' },
-  CHEF15: { type: 'percent', value: 15, minSubtotal: 500, label: '15% festive discount applied!' },
-  CAKE15: { type: 'percent', value: 15, minSubtotal: 500, label: '15% cake discount applied!' },
-  SWEET100: { type: 'flat', value: 100, minSubtotal: 500, label: 'Rs. 100 discount applied!' },
-};
-
-const calculateCouponDiscount = (subtotal: number, couponCode?: string, fallbackDiscount = 0): number => {
-  if (!couponCode) return Math.min(subtotal, fallbackDiscount);
-  const rule = COUPON_RULES[couponCode.toUpperCase()];
-  if (!rule) return Math.min(subtotal, fallbackDiscount);
-  if (subtotal < rule.minSubtotal) return 0;
-  const raw = rule.type === 'percent' ? Math.round((subtotal * rule.value) / 100) : rule.value;
-  return Math.min(subtotal, raw);
-};
-
-const buildCartState = (items: CartItem[], couponCode?: string, fallbackDiscount = 0) => {
+const buildCartState = (items: CartItem[]) => {
   const normalizedItems = items.map((item) => {
     const isCustom = isCustomCakeItem(item);
     return {
@@ -83,16 +66,15 @@ const buildCartState = (items: CartItem[], couponCode?: string, fallbackDiscount
     : normalizedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const tax = 0;
   const deliveryFee = 0;
-  const activeCoupon = onlyCustom ? '' : couponCode;
-  const discount = onlyCustom ? 0 : calculateCouponDiscount(subtotal, activeCoupon, fallbackDiscount);
-  const totalAmount = Math.max(0, subtotal - discount);
+  const discount = 0;
+  const totalAmount = Math.max(0, subtotal);
   return {
     items: normalizedItems,
     subtotal,
     discount,
     deliveryFee,
     tax,
-    couponCode: activeCoupon,
+    couponCode: '',
     totalAmount,
   };
 };
@@ -104,7 +86,7 @@ const readLocalCart = () => {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.items)) {
-      return buildCartState(parsed.items, parsed.couponCode, parsed.discount || 0);
+      return buildCartState(parsed.items);
     }
   } catch {
     // Ignore corrupted storage
@@ -192,7 +174,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (res.success && res.cart) {
         const hasRemoteItems = Array.isArray(res.cart.items) && res.cart.items.length > 0;
         if (hasRemoteItems) {
-          applyCartState(buildCartState(res.cart.items, res.cart.couponCode, res.cart.discount || 0));
+          applyCartState(buildCartState(res.cart.items));
         }
       }
     } catch {
@@ -255,7 +237,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         nextItems = [...prev.items, newItem];
       }
 
-      const nextCart = buildCartState(nextItems, prev.couponCode, prev.discount);
+      const nextCart = buildCartState(nextItems);
       saveLocalCart(nextCart);
       return nextCart;
     });
@@ -296,7 +278,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 ? { ...item, quantity: qty, totalPrice: item.unitPrice * qty }
                 : item
             );
-      const nextCart = buildCartState(nextItems, prev.couponCode, prev.discount);
+      const nextCart = buildCartState(nextItems);
       saveLocalCart(nextCart);
       return nextCart;
     });
@@ -332,37 +314,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const applyCoupon = async (code: string) => {
-    if (cart.items.length > 0 && cart.items.every(isCustomCakeItem)) {
-      return { success: false, message: 'Coupons are not applicable on custom cake orders.' };
-    }
-    const cleanCode = code.trim().toUpperCase();
-    const hasLocalOnlyItems = cart.items.some((i) => String(i._id || '').startsWith('local_'));
-
-    if (!hasLocalOnlyItems) {
-      try {
-        const res = await api.applyCoupon(cleanCode);
-        if (res.success && res.cart) {
-          applyCartState(res.cart);
-          return { success: true, message: res.message };
-        }
-      } catch {
-        // Fall through to local coupon validation when backend is unreachable
-      }
-    }
-
-    const rule = COUPON_RULES[cleanCode];
-    if (!rule) {
-      return { success: false, message: 'Invalid coupon code. Try WELCOME10 or CHEF15.' };
-    }
-    if (cart.subtotal < rule.minSubtotal) {
-      return { success: false, message: `Minimum order of Rs. ${rule.minSubtotal} needed for ${cleanCode}.` };
-    }
-    const nextCart = buildCartState(cart.items, cleanCode);
-    applyCartState(nextCart);
-    return { success: true, message: rule.label };
-  };
-
   const itemCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -380,7 +331,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addToCart,
         updateQuantity,
         removeItem,
-        applyCoupon,
         refreshCart,
         clearCart,
       }}

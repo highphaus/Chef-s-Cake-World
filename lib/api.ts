@@ -240,7 +240,6 @@ export const api = {
   addToCart: (item: any) => fetchApi<{ success: boolean; message: string; cart: any }>('/cart/items', { method: 'POST', body: JSON.stringify(item) }),
   updateCartItem: (itemId: string, quantity: number) => fetchApi<{ success: boolean; cart: any }>(`/cart/items/${itemId}`, { method: 'PATCH', body: JSON.stringify({ quantity }) }),
   removeCartItem: (itemId: string) => fetchApi<{ success: boolean; cart: any }>(`/cart/items/${itemId}`, { method: 'DELETE' }),
-  applyCoupon: (code: string) => fetchApi<{ success: boolean; message: string; cart: any }>('/cart/apply-coupon', { method: 'POST', body: JSON.stringify({ code }) }),
 
   // Orders & Payments
   createOrder: (payload: any) => fetchApi<any>('/orders', { method: 'POST', body: JSON.stringify(payload) }),

@@ -20,12 +20,20 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { isCustomCakeItem, shareCustomImagesWithText } from '@/lib/customCakeConfig';
+import {
+  isCustomCakeItem,
+  resolveWhatsAppImageUrl,
+  shareCustomImagesWithText,
+  imageSourceToFile,
+} from '@/lib/customCakeConfig';
+import { formatWhatsAppDigits } from '@/lib/branchesData';
 
 export default function OrderConfirmationPage() {
   const { id } = useParams();
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [sharingPhotos, setSharingPhotos] = useState(false);
+  const [shareHint, setShareHint] = useState('');
 
   useEffect(() => {
     const fetchOrder = async () => {
@@ -93,6 +101,72 @@ export default function OrderConfirmationPage() {
     { title: 'Delivered', desc: 'Safely handed over to you' },
   ];
 
+  const orderItems: any[] = Array.isArray(order.items) ? order.items : [];
+  const orderImageSources = orderItems
+    .map((it: any) => String(it?.productImage || '').trim())
+    .filter(Boolean);
+
+  const siteOrigin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://www.chefscakeworld.com';
+
+  const branchWaDigits = formatWhatsAppDigits(order.branch?.phone || '9847960677');
+  const resolvedWaText =
+    order.waMessage ||
+    [
+      `*Order Ref: ${order.orderNumber}*`,
+      `Branch: ${order.branch?.branchName || "Chef's Cake World"}`,
+      `Customer: ${order.customer?.name || ''} (${order.customer?.phone || ''})`,
+      ...orderItems.map((it: any, idx: number) => {
+        const imgUrl = resolveWhatsAppImageUrl(
+          it.productImage,
+          siteOrigin,
+          `/api-proxy/orders/${order.orderNumber}/item-image/${idx}`
+        );
+        return `${idx + 1}. ${it.quantity}x ${it.productName} (${it.selectedWeight})${imgUrl ? `\n   Photo: ${imgUrl}` : ''}`;
+      }),
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+  const resolvedWhatsappUrl =
+    order.whatsappUrl || `https://wa.me/${branchWaDigits}?text=${encodeURIComponent(resolvedWaText)}`;
+
+  const handleSendPhotosToWhatsApp = async (imagesToSend: string[], customLabel?: string) => {
+    setSharingPhotos(true);
+    setShareHint('');
+    try {
+      const shared = await shareCustomImagesWithText({
+        title: customLabel || `Order ${order.orderNumber}`,
+        text: resolvedWaText,
+        imageSources: imagesToSend,
+      });
+      if (!shared) {
+        for (let i = 0; i < imagesToSend.length; i += 1) {
+          const file = await imageSourceToFile(
+            imagesToSend[i],
+            `cake-${order.orderNumber}-${i + 1}.jpg`
+          );
+          if (file) {
+            const dlUrl = URL.createObjectURL(file);
+            const a = document.createElement('a');
+            a.href = dlUrl;
+            a.download = file.name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+          }
+        }
+        window.open(resolvedWhatsappUrl, '_blank', 'noopener,noreferrer');
+        setShareHint(
+          'Cake image(s) downloaded and WhatsApp opened — you can also attach the downloaded photo directly in chat.'
+        );
+      }
+    } finally {
+      setSharingPhotos(false);
+    }
+  };
+
   const currentStatusIndex = stages.findIndex((s) => s.title.toLowerCase() === order.orderStatus.toLowerCase());
 
   return (
@@ -119,6 +193,37 @@ export default function OrderConfirmationPage() {
         <div className="inline-block px-3.5 sm:px-4 py-2 rounded-xl bg-brand-peach/40 border border-brand-chocolate/10 font-bold text-xs sm:text-sm text-brand-chocolate">
           Order Number: <span className="text-brand-caramel font-heading tracking-wide">{order.orderNumber}</span>
         </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <a
+            href={resolvedWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Open Order in Branch WhatsApp</span>
+          </a>
+          {orderImageSources.length > 0 && (
+            <button
+              type="button"
+              disabled={sharingPhotos}
+              onClick={() => handleSendPhotosToWhatsApp(orderImageSources)}
+              className="px-5 py-2.5 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>
+                {sharingPhotos ? 'Preparing Photo...' : 'Send Cake Image to WhatsApp'}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {shareHint && (
+          <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl max-w-lg mx-auto">
+            {shareHint}
+          </p>
+        )}
       </div>
 
       {/* Live Order Timeline */}
@@ -194,31 +299,29 @@ export default function OrderConfirmationPage() {
                       Inscription: &ldquo;{item.customMessage}&rdquo;
                     </p>
                   )}
-                  {isCustomCakeItem(item) && item.productImage && (
+                  {item.productImage && (
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={async () => {
-                          const shared = await shareCustomImagesWithText({
-                            title: `Custom Cake Order ${order.orderNumber}`,
-                            text: `Reference photo for Order #${order.orderNumber}`,
-                            imageSources: [item.productImage],
-                          });
-                          if (!shared) {
-                            const a = document.createElement('a');
-                            a.href = item.productImage;
-                            a.download = `custom-cake-${order.orderNumber}.jpg`;
-                            a.click();
-                          }
-                        }}
-                        className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-brand-peach/70 hover:bg-brand-chocolate text-brand-chocolate hover:text-white cursor-pointer"
+                        disabled={sharingPhotos}
+                        onClick={() =>
+                          handleSendPhotosToWhatsApp(
+                            [item.productImage],
+                            `${item.productName} - Order ${order.orderNumber}`
+                          )
+                        }
+                        className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-brand-peach/70 hover:bg-brand-chocolate text-brand-chocolate hover:text-white cursor-pointer disabled:opacity-50"
                       >
-                        Share / Download Cake Photo
+                        Send / Download Cake Photo
                       </button>
                     </div>
                   )}
                 </div>
-                {!isCustomCakeItem(item) && (
+                {isCustomCakeItem(item) && Number(item.totalPrice ?? item.unitPrice ?? 0) <= 0 ? (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-peach/70 text-brand-chocolate shrink-0 self-start">
+                    Chef Quote Pending
+                  </span>
+                ) : (
                   <span className="font-bold text-brand-chocolate">
                     ₹{item.totalPrice}
                   </span>
@@ -227,18 +330,25 @@ export default function OrderConfirmationPage() {
             ))}
           </div>
 
-          {!(Array.isArray(order.items) && order.items.length > 0 && order.items.every(isCustomCakeItem)) && (
+          {orderItems.length > 0 && orderItems.every(isCustomCakeItem) ? (
+            Number(order.totalAmount || 0) > 0 ? (
+              <div className="pt-2 space-y-1.5 text-xs text-brand-chocolate/80">
+                <div className="flex justify-between text-sm font-bold text-brand-chocolate pt-2 border-t border-brand-chocolate/10">
+                  <span>Chef Verified Amount:</span>
+                  <span className="font-heading text-lg font-extrabold text-emerald-700">₹{order.totalAmount}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-brand-peach/45 border border-brand-chocolate/15 text-xs text-brand-chocolate leading-relaxed">
+                <strong>Pricing Pending Chef Verification:</strong> Our branch chef will verify your custom cake on WhatsApp and reveal the final amount once confirmed.
+              </div>
+            )
+          ) : (
             <div className="pt-2 space-y-1.5 text-xs text-brand-chocolate/80">
               <div className="flex justify-between">
                 <span>Subtotal:</span>
                 <span className="font-bold">₹{order.subtotal}</span>
               </div>
-              {order.discount > 0 && (
-                <div className="flex justify-between text-brand-caramel font-bold">
-                  <span>Discount:</span>
-                  <span>-₹{order.discount}</span>
-                </div>
-              )}
               <div className="flex justify-between text-sm font-bold text-brand-chocolate pt-2 border-t border-brand-chocolate/10">
                 <span>Total Payable:</span>
                 <span className="font-heading text-lg font-extrabold text-brand-chocolate">₹{order.totalAmount}</span>
@@ -285,17 +395,15 @@ export default function OrderConfirmationPage() {
           </div>
 
           <div className="pt-4 border-t border-brand-chocolate/10 flex flex-col gap-2.5">
-            {order.whatsappUrl && (
-              <a
-                href={order.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Open Order in Branch WhatsApp</span>
-              </a>
-            )}
+            <a
+              href={resolvedWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Open Order in Branch WhatsApp</span>
+            </a>
             <div className="flex flex-col sm:flex-row gap-2.5">
               <button
                 onClick={() => window.print()}

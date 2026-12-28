@@ -321,7 +321,7 @@ export default function HomeCustomCakeSection() {
 
           <div className="pt-3.5 border-t border-brand-chocolate/10 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-brand-chocolate/70 font-medium">
-              Custom cake pricing confirmed by our branch chef
+              Amount decided &amp; revealed by our branch chef after cake verification
             </span>
 
             <button

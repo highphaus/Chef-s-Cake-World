@@ -180,17 +180,12 @@ export default function OrderDetailsModal({ order, onClose }: OrderDetailsModalP
             </p>
           </div>
           <div className="text-left sm:text-right shrink-0 space-y-0.5">
-            {Number(order.discount) > 0 && (
-              <p className="text-[11px] text-emerald-700 font-semibold">
-                Discount{order.couponCode ? ` (${order.couponCode})` : ''}: -₹{order.discount}
-              </p>
-            )}
             <p className="font-heading text-xl font-black text-brand-chocolate">
               {Array.isArray(order.items) &&
               order.items.length > 0 &&
               order.items.every(isCustomCakeItem) &&
               Number(order.totalAmount || 0) === 0
-                ? 'Total: Custom Quote'
+                ? 'Awaiting Chef Quote'
                 : `Total: ₹${order.totalAmount}`}
             </p>
           </div>
