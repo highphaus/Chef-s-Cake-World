@@ -267,37 +267,36 @@ export default function CustomCakesPage() {
       .filter(Boolean);
 
     const waDigits = formatWhatsAppDigits(matchedCustomBranch.rawPhone || matchedCustomBranch.phone);
-    const waText = [
-      `*Custom Cake Inquiry - Chef's Cake World*`,
-      `Ref: *${generatedRequestNumber}*`,
-      `Nearest Branch: *${matchedCustomBranch.name}*`,
-      `PIN Code: ${cleanPincode}`,
+    const waLines: Array<string | null> = [
+      `Custom Cake Order - Chef's Cake World`,
+      `Order Ref: ${generatedRequestNumber}`,
+      `Branch: ${matchedCustomBranch.name}`,
       ``,
       `Customer: ${formData.customerName.trim()}`,
       `Mobile: ${formData.mobile.trim()}`,
-      `Email: ${formData.email.trim()}`,
+      `Event Date: ${formData.deliveryDate}`,
+      `Location: ${formData.deliveryLocation.trim()} (PIN ${cleanPincode})`,
+      ``,
+      `Cake Details:`,
       `Occasion: ${cleanOccasion}`,
       `Flavour: ${cleanFlavour}`,
       `Weight: ${cleanWeight}`,
       `Shape: ${cleanShape}`,
-      formData.theme.trim() ? `Theme: ${formData.theme.trim()}` : '',
-      formData.cakeInscription.trim() ? `Message on Cake: "${formData.cakeInscription.trim()}"` : '',
-      `Dietary: ${formData.isEggless ? '100% Eggless' : 'With Egg'}`,
-      `Event Date: ${formData.deliveryDate}`,
-      `Venue / Address: ${formData.deliveryLocation.trim()}`,
-      `Design Details: ${formData.cakeDesignDescription.trim()}`,
-      `Pricing: Amount will be decided and revealed by our branch chef after verifying the custom cake.`,
+      formData.theme.trim() ? `Theme: ${formData.theme.trim()}` : null,
+      formData.cakeInscription.trim() ? `Message on Cake: "${formData.cakeInscription.trim()}"` : null,
+      `Preference: ${formData.isEggless ? 'Eggless' : 'With Egg'}`,
+      `Design Notes: ${formData.cakeDesignDescription.trim()}`,
       ...(photoLinks.length > 0
         ? [
             ``,
-            `*Reference Cake Photos (${photoLinks.length}):*`,
-            ...photoLinks.map((lnk, idx) => `Photo ${idx + 1}: ${lnk}`),
-            `View All Photos: ${siteOrigin}/custom-cake-view/${generatedRequestNumber}`,
+            `Cake Image:`,
+            ...photoLinks.map((lnk, idx) =>
+              photoLinks.length === 1 ? lnk : `Photo ${idx + 1}: ${lnk}`
+            ),
           ]
         : []),
-    ]
-      .filter(Boolean)
-      .join('\n');
+    ];
+    const waText = waLines.filter((l): l is string => l !== null).join('\n');
     const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
     trackMetaEvent('Lead', {
       content_name: `Custom ${cleanOccasion} Cake`,

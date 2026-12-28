@@ -102,7 +102,8 @@ export default function OrderConfirmationPage() {
   ];
 
   const orderItems: any[] = Array.isArray(order.items) ? order.items : [];
-  const orderImageSources = orderItems
+  const customOrderImageSources = orderItems
+    .filter((it: any) => isCustomCakeItem(it))
     .map((it: any) => String(it?.productImage || '').trim())
     .filter(Boolean);
 
@@ -115,7 +116,7 @@ export default function OrderConfirmationPage() {
   const resolvedWaText =
     order.waMessage ||
     [
-      `*Order Ref: ${order.orderNumber}*`,
+      `Order Ref: ${order.orderNumber}`,
       `Branch: ${order.branch?.branchName || "Chef's Cake World"}`,
       `Customer: ${order.customer?.name || ''} (${order.customer?.phone || ''})`,
       ...orderItems.map((it: any, idx: number) => {
@@ -124,7 +125,8 @@ export default function OrderConfirmationPage() {
           siteOrigin,
           `/api-proxy/orders/${order.orderNumber}/item-image/${idx}`
         );
-        return `${idx + 1}. ${it.quantity}x ${it.productName} (${it.selectedWeight})${imgUrl ? `\n   Photo: ${imgUrl}` : ''}`;
+        const eggTag = it.isEggless ? 'Eggless' : 'With Egg';
+        return `${idx + 1}. ${it.quantity}x ${it.productName} (${it.selectedWeight}, ${eggTag})${imgUrl ? `\nCake Image: ${imgUrl}` : ''}`;
       }),
     ]
       .filter(Boolean)
@@ -204,11 +206,11 @@ export default function OrderConfirmationPage() {
             <MessageCircle className="w-4 h-4" />
             <span>Open Order in Branch WhatsApp</span>
           </a>
-          {orderImageSources.length > 0 && (
+          {customOrderImageSources.length > 0 && (
             <button
               type="button"
               disabled={sharingPhotos}
-              onClick={() => handleSendPhotosToWhatsApp(orderImageSources)}
+              onClick={() => handleSendPhotosToWhatsApp(customOrderImageSources)}
               className="px-5 py-2.5 rounded-xl bg-brand-chocolate hover:bg-brand-caramel text-brand-gold hover:text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <MessageCircle className="w-4 h-4" />
@@ -299,7 +301,7 @@ export default function OrderConfirmationPage() {
                       Inscription: &ldquo;{item.customMessage}&rdquo;
                     </p>
                   )}
-                  {item.productImage && (
+                  {isCustomCakeItem(item) && item.productImage && (
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
                         type="button"

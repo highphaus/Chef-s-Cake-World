@@ -451,7 +451,17 @@ export default function CheckoutPage() {
     const itemLines = itemsWithResolvedImages
       .map((item, idx) => {
         const eggTag = item.isEggless ? 'Eggless' : 'With Egg';
-        const msgPart = item.customMessage ? ` | Msg: "${item.customMessage}"` : '';
+        const rawFlavour = String(item.selectedFlavour || '').trim();
+        const showFlavour =
+          rawFlavour &&
+          rawFlavour.toLowerCase() !== 'original' &&
+          rawFlavour.toLowerCase() !== 'signature' &&
+          rawFlavour.toLowerCase() !== 'standard' &&
+          rawFlavour.toLowerCase() !== String(item.productName || '').trim().toLowerCase();
+        const specs = [item.selectedWeight, eggTag, showFlavour ? rawFlavour : '']
+          .filter(Boolean)
+          .join(', ');
+        const msgPart = item.customMessage ? ` | Cake Message: "${item.customMessage}"` : '';
         const isCustom = isCustomCakeItem(item);
         const pricePart = isCustom ? '' : ` - Rs.${item.totalPrice}`;
         const resolvedPhotoUrl = resolveWhatsAppImageUrl(
@@ -462,48 +472,41 @@ export default function CheckoutPage() {
         if (resolvedPhotoUrl) {
           photoLinks.push(`${item.productName}: ${resolvedPhotoUrl}`);
         }
-        return `${idx + 1}. ${item.quantity}x ${item.productName} (${item.selectedWeight}, ${eggTag}, ${item.selectedFlavour})${msgPart}${pricePart}`;
+        return `${idx + 1}. ${item.quantity}x ${item.productName} (${specs})${msgPart}${pricePart}`;
       })
       .join('\n');
 
     const addressSummary =
       deliveryType === 'PICKUP'
-        ? `Self-Pickup at ${resolvedOrderBranch.name}`
+        ? `Pickup at ${resolvedOrderBranch.name}`
         : `${sanitizedDeliveryAddress.house}, ${sanitizedDeliveryAddress.street}, ${sanitizedDeliveryAddress.area}, ${sanitizedDeliveryAddress.city} - PIN ${sanitizedDeliveryAddress.pincode}`;
 
-    const waMessage = [
-      `*New Cake Order - Chef's Cake World*`,
-      `Order Ref: *${generatedOrderNumber}*`,
-      `Branch: *${resolvedOrderBranch.name}*`,
+    const waLines: Array<string | null> = [
+      `New Cake Order - Chef's Cake World`,
+      `Order Ref: ${generatedOrderNumber}`,
+      `Branch: ${resolvedOrderBranch.name}`,
       ``,
-      `*Customer Details:*`,
-      `Name: ${customerDetails.name.trim()}`,
+      `Customer: ${customerDetails.name.trim()}`,
       `Phone: ${customerDetails.phone.trim()}`,
-      `Email: ${customerDetails.email.trim()}`,
+      `Fulfillment: ${deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}`,
+      `Date & Time: ${deliveryDate} | ${deliverySlot}`,
+      `Address: ${addressSummary}`,
       ``,
-      `*Fulfillment:* ${deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}`,
-      `Date & Slot: ${deliveryDate} | ${deliverySlot}`,
-      `Location: ${addressSummary}`,
-      ``,
-      `*Order Items:*`,
+      `Cake Details:`,
       itemLines,
-      ...(photoLinks.length > 0
+      ...(photoLinks.length > 0 ? [``, `Cake Image:`, ...photoLinks] : []),
+      ...(!onlyCustomCakes
         ? [
             ``,
-            `*Ordered Cake Image(s):*`,
-            ...photoLinks,
-            `View Order & Photos: ${siteOrigin}/order-confirmation/${generatedOrderNumber}`,
+            hasCustomCake
+              ? `Regular Cake Total: Rs.${finalTotal}`
+              : `Total Amount: Rs.${finalTotal}`,
           ]
         : []),
-      !onlyCustomCakes ? `` : '',
-      !onlyCustomCakes ? `Subtotal: Rs.${cart.subtotal}` : '',
-      onlyCustomCakes
-        ? `Pricing: Amount will be decided and revealed by the branch chef after verifying your custom cake.`
-        : `*Total Payable: Rs.${finalTotal}*${hasCustomCake ? ' (+ Custom Cake amount decided by branch chef after verification)' : ''}`,
-      orderNotes.trim() ? `\nNotes: ${orderNotes.trim()}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
+      orderNotes.trim() ? `Notes: ${orderNotes.trim()}` : null,
+    ];
+
+    const waMessage = waLines.filter((l): l is string => l !== null).join('\n');
 
     const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(waMessage)}`;
 

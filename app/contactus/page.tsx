@@ -71,16 +71,14 @@ export default function ContactPage() {
 
     const waDigits = formatWhatsAppDigits(assignedBranch.rawPhone || assignedBranch.phone);
     const waText = [
-      `*Contact Inquiry - Chef's Cake World*`,
-      `Nearest Branch: *${assignedBranch.name}*`,
+      `Contact Inquiry - Chef's Cake World`,
+      `Branch: ${assignedBranch.name}`,
       `PIN Code: ${cleanPincode}`,
       ``,
       `Name: ${formData.name.trim()}`,
       `Phone: ${formData.phone.trim()}`,
-      formData.email.trim() ? `Email: ${formData.email.trim()}` : '',
       `Message: ${formData.message.trim()}`,
     ]
-      .filter(Boolean)
       .join('\n');
 
     const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
