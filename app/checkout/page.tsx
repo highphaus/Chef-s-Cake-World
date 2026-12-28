@@ -431,7 +431,6 @@ export default function CheckoutPage() {
         ? window.location.origin
         : 'https://www.chefscakeworld.com';
 
-    const photoLinks: string[] = [];
     const itemsWithResolvedImages = cart.items.map((item) => {
       const fallbackProd =
         !item.productImage && !isCustomCakeItem(item)
@@ -448,61 +447,62 @@ export default function CheckoutPage() {
       };
     });
 
-    const itemLines = itemsWithResolvedImages
-      .map((item, idx) => {
-        const eggTag = item.isEggless ? 'Eggless' : 'With Egg';
-        const rawFlavour = String(item.selectedFlavour || '').trim();
-        const showFlavour =
-          rawFlavour &&
-          rawFlavour.toLowerCase() !== 'original' &&
-          rawFlavour.toLowerCase() !== 'signature' &&
-          rawFlavour.toLowerCase() !== 'standard' &&
-          rawFlavour.toLowerCase() !== String(item.productName || '').trim().toLowerCase();
-        const specs = [item.selectedWeight, eggTag, showFlavour ? rawFlavour : '']
-          .filter(Boolean)
-          .join(', ');
-        const msgPart = item.customMessage ? ` | Cake Message: "${item.customMessage}"` : '';
-        const isCustom = isCustomCakeItem(item);
-        const pricePart = isCustom ? '' : ` - Rs.${item.totalPrice}`;
-        const resolvedPhotoUrl = resolveWhatsAppImageUrl(
-          item.productImage,
-          siteOrigin,
-          `/api-proxy/orders/${generatedOrderNumber}/item-image/${idx}`
-        );
-        if (resolvedPhotoUrl) {
-          photoLinks.push(`${item.productName}: ${resolvedPhotoUrl}`);
-        }
-        return `${idx + 1}. ${item.quantity}x ${item.productName} (${specs})${msgPart}${pricePart}`;
-      })
-      .join('\n');
+    const itemBlocks = itemsWithResolvedImages.map((item, idx) => {
+      const eggTag = item.isEggless ? 'Eggless' : 'With Egg';
+      const rawFlavour = String(item.selectedFlavour || '').trim();
+      const showFlavour =
+        rawFlavour &&
+        rawFlavour.toLowerCase() !== 'original' &&
+        rawFlavour.toLowerCase() !== 'signature' &&
+        rawFlavour.toLowerCase() !== 'standard' &&
+        rawFlavour.toLowerCase() !== String(item.productName || '').trim().toLowerCase();
+      const specs = [item.selectedWeight, eggTag, showFlavour ? rawFlavour : '']
+        .filter(Boolean)
+        .join(', ');
+      const qtyPart = item.quantity > 1 ? ` x${item.quantity}` : '';
+      const isCustom = isCustomCakeItem(item);
+      const resolvedPhotoUrl = resolveWhatsAppImageUrl(
+        item.productImage,
+        siteOrigin,
+        `/api-proxy/orders/${generatedOrderNumber}/item-image/${idx}`
+      );
+      const lines: Array<string | null> = [
+        `${itemsWithResolvedImages.length > 1 ? `Cake ${idx + 1}` : 'Cake'}: ${item.productName} (${specs})${qtyPart}`,
+        resolvedPhotoUrl ? `Image: ${resolvedPhotoUrl}` : null,
+        item.customMessage ? `Message: ${item.customMessage}` : null,
+        !isCustom && itemsWithResolvedImages.length > 1 ? `Price: Rs.${item.totalPrice}` : null,
+      ];
+      return lines.filter((l): l is string => l !== null).join('\n');
+    });
+
+    const addressParts = [
+      sanitizedDeliveryAddress.house,
+      sanitizedDeliveryAddress.street,
+      sanitizedDeliveryAddress.area,
+      sanitizedDeliveryAddress.city,
+    ]
+      .map((s) => String(s || '').trim())
+      .filter((part, idx, arr) => Boolean(part) && arr.findIndex((x) => x.toLowerCase() === part.toLowerCase()) === idx);
 
     const addressSummary =
       deliveryType === 'PICKUP'
         ? `Pickup at ${resolvedOrderBranch.name}`
-        : `${sanitizedDeliveryAddress.house}, ${sanitizedDeliveryAddress.street}, ${sanitizedDeliveryAddress.area}, ${sanitizedDeliveryAddress.city} - PIN ${sanitizedDeliveryAddress.pincode}`;
+        : `${addressParts.join(', ')}${sanitizedDeliveryAddress.pincode ? ` - ${sanitizedDeliveryAddress.pincode}` : ''}`;
+
+    const cleanSlot = String(deliverySlot || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
 
     const waLines: Array<string | null> = [
-      `New Cake Order - Chef's Cake World`,
-      `Order Ref: ${generatedOrderNumber}`,
-      `Branch: ${resolvedOrderBranch.name}`,
+      ...itemBlocks,
+      !onlyCustomCakes
+        ? hasCustomCake
+          ? `Regular Cake Amount: Rs.${finalTotal}`
+          : `Amount: Rs.${finalTotal}`
+        : null,
       ``,
-      `Customer: ${customerDetails.name.trim()}`,
+      `Name: ${customerDetails.name.trim()}`,
       `Phone: ${customerDetails.phone.trim()}`,
-      `Fulfillment: ${deliveryType === 'PICKUP' ? 'Self-Pickup' : 'Home Delivery'}`,
-      `Date & Time: ${deliveryDate} | ${deliverySlot}`,
-      `Address: ${addressSummary}`,
-      ``,
-      `Cake Details:`,
-      itemLines,
-      ...(photoLinks.length > 0 ? [``, `Cake Image:`, ...photoLinks] : []),
-      ...(!onlyCustomCakes
-        ? [
-            ``,
-            hasCustomCake
-              ? `Regular Cake Total: Rs.${finalTotal}`
-              : `Total Amount: Rs.${finalTotal}`,
-          ]
-        : []),
+      `Date: ${deliveryDate}${cleanSlot ? `, ${cleanSlot}` : ''}`,
+      deliveryType === 'PICKUP' ? addressSummary : `Address: ${addressSummary}`,
       orderNotes.trim() ? `Notes: ${orderNotes.trim()}` : null,
     ];
 

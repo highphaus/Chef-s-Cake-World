@@ -268,33 +268,21 @@ export default function CustomCakesPage() {
 
     const waDigits = formatWhatsAppDigits(matchedCustomBranch.rawPhone || matchedCustomBranch.phone);
     const waLines: Array<string | null> = [
-      `Custom Cake Order - Chef's Cake World`,
-      `Order Ref: ${generatedRequestNumber}`,
-      `Branch: ${matchedCustomBranch.name}`,
-      ``,
-      `Customer: ${formData.customerName.trim()}`,
-      `Mobile: ${formData.mobile.trim()}`,
-      `Event Date: ${formData.deliveryDate}`,
-      `Location: ${formData.deliveryLocation.trim()} (PIN ${cleanPincode})`,
-      ``,
-      `Cake Details:`,
-      `Occasion: ${cleanOccasion}`,
+      `Custom Cake: ${cleanOccasion}`,
       `Flavour: ${cleanFlavour}`,
-      `Weight: ${cleanWeight}`,
+      `Weight: ${cleanWeight} (${formData.isEggless ? 'Eggless' : 'With Egg'})`,
       `Shape: ${cleanShape}`,
       formData.theme.trim() ? `Theme: ${formData.theme.trim()}` : null,
-      formData.cakeInscription.trim() ? `Message on Cake: "${formData.cakeInscription.trim()}"` : null,
-      `Preference: ${formData.isEggless ? 'Eggless' : 'With Egg'}`,
-      `Design Notes: ${formData.cakeDesignDescription.trim()}`,
-      ...(photoLinks.length > 0
-        ? [
-            ``,
-            `Cake Image:`,
-            ...photoLinks.map((lnk, idx) =>
-              photoLinks.length === 1 ? lnk : `Photo ${idx + 1}: ${lnk}`
-            ),
-          ]
-        : []),
+      formData.cakeInscription.trim() ? `Message: ${formData.cakeInscription.trim()}` : null,
+      `Notes: ${formData.cakeDesignDescription.trim()}`,
+      ...photoLinks.map((lnk, idx) =>
+        photoLinks.length === 1 ? `Image: ${lnk}` : `Image ${idx + 1}: ${lnk}`
+      ),
+      ``,
+      `Name: ${formData.customerName.trim()}`,
+      `Phone: ${formData.mobile.trim()}`,
+      `Date: ${formData.deliveryDate}`,
+      `Location: ${formData.deliveryLocation.trim()} - ${cleanPincode}`,
     ];
     const waText = waLines.filter((l): l is string => l !== null).join('\n');
     const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;

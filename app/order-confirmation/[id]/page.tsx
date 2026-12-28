@@ -116,9 +116,6 @@ export default function OrderConfirmationPage() {
   const resolvedWaText =
     order.waMessage ||
     [
-      `Order Ref: ${order.orderNumber}`,
-      `Branch: ${order.branch?.branchName || "Chef's Cake World"}`,
-      `Customer: ${order.customer?.name || ''} (${order.customer?.phone || ''})`,
       ...orderItems.map((it: any, idx: number) => {
         const imgUrl = resolveWhatsAppImageUrl(
           it.productImage,
@@ -126,10 +123,14 @@ export default function OrderConfirmationPage() {
           `/api-proxy/orders/${order.orderNumber}/item-image/${idx}`
         );
         const eggTag = it.isEggless ? 'Eggless' : 'With Egg';
-        return `${idx + 1}. ${it.quantity}x ${it.productName} (${it.selectedWeight}, ${eggTag})${imgUrl ? `\nCake Image: ${imgUrl}` : ''}`;
+        const qtyPart = it.quantity > 1 ? ` x${it.quantity}` : '';
+        return `${orderItems.length > 1 ? `Cake ${idx + 1}` : 'Cake'}: ${it.productName} (${it.selectedWeight}, ${eggTag})${qtyPart}${imgUrl ? `\nImage: ${imgUrl}` : ''}`;
       }),
+      ``,
+      `Name: ${order.customer?.name || ''}`,
+      `Phone: ${order.customer?.phone || ''}`,
     ]
-      .filter(Boolean)
+      .filter((l) => l !== null && l !== undefined)
       .join('\n');
 
   const resolvedWhatsappUrl =
