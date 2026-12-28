@@ -214,6 +214,16 @@ export function calculateCustomCakeEstimate(weight: string, shape: string, isEgg
   );
 }
 
+export function isCustomCakeItem(
+  item: { productSlug?: string; productId?: string } | null | undefined
+): boolean {
+  if (!item) return false;
+  return (
+    item.productSlug === 'custom-cake' ||
+    String(item.productId || '').startsWith('custom-cake')
+  );
+}
+
 /** Resizes and compresses a user-selected image file into a compact JPEG data URL. */
 export function compressCakeImageToDataUrl(file: File, maxDim = 900, quality = 0.8): Promise<string> {
   return new Promise((resolve, reject) => {

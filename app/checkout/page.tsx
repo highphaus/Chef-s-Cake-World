@@ -31,6 +31,7 @@ import {
 } from '@/lib/orderLedger';
 import { api } from '@/lib/api';
 import { trackMetaEvent } from '@/components/analytics/MetaPixel';
+import { isCustomCakeItem } from '@/lib/customCakeConfig';
 
 const AuthCard = dynamic(() => import('@/components/auth/AuthCard'), { ssr: false });
 
@@ -254,9 +255,12 @@ export default function CheckoutPage() {
     }
   }, [contextBranch, branches]);
 
+  const onlyCustomCakes =
+    cart.items.length > 0 && cart.items.every((item) => isCustomCakeItem(item));
+  const hasCustomCake = cart.items.some((item) => isCustomCakeItem(item));
   const deliveryFee = 0;
 
-  const finalTotal = Math.max(0, cart.subtotal - cart.discount);
+  const finalTotal = onlyCustomCakes ? 0 : Math.max(0, cart.subtotal - cart.discount);
 
   // Resolve active fulfillment branch & WhatsApp number strictly from matched pincode branch
   const selectedPickupBranch =
@@ -422,7 +426,8 @@ export default function CheckoutPage() {
       .map((item, idx) => {
         const eggTag = item.isEggless ? 'Eggless' : 'With Egg';
         const msgPart = item.customMessage ? ` | Msg: "${item.customMessage}"` : '';
-        return `${idx + 1}. ${item.quantity}x ${item.productName} (${item.selectedWeight}, ${eggTag}, ${item.selectedFlavour})${msgPart} - Rs.${item.totalPrice}`;
+        const pricePart = isCustomCakeItem(item) ? '' : ` - Rs.${item.totalPrice}`;
+        return `${idx + 1}. ${item.quantity}x ${item.productName} (${item.selectedWeight}, ${eggTag}, ${item.selectedFlavour})${msgPart}${pricePart}`;
       })
       .join('\n');
 
@@ -447,10 +452,12 @@ export default function CheckoutPage() {
       ``,
       `*Order Items:*`,
       itemLines,
-      ``,
-      `Subtotal: Rs.${cart.subtotal}`,
-      cart.discount > 0 ? `Discount (${cart.couponCode}): -Rs.${cart.discount}` : '',
-      `*Total Payable: Rs.${finalTotal}*`,
+      !onlyCustomCakes ? `` : '',
+      !onlyCustomCakes ? `Subtotal: Rs.${cart.subtotal}` : '',
+      !onlyCustomCakes && cart.discount > 0 ? `Discount (${cart.couponCode}): -Rs.${cart.discount}` : '',
+      !onlyCustomCakes
+        ? `*Total Payable: Rs.${finalTotal}*${hasCustomCake ? ' (+ Custom Cake quote)' : ''}`
+        : '',
       orderNotes.trim() ? `\nNotes: ${orderNotes.trim()}` : '',
     ]
       .filter(Boolean)
@@ -525,8 +532,8 @@ export default function CheckoutPage() {
         },
         paymentMethod: 'WHATSAPP',
         items: cart.items,
-        couponCode: cart.couponCode || '',
-        discount: cart.discount || 0,
+        couponCode: onlyCustomCakes ? '' : cart.couponCode || '',
+        discount: onlyCustomCakes ? 0 : cart.discount || 0,
         orderNotes,
         guestId,
       };
@@ -923,28 +930,36 @@ export default function CheckoutPage() {
                       </p>
                     )}
                   </div>
-                  <span className="font-bold text-brand-chocolate">₹{item.totalPrice}</span>
+                  {!isCustomCakeItem(item) && (
+                    <span className="font-bold text-brand-chocolate">
+                      ₹{item.totalPrice}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
 
-            {/* Calculations Breakdown */}
-            <div className="space-y-2 text-xs text-brand-chocolate/80 pt-2 border-t border-brand-chocolate/10">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span className="font-bold text-brand-chocolate">₹{cart.subtotal}</span>
-              </div>
-              {cart.discount > 0 && (
-                <div className="flex justify-between text-brand-caramel font-bold">
-                  <span>Coupon Discount ({cart.couponCode})</span>
-                  <span>-₹{cart.discount}</span>
+            {/* Calculations Breakdown (Hidden for custom-cake-only orders) */}
+            {!onlyCustomCakes && (
+              <div className="space-y-2 text-xs text-brand-chocolate/80 pt-2 border-t border-brand-chocolate/10">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span className="font-bold text-brand-chocolate">₹{cart.subtotal}</span>
                 </div>
-              )}
-              <div className="flex justify-between items-center text-sm sm:text-base font-bold text-brand-chocolate pt-3 border-t border-brand-chocolate/10">
-                <span>Total Payable</span>
-                <span className="font-heading text-[clamp(1.25rem,3vw,1.5rem)] font-extrabold text-brand-chocolate">₹{finalTotal}</span>
+                {cart.discount > 0 && (
+                  <div className="flex justify-between text-brand-caramel font-bold">
+                    <span>Coupon Discount ({cart.couponCode})</span>
+                    <span>-₹{cart.discount}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center text-sm sm:text-base font-bold text-brand-chocolate pt-3 border-t border-brand-chocolate/10">
+                  <span>Total Payable</span>
+                  <span className="font-heading text-[clamp(1.25rem,3vw,1.5rem)] font-extrabold text-brand-chocolate">
+                    ₹{finalTotal}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Login / Sign Up Gate Shown Before Final WhatsApp Order Button When Logged Out */}
             {!authLoading && !user && (
@@ -999,7 +1014,13 @@ export default function CheckoutPage() {
               className="w-full py-4 min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2 group disabled:opacity-50 cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 shrink-0" />
-              <span>{submitting ? 'Opening WhatsApp...' : `Order via WhatsApp • ₹${finalTotal}`}</span>
+              <span>
+                {submitting
+                  ? 'Opening WhatsApp...'
+                  : onlyCustomCakes
+                  ? 'Order via WhatsApp'
+                  : `Order via WhatsApp • ₹${finalTotal}`}
+              </span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
 

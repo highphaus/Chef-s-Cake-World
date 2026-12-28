@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { isCustomCakeItem } from '@/lib/customCakeConfig';
 import {
   Eye,
   Pencil,
@@ -54,7 +55,12 @@ export default function AdminOrderCard({
             </span>
           )}
           <span className="text-sm font-black text-brand-chocolate ml-1">
-            ₹{order.totalAmount ?? 0}
+            {Array.isArray(order.items) &&
+            order.items.length > 0 &&
+            order.items.every(isCustomCakeItem) &&
+            Number(order.totalAmount || 0) === 0
+              ? 'Custom Quote'
+              : `₹${order.totalAmount ?? 0}`}
           </span>
           {order.createdAt && (
             <span className="text-[11px] text-brand-chocolate/60">

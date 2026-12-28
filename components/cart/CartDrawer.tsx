@@ -21,6 +21,7 @@ import {
   Sun
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { isCustomCakeItem } from '@/lib/customCakeConfig';
 
 const CELEBRATION_ADDONS = [
   {
@@ -249,10 +250,12 @@ export default function CartDrawer() {
                             </button>
                           </div>
 
-                          {/* Price */}
-                          <span className="font-heading font-bold text-xs sm:text-sm text-brand-chocolate">
-                            ₹{item.totalPrice}
-                          </span>
+                          {/* Price (Hidden for custom cake orders) */}
+                          {!isCustomCakeItem(item) && (
+                            <span className="font-heading font-bold text-xs sm:text-sm text-brand-chocolate">
+                              ₹{item.totalPrice}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -348,85 +351,89 @@ export default function CartDrawer() {
                   </div>
                 </div>
 
-                {/* 3. Celebration Add-On Carousel (Feature 2 - One-Click Upsells) */}
-                <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] uppercase font-bold tracking-wider text-brand-chocolate/70 flex items-center gap-1.5">
-                      <Gift className="w-3.5 h-3.5 text-brand-caramel" />
-                      <span>Party &amp; Celebration Add-Ons</span>
-                    </span>
-                    <span className="text-[10px] text-brand-chocolate/50 font-body">1-Click Add</span>
-                  </div>
+                {/* 3. Celebration Add-On Carousel (Hidden for custom-cake-only orders) */}
+                {!cart.items.every(isCustomCakeItem) && (
+                  <div className="space-y-2.5 pt-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] uppercase font-bold tracking-wider text-brand-chocolate/70 flex items-center gap-1.5">
+                        <Gift className="w-3.5 h-3.5 text-brand-caramel" />
+                        <span>Party &amp; Celebration Add-Ons</span>
+                      </span>
+                      <span className="text-[10px] text-brand-chocolate/50 font-body">1-Click Add</span>
+                    </div>
 
-                  <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none no-scrollbar -mx-3.5 px-3.5 xs:-mx-4 xs:px-4 sm:mx-0 sm:px-0">
-                    {CELEBRATION_ADDONS.map((addon) => (
-                      <div
-                        key={addon.id}
-                        className="w-[130px] xs:w-[140px] shrink-0 p-2 rounded-xl border border-brand-chocolate/10 bg-white shadow-2xs flex flex-col justify-between"
-                      >
-                        <div className="aspect-square w-full rounded-lg overflow-hidden bg-brand-cream/40 mb-1.5 relative">
-                          <Image src={addon.image} alt={addon.name} fill sizes="140px" quality={75} className="object-cover" />
-                        </div>
-                        <div className="space-y-0.5">
-                          <p className="text-[10.5px] font-semibold text-brand-chocolate leading-tight line-clamp-2">
-                            {addon.name}
-                          </p>
-                          <p className="text-xs font-bold text-brand-chocolate">₹{addon.price}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleAddAddon(addon)}
-                          disabled={addingAddonId === addon.id}
-                          className="mt-2 w-full py-1.5 rounded-lg bg-brand-cream/80 hover:bg-brand-chocolate hover:text-brand-gold text-brand-chocolate text-[10px] font-bold transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
+                    <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none no-scrollbar -mx-3.5 px-3.5 xs:-mx-4 xs:px-4 sm:mx-0 sm:px-0">
+                      {CELEBRATION_ADDONS.map((addon) => (
+                        <div
+                          key={addon.id}
+                          className="w-[130px] xs:w-[140px] shrink-0 p-2 rounded-xl border border-brand-chocolate/10 bg-white shadow-2xs flex flex-col justify-between"
                         >
-                          <Plus className="w-3 h-3" />
-                          <span>{addingAddonId === addon.id ? 'Adding...' : 'Add'}</span>
-                        </button>
-                      </div>
-                    ))}
+                          <div className="aspect-square w-full rounded-lg overflow-hidden bg-brand-cream/40 mb-1.5 relative">
+                            <Image src={addon.image} alt={addon.name} fill sizes="140px" quality={75} className="object-cover" />
+                          </div>
+                          <div className="space-y-0.5">
+                            <p className="text-[10.5px] font-semibold text-brand-chocolate leading-tight line-clamp-2">
+                              {addon.name}
+                            </p>
+                            <p className="text-xs font-bold text-brand-chocolate">₹{addon.price}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleAddAddon(addon)}
+                            disabled={addingAddonId === addon.id}
+                            className="mt-2 w-full py-1.5 rounded-lg bg-brand-cream/80 hover:bg-brand-chocolate hover:text-brand-gold text-brand-chocolate text-[10px] font-bold transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer disabled:opacity-50"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>{addingAddonId === addon.id ? 'Adding...' : 'Add'}</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
-                {/* 4. Coupon & Bill Breakdown (Scrollable so mobile viewport never crushes cart items) */}
-                <div className="p-3 xs:p-4 rounded-2xl bg-brand-cream/40 border border-brand-chocolate/10 space-y-2.5">
-                  <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                    <div className="relative flex-1 min-w-0">
-                      <input
-                        type="text"
-                        placeholder="Enter coupon (e.g. CHEF10)"
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value)}
-                        className="w-full pl-8 pr-2.5 py-2 rounded-xl text-xs border border-brand-chocolate/20 uppercase font-semibold text-brand-chocolate focus:ring-1 focus:ring-brand-caramel bg-white"
-                      />
-                      <Tag className="w-3.5 h-3.5 text-brand-caramel absolute left-2.5 top-1/2 -translate-y-1/2" />
-                    </div>
-                    <button
-                      type="submit"
-                      className="btn font-body font-semibold px-3.5 xs:px-4 py-2 rounded-xl bg-brand-caramel text-white text-xs hover:bg-brand-chocolate transition-colors min-h-[38px] touch-manipulation shrink-0"
-                    >
-                      Apply
-                    </button>
-                  </form>
-
-                  {couponMessage && (
-                    <p className={`text-xs ${couponMessage.success ? 'text-brand-caramel font-semibold' : 'text-brand-chocolate font-semibold'}`}>
-                      {couponMessage.text}
-                    </p>
-                  )}
-
-                  <div className="space-y-1 text-xs text-brand-chocolate/80 pt-1.5 border-t border-brand-chocolate/10 font-body">
-                    <div className="flex justify-between">
-                      <span>Subtotal</span>
-                      <span className="font-semibold text-brand-chocolate">₹{cart.subtotal}</span>
-                    </div>
-                    {cart.discount > 0 && (
-                      <div className="flex justify-between text-brand-caramel font-semibold">
-                        <span>Coupon Discount</span>
-                        <span>-₹{cart.discount}</span>
+                {/* 4. Coupon & Bill Breakdown (Hidden completely for custom-cake-only orders) */}
+                {!cart.items.every(isCustomCakeItem) && (
+                  <div className="p-3 xs:p-4 rounded-2xl bg-brand-cream/40 border border-brand-chocolate/10 space-y-2.5">
+                    <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                      <div className="relative flex-1 min-w-0">
+                        <input
+                          type="text"
+                          placeholder="Enter coupon (e.g. CHEF10)"
+                          value={couponCode}
+                          onChange={(e) => setCouponCode(e.target.value)}
+                          className="w-full pl-8 pr-2.5 py-2 rounded-xl text-xs border border-brand-chocolate/20 uppercase font-semibold text-brand-chocolate focus:ring-1 focus:ring-brand-caramel bg-white"
+                        />
+                        <Tag className="w-3.5 h-3.5 text-brand-caramel absolute left-2.5 top-1/2 -translate-y-1/2" />
                       </div>
+                      <button
+                        type="submit"
+                        className="btn font-body font-semibold px-3.5 xs:px-4 py-2 rounded-xl bg-brand-caramel text-white text-xs hover:bg-brand-chocolate transition-colors min-h-[38px] touch-manipulation shrink-0"
+                      >
+                        Apply
+                      </button>
+                    </form>
+
+                    {couponMessage && (
+                      <p className={`text-xs ${couponMessage.success ? 'text-brand-caramel font-semibold' : 'text-brand-chocolate font-semibold'}`}>
+                        {couponMessage.text}
+                      </p>
                     )}
+
+                    <div className="space-y-1 text-xs text-brand-chocolate/80 pt-1.5 border-t border-brand-chocolate/10 font-body">
+                      <div className="flex justify-between">
+                        <span>Subtotal</span>
+                        <span className="font-semibold text-brand-chocolate">₹{cart.subtotal}</span>
+                      </div>
+                      {cart.discount > 0 && (
+                        <div className="flex justify-between text-brand-caramel font-semibold">
+                          <span>Coupon Discount</span>
+                          <span>-₹{cart.discount}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
               </>
             )}
           </div>
@@ -434,10 +441,14 @@ export default function CartDrawer() {
           {/* Compact Pinned Checkout Bar */}
           {cart.items.length > 0 && (
             <div className="p-3.5 xs:p-4 sm:p-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-brand-chocolate/10 bg-white space-y-2.5 shrink-0 shadow-[0_-4px_16px_rgba(42,6,0,0.06)]">
-              <div className="flex items-center justify-between text-sm sm:text-base font-bold text-brand-chocolate font-heading">
-                <span>Estimated Total</span>
-                <span className="text-brand-chocolate font-extrabold text-base sm:text-lg">₹{cart.totalAmount}</span>
-              </div>
+              {!cart.items.every(isCustomCakeItem) && (
+                <div className="flex items-center justify-between text-sm sm:text-base font-bold text-brand-chocolate font-heading">
+                  <span>Estimated Total</span>
+                  <span className="text-brand-chocolate font-extrabold text-base sm:text-lg">
+                    ₹{cart.totalAmount}
+                  </span>
+                </div>
+              )}
 
               <Link
                 href="/checkout"

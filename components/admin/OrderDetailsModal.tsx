@@ -3,6 +3,7 @@
 import React from 'react';
 import { X, MessageCircle, MapPin, Phone, Mail, Calendar, Package } from 'lucide-react';
 import { formatWhatsAppDigits } from '@/lib/branchesData';
+import { isCustomCakeItem } from '@/lib/customCakeConfig';
 
 interface OrderDetailsModalProps {
   order: any | null;
@@ -138,7 +139,9 @@ export default function OrderDetailsModal({ order, onClose }: OrderDetailsModalP
                   )}
                 </div>
                 <span className="font-bold text-brand-chocolate text-sm shrink-0">
-                  ₹{it.totalPrice ?? (Number(it.unitPrice || 0) * Number(it.quantity || 1))}
+                  {isCustomCakeItem(it) && Number(it.totalPrice ?? it.unitPrice ?? 0) === 0
+                    ? 'Chef Quote'
+                    : `₹${it.totalPrice ?? Number(it.unitPrice || 0) * Number(it.quantity || 1)}`}
                 </span>
               </div>
             ))}
@@ -166,7 +169,12 @@ export default function OrderDetailsModal({ order, onClose }: OrderDetailsModalP
               </p>
             )}
             <p className="font-heading text-xl font-black text-brand-chocolate">
-              Total: ₹{order.totalAmount}
+              {Array.isArray(order.items) &&
+              order.items.length > 0 &&
+              order.items.every(isCustomCakeItem) &&
+              Number(order.totalAmount || 0) === 0
+                ? 'Total: Custom Quote'
+                : `Total: ₹${order.totalAmount}`}
             </p>
           </div>
         </div>

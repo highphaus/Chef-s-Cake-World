@@ -20,6 +20,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { isCustomCakeItem } from '@/lib/customCakeConfig';
 
 export default function OrderConfirmationPage() {
   const { id } = useParams();
@@ -194,27 +195,33 @@ export default function OrderConfirmationPage() {
                     </p>
                   )}
                 </div>
-                <span className="font-bold text-brand-chocolate">₹{item.totalPrice}</span>
+                {!isCustomCakeItem(item) && (
+                  <span className="font-bold text-brand-chocolate">
+                    ₹{item.totalPrice}
+                  </span>
+                )}
               </div>
             ))}
           </div>
 
-          <div className="pt-2 space-y-1.5 text-xs text-brand-chocolate/80">
-            <div className="flex justify-between">
-              <span>Subtotal:</span>
-              <span className="font-bold">₹{order.subtotal}</span>
-            </div>
-            {order.discount > 0 && (
-              <div className="flex justify-between text-brand-caramel font-bold">
-                <span>Discount:</span>
-                <span>-₹{order.discount}</span>
+          {!(Array.isArray(order.items) && order.items.length > 0 && order.items.every(isCustomCakeItem)) && (
+            <div className="pt-2 space-y-1.5 text-xs text-brand-chocolate/80">
+              <div className="flex justify-between">
+                <span>Subtotal:</span>
+                <span className="font-bold">₹{order.subtotal}</span>
               </div>
-            )}
-            <div className="flex justify-between text-sm font-bold text-brand-chocolate pt-2 border-t border-brand-chocolate/10">
-              <span>Total Payable:</span>
-              <span className="font-heading text-lg font-extrabold text-brand-chocolate">₹{order.totalAmount}</span>
+              {order.discount > 0 && (
+                <div className="flex justify-between text-brand-caramel font-bold">
+                  <span>Discount:</span>
+                  <span>-₹{order.discount}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-sm font-bold text-brand-chocolate pt-2 border-t border-brand-chocolate/10">
+                <span>Total Payable:</span>
+                <span className="font-heading text-lg font-extrabold text-brand-chocolate">₹{order.totalAmount}</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Fulfillment & Delivery Details */}

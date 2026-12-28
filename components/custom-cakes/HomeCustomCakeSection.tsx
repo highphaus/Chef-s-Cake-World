@@ -7,7 +7,6 @@ import { useCart } from '@/context/CartContext';
 import { useBranch } from '@/context/BranchContext';
 import { findNearestBranchByPincode } from '@/lib/branchesData';
 import {
-  calculateCustomCakeEstimate,
   compressCakeImageToDataUrl,
 } from '@/lib/customCakeConfig';
 
@@ -46,7 +45,6 @@ export default function HomeCustomCakeSection() {
   const cleanFlavour = flavour.trim() || 'Custom Flavour';
   const cleanWeight = weight.trim() || '2 kg';
   const shortWeight = cleanWeight.split(' (')[0] || cleanWeight;
-  const estimatedPrice = calculateCustomCakeEstimate(cleanWeight, 'Classic Round', isEggless);
 
   const handleFilePick = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -103,7 +101,7 @@ export default function HomeCustomCakeSection() {
           selectedFlavour: cleanFlavour,
           isEggless,
           customMessage: noteParts.join(' • ').slice(0, 120),
-          unitPrice: estimatedPrice,
+          unitPrice: 0,
           quantity: 1,
         },
         true

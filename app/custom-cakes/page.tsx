@@ -20,7 +20,6 @@ import { useCart } from '@/context/CartContext';
 import { useBranch } from '@/context/BranchContext';
 import { findNearestBranchByPincode, formatWhatsAppDigits } from '@/lib/branchesData';
 import {
-  calculateCustomCakeEstimate,
   compressCakeImageToDataUrl as compressImageToDataUrl,
 } from '@/lib/customCakeConfig';
 
@@ -159,7 +158,6 @@ export default function CustomCakesPage() {
   const cleanFlavour = formData.flavour.trim() || 'Custom Flavour';
   const cleanWeight = formData.weight.trim() || '2 kg';
   const cleanShape = formData.shape.trim() || 'Classic Round';
-  const estimatedPrice = calculateCustomCakeEstimate(cleanWeight, cleanShape, formData.isEggless);
 
   const handleOrderCustomCakeNow = async () => {
     setError('');
@@ -196,7 +194,7 @@ export default function CustomCakesPage() {
           selectedFlavour: `${cleanFlavour} (${cleanShape})`,
           isEggless: formData.isEggless,
           customMessage: messageParts.join(' • ').slice(0, 120),
-          unitPrice: estimatedPrice,
+          unitPrice: 0,
           quantity: 1,
         },
         true
