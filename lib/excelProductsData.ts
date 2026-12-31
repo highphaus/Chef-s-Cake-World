@@ -138,26 +138,26 @@ const EXCEL_ROWS: ExcelRow[] = [
   ["Plum Cakes", "Pineapple Cake", { p400g: 240, p800g: 480, p1kg: 600, piece: 30 }, null, "/Cakes/Plum cake/Pineapple plum.webp"],
 
   // Eggless Cakes (Sheet 11)
-  ["Eggless Cakes", "White Forest", 435, 770],
-  ["Eggless Cakes", "Black Forest", 420, 740],
+  ["Eggless Cakes", "White Forest", 435, 770, "/Cakes/White Forest.webp"],
+  ["Eggless Cakes", "Black Forest", 420, 740, "/Cakes/black forest.webp"],
   ["Eggless Cakes", "Butterscotch", 455, 810],
   ["Eggless Cakes", "Royal Butter Scotch", 485, 870],
   ["Eggless Cakes", "Chocolate Truffle", 565, 1030],
-  ["Eggless Cakes", "Fruit Flavour Cake", 510, 920],
+  ["Eggless Cakes", "Fruit Flavour Cake", 510, 920, "/Cakes/Mango.webp"],
   ["Eggless Cakes", "Rich Chocolate", 675, 1250],
-  ["Eggless Cakes", "Milky Nut Cake", 625, 1150],
-  ["Eggless Cakes", "Mexican Coffee", 675, 1250],
+  ["Eggless Cakes", "Milky Nut Cake", 625, 1150, "/Cakes/12.webp"],
+  ["Eggless Cakes", "Mexican Coffee", 675, 1250, "/Cakes/Mexican coffee.webp"],
   ["Eggless Cakes", "Spanish Delight", 675, 1250],
-  ["Eggless Cakes", "Tender Coconut Cake", 675, 1250],
-  ["Eggless Cakes", "Milk Belgium", 675, 1250],
-  ["Eggless Cakes", "Chocolate Dutch Truffle", 615, 1130],
+  ["Eggless Cakes", "Tender Coconut Cake", 675, 1250, "/Cakes/WhatsApp Image 2026-12-23 at 9.29.50 PM.webp"],
+  ["Eggless Cakes", "Milk Belgium", 675, 1250, "/Cakes/WhatsApp Image 2026-12-23 at 4.25.44 PM.webp"],
+  ["Eggless Cakes", "Chocolate Dutch Truffle", 615, 1130, "/Cakes/10.jpg.webp"],
   ["Eggless Cakes", "Choco Almond", 600, 1100],
   ["Eggless Cakes", "Magic Chocolate", 600, 1100],
   ["Eggless Cakes", "Choco Dragon Truffle", 675, 1250],
   ["Eggless Cakes", "Choco Crunchy", 675, 1250],
   ["Eggless Cakes", "Classic Vanilla", 455, 810],
   ["Eggless Cakes", "Payasam Cake", 600, 1100],
-  ["Eggless Cakes", "Rich Almond", 620, 1140]
+  ["Eggless Cakes", "Rich Almond", 620, 1140, "/Cakes/WhatsApp Image 2026-12-23 at 4.25.45 PM.webp"]
 ];
 
 const CAT_META: Record<string, [slug: string, defaultSub: string, itemType: 'cake' | 'pastry']> = {
@@ -205,44 +205,6 @@ const FRUIT_EGGLESS_FLAVOURS = [
   'Strawberry Cream',
   'Blackberry Cream',
 ];
-
-// Separate prices for cakes available in Eggless (from official Eggless Cakes menu)
-const EGGLESS_MENU_PRICES: Record<string, { p500: number; p1k: number }> = {
-  'white forest': { p500: 435, p1k: 770 },
-  'black forest': { p500: 420, p1k: 740 },
-  butterscotch: { p500: 455, p1k: 810 },
-  'butter scotch': { p500: 455, p1k: 810 },
-  'royal butter scotch': { p500: 485, p1k: 870 },
-  'chocolate truffle': { p500: 565, p1k: 1030 },
-  'fruit flavour cake': { p500: 510, p1k: 920 },
-  'rich chocolate': { p500: 675, p1k: 1250 },
-  'milky nut cake': { p500: 625, p1k: 1150 },
-  'mexican coffee': { p500: 675, p1k: 1250 },
-  'mexican coffee cake': { p500: 675, p1k: 1250 },
-  'spanish delight': { p500: 675, p1k: 1250 },
-  'tender coconut cake': { p500: 675, p1k: 1250 },
-  'milk belgium': { p500: 675, p1k: 1250 },
-  'chocolate dutch truffle': { p500: 615, p1k: 1130 },
-  'choco almond': { p500: 600, p1k: 1100 },
-  'magic chocolate': { p500: 600, p1k: 1100 },
-  'choco dragon truffle': { p500: 675, p1k: 1250 },
-  'choco crunchy': { p500: 675, p1k: 1250 },
-  'classic vanilla': { p500: 455, p1k: 810 },
-  'payasam cake': { p500: 600, p1k: 1100 },
-  'rich almond': { p500: 620, p1k: 1140 },
-  'rich almond cake': { p500: 620, p1k: 1140 },
-};
-
-function getEgglessMenuPricing(cat: string, name: string): { p500: number; p1k: number } | null {
-  if (cat === 'French Pastries' || cat === 'Plum Cakes' || cat === 'French Cheesecake') {
-    return null;
-  }
-  if (cat === 'Fruit Flavoured') {
-    return EGGLESS_MENU_PRICES['fruit flavour cake'];
-  }
-  const normalized = name.toLowerCase().trim().replace(/\s+/g, ' ');
-  return EGGLESS_MENU_PRICES[normalized] || null;
-}
 
 const slugify = (text: string): string =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -390,13 +352,12 @@ export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map((row, i) => {
   }
 
   const flavour = cat === 'Fruit Flavoured' && !name.toLowerCase().includes('cake') ? `${name} Cream` : name;
-  const egglessMenu = getEgglessMenuPricing(cat, name);
   const isDedicatedEggless = cat === 'Eggless Cakes';
-  const hasEgglessOption = isDedicatedEggless || Boolean(egglessMenu);
-  const finalAllergens = hasEgglessOption ? allergens : allergens.includes('Egg') ? allergens : [...allergens, 'Egg'];
-  const egglessWeightPrices = egglessMenu
-    ? { '500g': egglessMenu.p500, '1 kg': egglessMenu.p1k }
-    : undefined;
+  const finalAllergens = isDedicatedEggless
+    ? allergens
+    : allergens.includes('Egg')
+    ? allergens
+    : [...allergens, 'Egg'];
   const flavoursList =
     isDedicatedEggless && name.toLowerCase().includes('fruit flavour')
       ? FRUIT_EGGLESS_FLAVOURS
@@ -411,11 +372,10 @@ export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map((row, i) => {
     subcategorySlug: sub,
     basePrice,
     weightPrices,
-    ...(egglessMenu ? { egglessBasePrice: egglessMenu.p500, egglessWeightPrices } : {}),
     images: customImage ? [customImage] : [],
     availableWeights,
     availableFlavours: flavoursList,
-    egglessAvailable: isPlum ? false : hasEgglessOption,
+    egglessAvailable: isDedicatedEggless,
     eggOptionAvailable: !isDedicatedEggless,
     ingredients,
     allergens: finalAllergens,
