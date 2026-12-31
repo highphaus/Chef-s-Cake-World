@@ -182,7 +182,7 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Ignore corrupted stored preference
     }
 
-    // Show PIN code popup after initial hero paint when user enters without a saved nearest branch
+    // Defer PIN code popup until user scrolls past hero or interacts with branch/cart controls
     const isAdminRoute = window.location.pathname.startsWith('/admin');
     const dismissedThisSession = (() => {
       try {
@@ -191,9 +191,17 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return false;
       }
     })();
-    let popupTimer: ReturnType<typeof setTimeout> | null = null;
+    let scrollTriggerAttached = false;
+    const handleScrollTrigger = () => {
+      if (window.scrollY > 220) {
+        window.removeEventListener('scroll', handleScrollTrigger);
+        scrollTriggerAttached = false;
+        setIsPopupOpen(true);
+      }
+    };
     if (!hasMatchedPincode && !isAdminRoute && !dismissedThisSession) {
-      popupTimer = setTimeout(() => setIsPopupOpen(true), 250);
+      scrollTriggerAttached = true;
+      window.addEventListener('scroll', handleScrollTrigger, { passive: true });
     }
 
     const handleBranchUpdate = () => {
@@ -261,7 +269,9 @@ export const BranchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         winWithIdle.cancelIdleCallback(idleId);
       }
       if (idleTimer !== null) clearTimeout(idleTimer);
-      if (popupTimer !== null) clearTimeout(popupTimer);
+      if (scrollTriggerAttached) {
+        window.removeEventListener('scroll', handleScrollTrigger);
+      }
       clearInterval(scheduleTimer);
       window.removeEventListener('focus', tickNow);
       window.removeEventListener('ccw:branches-updated', handleBranchUpdate);

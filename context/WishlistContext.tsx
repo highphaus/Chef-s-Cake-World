@@ -7,6 +7,10 @@ export interface WishlistProduct {
   name: string;
   slug: string;
   basePrice: number;
+  weightPrices?: Record<string, number>;
+  egglessBasePrice?: number;
+  egglessWeightPrices?: Record<string, number>;
+  eggOptionAvailable?: boolean;
   images: string[];
   description?: string;
   availableWeights?: string[];

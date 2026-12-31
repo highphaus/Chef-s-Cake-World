@@ -9,7 +9,7 @@ import { useCart } from '@/context/CartContext';
 import { useProductQuickView } from '@/context/ProductQuickViewContext';
 import { useBranch } from '@/context/BranchContext';
 import { getProductStockForBranch } from '@/lib/branchesData';
-import { getPriceForWeight } from '@/lib/productsData';
+import { getPriceForWeight } from '@/lib/pricingUtils';
 import { normalizeLocalAssetPath } from '@/lib/imageUtils';
 
 interface ProductCardProps {
@@ -21,6 +21,8 @@ interface ProductCardProps {
     category?: { name: string; slug: string };
     basePrice: number;
     weightPrices?: Record<string, number>;
+    egglessBasePrice?: number;
+    egglessWeightPrices?: Record<string, number>;
     images?: string[];
     availableWeights?: string[];
     availableFlavours?: string[];
@@ -35,9 +37,10 @@ interface ProductCardProps {
     itemType?: 'cake' | 'pastry' | 'sweet';
     availableBranches?: string[];
   };
+  preferEggless?: boolean;
 }
 
-function ProductCard({ product }: ProductCardProps) {
+function ProductCard({ product, preferEggless = false }: ProductCardProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const { openProductModal } = useProductQuickView();
@@ -59,13 +62,24 @@ function ProductCard({ product }: ProductCardProps) {
           .replace(/^-|-$/g, '')
       : '') ||
     product._id;
-  const productHref = productSlug ? `/cakes/${encodeURIComponent(productSlug)}` : '/cakes';
+  const isPlumCake =
+    product.category?.slug === 'plum-cakes' ||
+    Boolean(product.category?.name?.toLowerCase().includes('plum'));
+  const isEgglessOnly =
+    product.category?.slug === 'eggless-cakes' || product.eggOptionAvailable === false;
+  const canBeEggless = !isPlumCake && Boolean(product.egglessAvailable);
+  const cardIsEggless = canBeEggless && (isEgglessOnly || Boolean(preferEggless));
+  const productHref = productSlug
+    ? `/cakes/${encodeURIComponent(productSlug)}${cardIsEggless && !isEgglessOnly ? '?eggless=true' : ''}`
+    : '/cakes';
 
   const storeStock = selectedBranch
     ? getProductStockForBranch({ ...product, slug: productSlug }, selectedBranch.branchCode)
     : null;
   const displayPrice =
-    storeStock?.branchPrice ?? getPriceForWeight(product, defaultWeight);
+    !cardIsEggless && storeStock?.branchPrice
+      ? storeStock.branchPrice
+      : getPriceForWeight(product, defaultWeight, storeStock?.branchPrice, cardIsEggless);
   const isOutAtStore = Boolean(storeStock && (!storeStock.isAvailable || storeStock.stockCount <= 0));
   const primaryImage = normalizeLocalAssetPath(product.images?.find((img) => Boolean(img && img.trim())) || '');
 
@@ -75,7 +89,7 @@ function ProductCard({ product }: ProductCardProps) {
     }
     e.preventDefault();
     e.stopPropagation();
-    openProductModal(product);
+    openProductModal(product, { preferEggless: cardIsEggless });
   };
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
@@ -86,6 +100,10 @@ function ProductCard({ product }: ProductCardProps) {
       name: product.name,
       slug: productSlug,
       basePrice: product.basePrice,
+      weightPrices: product.weightPrices,
+      egglessBasePrice: product.egglessBasePrice,
+      egglessWeightPrices: product.egglessWeightPrices,
+      eggOptionAvailable: product.eggOptionAvailable,
       images: product.images && product.images.length > 0 ? product.images : [],
       description: product.description,
       availableWeights: product.availableWeights,
@@ -99,10 +117,6 @@ function ProductCard({ product }: ProductCardProps) {
     e.stopPropagation();
     if (isAdding) return;
 
-    const isPlumCake =
-      product.category?.slug === 'plum-cakes' ||
-      Boolean(product.category?.name?.toLowerCase().includes('plum'));
-
     try {
       setIsAdding(true);
       await addToCart({
@@ -112,7 +126,7 @@ function ProductCard({ product }: ProductCardProps) {
         productSlug: productSlug,
         selectedWeight: defaultWeight,
         selectedFlavour: flavourNote,
-        isEggless: isPlumCake || product.egglessAvailable === false ? false : Boolean(product.egglessAvailable),
+        isEggless: cardIsEggless,
         unitPrice: displayPrice,
         quantity: 1,
       });
@@ -131,11 +145,11 @@ function ProductCard({ product }: ProductCardProps) {
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          if ((e.target as HTMLElement).closest('button')) return;
-          e.preventDefault();
-          openProductModal(product);
-        }
+          if (e.key === 'Enter' || e.key === ' ') {
+            if ((e.target as HTMLElement).closest('button')) return;
+            e.preventDefault();
+            openProductModal(product, { preferEggless: cardIsEggless });
+          }
       }}
       style={{ WebkitTapHighlightColor: 'transparent' }}
       className="group relative flex flex-col h-full bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none ring-0 shadow-none select-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"

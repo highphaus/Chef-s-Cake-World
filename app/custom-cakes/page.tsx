@@ -348,6 +348,16 @@ export default function CustomCakesPage() {
       };
       const res = await api.submitCustomCake(payload);
       if (res.success && res.customRequest) {
+        if (res?.responseToken && typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(
+              `ccw_quote_token_${res.customRequest.requestNumber}`,
+              String(res.responseToken)
+            );
+          } catch {
+            // Ignore storage errors
+          }
+        }
         const finalReq = {
           ...res.customRequest,
           referenceImages:
@@ -609,10 +619,11 @@ export default function CustomCakesPage() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-name" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Full Name *
                 </label>
                 <input
+                  id="custom-name"
                   type="text"
                   required
                   placeholder="Enter your full name"
@@ -623,10 +634,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-mobile" className="text-xs font-bold text-brand-chocolate block mb-1">
                   WhatsApp Contact Mobile *
                 </label>
                 <input
+                  id="custom-mobile"
                   type="tel"
                   required
                   placeholder="Enter your mobile number"
@@ -637,10 +649,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-email" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Email Address *
                 </label>
                 <input
+                  id="custom-email"
                   type="email"
                   required
                   placeholder="Enter your email address"
@@ -659,10 +672,11 @@ export default function CustomCakesPage() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-occasion" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Occasion *
                 </label>
                 <input
+                  id="custom-occasion"
                   type="text"
                   required
                   placeholder="Enter occasion (e.g. Birthday, Wedding)"
@@ -673,10 +687,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-flavour" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Primary Cake Flavour *
                 </label>
                 <input
+                  id="custom-flavour"
                   type="text"
                   required
                   placeholder="Enter cake flavour"
@@ -687,10 +702,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-weight" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Estimated Weight *
                 </label>
                 <input
+                  id="custom-weight"
                   type="text"
                   required
                   placeholder="Enter estimated weight (e.g. 1 kg, 2 kg)"
@@ -701,10 +717,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-shape" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Cake Architecture / Shape
                 </label>
                 <input
+                  id="custom-shape"
                   type="text"
                   placeholder="Enter cake shape (e.g. Round, Heart)"
                   value={formData.shape}
@@ -714,10 +731,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-inscription" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Name / Message on Cake (Optional)
                 </label>
                 <input
+                  id="custom-inscription"
                   type="text"
                   placeholder="Enter name or message on cake"
                   value={formData.cakeInscription}
@@ -727,10 +745,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-theme" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Theme / Concept (Optional)
                 </label>
                 <input
+                  id="custom-theme"
                   type="text"
                   placeholder="Enter theme or concept"
                   value={formData.theme}
@@ -772,10 +791,11 @@ export default function CustomCakesPage() {
 
             {/* Design Description */}
             <div className="mt-4">
-              <label className="text-xs font-bold text-brand-chocolate block mb-1">
+              <label htmlFor="custom-description" className="text-xs font-bold text-brand-chocolate block mb-1">
                 Detailed Cake Design Description *
               </label>
               <textarea
+                id="custom-description"
                 required
                 rows={4}
                 placeholder="Describe colors, inscription, tier designs, edible flowers, characters, textures, or specific fondant elements..."
@@ -899,13 +919,14 @@ export default function CustomCakesPage() {
 
               {/* Optional External Image URL */}
               <div>
-                <label className="text-[11px] font-bold text-brand-chocolate/80 block mb-1">
+                <label htmlFor="custom-reference-url" className="text-[11px] font-bold text-brand-chocolate/80 block mb-1">
                   Have a Pinterest / Instagram Image Link? (Optional)
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <Link2 className="w-3.5 h-3.5 text-brand-chocolate/45 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
+                      id="custom-reference-url"
                       type="url"
                       placeholder="https://... paste reference image link"
                       value={formData.referenceImageUrl}
@@ -969,10 +990,11 @@ export default function CustomCakesPage() {
             )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-delivery-date" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Required Celebration Date *
                 </label>
                 <input
+                  id="custom-delivery-date"
                   type="date"
                   required
                   min={new Date().toISOString().split('T')[0]}
@@ -983,10 +1005,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-pincode" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Delivery PIN Code *
                 </label>
                 <input
+                  id="custom-pincode"
                   type="text"
                   inputMode="numeric"
                   required
@@ -1002,10 +1025,11 @@ export default function CustomCakesPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="custom-venue-address" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Venue / Area Address *
                 </label>
                 <input
+                  id="custom-venue-address"
                   type="text"
                   required
                   placeholder="Enter your venue or area address"

@@ -36,7 +36,7 @@ export function useSavedAddresses(user: any) {
     if (!user) return;
     const token =
       typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
-    if (!token || token.startsWith('mock_token_')) return;
+    if (!token) return;
 
     try {
       setLoadingAddresses(true);
@@ -74,7 +74,7 @@ export function useSavedAddresses(user: any) {
       if (user) {
         const token =
           typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
-        if (token && !token.startsWith('mock_token_')) {
+        if (token) {
           try {
             const res = await api.saveUserAddress(input);
             if (res?.success && Array.isArray(res.addresses)) {
@@ -101,7 +101,7 @@ export function useSavedAddresses(user: any) {
       if (user) {
         const token =
           typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
-        if (token && !token.startsWith('mock_token_')) {
+        if (token) {
           try {
             const res = await api.setDefaultUserAddress(addressId);
             if (res?.success && Array.isArray(res.addresses)) {
@@ -128,7 +128,7 @@ export function useSavedAddresses(user: any) {
       if (user) {
         const token =
           typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
-        if (token && !token.startsWith('mock_token_')) {
+        if (token) {
           try {
             const res = await api.deleteUserAddress(addressId);
             if (res?.success && Array.isArray(res.addresses)) {

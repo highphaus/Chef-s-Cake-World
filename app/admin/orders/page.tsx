@@ -67,10 +67,8 @@ export default function AdminOrdersPage() {
     const localAttempts = readLocalWhatsAppAttempts();
     const token = typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
     setSyncWarning('');
-    if (token.startsWith('mock_token_')) {
-      setSyncWarning(
-        'Signed in with an offline/local session token. Sign out and log in again as Main Admin (admin@chefscakeworld.com) while server is online to fetch all customer orders from MongoDB.'
-      );
+    if (!token) {
+      setSyncWarning('Sign in with an administrator account to load remote orders.');
     }
 
     try {
@@ -87,7 +85,7 @@ export default function AdminOrdersPage() {
           ? (dashRes as any).recentOrders
           : [];
       if (
-        !token.startsWith('mock_token_') &&
+        token &&
         (ordersRes as any)?._error &&
         (dashRes as any)?._error
       ) {

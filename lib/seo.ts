@@ -35,7 +35,7 @@ export function getRealLastModified(relativePaths: string[]): Date {
   let latestMs = 0;
 
   for (const relPath of relativePaths) {
-    const absPath = path.join(process.cwd(), relPath);
+    const absPath = path.join(/*turbopackIgnore: true*/ process.cwd(), relPath);
     if (!fs.existsSync(absPath)) continue;
 
     try {

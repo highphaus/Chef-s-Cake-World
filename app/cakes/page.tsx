@@ -122,6 +122,14 @@ function CakesCatalogueContent() {
               const masterMatch = MASTER_PRODUCTS.find((m) => m.slug === p.slug);
               return {
                 ...p,
+                egglessAvailable: masterMatch ? masterMatch.egglessAvailable : p.egglessAvailable,
+                eggOptionAvailable: masterMatch ? masterMatch.eggOptionAvailable : p.eggOptionAvailable,
+                ...(masterMatch?.egglessWeightPrices
+                  ? {
+                      egglessBasePrice: masterMatch.egglessBasePrice,
+                      egglessWeightPrices: masterMatch.egglessWeightPrices,
+                    }
+                  : {}),
                 images: (
                   Array.isArray(p.images) && p.images.length > 0
                     ? p.images
@@ -210,17 +218,20 @@ function CakesCatalogueContent() {
       );
     }
 
+    const getEffectivePrice = (p: ProductItem) =>
+      egglessOnly && p.egglessBasePrice ? p.egglessBasePrice : p.basePrice;
+
     // 5. Price Preset or Slider
     if (pricePreset === 'under-500') {
-      result = result.filter((p) => p.basePrice <= 500);
+      result = result.filter((p) => getEffectivePrice(p) <= 500);
     } else if (pricePreset === '500-799') {
-      result = result.filter((p) => p.basePrice >= 500 && p.basePrice <= 799);
+      result = result.filter((p) => getEffectivePrice(p) >= 500 && getEffectivePrice(p) <= 799);
     } else if (pricePreset === '800-1299') {
-      result = result.filter((p) => p.basePrice >= 800 && p.basePrice <= 1299);
+      result = result.filter((p) => getEffectivePrice(p) >= 800 && getEffectivePrice(p) <= 1299);
     } else if (pricePreset === '1300-plus') {
-      result = result.filter((p) => p.basePrice >= 1300);
+      result = result.filter((p) => getEffectivePrice(p) >= 1300);
     } else if (maxPrice < 4000) {
-      result = result.filter((p) => p.basePrice <= maxPrice);
+      result = result.filter((p) => getEffectivePrice(p) <= maxPrice);
     }
 
     // 6. Rating filter
@@ -243,8 +254,8 @@ function CakesCatalogueContent() {
 
     // 8. Sorting
     result.sort((a, b) => {
-      if (sortOption === 'price-asc') return a.basePrice - b.basePrice || compareProductsDefault(a, b);
-      if (sortOption === 'price-desc') return b.basePrice - a.basePrice || compareProductsDefault(a, b);
+      if (sortOption === 'price-asc') return getEffectivePrice(a) - getEffectivePrice(b) || compareProductsDefault(a, b);
+      if (sortOption === 'price-desc') return getEffectivePrice(b) - getEffectivePrice(a) || compareProductsDefault(a, b);
       if (sortOption === 'newest') {
         const isNewA = a.category?.slug === 'new-cakes' ? 1 : 0;
         const isNewB = b.category?.slug === 'new-cakes' ? 1 : 0;
@@ -303,7 +314,7 @@ function CakesCatalogueContent() {
   };
 
   // Reusable Filter Content (Used both in Desktop Sidebar and Mobile Slide-out Drawer)
-  const FilterControls = () => (
+  const renderFilterControls = () => (
     <div className="space-y-6">
       {/* 1. Dietary Preference (100% Pure Eggless) */}
       <div className="p-3.5 rounded-2xl bg-brand-cream/60 border border-brand-chocolate/10 space-y-2">
@@ -559,17 +570,7 @@ function CakesCatalogueContent() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 overflow-x-hidden max-w-full">
-      {/* Header Banner */}
-      <div className="mb-5 sm:mb-8">
-        <h1 className="font-heading text-[clamp(1.5rem,4vw,2.75rem)] leading-tight text-brand-chocolate tracking-tight">
-          Handcrafted Celebration Cakes
-        </h1>
-        <p className="text-xs sm:text-base text-brand-chocolate/75 mt-1 sm:mt-2 max-w-2xl font-body leading-relaxed">
-          From 70% Callebaut Belgian chocolate truffle cakes to velvety cheesecakes, heritage plum cakes, and 100% eggless creations.
-        </p>
-      </div>
-
+    <>
       <ActiveBranchBar className="mb-6" />
 
       {/* Top Search & Filter Control Bar */}
@@ -927,7 +928,7 @@ function CakesCatalogueContent() {
               </div>
             </div>
 
-            <FilterControls />
+            {renderFilterControls()}
           </aside>
         )}
 
@@ -1039,7 +1040,7 @@ function CakesCatalogueContent() {
             <div className="space-y-6">
               <div className={`grid grid-cols-2 sm:grid-cols-3 ${desktopFilterOpen ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3 sm:gap-4 lg:gap-5`}>
                 {visibleProducts.map((p) => (
-                  <ProductCard key={p._id} product={p as any} />
+                  <ProductCard key={p._id} product={p as any} preferEggless={egglessOnly} />
                 ))}
               </div>
               {visibleCount < filteredProducts.length && (
@@ -1102,7 +1103,7 @@ function CakesCatalogueContent() {
 
             {/* Drawer Scrollable Body */}
             <div className="p-5 overflow-y-auto flex-1 space-y-6">
-              <FilterControls />
+              {renderFilterControls()}
             </div>
 
             {/* Drawer Sticky Action Footer */}
@@ -1128,20 +1129,32 @@ function CakesCatalogueContent() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
 export default function CakesCataloguePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="py-24 text-center">
-          <div className="w-10 h-10 border-4 border-brand-caramel border-t-transparent rounded-full animate-spin mx-auto" />
-        </div>
-      }
-    >
-      <CakesCatalogueContent />
-    </Suspense>
+    <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 lg:px-8 py-6 sm:py-10 overflow-x-hidden max-w-full">
+      {/* Header Banner rendered outside Suspense so H1 is always in SSR HTML */}
+      <div className="mb-5 sm:mb-8">
+        <h1 className="font-heading text-[clamp(1.5rem,4vw,2.75rem)] leading-tight text-brand-chocolate tracking-tight">
+          Handcrafted Celebration Cakes
+        </h1>
+        <p className="text-xs sm:text-base text-brand-chocolate/75 mt-1 sm:mt-2 max-w-2xl font-body leading-relaxed">
+          From 70% Callebaut Belgian chocolate truffle cakes to velvety cheesecakes, heritage plum cakes, and 100% eggless creations.
+        </p>
+      </div>
+
+      <Suspense
+        fallback={
+          <div className="py-24 text-center">
+            <div className="w-10 h-10 border-4 border-brand-caramel border-t-transparent rounded-full animate-spin mx-auto" />
+          </div>
+        }
+      >
+        <CakesCatalogueContent />
+      </Suspense>
+    </div>
   );
 }

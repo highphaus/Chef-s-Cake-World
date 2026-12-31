@@ -101,7 +101,6 @@ function StoreAdminsContent() {
 
   const [storeAdmins, setStoreAdmins] = useState<StoreAdminAccount[]>(() => readStoreAdmins());
   const [customers, setCustomers] = useState<any[]>([]);
-  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAdmin, setEditingAdmin] = useState<StoreAdminAccount | null>(null);
   const [form, setForm] = useState<AdminFormState>(EMPTY_FORM);
@@ -131,25 +130,18 @@ function StoreAdminsContent() {
       ]);
 
       if (adminsRes?.success && Array.isArray(adminsRes.storeAdmins) && adminsRes.storeAdmins.length > 0) {
-        const localList = readStoreAdmins();
-        const localByEmail = new Map(localList.map((a) => [a.email.toLowerCase(), a]));
-        const mapped: StoreAdminAccount[] = adminsRes.storeAdmins.map((u: any) => {
-          const emailLower = String(u.email || '').toLowerCase();
-          const existingLocal = localByEmail.get(emailLower);
-          return {
-            _id: u._id,
-            name: u.name,
-            email: u.email,
-            phone: u.phone,
-            password: existingLocal?.password || 'Protected (set new to update)',
-            branchCode: u.branchCode || u.branchId?.branchCode || existingLocal?.branchCode || '',
-            role: (u.role || 'BRANCH_MANAGER') as StoreAdminAccount['role'],
-            permissions: Array.isArray(u.permissions)
-              ? u.permissions
-              : DEFAULT_ROLE_PERMISSIONS[u.role] || [],
-            isActive: u.isActive !== false,
-          };
-        });
+        const mapped: StoreAdminAccount[] = adminsRes.storeAdmins.map((u: any) => ({
+          _id: u._id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone,
+          branchCode: u.branchCode || u.branchId?.branchCode || '',
+          role: (u.role || 'BRANCH_MANAGER') as StoreAdminAccount['role'],
+          permissions: Array.isArray(u.permissions)
+            ? u.permissions
+            : DEFAULT_ROLE_PERMISSIONS[u.role] || [],
+          isActive: u.isActive !== false,
+        }));
         setStoreAdmins(mapped);
         writeStoreAdmins(mapped);
       }
@@ -161,19 +153,6 @@ function StoreAdminsContent() {
 
     loadData();
   }, [authLoading, isAdmin, isStoreManager, user, router]);
-
-  useEffect(() => {
-    if (preselectedBranch && branches.some((b) => b.branchCode === preselectedBranch.toUpperCase())) {
-      const code = preselectedBranch.toUpperCase();
-      const existing = storeAdmins.find((a) => a.branchCode === code);
-      if (existing) {
-        openEditModal(existing);
-      } else {
-        openAssignModal(code, 'BRANCH_MANAGER');
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselectedBranch]);
 
   const openAssignModal = (
     branchCode?: string,
@@ -190,7 +169,7 @@ function StoreAdminsContent() {
       name: prefillUser?.name || (defaultRole === 'ADMIN' ? '' : branch ? `${branch.shortName} Store Manager` : ''),
       email: prefillUser?.email || (defaultRole === 'ADMIN' ? '' : branch ? branch.email : ''),
       phone: prefillUser?.phone || (defaultRole === 'ADMIN' ? '' : branch ? branch.rawPhone : ''),
-      password: prefillUser ? '' : 'Store@123',
+      password: '',
       branchCode: targetCode,
       role: defaultRole,
       permissions: [...(DEFAULT_ROLE_PERMISSIONS[defaultRole] || [])],
@@ -214,7 +193,7 @@ function StoreAdminsContent() {
       name: adminAcc.name,
       email: adminAcc.email,
       phone: adminAcc.phone,
-      password: adminAcc.password.startsWith('Protected') ? '' : adminAcc.password,
+      password: '',
       branchCode: adminAcc.branchCode || '',
       role: editableRole,
       permissions: Array.isArray(adminAcc.permissions) && adminAcc.permissions.length > 0
@@ -224,6 +203,19 @@ function StoreAdminsContent() {
     });
     setModalOpen(true);
   };
+
+  useEffect(() => {
+    if (preselectedBranch && branches.some((b) => b.branchCode === preselectedBranch.toUpperCase())) {
+      const code = preselectedBranch.toUpperCase();
+      const existing = storeAdmins.find((a) => a.branchCode === code);
+      if (existing) {
+        openEditModal(existing);
+      } else {
+        openAssignModal(code, 'BRANCH_MANAGER');
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preselectedBranch]);
 
   const togglePermission = (permKey: string) => {
     setForm((prev) => ({
@@ -318,7 +310,6 @@ function StoreAdminsContent() {
         name: form.name.trim(),
         email: cleanEmail,
         phone: cleanPhone,
-        password: cleanPass || editingAdmin?.password || 'Protected (set new to update)',
         branchCode: cleanCode,
         role: form.role,
         permissions: form.permissions,
@@ -604,7 +595,6 @@ function StoreAdminsContent() {
                 {branchAdmins.length > 0 ? (
                   <div className="space-y-2.5">
                     {branchAdmins.map((acc) => {
-                      const shown = Boolean(revealedIds[acc._id]);
                       return (
                         <div
                           key={acc._id}
@@ -637,25 +627,6 @@ function StoreAdminsContent() {
                               <Phone className="w-3 h-3 text-brand-caramel shrink-0" />
                               <span>{acc.phone}</span>
                             </p>
-                            {!acc.password.startsWith('Protected') && (
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="flex items-center gap-1.5">
-                                  <Lock className="w-3 h-3 text-brand-caramel shrink-0" />
-                                  <span className="font-mono font-bold">
-                                    {shown ? acc.password : '••••••••'}
-                                  </span>
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setRevealedIds((prev) => ({ ...prev, [acc._id]: !shown }))
-                                  }
-                                  className="text-[10px] font-bold text-brand-caramel hover:underline cursor-pointer"
-                                >
-                                  {shown ? 'Hide' : 'Show'}
-                                </button>
-                              </div>
-                            )}
                           </div>
 
                           {canManageAdmins && (

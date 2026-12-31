@@ -73,10 +73,8 @@ export default function AdminDashboardPage() {
       setSyncWarning('');
 
       const token = typeof window !== 'undefined' ? localStorage.getItem('ccw_auth_token') || '' : '';
-      if (token.startsWith('mock_token_')) {
-        setSyncWarning(
-          'Signed in with an offline/local session token. Sign out and log in again as Main Admin (admin@chefscakeworld.com) while connected so all customer orders from MongoDB load here.'
-        );
+      if (!token) {
+        setSyncWarning('Please sign in with a valid administrator account to load remote orders.');
       }
 
       const [statsRes, ordersRes, attemptsRes, prodRes] = await Promise.all([
@@ -93,7 +91,7 @@ export default function AdminDashboardPage() {
         setBackendOrders((ordersRes as any).orders);
       } else if (Array.isArray((statsRes as any)?.recentOrders)) {
         setBackendOrders((statsRes as any).recentOrders);
-      } else if (!token.startsWith('mock_token_')) {
+      } else if (token) {
         const errText = (ordersRes as any)?._error || (statsRes as any)?._error;
         if (errText) {
           setSyncWarning(`Could not fetch all remote orders from server (${errText}). Showing locally stored orders.`);
@@ -721,7 +719,11 @@ export default function AdminDashboardPage() {
                           : 'bg-brand-cream text-brand-chocolate'
                       }`}
                     >
-                      {p.egglessAvailable ? 'Eggless' : 'With Egg'}
+                      {p.egglessAvailable
+                        ? p.eggOptionAvailable === false
+                          ? 'Eggless Only'
+                          : 'Egg / Eggless'
+                        : 'With Egg'}
                     </span>
                   </td>
                   <td className="p-3 text-right">

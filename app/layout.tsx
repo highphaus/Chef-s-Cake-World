@@ -66,9 +66,6 @@ export const metadata: Metadata = {
   ],
   applicationName: "Chef's Cake World",
   metadataBase: new URL(siteUrl),
-  alternates: {
-    canonical: `${siteUrl}/`,
-  },
   robots: {
     index: true,
     follow: true,

@@ -14,6 +14,8 @@ export interface ProductItem {
   isVegan?: boolean;
   basePrice: number;
   weightPrices?: Record<string, number>;
+  egglessBasePrice?: number;
+  egglessWeightPrices?: Record<string, number>;
   images: string[];
   availableWeights: string[];
   availableFlavours: string[];
@@ -316,6 +318,27 @@ export const MASTER_PRODUCTS: ProductItem[] = EXCEL_PRODUCTS;
  * Resilient Product Lookup Helper
  * Guarantees that any product slug, ID, or variant name resolves instantly with ZERO blank screen or 404.
  */
+export function findMasterProductExact(rawSlug: string): ProductItem | null {
+  if (!rawSlug) return null;
+  const clean = decodeURIComponent(String(rawSlug)).toLowerCase().trim().replace(/^\/+|\/+$/g, '');
+  if (!clean) return null;
+
+  // 1. Exact slug match
+  let match = MASTER_PRODUCTS.find((p) => p.slug.toLowerCase() === clean);
+  if (match) return match;
+
+  // 2. Exact _id match
+  match = MASTER_PRODUCTS.find((p) => p._id.toLowerCase() === clean);
+  if (match) return match;
+
+  // 3. Name slugified match
+  match = MASTER_PRODUCTS.find((p) => {
+    const slugified = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return slugified === clean;
+  });
+  return match || null;
+}
+
 export function findMasterProduct(rawSlug: string): ProductItem {
   if (!rawSlug) return MASTER_PRODUCTS[0];
   const clean = decodeURIComponent(String(rawSlug)).toLowerCase().trim().replace(/^\/+|\/+$/g, '');
@@ -354,61 +377,7 @@ export function findMasterProduct(rawSlug: string): ProductItem {
   return MASTER_PRODUCTS[0];
 }
 
-/** Calculates dynamic price from exact weightPrices map or basePrice multiplier. */
-export function getPriceForWeight(
-  priceOrProduct: number | Pick<ProductItem, 'basePrice' | 'weightPrices'>,
-  weight: string,
-  overrideBasePrice?: number
-): number {
-  const productObj = typeof priceOrProduct === 'number' ? null : priceOrProduct;
-  const rawBase = overrideBasePrice ?? (productObj ? productObj.basePrice : Number(priceOrProduct));
-  const base = Number(rawBase) || 0;
-  const lower = String(weight || '').toLowerCase().trim();
-
-  // Prefer explicit Excel weight pricing when available (and no custom store price override diverges from product basePrice)
-  if (productObj?.weightPrices) {
-    const exactMatch = productObj.weightPrices[weight];
-    const normalizedMatch =
-      exactMatch ??
-      (lower.includes('piece')
-        ? productObj.weightPrices['1 Piece'] ?? productObj.weightPrices['Piece']
-        : lower.includes('400')
-        ? productObj.weightPrices['400g']
-        : lower.includes('800')
-        ? productObj.weightPrices['800g']
-        : lower.includes('500') || lower.includes('0.5')
-        ? productObj.weightPrices['500g'] ?? productObj.weightPrices['0.5 kg']
-        : lower === '1 kg' || lower === '1kg'
-        ? productObj.weightPrices['1 kg'] ?? productObj.weightPrices['1kg']
-        : undefined);
-
-    if (typeof normalizedMatch === 'number' && normalizedMatch > 0) {
-      if (
-        typeof overrideBasePrice === 'number' &&
-        productObj.basePrice > 0 &&
-        overrideBasePrice !== productObj.basePrice
-      ) {
-        return Math.round((normalizedMatch * overrideBasePrice) / productObj.basePrice);
-      }
-      return normalizedMatch;
-    }
-  }
-
-  if (lower.includes('1 slice') || lower.includes('1 piece') || lower.includes('1 cup') || lower.includes('1 jar')) return base;
-  if (lower.includes('box of 2') || lower.includes('pack of 2')) return Math.round(base * 1.95);
-  if (lower.includes('box of 4') || lower.includes('pack of 4')) return Math.round(base * 3.8);
-  if (lower.includes('box of 6')) return Math.round(base * 5.5);
-  if (lower.includes('box of 12')) return Math.round(base * 10.5);
-
-  if (lower.includes('500') || lower.includes('0.5')) return base;
-  if (lower.includes('1.5')) return Math.round(base * 2.8);
-  if (lower.includes('1')) return Math.round(base * 1.9);
-  if (lower.includes('2')) return Math.round(base * 3.6);
-  if (lower.includes('3')) return Math.round(base * 5.2);
-  if (lower.includes('4')) return Math.round(base * 6.8);
-  if (lower.includes('5')) return Math.round(base * 8.4);
-  return base;
-}
+export { getPriceForWeight } from './pricingUtils';
 
 /** Returns friendly serving estimate for a cake weight or pack size. */
 export function getServingForWeight(weight: string): string {

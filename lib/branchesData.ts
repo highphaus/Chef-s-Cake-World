@@ -477,7 +477,7 @@ export interface StoreAdminAccount {
   name: string;
   email: string;
   phone: string;
-  password: string;
+  password?: string;
   branchCode: string;
   role: 'SUPER_ADMIN' | 'ADMIN' | 'BRANCH_MANAGER' | 'BRANCH_STAFF' | 'DELIVERY_STAFF';
   permissions?: string[];
@@ -485,49 +485,36 @@ export interface StoreAdminAccount {
   updatedAt?: string;
 }
 
-export const DEFAULT_STORE_ADMINS: StoreAdminAccount[] = OFFICIAL_BRANCHES.map((b) => ({
-  _id: `admin_${b.branchCode}`,
-  name: `${b.shortName} Store Admin`,
-  email: `${b.shortName.toLowerCase().split(' ')[0].replace(/[^a-z0-9]/g, '')}@chefscakeworld.com`,
-  phone: b.rawPhone,
-  password: 'Store@123',
-  branchCode: b.branchCode,
-  role: 'BRANCH_MANAGER',
-  isActive: true,
-}));
+export const DEFAULT_STORE_ADMINS: StoreAdminAccount[] = [];
 
 export function readStoreAdmins(): StoreAdminAccount[] {
-  if (typeof window === 'undefined') return DEFAULT_STORE_ADMINS;
+  if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORE_ADMINS_STORAGE_KEY);
-    if (!raw) return DEFAULT_STORE_ADMINS;
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_STORE_ADMINS;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item: any) => {
+      const { password: _omitted, ...safeAccount } = item || {};
+      return safeAccount as StoreAdminAccount;
+    });
   } catch {
-    return DEFAULT_STORE_ADMINS;
+    return [];
   }
 }
 
 export function writeStoreAdmins(accounts: StoreAdminAccount[]): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(STORE_ADMINS_STORAGE_KEY, JSON.stringify(accounts));
+    const sanitized = accounts.map(({ password: _omitted, ...rest }) => rest);
+    localStorage.setItem(STORE_ADMINS_STORAGE_KEY, JSON.stringify(sanitized));
     window.dispatchEvent(new Event('ccw:store-admins-updated'));
   } catch {
     // Ignore storage quota errors
   }
 }
 
-export function findAssignedAdminByIdentifier(identifier: string): StoreAdminAccount | undefined {
-  const clean = String(identifier || '').trim().toLowerCase();
-  if (!clean) return undefined;
-  const cleanDigits = clean.replace(/\D/g, '');
-  const list = readStoreAdmins();
-  return list.find(
-    (a) =>
-      a.email.toLowerCase() === clean ||
-      (cleanDigits.length >= 8 && a.phone.replace(/\D/g, '').endsWith(cleanDigits.slice(-10))) ||
-      a.branchCode.toLowerCase() === clean
-  );
+export function findAssignedAdminByIdentifier(_identifier: string): StoreAdminAccount | undefined {
+  return undefined;
 }
 

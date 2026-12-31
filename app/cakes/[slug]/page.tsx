@@ -80,8 +80,11 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const initialIsPlum =
     initialResolved.category?.slug === 'plum-cakes' ||
     Boolean(initialResolved.category?.name?.toLowerCase().includes('plum'));
+  const initialIsDedicatedEggless =
+    initialResolved.category?.slug === 'eggless-cakes' ||
+    initialResolved.eggOptionAvailable === false;
   const [isEggless, setIsEggless] = useState<boolean>(
-    initialIsPlum || initialResolved.egglessAvailable === false ? false : (initialResolved.egglessAvailable ?? true)
+    !initialIsPlum && Boolean(initialResolved.egglessAvailable) && initialIsDedicatedEggless
   );
   const [customMessage, setCustomMessage] = useState('');
   const [showPlaquePreview, setShowPlaquePreview] = useState(true);
@@ -104,18 +107,27 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
   useEffect(() => {
     if (!cleanSlug) return;
-    
+    const requestedEgglessQuery =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('eggless') === 'true';
+
     // 1. Immediately ensure local match is in place
     const matched = findMasterProduct(cleanSlug);
     if (matched) {
       const matchedIsPlum =
         matched.category?.slug === 'plum-cakes' ||
         Boolean(matched.category?.name?.toLowerCase().includes('plum'));
+      const matchedIsDedicatedEggless =
+        matched.category?.slug === 'eggless-cakes' || matched.eggOptionAvailable === false;
       setProduct(matched);
       setSelectedImage(matched.images?.[0] || '');
       setSelectedWeight(matched.availableWeights?.[0] || '500g');
       setSelectedFlavour(matched.availableFlavours?.[0] || 'Original');
-      setIsEggless(matchedIsPlum || matched.egglessAvailable === false ? false : (matched.egglessAvailable ?? true));
+      setIsEggless(
+        !matchedIsPlum &&
+          Boolean(matched.egglessAvailable) &&
+          (matchedIsDedicatedEggless || requestedEgglessQuery)
+      );
       const sameCat = MASTER_PRODUCTS.filter(
         (p) => p.slug !== matched.slug && p.category?.slug === matched.category?.slug
       );
@@ -123,7 +135,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       setRelatedProducts(pool.slice(0, 4));
     }
 
-    // 2. Query live API in background if online, gracefully handling offline/timeout
+    // 2. Query live API in background if online, preserving catalog Eggless rules & separate prices
     const fetchLiveProduct = async () => {
       try {
         const res = await api.getProductBySlug(cleanSlug);
@@ -137,16 +149,31 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               Array.isArray(res.product.images) && res.product.images.length > 0
                 ? res.product.images
                 : matched?.images || [],
+            ...(matched
+              ? {
+                  egglessAvailable: matched.egglessAvailable,
+                  eggOptionAvailable: matched.eggOptionAvailable,
+                  ...(matched.egglessWeightPrices
+                    ? {
+                        egglessBasePrice: matched.egglessBasePrice,
+                        egglessWeightPrices: matched.egglessWeightPrices,
+                      }
+                    : {}),
+                }
+              : {}),
             ...(isPlumApi ? { egglessAvailable: false, eggOptionAvailable: true } : {}),
           };
+          const mergedIsDedicatedEggless =
+            mergedProduct.category?.slug === 'eggless-cakes' ||
+            mergedProduct.eggOptionAvailable === false;
           setProduct(mergedProduct);
           if (mergedProduct.images?.[0]) setSelectedImage(mergedProduct.images[0]);
           if (mergedProduct.availableWeights?.[0]) setSelectedWeight(mergedProduct.availableWeights[0]);
           if (mergedProduct.availableFlavours?.[0]) setSelectedFlavour(mergedProduct.availableFlavours[0]);
           if (isPlumApi || mergedProduct.egglessAvailable === false) {
             setIsEggless(false);
-          } else if (mergedProduct.egglessAvailable !== undefined) {
-            setIsEggless(mergedProduct.egglessAvailable);
+          } else if (mergedProduct.egglessAvailable) {
+            setIsEggless(mergedIsDedicatedEggless || requestedEgglessQuery);
           }
           if (res.relatedProducts && res.relatedProducts.length > 0) {
             setRelatedProducts(res.relatedProducts);
@@ -160,9 +187,9 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     fetchLiveProduct();
   }, [cleanSlug]);
 
-  // Dynamic price calculation based on chosen weight & Excel weightPrices map
+  // Dynamic price calculation based on chosen weight, dietary choice, & Excel weightPrices map
   const calculateCurrentPrice = () => {
-    return getPriceForWeight(product, selectedWeight);
+    return getPriceForWeight(product, selectedWeight, undefined, isEggless);
   };
 
   const handlePincodeCheck = async (e: React.FormEvent) => {
@@ -539,7 +566,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
                 {product.availableWeights?.map((w: string) => {
                   const isSelected = selectedWeight === w;
-                  const price = getPriceForWeight(product, w);
+                  const price = getPriceForWeight(product, w, undefined, isEggless);
                   const resolvedProductImage = normalizeLocalAssetPath(selectedImage || product?.images?.[0] || '');
 
   return (
@@ -599,13 +626,28 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 product.category?.slug === 'plum-cakes' ||
                 Boolean(product.category?.name?.toLowerCase().includes('plum')) ||
                 product.egglessAvailable === false;
+              const canShowEggless = !isEggOnly && Boolean(product.egglessAvailable);
+              const egglessPriceDiff =
+                canShowEggless &&
+                product.eggOptionAvailable !== false &&
+                product.egglessWeightPrices
+                  ? getPriceForWeight(product, selectedWeight, undefined, true) -
+                    getPriceForWeight(product, selectedWeight, undefined, false)
+                  : 0;
               return (
                 <div>
-                  <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
-                    {isEggOnly ? '3. Dietary Info:' : '3. Egg or Eggless:'}
-                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block">
+                      {isEggOnly ? '3. Dietary Info:' : '3. Egg or Eggless:'}
+                    </label>
+                    {egglessPriceDiff > 0 && (
+                      <span className="text-[11px] font-semibold text-brand-caramel">
+                        Eggless: +₹{egglessPriceDiff} ({selectedWeight})
+                      </span>
+                    )}
+                  </div>
                   <div className="flex gap-3">
-                    {!isEggOnly && (
+                    {canShowEggless && (
                       <button
                         type="button"
                         onClick={() => setIsEggless(true)}

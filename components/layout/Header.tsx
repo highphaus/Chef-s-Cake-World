@@ -311,7 +311,6 @@ export default function Header() {
                       alt="Chef's Cake World Logo"
                       width={40}
                       height={40}
-                      priority
                       className="h-7 w-7 xs:h-8 xs:w-8 sm:h-10 sm:w-10 object-contain shrink-0 select-none drop-shadow-xs"
                     />
                     <Image
@@ -319,7 +318,6 @@ export default function Header() {
                       alt="Chef's CAKE WORLD"
                       width={195}
                       height={28}
-                      priority
                       className="h-[19px] xs:h-[22px] sm:h-[26px] md:h-[28px] max-w-[115px] xs:max-w-[160px] sm:max-w-[195px] md:max-w-none w-auto object-contain block select-none drop-shadow-xs"
                     />
                   </Link>

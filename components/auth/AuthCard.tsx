@@ -319,6 +319,24 @@ export default function AuthCard({
     }
   };
 
+  const safeRedirectQuery = (() => {
+    const sr = resolveSafeRedirect();
+    return sr ? `?redirect=${encodeURIComponent(sr)}` : '';
+  })();
+
+  const handleGoToSignup = () => {
+    const trimmed = loginIdentifier.trim();
+    if (trimmed.includes('@')) {
+      setEmail((prev) => prev || trimmed);
+    } else if (/\d{6,}/.test(trimmed)) {
+      setPhone((prev) => prev || trimmed);
+    }
+    switchTab('signup');
+  };
+
+  const isAccountNotFoundError =
+    Boolean(error) && /not found|no account|sign up|register/i.test(error);
+
   const inputCls =
     'w-full pl-9 pr-3 py-2 rounded-xl border border-brand-chocolate/20 text-xs sm:text-sm text-brand-chocolate focus:ring-1 focus:ring-brand-caramel focus:outline-none bg-white';
 
@@ -331,9 +349,16 @@ export default function AuthCard({
       >
         {/* Compact Heading & Unified Tab Switcher */}
         <div className="space-y-3">
-          <h1 className="font-heading text-xl sm:text-2xl text-brand-chocolate font-bold text-center">
-            {activeTab === 'login' ? 'Login' : 'Sign Up'}
-          </h1>
+          <div className="text-center space-y-1">
+            <h1 className="font-heading text-xl sm:text-2xl text-brand-chocolate font-bold">
+              {activeTab === 'login' ? 'Login' : 'Create Account'}
+            </h1>
+            <p className="text-xs text-brand-chocolate/70 font-medium">
+              {activeTab === 'login'
+                ? "Welcome back! Sign in to order cakes or switch to Sign Up if you are new."
+                : "New to Chef's Cake World? Create your account in seconds."}
+            </p>
+          </div>
 
           <div
             role="tablist"
@@ -370,9 +395,33 @@ export default function AuthCard({
         </div>
 
         {error && (
-          <div className="p-2.5 rounded-xl bg-red-50 text-red-800 text-xs flex items-center gap-2 border border-red-200 font-medium">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
-            <span>{error}</span>
+          <div className="p-3 rounded-xl bg-red-50 text-red-800 text-xs space-y-1.5 border border-red-200 font-medium">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+              <span>{error}</span>
+            </div>
+            {activeTab === 'login' && isAccountNotFoundError && (
+              <div className="pl-6">
+                {embedded ? (
+                  <button
+                    type="button"
+                    onClick={handleGoToSignup}
+                    className="inline-flex items-center gap-1 font-extrabold text-brand-chocolate hover:text-brand-caramel underline cursor-pointer"
+                  >
+                    <span>New user? Create an account (Sign Up)</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <Link
+                    href={`/signup${safeRedirectQuery}`}
+                    className="inline-flex items-center gap-1 font-extrabold text-brand-chocolate hover:text-brand-caramel underline"
+                  >
+                    <span>New user? Go to Sign Up page</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -405,11 +454,12 @@ export default function AuthCard({
             </div>
 
             <div>
-              <label className="text-xs font-bold text-brand-chocolate block mb-1">
+              <label htmlFor="auth-reset-identifier" className="text-xs font-bold text-brand-chocolate block mb-1">
                 Registered Email or Phone Number *
               </label>
               <div className="relative">
                 <input
+                  id="auth-reset-identifier"
                   type="text"
                   required
                   disabled={resetOtpSent}
@@ -426,7 +476,7 @@ export default function AuthCard({
               <>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-brand-chocolate">
+                    <label htmlFor="auth-reset-otp" className="text-xs font-bold text-brand-chocolate">
                       Enter 6-Digit Reset OTP *
                     </label>
                     <button
@@ -443,6 +493,7 @@ export default function AuthCard({
                   </div>
                   <div className="relative">
                     <input
+                      id="auth-reset-otp"
                       type="text"
                       inputMode="numeric"
                       pattern="[0-9]{6}"
@@ -468,11 +519,12 @@ export default function AuthCard({
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                  <label htmlFor="auth-reset-password" className="text-xs font-bold text-brand-chocolate block mb-1">
                     New Password *
                   </label>
                   <div className="relative">
                     <input
+                      id="auth-reset-password"
                       type={showPassword ? 'text' : 'password'}
                       required
                       minLength={6}
@@ -494,11 +546,12 @@ export default function AuthCard({
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                  <label htmlFor="auth-reset-confirm" className="text-xs font-bold text-brand-chocolate block mb-1">
                     Confirm New Password *
                   </label>
                   <div className="relative">
                     <input
+                      id="auth-reset-confirm"
                       type={showPassword ? 'text' : 'password'}
                       required
                       placeholder="Re-enter new password"
@@ -568,11 +621,12 @@ export default function AuthCard({
             </div>
 
             <div>
-              <label className="text-xs font-bold text-brand-chocolate block mb-1">
+              <label htmlFor="auth-login-identifier" className="text-xs font-bold text-brand-chocolate block mb-1">
                 Email or Phone Number
               </label>
               <div className="relative">
                 <input
+                  id="auth-login-identifier"
                   type="text"
                   required
                   disabled={loginMethod === 'otp' && loginOtpSent}
@@ -588,11 +642,12 @@ export default function AuthCard({
             {loginMethod === 'password' ? (
               <>
                 <div>
-                  <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                  <label htmlFor="auth-login-password" className="text-xs font-bold text-brand-chocolate block mb-1">
                     Password
                   </label>
                   <div className="relative">
                     <input
+                      id="auth-login-password"
                       type={showPassword ? 'text' : 'password'}
                       required
                       placeholder="Enter your password"
@@ -641,7 +696,7 @@ export default function AuthCard({
               loginOtpSent && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-brand-chocolate">
+                    <label htmlFor="auth-login-otp" className="text-xs font-bold text-brand-chocolate">
                       Enter 6-Digit Email OTP
                     </label>
                     <button
@@ -658,6 +713,7 @@ export default function AuthCard({
                   </div>
                   <div className="relative">
                     <input
+                      id="auth-login-otp"
                       type="text"
                       inputMode="numeric"
                       pattern="[0-9]{6}"
@@ -702,16 +758,44 @@ export default function AuthCard({
               </span>
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
+
+            {/* Clear New User Prompt -> Go to Sign Up Page */}
+            <div className="pt-3 mt-1 border-t border-brand-chocolate/10">
+              <div className="p-3 rounded-2xl bg-brand-cream/65 border border-brand-chocolate/12 text-center space-y-1.5">
+                <p className="text-xs font-semibold text-brand-chocolate/80">
+                  New to Chef&apos;s Cake World? Create an account to place cake orders and save your delivery address.
+                </p>
+                {embedded ? (
+                  <button
+                    type="button"
+                    onClick={handleGoToSignup}
+                    className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-brand-chocolate hover:text-brand-caramel underline cursor-pointer"
+                  >
+                    <span>Create New Account (Sign Up)</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <Link
+                    href={`/signup${safeRedirectQuery}`}
+                    className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-brand-chocolate hover:text-brand-caramel underline"
+                  >
+                    <span>New user? Go to Sign Up page</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
           </form>
         ) : (
           <form onSubmit={handleSignUpSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="auth-signup-name" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Full Name *
                 </label>
                 <div className="relative">
                   <input
+                    id="auth-signup-name"
                     type="text"
                     required
                     placeholder="Enter your full name"
@@ -724,11 +808,12 @@ export default function AuthCard({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="auth-signup-phone" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Phone Number *
                 </label>
                 <div className="relative">
                   <input
+                    id="auth-signup-phone"
                     type="tel"
                     required
                     placeholder="Enter your mobile number"
@@ -742,11 +827,12 @@ export default function AuthCard({
             </div>
 
             <div>
-              <label className="text-xs font-bold text-brand-chocolate block mb-1">
+              <label htmlFor="auth-signup-email" className="text-xs font-bold text-brand-chocolate block mb-1">
                 Email Address *
               </label>
               <div className="relative">
                 <input
+                  id="auth-signup-email"
                   type="email"
                   required
                   placeholder="Enter your email address"
@@ -760,11 +846,12 @@ export default function AuthCard({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="auth-signup-password" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Password *
                 </label>
                 <div className="relative">
                   <input
+                    id="auth-signup-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     minLength={6}
@@ -786,11 +873,12 @@ export default function AuthCard({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                <label htmlFor="auth-signup-confirm" className="text-xs font-bold text-brand-chocolate block mb-1">
                   Confirm Password *
                 </label>
                 <div className="relative">
                   <input
+                    id="auth-signup-confirm"
                     type={showPassword ? 'text' : 'password'}
                     required
                     placeholder="Re-enter password"
@@ -822,7 +910,7 @@ export default function AuthCard({
             {signupOtpSent && (
               <div className="p-3 rounded-2xl bg-brand-cream/60 border border-brand-chocolate/15 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-brand-chocolate">
+                  <label htmlFor="auth-signup-otp" className="text-xs font-bold text-brand-chocolate">
                     Enter 6-Digit Email OTP
                   </label>
                   <button
@@ -839,6 +927,7 @@ export default function AuthCard({
                 </div>
                 <div className="relative">
                   <input
+                    id="auth-signup-otp"
                     type="text"
                     inputMode="numeric"
                     pattern="[0-9]{6}"
@@ -880,6 +969,28 @@ export default function AuthCard({
               </span>
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
+
+            <div className="pt-3 mt-1 border-t border-brand-chocolate/10 text-center">
+              <p className="text-xs text-brand-chocolate/75 font-medium">
+                Already have an account?{' '}
+                {embedded ? (
+                  <button
+                    type="button"
+                    onClick={() => switchTab('login')}
+                    className="font-extrabold text-brand-chocolate hover:text-brand-caramel underline cursor-pointer"
+                  >
+                    Login here
+                  </button>
+                ) : (
+                  <Link
+                    href={`/login${safeRedirectQuery}`}
+                    className="font-extrabold text-brand-chocolate hover:text-brand-caramel underline"
+                  >
+                    Login here
+                  </Link>
+                )}
+              </p>
+            </div>
           </form>
         )}
       </div>

@@ -193,6 +193,57 @@ const FRUIT_KEYWORDS: [string, string][] = [
   ['rainbow', 'Rainbow Confetti Sponge'],
 ];
 
+const FRUIT_EGGLESS_FLAVOURS = [
+  'Mango Cream',
+  'Pineapple Cream',
+  'Kiwi Cream',
+  'Green Apple Cream',
+  'Litchi Cream',
+  'Blueberry Cream',
+  'Passion Fruit Cream',
+  'Orange Cream',
+  'Strawberry Cream',
+  'Blackberry Cream',
+];
+
+// Separate prices for cakes available in Eggless (from official Eggless Cakes menu)
+const EGGLESS_MENU_PRICES: Record<string, { p500: number; p1k: number }> = {
+  'white forest': { p500: 435, p1k: 770 },
+  'black forest': { p500: 420, p1k: 740 },
+  butterscotch: { p500: 455, p1k: 810 },
+  'butter scotch': { p500: 455, p1k: 810 },
+  'royal butter scotch': { p500: 485, p1k: 870 },
+  'chocolate truffle': { p500: 565, p1k: 1030 },
+  'fruit flavour cake': { p500: 510, p1k: 920 },
+  'rich chocolate': { p500: 675, p1k: 1250 },
+  'milky nut cake': { p500: 625, p1k: 1150 },
+  'mexican coffee': { p500: 675, p1k: 1250 },
+  'mexican coffee cake': { p500: 675, p1k: 1250 },
+  'spanish delight': { p500: 675, p1k: 1250 },
+  'tender coconut cake': { p500: 675, p1k: 1250 },
+  'milk belgium': { p500: 675, p1k: 1250 },
+  'chocolate dutch truffle': { p500: 615, p1k: 1130 },
+  'choco almond': { p500: 600, p1k: 1100 },
+  'magic chocolate': { p500: 600, p1k: 1100 },
+  'choco dragon truffle': { p500: 675, p1k: 1250 },
+  'choco crunchy': { p500: 675, p1k: 1250 },
+  'classic vanilla': { p500: 455, p1k: 810 },
+  'payasam cake': { p500: 600, p1k: 1100 },
+  'rich almond': { p500: 620, p1k: 1140 },
+  'rich almond cake': { p500: 620, p1k: 1140 },
+};
+
+function getEgglessMenuPricing(cat: string, name: string): { p500: number; p1k: number } | null {
+  if (cat === 'French Pastries' || cat === 'Plum Cakes' || cat === 'French Cheesecake') {
+    return null;
+  }
+  if (cat === 'Fruit Flavoured') {
+    return EGGLESS_MENU_PRICES['fruit flavour cake'];
+  }
+  const normalized = name.toLowerCase().trim().replace(/\s+/g, ' ');
+  return EGGLESS_MENU_PRICES[normalized] || null;
+}
+
 const slugify = (text: string): string =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -339,6 +390,17 @@ export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map((row, i) => {
   }
 
   const flavour = cat === 'Fruit Flavoured' && !name.toLowerCase().includes('cake') ? `${name} Cream` : name;
+  const egglessMenu = getEgglessMenuPricing(cat, name);
+  const isDedicatedEggless = cat === 'Eggless Cakes';
+  const hasEgglessOption = isDedicatedEggless || Boolean(egglessMenu);
+  const finalAllergens = hasEgglessOption ? allergens : allergens.includes('Egg') ? allergens : [...allergens, 'Egg'];
+  const egglessWeightPrices = egglessMenu
+    ? { '500g': egglessMenu.p500, '1 kg': egglessMenu.p1k }
+    : undefined;
+  const flavoursList =
+    isDedicatedEggless && name.toLowerCase().includes('fruit flavour')
+      ? FRUIT_EGGLESS_FLAVOURS
+      : [flavour];
 
   return {
     _id: `excel-${String(idx).padStart(3, '0')}`,
@@ -349,13 +411,14 @@ export const EXCEL_PRODUCTS: ProductItem[] = EXCEL_ROWS.map((row, i) => {
     subcategorySlug: sub,
     basePrice,
     weightPrices,
+    ...(egglessMenu ? { egglessBasePrice: egglessMenu.p500, egglessWeightPrices } : {}),
     images: customImage ? [customImage] : [],
     availableWeights,
-    availableFlavours: [flavour],
-    egglessAvailable: isPlum ? false : true,
-    eggOptionAvailable: cat !== 'Eggless Cakes',
+    availableFlavours: flavoursList,
+    egglessAvailable: isPlum ? false : hasEgglessOption,
+    eggOptionAvailable: !isDedicatedEggless,
     ingredients,
-    allergens,
+    allergens: finalAllergens,
     preparationTimeHours: cat === 'French Pastries' ? 2 : 3,
     isBestSeller: Boolean(customImage) || idx <= 12 || ((cat === 'Premium Cakes' || cat === 'New Cakes') && idx % 3 === 0) || (cat === 'French Pastries' && idx <= 24),
     isFeatured: Boolean(customImage) || idx % 2 === 1,

@@ -233,8 +233,9 @@ export default function ContactPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-brand-chocolate block mb-1">Your Name *</label>
+                  <label htmlFor="contact-name" className="text-xs font-bold text-brand-chocolate block mb-1">Your Name *</label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
                     placeholder="Enter your name"
@@ -245,8 +246,9 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-brand-chocolate block mb-1">Phone Number *</label>
+                  <label htmlFor="contact-phone" className="text-xs font-bold text-brand-chocolate block mb-1">Phone Number *</label>
                   <input
+                    id="contact-phone"
                     type="tel"
                     required
                     placeholder="Enter your mobile number"
@@ -259,8 +261,9 @@ export default function ContactPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-brand-chocolate block mb-1">Delivery / Area PIN Code *</label>
+                  <label htmlFor="contact-pincode" className="text-xs font-bold text-brand-chocolate block mb-1">Delivery / Area PIN Code *</label>
                   <input
+                    id="contact-pincode"
                     type="text"
                     inputMode="numeric"
                     required
@@ -276,8 +279,9 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-brand-chocolate block mb-1">Email Address</label>
+                  <label htmlFor="contact-email" className="text-xs font-bold text-brand-chocolate block mb-1">Email Address</label>
                   <input
+                    id="contact-email"
                     type="email"
                     placeholder="Enter your email address"
                     value={formData.email}
@@ -314,8 +318,9 @@ export default function ContactPage() {
               )}
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">Your Message *</label>
+                <label htmlFor="contact-message" className="text-xs font-bold text-brand-chocolate block mb-1">Your Message *</label>
                 <textarea
+                  id="contact-message"
                   required
                   rows={4}
                   placeholder="Tell us about your celebration, flavor requests, or preferred delivery timing..."

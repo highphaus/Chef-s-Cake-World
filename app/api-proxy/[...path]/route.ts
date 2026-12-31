@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+
 const RENDER_BACKEND_API_URL = 'https://chef-s-cake-world-backend.onrender.com/api';
 const LOCAL_BACKEND_API_URL = 'http://127.0.0.1:5000/api';
 
@@ -52,6 +55,10 @@ async function handleProxy(
   if (auth) headers['authorization'] = auth;
   const guestId = req.headers.get('x-guest-id');
   if (guestId) headers['x-guest-id'] = guestId;
+  const orderToken = req.headers.get('x-order-token');
+  if (orderToken) headers['x-order-token'] = orderToken;
+  const quoteToken = req.headers.get('x-quote-token');
+  if (quoteToken) headers['x-quote-token'] = quoteToken;
 
   const body = isMutation ? await req.text() : undefined;
   const candidates = getBackendCandidates();
@@ -63,48 +70,62 @@ async function handleProxy(
   for (let i = 0; i < candidates.length; i++) {
     const base = candidates[i];
     const targetUrl = `${base}/${targetPath}${search}`;
-    const controller = new AbortController();
     const isLocalCandidate = base === LOCAL_BACKEND_API_URL;
-    const stepTimeout = isLocalCandidate && candidates.length > 1 ? 3000 : timeoutMs;
-    const timeoutId = setTimeout(() => controller.abort(), stepTimeout);
+    const maxAttempts = !isLocalCandidate && (isPriorityPath || !isMutation) ? 2 : 1;
 
-    try {
-      const response = await fetch(targetUrl, {
-        method: req.method,
-        headers,
-        body: body && body.length > 0 ? body : undefined,
-        signal: controller.signal,
-      });
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const controller = new AbortController();
+      const stepTimeout = isLocalCandidate && candidates.length > 1 ? 3000 : timeoutMs;
+      const timeoutId = setTimeout(() => controller.abort(), stepTimeout);
 
-      const respContentType = response.headers.get('content-type') || '';
-      if (response.ok && respContentType.startsWith('image/')) {
-        const buffer = await response.arrayBuffer();
-        offlineUntil = 0;
-        return new NextResponse(buffer, {
-          status: response.status,
-          headers: {
-            'Content-Type': respContentType,
-            'Cache-Control': 'public, max-age=86400',
-          },
+      try {
+        const response = await fetch(targetUrl, {
+          method: req.method,
+          headers,
+          body: body && body.length > 0 ? body : undefined,
+          signal: controller.signal,
         });
+
+        const respContentType = response.headers.get('content-type') || '';
+        if (response.ok && respContentType.startsWith('image/')) {
+          const buffer = await response.arrayBuffer();
+          offlineUntil = 0;
+          return new NextResponse(buffer, {
+            status: response.status,
+            headers: {
+              'Content-Type': respContentType,
+              'Cache-Control': 'public, max-age=86400',
+            },
+          });
+        }
+
+        const data = await response.json().catch(() => ({}));
+        const isTransientGateway = response.status === 404 || response.status >= 502;
+
+        if (response.status >= 502 && attempt < maxAttempts) {
+          lastStatus = response.status;
+          lastData = data;
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+          continue;
+        }
+
+        if (i < candidates.length - 1 && isTransientGateway) {
+          lastStatus = response.status;
+          lastData = data;
+          break;
+        }
+
+        offlineUntil = 0;
+        return NextResponse.json(data, { status: response.status });
+      } catch {
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+          continue;
+        }
+        // Try next backend candidate (e.g. Render if local 5000 isn't running)
+      } finally {
+        clearTimeout(timeoutId);
       }
-
-      const data = await response.json().catch(() => ({}));
-      const shouldRetryNext =
-        i < candidates.length - 1 && (response.status === 404 || response.status >= 502);
-
-      if (shouldRetryNext) {
-        lastStatus = response.status;
-        lastData = data;
-        continue;
-      }
-
-      offlineUntil = 0;
-      return NextResponse.json(data, { status: response.status });
-    } catch {
-      // Try next backend candidate (e.g. Render if local 5000 isn't running)
-    } finally {
-      clearTimeout(timeoutId);
     }
   }
 

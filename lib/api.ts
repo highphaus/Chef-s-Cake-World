@@ -132,12 +132,30 @@ export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): 
 
   try {
     let response: Response;
+    const directRenderFallback =
+      !endpoint.startsWith('http') &&
+      typeof window !== 'undefined' &&
+      !isLocalOrPrivateHost(window.location.hostname)
+        ? `${RENDER_BACKEND_API_URL}${endpoint}`
+        : '';
+
     try {
       response = await performFetch(url);
+      // If Vercel /api-proxy returned a 502+ (e.g., cold-start timeout or 4.5MB serverless limit), retry once directly against Render HTTPS
+      if (response.status >= 502 && (isAdminOrOrderCall || isOtpCall || !isMutation)) {
+        if (directRenderFallback && url !== directRenderFallback) {
+          response = await performFetch(directRenderFallback);
+        }
+        if (response.status >= 502) {
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+          response = await performFetch(directRenderFallback || url);
+        }
+      }
     } catch (networkErr: any) {
-      // If cross-origin request failed (e.g. Render cold-start 502 without CORS headers), retry via same-origin /api-proxy
-      if (proxyFallbackUrl && networkErr?.name !== 'AbortError') {
-        response = await performFetch(proxyFallbackUrl);
+      // If cross-origin request failed (e.g. Render cold-start 502 without CORS headers), retry via /api-proxy or direct Render
+      const altUrl = proxyFallbackUrl || directRenderFallback;
+      if (altUrl && altUrl !== url && networkErr?.name !== 'AbortError') {
+        response = await performFetch(altUrl);
       } else if (networkErr?.name === 'AbortError') {
         throw new Error('Request timed out while waking up the server. Please try again.');
       } else {
@@ -265,7 +283,20 @@ export const api = {
   getWhatsAppAttempts: () => fetchApi<{ success: boolean; attempts: any[] }>('/orders/whatsapp-attempts'),
   verifyPayment: (payload: any) => fetchApi<any>('/payments/verify', { method: 'POST', body: JSON.stringify(payload) }),
   getMyOrders: () => fetchApi<{ success: boolean; orders: any[] }>('/orders/my-orders'),
-  getOrderById: (id: string) => fetchApi<{ success: boolean; order: any }>(`/orders/${id}`),
+  getOrderById: (id: string) => {
+    let tokenSuffix = '';
+    if (typeof window !== 'undefined') {
+      try {
+        const orderToken = localStorage.getItem(`ccw_order_token_${id}`);
+        if (orderToken) {
+          tokenSuffix = `?token=${encodeURIComponent(orderToken)}`;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return fetchApi<{ success: boolean; order: any }>(`/orders/${encodeURIComponent(id)}${tokenSuffix}`);
+  },
 
   // Custom Cakes
   submitCustomCake: (payload: any) => fetchApi<any>('/custom-cakes', { method: 'POST', body: JSON.stringify(payload) }),

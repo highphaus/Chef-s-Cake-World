@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Script from 'next/script';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 
 export const META_PIXEL_ID = '4537507746488826';
 
@@ -29,7 +29,6 @@ export function trackMetaEvent(eventName: string, params?: Record<string, any>):
 
 export default function MetaPixel() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const initialTracked = useRef(false);
 
   // Track client-side App Router route transitions after the initial inline PageView
@@ -39,7 +38,7 @@ export default function MetaPixel() {
       return;
     }
     trackMetaEvent('PageView');
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   return (
     <>

@@ -109,9 +109,6 @@ export default function BranchesPage() {
                           : 'object-cover hover:scale-105'
                       }`}
                     />
-                    <span className="absolute top-2.5 left-2.5 z-[2] px-2.5 py-1 rounded-full bg-brand-chocolate/90 text-brand-gold font-bold text-[10px] shadow-xs">
-                      {branch.branchCode}
-                    </span>
                   </div>
 
                   <div className="flex items-center justify-between">

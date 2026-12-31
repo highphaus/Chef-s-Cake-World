@@ -1,7 +1,6 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { findMasterProduct, applyAdminProductOverrides, MASTER_PRODUCTS } from '@/lib/productsData';
 
 export interface QuickViewProduct {
   _id: string;
@@ -11,6 +10,8 @@ export interface QuickViewProduct {
   category?: { name: string; slug: string };
   basePrice: number;
   weightPrices?: Record<string, number>;
+  egglessBasePrice?: number;
+  egglessWeightPrices?: Record<string, number>;
   images?: string[];
   availableWeights?: string[];
   availableFlavours?: string[];
@@ -30,7 +31,8 @@ export interface QuickViewProduct {
 interface ProductQuickViewContextType {
   isOpen: boolean;
   product: QuickViewProduct | null;
-  openProductModal: (productOrSlug: QuickViewProduct | string) => void;
+  preferEggless: boolean;
+  openProductModal: (productOrSlug: QuickViewProduct | string, options?: { preferEggless?: boolean }) => void;
   closeProductModal: () => void;
 }
 
@@ -40,22 +42,33 @@ const ProductQuickViewContext = createContext<ProductQuickViewContextType | unde
 export const ProductQuickViewProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [product, setProduct] = useState<QuickViewProduct | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [preferEggless, setPreferEggless] = useState(false);
 
-  const openProductModal = useCallback((productOrSlug: QuickViewProduct | string) => {
-    if (typeof productOrSlug === 'string') {
-      const all = applyAdminProductOverrides(MASTER_PRODUCTS);
-      const found =
-        all.find((p) => p.slug === productOrSlug || p._id === productOrSlug) ||
-        findMasterProduct(productOrSlug);
-      setProduct(found);
+  const openProductModal = useCallback(
+    (productOrSlug: QuickViewProduct | string, options?: { preferEggless?: boolean }) => {
+      setPreferEggless(Boolean(options?.preferEggless));
+      if (typeof productOrSlug === 'string') {
+      setIsOpen(true);
+      void import('@/lib/productsData').then(({ findMasterProduct, applyAdminProductOverrides, MASTER_PRODUCTS }) => {
+        const all = applyAdminProductOverrides(MASTER_PRODUCTS);
+        const found =
+          all.find((p) => p.slug === productOrSlug || p._id === productOrSlug) ||
+          findMasterProduct(productOrSlug);
+        setProduct(found);
+      });
     } else {
-      const all = applyAdminProductOverrides(MASTER_PRODUCTS);
-      const latest = all.find(
-        (p) => p._id === productOrSlug._id || (productOrSlug.slug && p.slug === productOrSlug.slug)
-      );
-      setProduct(latest ? { ...productOrSlug, ...latest } : productOrSlug);
+      setProduct(productOrSlug);
+      setIsOpen(true);
+      void import('@/lib/productsData').then(({ applyAdminProductOverrides, MASTER_PRODUCTS }) => {
+        const all = applyAdminProductOverrides(MASTER_PRODUCTS);
+        const latest = all.find(
+          (p) => p._id === productOrSlug._id || (productOrSlug.slug && p.slug === productOrSlug.slug)
+        );
+        if (latest) {
+          setProduct({ ...productOrSlug, ...latest });
+        }
+      });
     }
-    setIsOpen(true);
   }, []);
 
   const closeProductModal = useCallback(() => {
@@ -80,7 +93,7 @@ export const ProductQuickViewProvider: React.FC<{ children: React.ReactNode }> =
   }, [isOpen]);
 
   return (
-    <ProductQuickViewContext.Provider value={{ isOpen, product, openProductModal, closeProductModal }}>
+    <ProductQuickViewContext.Provider value={{ isOpen, product, preferEggless, openProductModal, closeProductModal }}>
       {children}
     </ProductQuickViewContext.Provider>
   );

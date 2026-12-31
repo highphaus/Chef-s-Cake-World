@@ -47,7 +47,7 @@ const ProductReviewsSection = dynamic(() => import('./ProductReviewsSection'), {
 export default function ProductQuickViewModal() {
   const router = useRouter();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const { isOpen, product, openProductModal, closeProductModal } = useProductQuickView();
+  const { isOpen, product, preferEggless, openProductModal, closeProductModal } = useProductQuickView();
   const { addToCart, setIsCartOpen } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { pincode: savedPincode, selectedBranch, branchResult, applyPincode } = useBranch();
@@ -66,19 +66,32 @@ export default function ProductQuickViewModal() {
   const [pinChecking, setPinChecking] = useState(false);
   const [pinCheckResult, setPinCheckResult] = useState<any>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const lastInitializedRef = useRef<string>('');
 
-  // Sync modal state whenever active product changes
+  // Sync modal state only when opening a new product session (never overwrite user toggle during background refresh)
   useEffect(() => {
-    if (!product || !isOpen) return;
+    if (!product || !isOpen) {
+      lastInitializedRef.current = '';
+      return;
+    }
+
+    const sessionKey = `${product._id}:${preferEggless ? '1' : '0'}`;
+    if (lastInitializedRef.current === sessionKey) {
+      return;
+    }
+    lastInitializedRef.current = sessionKey;
 
     const isPlumProduct =
       product.category?.slug === 'plum-cakes' ||
       Boolean(product.category?.name?.toLowerCase().includes('plum'));
+    const isDedicatedEggless =
+      product.category?.slug === 'eggless-cakes' || product.eggOptionAvailable === false;
+    const canBeEggless = !isPlumProduct && Boolean(product.egglessAvailable);
 
     setSelectedImage(product.images?.[0] || '');
     setSelectedWeight(product.availableWeights?.[0] || '500g');
     setSelectedFlavour(product.availableFlavours?.[0] || 'Classic');
-    setIsEggless(isPlumProduct || product.egglessAvailable === false ? false : (product.egglessAvailable ?? true));
+    setIsEggless(canBeEggless ? (isDedicatedEggless || preferEggless) : false);
     setCustomMessage('');
     setQuantity(1);
     setShowAnatomy(false);
@@ -117,7 +130,7 @@ export default function ProductQuickViewModal() {
           // Fallback data already loaded instantaneously
         });
     }
-  }, [product, isOpen, savedPincode, branchResult]);
+  }, [product, isOpen, preferEggless, savedPincode, branchResult]);
 
   if (!isOpen || !product) return null;
 
@@ -138,7 +151,7 @@ export default function ProductQuickViewModal() {
 
   const activeImage = normalizeLocalAssetPath(selectedImage || product.images?.[0] || '');
 
-  const unitPrice = getPriceForWeight(product, selectedWeight, storeStock?.branchPrice);
+  const unitPrice = getPriceForWeight(product, selectedWeight, storeStock?.branchPrice, isEggless);
   const totalPrice = unitPrice * quantity;
   const wished = isInWishlist(product._id);
 
@@ -534,7 +547,7 @@ export default function ProductQuickViewModal() {
                       : ['500g', '1 kg']
                     ).map((w) => {
                       const isSelected = selectedWeight === w;
-                      const wPrice = getPriceForWeight(product, w, storeStock?.branchPrice);
+                      const wPrice = getPriceForWeight(product, w, storeStock?.branchPrice, isEggless);
                       return (
                         <button
                           key={w}
@@ -592,13 +605,28 @@ export default function ProductQuickViewModal() {
                     product.category?.slug === 'plum-cakes' ||
                     Boolean(product.category?.name?.toLowerCase().includes('plum')) ||
                     product.egglessAvailable === false;
+                  const canShowEggless = !isEggOnly && Boolean(product.egglessAvailable);
+                  const egglessPriceDiff =
+                    canShowEggless &&
+                    product.eggOptionAvailable !== false &&
+                    product.egglessWeightPrices
+                      ? getPriceForWeight(product, selectedWeight, storeStock?.branchPrice, true) -
+                        getPriceForWeight(product, selectedWeight, storeStock?.branchPrice, false)
+                      : 0;
                   return (
                     <div>
-                      <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider block mb-2">
-                        {isEggOnly ? '3. Dietary Info:' : '3. Egg Preference:'}
-                      </label>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label className="text-xs uppercase font-bold text-brand-chocolate/70 tracking-wider">
+                          {isEggOnly ? '3. Dietary Info:' : '3. Egg Preference:'}
+                        </label>
+                        {egglessPriceDiff > 0 && (
+                          <span className="text-[11px] font-semibold text-brand-caramel">
+                            Eggless: +₹{egglessPriceDiff} ({selectedWeight})
+                          </span>
+                        )}
+                      </div>
                       <div className="flex flex-wrap gap-2.5">
-                        {!isEggOnly && (
+                        {canShowEggless && (
                           <button
                             type="button"
                             onClick={() => setIsEggless(true)}
@@ -786,6 +814,10 @@ export default function ProductQuickViewModal() {
                       name: product.name,
                       slug: productSlug,
                       basePrice: product.basePrice,
+                      weightPrices: product.weightPrices,
+                      egglessBasePrice: product.egglessBasePrice,
+                      egglessWeightPrices: product.egglessWeightPrices,
+                      eggOptionAvailable: product.eggOptionAvailable,
                       images: product.images?.length ? product.images : [],
                       description: product.description,
                       availableWeights: product.availableWeights,
@@ -827,7 +859,7 @@ export default function ProductQuickViewModal() {
                   <button
                     key={item._id}
                     type="button"
-                    onClick={() => openProductModal(item)}
+                    onClick={() => openProductModal(item, { preferEggless: isEggless && Boolean(item.egglessAvailable) })}
                     className="text-left group bg-transparent p-0 border-0 outline-none focus:outline-none shadow-none transition-transform duration-300 hover:-translate-y-1 cursor-pointer"
                   >
                     <div className="relative aspect-[4/5] w-full rounded-md overflow-hidden bg-transparent border-0 shadow-none mb-2 flex items-center justify-center">

@@ -682,6 +682,13 @@ export default function CheckoutPage() {
         ),
       ]);
       const finalOrderNum = res?.success && res?.order?.orderNumber ? res.order.orderNumber : generatedOrderNumber;
+      if (res?.accessToken && typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(`ccw_order_token_${finalOrderNum}`, String(res.accessToken));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
       if (onlyCustomCakes) {
         trackMetaEvent('Lead', {
           content_name: 'Custom Cake Order',
@@ -755,8 +762,9 @@ export default function CheckoutPage() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">Full Name *</label>
+                <label htmlFor="checkout-name" className="text-xs font-bold text-brand-chocolate block mb-1">Full Name *</label>
                 <input
+                  id="checkout-name"
                   type="text"
                   required
                   placeholder="Enter your full name"
@@ -767,8 +775,9 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">Mobile (WhatsApp) *</label>
+                <label htmlFor="checkout-phone" className="text-xs font-bold text-brand-chocolate block mb-1">Mobile (WhatsApp) *</label>
                 <input
+                  id="checkout-phone"
                   type="tel"
                   required
                   placeholder="Enter your mobile number"
@@ -779,8 +788,9 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-brand-chocolate block mb-1">Email Address *</label>
+                <label htmlFor="checkout-email" className="text-xs font-bold text-brand-chocolate block mb-1">Email Address *</label>
                 <input
+                  id="checkout-email"
                   type="email"
                   required
                   placeholder="Enter your email address"
@@ -1016,11 +1026,13 @@ export default function CheckoutPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                        <label htmlFor="checkout-pincode" className="text-xs font-bold text-brand-chocolate block mb-1">
                           Delivery PIN Code *
                         </label>
                         <input
+                          id="checkout-pincode"
                           type="text"
+                          inputMode="numeric"
                           required
                           maxLength={6}
                           placeholder="Enter 6-digit PIN code"
@@ -1033,10 +1045,11 @@ export default function CheckoutPage() {
                       </div>
 
                       <div>
-                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                        <label htmlFor="checkout-house" className="text-xs font-bold text-brand-chocolate block mb-1">
                           House / Flat / Building *
                         </label>
                         <input
+                          id="checkout-house"
                           type="text"
                           required
                           placeholder="Enter house, flat, or building"
@@ -1049,10 +1062,11 @@ export default function CheckoutPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                        <label htmlFor="checkout-street" className="text-xs font-bold text-brand-chocolate block mb-1">
                           Street / Road *
                         </label>
                         <input
+                          id="checkout-street"
                           type="text"
                           required
                           placeholder="Enter street or road"
@@ -1063,10 +1077,11 @@ export default function CheckoutPage() {
                       </div>
 
                       <div>
-                        <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                        <label htmlFor="checkout-area" className="text-xs font-bold text-brand-chocolate block mb-1">
                           Area / Neighborhood
                         </label>
                         <input
+                          id="checkout-area"
                           type="text"
                           placeholder="Enter area or neighborhood"
                           value={address.area}
@@ -1077,10 +1092,11 @@ export default function CheckoutPage() {
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold text-brand-chocolate block mb-1">
+                      <label htmlFor="checkout-landmark" className="text-xs font-bold text-brand-chocolate block mb-1">
                         Landmark (Optional)
                       </label>
                       <input
+                        id="checkout-landmark"
                         type="text"
                         placeholder="Near temple, school, or junction"
                         value={address.landmark}

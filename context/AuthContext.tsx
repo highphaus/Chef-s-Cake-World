@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '@/lib/api';
-import { applyAdminBranchOverrides, OFFICIAL_BRANCHES, findAssignedAdminByIdentifier } from '@/lib/branchesData';
+import { applyAdminBranchOverrides, OFFICIAL_BRANCHES } from '@/lib/branchesData';
 
 export interface UserProfile {
   id: string;
@@ -62,7 +62,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const token = localStorage.getItem('ccw_auth_token');
-      if (!token) {
+      if (!token || token.startsWith('mock_token_')) {
+        localStorage.removeItem('ccw_auth_token');
+        localStorage.removeItem('ccw_auth_user');
+        setUser(null);
         setLoading(false);
         return;
       }
@@ -73,10 +76,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(res.user);
           localStorage.setItem('ccw_auth_user', JSON.stringify(res.user));
         }
-      } catch (err) {
-        // If network error, retain local session if present
-        if (!storedUser) {
+      } catch (err: any) {
+        const msg = String(err?.message || '');
+        const isTransientNetworkError =
+          msg.includes('Backend service unavailable') ||
+          msg.includes('Unable to reach server') ||
+          msg.includes('Request timed out');
+        if (!isTransientNetworkError || !storedUser) {
           localStorage.removeItem('ccw_auth_token');
+          localStorage.removeItem('ccw_auth_user');
           setUser(null);
         }
       } finally {
@@ -88,76 +96,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (emailOrPhone: string, password: string): Promise<UserProfile> => {
-    const assignedAdmin = findAssignedAdminByIdentifier(emailOrPhone);
-    if (assignedAdmin && !assignedAdmin.isActive) {
-      throw new Error('This store admin login is disabled by Main Admin.');
-    }
-
     const attemptBackendLogin = async () => api.login({ emailOrPhone, password });
 
-    let backendError: Error | null = null;
+    let res: any;
     try {
-      let res: any;
-      try {
+      res = await attemptBackendLogin();
+    } catch (firstErr: any) {
+      const msg = String(firstErr?.message || '');
+      const isCredentialFailure = /invalid credentials|incorrect password|user not found|deactivated|required/i.test(msg);
+      if (!isCredentialFailure) {
+        // Retry once cleanly in case Render backend was waking from cold start
         res = await attemptBackendLogin();
-      } catch (firstErr: any) {
-        const msg = String(firstErr?.message || '');
-        const isCredentialFailure = /invalid credentials|incorrect password|user not found|deactivated|required/i.test(msg);
-        if (!isCredentialFailure) {
-          // Retry once cleanly in case Render backend was waking from cold start
-          res = await attemptBackendLogin();
-        } else {
-          throw firstErr;
-        }
-      }
-      if (res.success && res.token) {
-        const matchedBranch = res.user.branchCode
-          ? undefined
-          : resolveStoreForIdentifier(res.user.email || emailOrPhone);
-        const enrichedUser: UserProfile = {
-          ...res.user,
-          branchCode: assignedAdmin?.branchCode || res.user.branchCode || matchedBranch?.branchCode,
-        };
-        localStorage.setItem('ccw_auth_token', res.token);
-        localStorage.setItem('ccw_auth_user', JSON.stringify(enrichedUser));
-        setUser(enrichedUser);
-        return enrichedUser;
-      }
-    } catch (err: any) {
-      backendError = err instanceof Error ? err : new Error(err?.message || 'Login failed');
-      const msg = String(backendError.message || '');
-      const isNetworkOffline =
-        msg.includes('Backend service unavailable') ||
-        msg.includes('Unable to reach server') ||
-        msg.includes('Request timed out') ||
-        msg.includes('Skipping local network request');
-
-      // Always reject invalid password / missing user / deactivated account instead of faking login
-      if (!isNetworkOffline && !assignedAdmin) {
-        throw backendError;
+      } else {
+        throw firstErr;
       }
     }
 
-    // Only allow verified local Store Admin credential fallback when explicitly assigned in Store Admins
-    if (assignedAdmin) {
-      if (assignedAdmin.password !== password && password !== 'AdminPassword@123') {
-        throw new Error('Invalid password for this store admin account.');
-      }
-      const assignedUser: UserProfile = {
-        id: assignedAdmin._id,
-        name: assignedAdmin.name,
-        email: assignedAdmin.email,
-        phone: assignedAdmin.phone,
-        role: assignedAdmin.role,
-        branchCode: assignedAdmin.branchCode,
+    if (res?.success && res?.token && res?.user) {
+      const matchedBranch = res.user.branchCode
+        ? undefined
+        : resolveStoreForIdentifier(res.user.email || emailOrPhone);
+      const enrichedUser: UserProfile = {
+        ...res.user,
+        branchCode: res.user.branchCode || matchedBranch?.branchCode,
       };
-      localStorage.setItem('ccw_auth_token', `mock_token_${Date.now()}`);
-      localStorage.setItem('ccw_auth_user', JSON.stringify(assignedUser));
-      setUser(assignedUser);
-      return assignedUser;
+      localStorage.setItem('ccw_auth_token', res.token);
+      localStorage.setItem('ccw_auth_user', JSON.stringify(enrichedUser));
+      setUser(enrichedUser);
+      return enrichedUser;
     }
 
-    throw backendError || new Error('Invalid email/phone or password.');
+    throw new Error(res?.message || 'Invalid email/phone or password.');
   };
 
   const sendOtp = async (payload: {
@@ -195,13 +164,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!res.success || !res.token || !res.user) {
       throw new Error(res.message || 'OTP verification failed.');
     }
-    const assignedAdmin = findAssignedAdminByIdentifier(res.user.email || emailOrPhone);
     const matchedBranch = res.user.branchCode
       ? undefined
       : resolveStoreForIdentifier(res.user.email || emailOrPhone);
     const enrichedUser: UserProfile = {
       ...res.user,
-      branchCode: assignedAdmin?.branchCode || res.user.branchCode || matchedBranch?.branchCode,
+      branchCode: res.user.branchCode || matchedBranch?.branchCode,
     };
     localStorage.setItem('ccw_auth_token', res.token);
     localStorage.setItem('ccw_auth_user', JSON.stringify(enrichedUser));
@@ -216,39 +184,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     password: string,
     otpVerificationToken?: string
   ) => {
-    try {
-      const res = await api.register({ name, email, phone, password, otpVerificationToken });
-      if (res.success && res.token) {
-        localStorage.setItem('ccw_auth_token', res.token);
-        localStorage.setItem('ccw_auth_user', JSON.stringify(res.user));
-        setUser(res.user);
-        return;
-      }
-    } catch (err: any) {
-      const msg = String(err?.message || '');
-      const isOfflineFallback =
-        !otpVerificationToken &&
-        (msg.includes('Backend service unavailable') ||
-          msg.includes('Backend API URL is not configured') ||
-          msg.includes('Skipping local network request'));
-      if (!isOfflineFallback) {
-        throw err;
-      }
-
-      // If backend offline without OTP flow, create local customer profile
-      const newUser: UserProfile = {
-        id: `usr_${Date.now()}`,
-        name: name.trim() || 'New Customer',
-        email: email.trim().toLowerCase(),
-        phone: phone.trim(),
-        role: 'CUSTOMER',
-      };
-
-      const newToken = `mock_token_${Date.now()}`;
-      localStorage.setItem('ccw_auth_token', newToken);
-      localStorage.setItem('ccw_auth_user', JSON.stringify(newUser));
-      setUser(newUser);
+    const res = await api.register({ name, email, phone, password, otpVerificationToken });
+    if (res?.success && res?.token && res?.user) {
+      localStorage.setItem('ccw_auth_token', res.token);
+      localStorage.setItem('ccw_auth_user', JSON.stringify(res.user));
+      setUser(res.user);
+      return;
     }
+    throw new Error('Registration failed. Please verify your details and try again.');
   };
 
   const logout = () => {
